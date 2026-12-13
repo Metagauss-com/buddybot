@@ -81,4 +81,12 @@ class ChangedLinesGateTest extends TestCase {
 		$new = ChangedLinesGate::intersect( $f, $d );
 		$this->assertCount( 1, $new );
 	}
+
+	public function test_plugin_check_real_output_paths() {
+		$raw = "FILE: /srv/site/wp-content/plugins/app/Main.php\n[{\"line\":56,\"column\":19,\"type\":\"WARNING\",\"code\":\"WordPress.Security.NonceVerification.Missing\",\"message\":\"m\",\"docs\":\"\"}]\n"
+			. "FILE: /srv/site/wp-content/plugins/dpwap-pc-head/app/Themes/Base.php\n[{\"line\":3,\"column\":1,\"type\":\"ERROR\",\"code\":\"X.Y\",\"message\":\"m\",\"docs\":\"\"}]\n"
+			. "FILE: download-plugin.php\n[{\"line\":7,\"column\":1,\"type\":\"ERROR\",\"code\":\"X.Z\",\"message\":\"m\",\"docs\":\"\"}]\n";
+		$f   = ChangedLinesGate::normalise_plugin_check( $raw );
+		$this->assertSame( array( 'app/Main.php', 'app/Themes/Base.php', 'download-plugin.php' ), array_column( $f, 'file' ) );
+	}
 }

@@ -104,7 +104,7 @@ final class ChangedLinesGate {
 						}
 						$out[] = array(
 							'tool'    => 'plugin-check',
-							'file'    => self::clean_path( (string) $file ),
+							'file'    => self::plugin_check_path( (string) $file ),
 							'line'    => (int) ( $row['line'] ?? 0 ),
 							'column'  => (int) ( $row['column'] ?? 0 ),
 							'type'    => strtoupper( (string) ( $row['type'] ?? 'ERROR' ) ),
@@ -160,6 +160,20 @@ final class ChangedLinesGate {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Plugin Check prints some files as absolute paths that omit the plugin directory
+	 * (`.../wp-content/plugins/app/Main.php`) and others relative to the plugin root.
+	 * Reduce both to a plugin-relative path.
+	 */
+	private static function plugin_check_path( string $path ): string {
+		$path = trim( $path );
+		if ( preg_match( '#/wp-content/plugins/(.*)$#', $path, $m ) ) {
+			$path = $m[1];
+			$path = preg_replace( '#^(?:dpwap-pc-[^/]+|download-plugin)/(?=.)#', '', $path );
+		}
+		return self::clean_path( $path );
 	}
 
 	private static function clean_path( string $path ): string {

@@ -108,7 +108,10 @@ if [ $chk_fail -eq 0 ]; then record checks pass "${chk_detail# }"; else record c
 PC_ARG=()
 if [ "${DPWAP_PLUGIN_CHECK:-0}" = 1 ]; then
 	SITE="$(cd ../../.. && pwd)"
-	if "$PHP_BIN" -d memory_limit=512M "$SITE/wp-cli.phar" plugin check download-plugin --format=json --path="$SITE" > "$TMP/plugin-check.txt" 2> "$TMP/plugin-check.err"; then
+	# Check a shipped-tree copy (honours .distignore) so dev-only files never reach the gate.
+	PCDIR="dpwap-pc-head"; rm -rf "$SITE/wp-content/plugins/$PCDIR"; mkdir "$SITE/wp-content/plugins/$PCDIR"
+	rsync -a --exclude-from=.distignore ./ "$SITE/wp-content/plugins/$PCDIR/"
+	if "$PHP_BIN" -d memory_limit=512M "$SITE/wp-cli.phar" plugin check "$PCDIR" --format=json --path="$SITE" > "$TMP/plugin-check.txt" 2> "$TMP/plugin-check.err"; then
 		record plugin_check pass "ran"; PC_ARG=(--plugin-check="$TMP/plugin-check.txt")
 	elif [ -s "$TMP/plugin-check.txt" ]; then
 		# Plugin Check exits non-zero when it reports findings; the gate decides.
@@ -116,6 +119,7 @@ if [ "${DPWAP_PLUGIN_CHECK:-0}" = 1 ]; then
 	else
 		record plugin_check fail "wp-cli failed: $(head -c 200 "$TMP/plugin-check.err" | tr '\n\t' '  ')"
 	fi
+	rm -rf "$SITE/wp-content/plugins/$PCDIR"
 else
 	record plugin_check skipped "set DPWAP_PLUGIN_CHECK=1 (needs MySQL)"
 fi
