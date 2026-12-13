@@ -37,9 +37,10 @@ final class CoreBridge {
 	/**
 	 * Whether the paid Pro add-on is active.
 	 *
-	 * On non-admin requests the core function dpwap_is_pro_active() is not defined,
-	 * so this returns false there. Entitlements must use the stored licence status
-	 * instead (ARC-138, WP-11).
+	 * The core function dpwap_is_pro_active() is declared unconditionally below the
+	 * is_admin() gate, so PHP hoists it and it exists on every request; the guard
+	 * covers a standalone build. Outside admin it loads wp-admin/includes/plugin.php,
+	 * so entitlements must use the stored licence status instead (ARC-138, WP-11).
 	 *
 	 * @return bool
 	 */

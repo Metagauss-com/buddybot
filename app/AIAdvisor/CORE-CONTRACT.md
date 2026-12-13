@@ -7,7 +7,7 @@ The module may use ONLY the Download Plugin core surface below, and only through
 |---|---|---|
 | `DPWAP_PLUGIN_FILE` | constant | Defined on every request (before the S2 gate). |
 | `DPWAP_VERSION` | constant | Every request; idempotent define (ARC-137). |
-| `dpwap_is_pro_active()` | function | ADMIN REQUESTS ONLY (defined after the gate). `CoreBridge::is_pro_active()` returns false elsewhere; entitlements use stored licence status (ARC-138). |
+| `dpwap_is_pro_active()` | function | Declared unconditionally after the gate, so PHP hoists it and it exists on every request, but outside admin it loads `wp-admin/includes/plugin.php`. Use only via `CoreBridge::is_pro_active()` in admin; entitlements use stored licence status (ARC-138). |
 | `dpwap_free_download_count` | option, read-only | Incremented by core `\DPWAP\Main::dpwap_record_free_download()` (skipped when Pro is active). |
 | `dpwap_pro_*` | options, read-only | Never written by the module. |
 | `dpwap_download_plugin_loaded` | action | Admin requests only (fired by `dpwap_plugin_loaded()`). |
