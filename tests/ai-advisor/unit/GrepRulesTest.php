@@ -1,0 +1,74 @@
+<?php
+namespace DPWAP\AIAdvisor\Tests\Unit;
+
+use Yoast\PHPUnitPolyfills\TestCases\TestCase;
+
+/**
+ * Mirrors bin/check-ignores.sh so the unit suite fails fast (TST-036, TST-179).
+ */
+class GrepRulesTest extends TestCase {
+
+	private function root() {
+		return dirname( __DIR__, 3 );
+	}
+
+	private function module_files() {
+		$it  = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $this->root() . '/app/AIAdvisor', \FilesystemIterator::SKIP_DOTS ) );
+		$out = array();
+		foreach ( $it as $f ) {
+			if ( 'php' === $f->getExtension() ) {
+				$out[] = substr( $f->getPathname(), strlen( $this->root() ) + 1 );
+			}
+		}
+		sort( $out );
+		return $out;
+	}
+
+	private static function db_allowed( $rel ) {
+		return 0 === strpos( $rel, 'app/AIAdvisor/Storage/Repository/' ) || 'app/AIAdvisor/Storage/Schema.php' === $rel || 'app/AIAdvisor/Uninstaller.php' === $rel;
+	}
+
+	/**
+	 * @covers-req TST-036
+	 * @covers-req NFR-052
+	 */
+	public function test_wpdb_only_in_allowed_files_and_no_i_placeholder() {
+		foreach ( $this->module_files() as $rel ) {
+			$src = file_get_contents( $this->root() . '/' . $rel );
+			if ( ! self::db_allowed( $rel ) ) {
+				$this->assertStringNotContainsString( '$wpdb->', $src, $rel );
+			}
+			$this->assertDoesNotMatchRegularExpression( '/[\'"][^\'"\n]*%i[^\'"\n]*[\'"]/', $src, $rel );
+		}
+	}
+
+	/**
+	 * Heuristic: in repositories every "{$table}" used in a string must come from a variable assigned
+	 * from $this->table() or Schema::table( in the same file; other interpolated identifiers ({$snaps})
+	 * must be assigned from Schema::table( as well.
+	 *
+	 * @covers-req TST-179
+	 */
+	public function test_table_interpolation_comes_from_schema() {
+		foreach ( $this->module_files() as $rel ) {
+			if ( 0 !== strpos( $rel, 'app/AIAdvisor/Storage/Repository/' ) ) {
+				continue;
+			}
+			$src = file_get_contents( $this->root() . '/' . $rel );
+			preg_match_all( '/\{\$(table|snaps|t)\}/', $src, $m );
+			foreach ( array_unique( $m[1] ) as $var ) {
+				preg_match_all( '/\$' . $var . '\s*=\s*([^;]+);/', $src, $assign );
+				$this->assertNotEmpty( $assign[1], "$rel: \${$var} never assigned" );
+				foreach ( $assign[1] as $rhs ) {
+					$this->assertMatchesRegularExpression( '/^(\$this->table\(\)|Schema::table\()/', $rhs, "$rel: \${$var} = {$rhs}" );
+				}
+			}
+		}
+	}
+
+	public function test_requires_at_least_keeps_i_ban() {
+		preg_match( '/Requires at least:\s*([0-9.]+)/', file_get_contents( $this->root() . '/download-plugin.php' ), $m );
+		$this->assertNotEmpty( $m );
+		$this->assertTrue( version_compare( $m[1], '6.2', '<' ) );
+	}
+}

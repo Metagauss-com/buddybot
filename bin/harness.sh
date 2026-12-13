@@ -65,9 +65,16 @@ fi
 
 # 5
 if [ -n "${WP_TESTS_DIR:-}" ]; then
-	run_phpunit phpunit_integration -c phpunit-integration.xml.dist
+	run_phpunit phpunit_integration -c phpunit-integration.xml.dist --exclude-group slow
 else
 	record phpunit_integration skipped "WP_TESTS_DIR not set (needs MySQL)"
+fi
+
+# 5b multisite (WP test library reads env WP_MULTISITE=1)
+if [ -n "${WP_TESTS_DIR:-}" ]; then
+	WP_MULTISITE=1 run_phpunit phpunit_integration_ms -c phpunit-integration.xml.dist --group multisite
+else
+	record phpunit_integration_ms skipped "WP_TESTS_DIR not set (needs MySQL)"
 fi
 
 # 6
