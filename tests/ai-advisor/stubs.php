@@ -132,3 +132,18 @@ if ( getenv( 'DPWAP_TEST_PRESET' ) ) {
 		define( 'DPWAP_AI_DISABLE', true );
 	}
 }
+
+// WP-03 additions (guarded): in-memory object cache for Support\Cache.
+$GLOBALS['dpwap_test_cache'] = array();
+if ( ! function_exists( 'wp_cache_get' ) ) {
+	function wp_cache_get( $key, $group = '', $force = false, &$found = null ) {
+		$found = isset( $GLOBALS['dpwap_test_cache'][ $group ] ) && array_key_exists( $key, $GLOBALS['dpwap_test_cache'][ $group ] );
+		return $found ? $GLOBALS['dpwap_test_cache'][ $group ][ $key ] : false;
+	}
+}
+if ( ! function_exists( 'wp_cache_set' ) ) {
+	function wp_cache_set( $key, $value, $group = '', $ttl = 0 ) {
+		$GLOBALS['dpwap_test_cache'][ $group ][ $key ] = $value;
+		return true;
+	}
+}
