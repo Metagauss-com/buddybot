@@ -1,0 +1,94 @@
+<?php
+/**
+ * AI Content Automator module bootstrap (PHP 7.4+, loaded only after the gate passes).
+ *
+ * @package DPWAP\AIAdvisor
+ */
+
+namespace DPWAP\AIAdvisor;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Defines module constants, builds the container and wires the request context.
+ */
+final class Bootstrap {
+
+	public const VERSION = '1.0.0-dev';
+
+	/**
+	 * Service container.
+	 *
+	 * @var Container|null
+	 */
+	private static ?Container $container = null;
+
+	/**
+	 * Request context given by the Loader.
+	 *
+	 * @var string
+	 */
+	private static string $context = '';
+
+	/**
+	 * Boots the module once per request.
+	 *
+	 * @param string $context One of admin, ajax, rest, cron, cli, front.
+	 * @return void
+	 */
+	public static function run( string $context ): void {
+		if ( null !== self::$container ) {
+			return;
+		}
+
+		defined( 'DPWAP_AI_LOADED' ) || define( 'DPWAP_AI_LOADED', true );
+		defined( 'DPWAP_AI_VERSION' ) || define( 'DPWAP_AI_VERSION', self::VERSION );
+		defined( 'DPWAP_AI_DIR' ) || define( 'DPWAP_AI_DIR', __DIR__ );
+
+		self::$context   = $context;
+		self::$container = new Container();
+
+		// Context wiring is added by later work packages, see SRS 02 section 3.3.
+		switch ( $context ) {
+			case 'admin':
+			case 'ajax':
+			case 'rest':
+			case 'cron':
+			case 'cli':
+			case 'front':
+			default:
+				break;
+		}
+	}
+
+	/**
+	 * The service container, or null before run().
+	 *
+	 * @return Container|null
+	 */
+	public static function container(): ?Container {
+		return self::$container;
+	}
+
+	/**
+	 * The request context given to run().
+	 *
+	 * @return string
+	 */
+	public static function context(): string {
+		return self::$context;
+	}
+
+	/**
+	 * Clears the static state.
+	 *
+	 * @internal tests only.
+	 * @return void
+	 */
+	public static function reset_for_tests(): void {
+		self::$container = null;
+		self::$context   = '';
+	}
+}
