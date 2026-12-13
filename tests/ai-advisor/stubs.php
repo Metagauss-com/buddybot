@@ -208,3 +208,25 @@ if ( ! function_exists( 'wp_verify_nonce' ) ) {
 		return 'valid-nonce' === $nonce ? 1 : false;
 	}
 }
+
+// WP-05 additions (guarded): filesystem helpers for the file log sink.
+if ( ! function_exists( 'trailingslashit' ) ) {
+	function trailingslashit( $s ) {
+		return rtrim( (string) $s, '/\\' ) . '/';
+	}
+}
+if ( ! function_exists( 'wp_mkdir_p' ) ) {
+	function wp_mkdir_p( $dir ) {
+		return is_dir( $dir ) || @mkdir( $dir, 0755, true ); // Test stub only.
+	}
+}
+if ( ! function_exists( 'wp_delete_file' ) ) {
+	function wp_delete_file( $file ) {
+		if ( is_file( $file ) ) {
+			unlink( $file );
+		}
+	}
+}
+if ( ! defined( 'DAY_IN_SECONDS' ) ) {
+	define( 'DAY_IN_SECONDS', 86400 );
+}
