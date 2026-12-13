@@ -79,6 +79,7 @@ final class Bootstrap {
 		self::$container->set( 'logger', fn( $c ) => new Logging\Logger( $c->get( 'redactor' ), array( new Logging\DbSink( $c->get( 'repo.log' ) ), new Logging\FileSink() ), new Logging\DebugWindow() ) );
 		self::$container->set( 'catalogue', fn() => Support\ErrorCatalogue::class );
 		self::$container->set( 'health', fn() => new Health\HealthCheck( Health\HealthCheck::default_checks() ) );
+		self::$container->set( 'bundle', fn( $c ) => new Diagnostics\BundleBuilder( $c->get( 'redactor' ), $c->get( 'health' ), $c->get( 'repo.log' ), self::repositories( $c ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
@@ -109,6 +110,20 @@ final class Bootstrap {
 			default:
 				break;
 		}
+	}
+
+	/**
+	 * Repository instances by name.
+	 *
+	 * @param Container $c Container.
+	 * @return array<string,object>
+	 */
+	private static function repositories( Container $c ): array {
+		$out = array();
+		foreach ( array_keys( self::REPOSITORIES ) as $name ) {
+			$out[ $name ] = $c->get( 'repo.' . $name );
+		}
+		return $out;
 	}
 
 	/**

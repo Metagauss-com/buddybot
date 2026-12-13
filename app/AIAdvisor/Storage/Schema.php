@@ -125,6 +125,41 @@ final class Schema {
 	}
 
 	/**
+	 * Data + index bytes per module table (diagnostics bundle, LOG-071). One prepared query.
+	 *
+	 * @return array<string,int> name => bytes (missing tables absent).
+	 */
+	public static function table_sizes(): array {
+		global $wpdb;
+		$like = $wpdb->esc_like( $wpdb->prefix . 'dpwap_ai_' ) . '%';
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT TABLE_NAME AS t, DATA_LENGTH + INDEX_LENGTH AS b FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s', $like ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- diagnostics only, must read the live schema
+		$by   = array();
+		foreach ( (array) $rows as $r ) {
+			$by[ (string) $r['t'] ] = (int) $r['b'];
+		}
+		$out = array();
+		foreach ( self::tables() as $name => $table ) {
+			if ( isset( $by[ $table ] ) ) {
+				$out[ $name ] = $by[ $table ];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Database server version and connection charset (diagnostics bundle, LOG-071).
+	 *
+	 * @return array{server:string,charset:string}
+	 */
+	public static function server_info(): array {
+		global $wpdb;
+		return array(
+			'server'  => (string) $wpdb->db_server_info(),
+			'charset' => (string) $wpdb->charset,
+		);
+	}
+
+	/**
 	 * Raw CREATE TABLE statements, verbatim from SRS 03 section 3 ({$prefix} and {$charset} tokens).
 	 *
 	 * @return array<string,string>
