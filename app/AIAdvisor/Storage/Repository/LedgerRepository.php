@@ -118,4 +118,197 @@ final class LedgerRepository extends BaseRepository {
 		$sql   = "SELECT COALESCE(SUM(cost_micros), 0) FROM {$table} WHERE run_id = %d AND unit = %s AND status IN ({$in})";
 		return (int) $this->value( $sql, array_merge( array( $run_id, $unit ), self::COUNTED ) );
 	}
+
+	// WP-06 additions (SRS 05 AIP-112, AIP-123, AIP-114, JOB-124). Existing methods unchanged.
+
+	public const ROLLUP_MARK  = 'rollup:';
+	public const SUM_GROUPS   = array( 'purpose', 'provider', 'model', 'usage_date' );
+	private const TOKEN_MAX   = 4294967295;
+	private const SETTLE_KEYS = array( 'tokens_in', 'tokens_out', 'tokens_cache_read', 'tokens_cache_write', 'tokens_reasoning', 'cost_micros', 'cost_estimated', 'request_id', 'http_status', 'price_version', 'is_batch' );
+
+	/**
+	 * Settles a reservation and records the model that answered (CAS reserved -> settled|failed).
+	 *
+	 * @param int    $id    Ledger id.
+	 * @param string $model Model that answered ('' keeps the reserved model).
+	 * @param array  $usage As settle().
+	 * @return bool
+	 */
+	public function settle_answered( int $id, string $model, array $usage ): bool {
+		$set = array_intersect_key( $usage, array_flip( self::SETTLE_KEYS ) );
+		$to  = self::must_be( (string) ( $usage['status'] ?? 'settled' ), self::SETTLE_TO );
+		$set = array( 'status' => $to ) + $set;
+		if ( '' !== $model ) {
+			$set['model'] = substr( $model, 0, 80 );
+		}
+		return $this->cas_update( $id, 'reserved', $set );
+	}
+
+	/**
+	 * Reserved rows created before a GMT time, oldest first.
+	 *
+	 * @param string $before_gmt Y-m-d H:i:s.
+	 * @param int    $limit      Max rows (1..MAX_BATCH).
+	 * @return array[] id, job_id, is_batch, created_gmt, cost_micros.
+	 */
+	public function stale_reserved( string $before_gmt, int $limit ): array {
+		$table = $this->table();
+		$sql   = "SELECT id, job_id, is_batch, created_gmt, cost_micros FROM {$table} WHERE status = %s AND created_gmt < %s ORDER BY id ASC LIMIT %d";
+		return $this->rows( $sql, array( 'reserved', $before_gmt, max( 1, min( self::MAX_BATCH, $limit ) ) ) );
+	}
+
+	/**
+	 * Settled/failed non-rollup rows dated before $before_date, grouped per (Y-m, provider, model, purpose, unit).
+	 *
+	 * @param string $before_date Y-m-d (exclusive).
+	 * @param int    $limit       Max source rows read (1..MAX_BATCH).
+	 * @return array[] month (Y-m-01), provider, model, purpose, unit, tokens_*, cost_micros, cost_estimated, ids.
+	 */
+	public function rollup_candidates( string $before_date, int $limit ): array {
+		$table  = $this->table();
+		$sql    = "SELECT id, usage_date, provider, model, purpose, unit, tokens_in, tokens_out, tokens_cache_read, tokens_cache_write, tokens_reasoning, cost_micros, cost_estimated FROM {$table} WHERE usage_date < %s AND purpose <> %s AND status IN (%s, %s) ORDER BY id ASC LIMIT %d";
+		$rows   = $this->rows( $sql, array( $before_date, 'rollup', 'settled', 'failed', max( 1, min( self::MAX_BATCH, $limit ) ) ) );
+		$groups = array();
+		foreach ( $rows as $r ) {
+			$month = substr( (string) $r['usage_date'], 0, 7 ) . '-01';
+			$key   = implode( '|', array( $month, $r['provider'], $r['model'], $r['purpose'], $r['unit'] ) );
+			if ( ! isset( $groups[ $key ] ) ) {
+				$groups[ $key ] = array(
+					'month'              => $month,
+					'provider'           => (string) $r['provider'],
+					'model'              => (string) $r['model'],
+					'purpose'            => (string) $r['purpose'],
+					'unit'               => (string) $r['unit'],
+					'tokens_in'          => 0,
+					'tokens_out'         => 0,
+					'tokens_cache_read'  => 0,
+					'tokens_cache_write' => 0,
+					'tokens_reasoning'   => 0,
+					'cost_micros'        => 0,
+					'cost_estimated'     => 0,
+					'ids'                => array(),
+				);
+			}
+			foreach ( array( 'tokens_in', 'tokens_out', 'tokens_cache_read', 'tokens_cache_write', 'tokens_reasoning', 'cost_micros' ) as $col ) {
+				$groups[ $key ][ $col ] += (int) $r[ $col ];
+			}
+			$groups[ $key ]['cost_estimated'] = max( $groups[ $key ]['cost_estimated'], (int) $r['cost_estimated'] );
+			$groups[ $key ]['ids'][]          = (int) $r['id'];
+		}
+		return array_values( $groups );
+	}
+
+	/**
+	 * Writes (or adds to) the roll-up row of a group and deletes the source rows, atomically on InnoDB.
+	 * Roll-up rows: status settled, purpose rollup, job_id null, usage_date = month start,
+	 * request_id = 'rollup:<original purpose>' (the stage of the group).
+	 *
+	 * @param array $row         Group from rollup_candidates() (month, provider, model, purpose, unit, sums).
+	 * @param int[] $replace_ids Source row ids to delete in the same transaction.
+	 * @return int Roll-up row id (0 on failure).
+	 */
+	public function insert_rollup( array $row, array $replace_ids = array() ): int {
+		return (int) $this->transaction(
+			function () use ( $row, $replace_ids ) {
+				$table  = $this->table();
+				$mark   = self::ROLLUP_MARK . (string) ( $row['purpose'] ?? '' );
+				$unit   = self::must_be( (string) ( $row['unit'] ?? 'usd_micros' ), self::UNITS );
+				$month  = (string) $row['month'];
+				$cols   = array( 'tokens_in', 'tokens_out', 'tokens_cache_read', 'tokens_cache_write', 'tokens_reasoning', 'cost_micros' );
+				$sql    = "SELECT id FROM {$table} WHERE purpose = %s AND usage_date = %s AND provider = %s AND model = %s AND unit = %s AND request_id = %s ORDER BY id ASC LIMIT 1";
+				$exists = (int) $this->value( $sql, array( 'rollup', $month, (string) $row['provider'], (string) $row['model'], $unit, $mark ) );
+				if ( $exists > 0 ) {
+					$parts = array();
+					$args  = array();
+					foreach ( $cols as $col ) {
+						$parts[] = 'cost_micros' === $col ? "{$col} = {$col} + %d" : "{$col} = LEAST({$col} + %d, " . self::TOKEN_MAX . ')';
+						$args[]  = max( 0, (int) ( $row[ $col ] ?? 0 ) );
+					}
+					$parts[] = 'cost_estimated = GREATEST(cost_estimated, %d)';
+					$args[]  = (int) ( $row['cost_estimated'] ?? 0 );
+					$args[]  = $exists;
+					$this->write( "UPDATE {$table} SET " . implode( ', ', $parts ) . ' WHERE id = %d', $args );
+					$id = $exists;
+				} else {
+					$data = array(
+						'run_id'         => 0,
+						'job_id'         => null,
+						'attempt'        => 1,
+						'usage_date'     => $month,
+						'provider'       => (string) $row['provider'],
+						'model'          => (string) $row['model'],
+						'tier'           => '',
+						'purpose'        => 'rollup',
+						'unit'           => $unit,
+						'price_version'  => '',
+						'cost_estimated' => (int) ( $row['cost_estimated'] ?? 0 ),
+						'status'         => 'settled',
+						'is_batch'       => 0,
+						'request_id'     => $mark,
+						'http_status'    => 0,
+						'created_gmt'    => Clock::now_gmt(),
+					);
+					foreach ( $cols as $col ) {
+						$data[ $col ] = 'cost_micros' === $col ? max( 0, (int) ( $row[ $col ] ?? 0 ) ) : min( self::TOKEN_MAX, max( 0, (int) ( $row[ $col ] ?? 0 ) ) );
+					}
+					$id = $this->insert_row( $data );
+					if ( 0 === $id ) {
+						throw new \RuntimeException( 'Roll-up insert failed.' );
+					}
+				}
+				$this->delete_ids( $replace_ids );
+				return $id;
+			}
+		);
+	}
+
+	/**
+	 * Deletes rows by id (public wrapper of the BaseRepository primitive).
+	 *
+	 * @param int[] $ids Ids.
+	 * @return int Rows deleted.
+	 */
+	public function delete_ids( array $ids ): int { // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod.Found -- widens the protected BaseRepository primitive to public for Ledger_Writer
+		return parent::delete_ids( $ids );
+	}
+
+	/**
+	 * All tokens of a run (in + out + cache read + cache write; counted statuses; never cached). Tokens mode, AIP-114.
+	 *
+	 * @param int $run_id Run id.
+	 * @return int
+	 */
+	public function sum_tokens_for_run( int $run_id ): int {
+		$table = $this->table();
+		$in    = $this->placeholders( self::COUNTED, '%s' );
+		$sql   = "SELECT COALESCE(SUM(tokens_in + tokens_out + tokens_cache_read + tokens_cache_write), 0) FROM {$table} WHERE run_id = %d AND status IN ({$in})";
+		return (int) $this->value( $sql, array_merge( array( $run_id ), self::COUNTED ) );
+	}
+
+	/**
+	 * Aggregation for the UI (AIP-123): sums per group value and unit over a date range (counted statuses).
+	 *
+	 * @param string $group     purpose|provider|model|usage_date.
+	 * @param string $from_date Y-m-d.
+	 * @param string $to_date   Y-m-d.
+	 * @return array[] key, unit, calls, tokens_in, tokens_out, cost_micros.
+	 */
+	public function sum_by( string $group, string $from_date, string $to_date ): array {
+		$col   = self::must_be( $group, self::SUM_GROUPS );
+		$table = $this->table();
+		$in    = $this->placeholders( self::COUNTED, '%s' );
+		$sql   = "SELECT {$col} AS group_key, unit, COUNT(*) AS calls, COALESCE(SUM(tokens_in), 0) AS tokens_in, COALESCE(SUM(tokens_out), 0) AS tokens_out, COALESCE(SUM(cost_micros), 0) AS cost_micros FROM {$table} WHERE usage_date >= %s AND usage_date <= %s AND status IN ({$in}) GROUP BY {$col}, unit ORDER BY {$col} ASC";
+		$out   = array();
+		foreach ( $this->rows( $sql, array_merge( array( $from_date, $to_date ), self::COUNTED ) ) as $r ) {
+			$out[] = array(
+				'key'         => (string) $r['group_key'],
+				'unit'        => (string) $r['unit'],
+				'calls'       => (int) $r['calls'],
+				'tokens_in'   => (int) $r['tokens_in'],
+				'tokens_out'  => (int) $r['tokens_out'],
+				'cost_micros' => (int) $r['cost_micros'],
+			);
+		}
+		return $out;
+	}
 }
