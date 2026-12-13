@@ -10,6 +10,19 @@ class JobClaimTest extends RealTablesTestCase {
 	/** @var JobRepository */
 	private $repo;
 
+	/** @var int Run id of the two-process test, 0 when not used. */
+	private $claim_run = 0;
+
+	public function tear_down() {
+		if ( $this->claim_run > 0 ) {
+			global $wpdb;
+			$wpdb->delete( $this->repo->table(), array( 'run_id' => $this->claim_run ) );
+			$wpdb->query( 'COMMIT' );
+			$this->claim_run = 0;
+		}
+		parent::tear_down();
+	}
+
 	public function set_up() {
 		parent::set_up();
 		$this->assertTrue( Migrator::ensure() );
@@ -102,15 +115,22 @@ class JobClaimTest extends RealTablesTestCase {
 	 */
 	public function test_two_process_claim_never_duplicates() {
 		global $wpdb;
-		$this->repo->enqueue_many( 7, 'execute', $this->items( 50, 5 ) );
+		// A run id no other test uses; rows committed by another connection must not be counted (D-070(2)).
+		$this->claim_run = 900000 + random_int( 1, 99999 );
+		$run             = $this->claim_run;
+		$wpdb->delete( $this->repo->table(), array( 'run_id' => $run ) );
+		$wpdb->query( 'COMMIT' );
+		$this->repo->enqueue_many( $run, 'execute', $this->items( 50, 5 ) );
 		$wpdb->query( 'COMMIT' ); // Make rows visible to other connections.
+		$enqueued = array_map( 'strval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$this->repo->table()} WHERE run_id = %d", $run ) ) );
+		$this->assertCount( 50, $enqueued );
 		$env = array(
 			'DPWAP_DB_HOST' => DB_HOST,
 			'DPWAP_DB_USER' => DB_USER,
 			'DPWAP_DB_PASS' => DB_PASSWORD,
 			'DPWAP_DB_NAME' => DB_NAME,
 			'DPWAP_TABLE'   => $this->repo->table(),
-			'DPWAP_RUN'     => '7',
+			'DPWAP_RUN'     => (string) $run,
 			'PATH'          => getenv( 'PATH' ),
 		);
 		$script = dirname( __DIR__ ) . '/scripts/claim-worker.php';
@@ -132,6 +152,10 @@ class JobClaimTest extends RealTablesTestCase {
 		}
 		$this->assertCount( 50, $ids );
 		$this->assertCount( 50, array_unique( $ids ), 'a job was claimed twice' );
+		$ids = array_map( 'strval', $ids );
+		sort( $ids );
+		sort( $enqueued );
+		$this->assertSame( $enqueued, $ids );
 		fwrite( STDERR, sprintf( "\n[JobClaimTest] two processes claimed %d + %d jobs, duplicates=0\n", $per[0], $per[1] ) );
 	}
 }
