@@ -4,6 +4,7 @@ namespace DPWAP\AIAdvisor\Tests\Integration;
 use DPWAP\AIAdvisor\Cli\Commands;
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
+use DPWAP\AIAdvisor\Storage\Schema;
 
 /**
  * WP-CLI classes are not loaded under PHPUnit: the command logic is tested through status_data();
@@ -22,7 +23,7 @@ class CliCommandsTest extends RealTablesTestCase {
 		update_option( Options::CONSENT, array( 'version' => 2, 'granted_gmt' => '2026-12-13 10:00:00', 'granted_by' => 1, 'scopes' => array( 'titles' ) ), false );
 		update_option( Options::PROVIDER_KEYS, 'dpwap1:secret-value', false );
 		$s = Commands::status_data();
-		$this->assertSame( 1, $s['schema_installed'] );
+		$this->assertSame( Schema::VERSION, $s['schema_installed'] );
 		$this->assertSame( array(), $s['missing_tables'] );
 		$this->assertSame( 0, $s['rows']['runs'] );
 		$this->assertSame( 'yes (version 2, 2026-12-13 10:00:00)', $s['consent'] );

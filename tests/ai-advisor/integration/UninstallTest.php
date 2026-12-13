@@ -110,7 +110,7 @@ class UninstallTest extends RealTablesTestCase {
 		$this->assert_always_purged();
 		$this->assertSame( array(), Schema::missing_tables() );
 		$this->assertSame( 1, ( new Repository\RunRepository() )->count_rows() );
-		$this->assertSame( '1', get_option( Options::DB_VERSION ) );
+		$this->assertSame( (string) Schema::VERSION, get_option( Options::DB_VERSION ) );
 		$this->assertNotFalse( get_option( Options::SETTINGS ) );
 		$this->assertNotFalse( get_option( Options::VOICE_PREFIX . 'default' ) );
 		$this->assertNotEmpty( get_post_meta( $this->post_id, Options::POST_META_ASSISTED, true ) );

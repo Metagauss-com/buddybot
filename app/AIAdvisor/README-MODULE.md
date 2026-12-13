@@ -72,5 +72,5 @@ build stubs.
   `max_attempts`, so crash-looping jobs stop (SRS 03 8.2 intent).
 - Plugin Check honours `PluginCheck.Security.DirectDB.UnescapedDBParameter` in the same `phpcs:ignore` list;
   it is added only on lines where Plugin Check reports it (generic SQL helpers in `BaseRepository`, `Schema::drop_all`).
-- Known schema issue: ledger `unit varchar(12)` cannot hold `credit_micros` (13 chars); SQL kept verbatim, SRS fix needed.
+- Schema 2 (D-068): ledger `unit` widened from varchar(12) to varchar(16) so `credit_micros` fits; `Migration_0002` is an empty data step, dbDelta alters the column. SRS 03 section 3.8 must say varchar(16).
 - Google token revocation is not done on uninstall (no HTTP); it belongs to the Disconnect flow (WP-09, A-03-11).

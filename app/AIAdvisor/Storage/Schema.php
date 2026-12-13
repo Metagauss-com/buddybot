@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Schema {
 
-	public const VERSION = 1;
+	public const VERSION = 2;
 	public const NAMES   = array( 'page_map', 'snapshots', 'digests', 'suggestions', 'discards', 'runs', 'jobs', 'ledger', 'notices', 'log' );
 
 	/**
@@ -400,7 +400,7 @@ CREATE TABLE {$prefix}dpwap_ai_ledger (
   tokens_cache_read int(10) unsigned NOT NULL DEFAULT 0,
   tokens_cache_write int(10) unsigned NOT NULL DEFAULT 0,
   tokens_reasoning int(10) unsigned NOT NULL DEFAULT 0,
-  unit varchar(12) NOT NULL DEFAULT 'usd_micros',
+  unit varchar(16) NOT NULL DEFAULT 'usd_micros',
   cost_micros bigint(20) unsigned NOT NULL DEFAULT 0,
   price_version varchar(16) NOT NULL DEFAULT '',
   cost_estimated tinyint(1) unsigned NOT NULL DEFAULT 0,

@@ -16,7 +16,7 @@ class SchemaInstallTest extends RealTablesTestCase {
 		$this->assertTrue( Migrator::ensure() );
 		$this->assertSame( array(), Schema::missing_tables() );
 		$this->assertCount( 10, $this->existing_tables() );
-		$this->assertSame( '1', get_option( Options::DB_VERSION ) );
+		$this->assertSame( (string) Schema::VERSION, get_option( Options::DB_VERSION ) );
 		wp_cache_delete( 'alloptions', 'options' );
 		$this->assertArrayHasKey( Options::DB_VERSION, wp_load_alloptions() );
 		$this->assertFalse( get_option( Options::LAST_ERROR ) );
@@ -34,7 +34,7 @@ class SchemaInstallTest extends RealTablesTestCase {
 		$this->assertSame( array(), $second, 'dbDelta changes on second run: ' . wp_json_encode( $second ) );
 		$this->assertTrue( Migrator::ensure() );
 		$this->assertTrue( Migrator::ensure() );
-		$this->assertSame( '1', get_option( Options::DB_VERSION ) );
+		$this->assertSame( (string) Schema::VERSION, get_option( Options::DB_VERSION ) );
 		$this->assertFalse( get_option( Options::LAST_ERROR ) );
 		$this->assertCount( 10, $this->existing_tables() );
 	}

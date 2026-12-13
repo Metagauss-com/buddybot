@@ -23,7 +23,7 @@ class MigratorTest extends RealTablesTestCase {
 		update_option( Options::DB_VERSION, '0', true );
 		Migrator::maybe_upgrade();
 		$this->assertSame( array(), Schema::missing_tables() );
-		$this->assertSame( '1', get_option( Options::DB_VERSION ) );
+		$this->assertSame( (string) Schema::VERSION, get_option( Options::DB_VERSION ) );
 	}
 
 	public function test_maybe_upgrade_repairs_missing_table_once_per_hour() {
@@ -45,10 +45,11 @@ class MigratorTest extends RealTablesTestCase {
 	 */
 	public function test_failing_step_sets_safe_mode_and_keeps_last_good_version() {
 		$this->assertTrue( Migrator::ensure() );
+		$next = Schema::VERSION + 1;
 		Migrator::override_for_tests(
-			2,
+			$next,
 			array(
-				2 => function () {
+				$next => function () {
 					throw new \RuntimeException( 'boom' );
 				},
 			)
@@ -56,16 +57,16 @@ class MigratorTest extends RealTablesTestCase {
 		$this->assertFalse( Migrator::ensure() );
 		$error = get_option( Options::LAST_ERROR );
 		$this->assertSame( 'migration_failed', $error['code'] );
-		$this->assertSame( 2, $error['step'] );
+		$this->assertSame( $next, $error['step'] );
 		$this->assertStringContainsString( 'RuntimeException: boom', $error['message'] );
-		$this->assertSame( '1', get_option( Options::DB_VERSION ) );
+		$this->assertSame( (string) Schema::VERSION, get_option( Options::DB_VERSION ) );
 		$this->assertTrue( Migrator::is_safe_mode() );
 		$this->assertTrue( Migrator::is_read_only() );
 		$this->assertFalse( get_option( Options::LOCK_PREFIX . 'migrate' ) );
 
-		Migrator::override_for_tests( 2, array( 2 => '__return_null' ) );
+		Migrator::override_for_tests( $next, array( $next => '__return_null' ) );
 		$this->assertTrue( Migrator::ensure() );
-		$this->assertSame( '2', get_option( Options::DB_VERSION ) );
+		$this->assertSame( (string) $next, get_option( Options::DB_VERSION ) );
 		$this->assertFalse( Migrator::is_safe_mode() );
 		$this->assertFalse( get_option( Options::LAST_ERROR ) );
 	}
@@ -94,12 +95,28 @@ class MigratorTest extends RealTablesTestCase {
 	public function test_stale_lock_is_taken_over() {
 		add_option( Options::LOCK_PREFIX . 'migrate', wp_json_encode( array( 'owner' => 'x', 'expires' => time() - 60 ) ), '', false );
 		$this->assertTrue( Migrator::ensure() );
-		$this->assertSame( '1', get_option( Options::DB_VERSION ) );
+		$this->assertSame( (string) Schema::VERSION, get_option( Options::DB_VERSION ) );
 		$this->assertFalse( get_option( Options::LOCK_PREFIX . 'migrate' ) );
 	}
 
 	public function test_step_class_name() {
 		$this->assertSame( 'DPWAP\\AIAdvisor\\Storage\\Migrations\\Migration_0001', Migrator::step_class( 1 ) );
 		$this->assertTrue( class_exists( Migrator::step_class( 1 ) ) );
+		$this->assertTrue( class_exists( Migrator::step_class( 2 ) ) );
+	}
+
+	/**
+	 * D-068: schema 2 widens ledger.unit to varchar(16); a version 1 install upgrades in place.
+	 */
+	public function test_v1_install_upgrades_ledger_unit_to_varchar_16() {
+		$this->assertTrue( Migrator::ensure() );
+		global $wpdb;
+		$table = Schema::table( 'ledger' );
+		$wpdb->query( "ALTER TABLE {$table} MODIFY unit varchar(12) NOT NULL DEFAULT 'usd_micros'" );
+		update_option( Options::DB_VERSION, '1', true );
+		Migrator::maybe_upgrade();
+		$this->assertSame( (string) Schema::VERSION, get_option( Options::DB_VERSION ) );
+		$col = $wpdb->get_row( $wpdb->prepare( 'SHOW COLUMNS FROM ' . $table . ' LIKE %s', 'unit' ), ARRAY_A );
+		$this->assertSame( 'varchar(16)', strtolower( $col['Type'] ) );
 	}
 }

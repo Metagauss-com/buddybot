@@ -16,7 +16,8 @@ class LedgerSumTest extends RealTablesTestCase {
 		$d    = $r->reserve( $base + array( 'job_id' => 4, 'cost_micros' => 800 ) );
 		$r->reserve( $base + array( 'job_id' => null, 'cost_micros' => 5, 'purpose' => 'test' ) );
 		$r->reserve( $base + array( 'job_id' => null, 'cost_micros' => 5, 'purpose' => 'test' ) ); // NULL job ids do not collide.
-		// NOTE: 'credit_micros' (13 chars) does not fit ledger.unit varchar(12) of SRS 03 3.8; reported as an SRS defect.
+		$e = $r->reserve( $base + array( 'job_id' => 5, 'cost_micros' => 7, 'unit' => 'credit_micros' ) ); // Fits varchar(16) since schema 2 (D-068).
+		$this->assertSame( 'credit_micros', $r->find( $e )['unit'] );
 		global $wpdb;
 		$prev = $wpdb->suppress_errors( true );
 		$this->assertSame( 0, $r->reserve( $base + array( 'job_id' => 1, 'cost_micros' => 1 ) ) ); // Duplicate job/attempt.
@@ -29,7 +30,7 @@ class LedgerSumTest extends RealTablesTestCase {
 		$this->assertFalse( $r->void( $d ) );
 		// 150 settled + 200 failed + 400 reserved + 10 test reservations; void 800 not counted.
 		$this->assertSame( 760, $r->sum_cost( 'usd_micros', '2026-12-01', '2026-12-31' ) );
-		$this->assertSame( 0, $r->sum_cost( 'credit_micros', '2026-12-01', '2026-12-31' ) );
+		$this->assertSame( 7, $r->sum_cost( 'credit_micros', '2026-12-01', '2026-12-31' ) );
 		$this->assertSame( 760, $r->sum_for_run( 3, 'usd_micros' ) );
 		$this->assertTrue( $r->settle( $c, array( 'cost_micros' => 1 ) ) ); // Bumps cache.
 		$this->assertSame( 361, $r->sum_for_run( 3, 'usd_micros' ) );
