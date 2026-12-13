@@ -23,6 +23,13 @@ final class ErrorCatalogue {
 	public const PATTERN = '/^AI-(SYS|GOO|AIP|RUN|SUG|APL|NTF|LIC|SET)-\d{3}$/';
 
 	/**
+	 * Code set cache (codes do not depend on the locale).
+	 *
+	 * @var array<string,bool>|null
+	 */
+	private static ?array $codes = null;
+
+	/**
 	 * Every catalogue entry, code => entry.
 	 *
 	 * @return array<string,array>
@@ -258,7 +265,7 @@ final class ErrorCatalogue {
 	 */
 	public static function for_code( string $code ): string {
 		if ( self::is_catalogue_code( $code ) ) {
-			return array_key_exists( $code, self::all() ) ? $code : self::UNKNOWN;
+			return self::exists( $code ) ? $code : self::UNKNOWN;
 		}
 		if ( 0 === strpos( $code, 'dpwap_ai_' ) ) {
 			$code = substr( $code, 9 );
@@ -284,7 +291,26 @@ final class ErrorCatalogue {
 	 * @return bool
 	 */
 	public static function exists( string $code ): bool {
-		return self::is_catalogue_code( $code ) && array_key_exists( $code, self::all() );
+		if ( ! self::is_catalogue_code( $code ) ) {
+			return false;
+		}
+		if ( null === self::$codes ) {
+			self::$codes = array_fill_keys( array_keys( self::all() ), true );
+		}
+		return isset( self::$codes[ $code ] );
+	}
+
+	/**
+	 * Whether an internal/REST code (with or without `dpwap_ai_`) is in map().
+	 *
+	 * @param string $code Code.
+	 * @return bool
+	 */
+	public static function is_mapped( string $code ): bool {
+		if ( 0 === strpos( $code, 'dpwap_ai_' ) ) {
+			$code = substr( $code, 9 );
+		}
+		return array_key_exists( $code, self::map() );
 	}
 
 	/**

@@ -41,6 +41,10 @@ final class Options {
 	public const DAILY_OFFSET       = 'dpwap_ai_daily_offset';
 	public const PLAN_SNAPSHOT      = 'dpwap_ai_plan_snapshot';
 	public const PRUNE_CURSOR       = 'dpwap_ai_prune_cursor';
+	public const LOG_LEVEL          = 'dpwap_ai_log_level'; // error|warning|info, default warning (LOG-011).
+	public const DEBUG_UNTIL        = 'dpwap_ai_debug_until'; // { until, by, prompt_text, file } (LOG-030).
+	public const LOG_RETENTION      = 'dpwap_ai_log_retention'; // Level => days override (LOG-040).
+	public const LOG_DIR_KEY        = 'dpwap_ai_log_dir_key'; // 16 hex, file sink folder (LOG-022).
 
 	// Option name prefixes.
 	public const LOCK_PREFIX    = 'dpwap_ai_lock_';
@@ -65,6 +69,8 @@ final class Options {
 	public const TRANSIENT_RELAY_AT       = 'dpwap_ai_relay_at';
 	public const TRANSIENT_RELAY_PREFIX   = 'dpwap_ai_relay_';
 	public const TRANSIENT_SCHEMA_CHECKED = 'dpwap_ai_schema_checked';
+	public const TRANSIENT_LOG_FAILURES   = 'dpwap_ai_log_failures'; // 1 day (LOG-021).
+	public const TRANSIENT_HEALTH         = 'dpwap_ai_health'; // 5 min (LOG-080).
 
 	// Network (site) option written by a time-boxed multisite uninstall (A-03-9).
 	public const SITE_UNINSTALL_INCOMPLETE = 'dpwap_ai_uninstall_incomplete';
