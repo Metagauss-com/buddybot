@@ -18,6 +18,19 @@ final class Bootstrap {
 
 	public const VERSION = '1.0.0-dev';
 
+	public const REPOSITORIES = array(
+		'page_map'    => Storage\Repository\PageMapRepository::class,
+		'snapshots'   => Storage\Repository\SnapshotRepository::class,
+		'digests'     => Storage\Repository\DigestRepository::class,
+		'suggestions' => Storage\Repository\SuggestionRepository::class,
+		'discards'    => Storage\Repository\DiscardRepository::class,
+		'runs'        => Storage\Repository\RunRepository::class,
+		'jobs'        => Storage\Repository\JobRepository::class,
+		'ledger'      => Storage\Repository\LedgerRepository::class,
+		'notices'     => Storage\Repository\NoticeRepository::class,
+		'log'         => Storage\Repository\LogRepository::class,
+	);
+
 	/**
 	 * Service container.
 	 *
@@ -54,16 +67,24 @@ final class Bootstrap {
 		self::$container->set( 'clock', fn() => Support\Clock::class );
 		self::$container->set( 'cache', fn() => Support\Cache::class );
 		self::$container->set( 'migrator', fn() => Storage\Migrator::class );
+		foreach ( self::REPOSITORIES as $name => $class ) {
+			self::$container->set( 'repo.' . $name, fn() => new $class() );
+		}
 
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.
 		switch ( $context ) {
 			case 'admin':
 				add_action( 'admin_init', array( Storage\Migrator::class, 'maybe_upgrade' ) );
 				break;
+			case 'cli':
+				if ( class_exists( '\WP_CLI' ) ) {
+					\WP_CLI::add_command( 'dpwap-ai status', array( Cli\Commands::class, 'status' ) );
+					\WP_CLI::add_command( 'dpwap-ai install', array( Cli\Commands::class, 'install' ) );
+				}
+				break;
 			case 'ajax':
 			case 'rest':
 			case 'cron':
-			case 'cli':
 			case 'front':
 			default:
 				break;

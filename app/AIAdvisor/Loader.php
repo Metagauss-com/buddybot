@@ -59,6 +59,11 @@ final class Loader {
 
 		defined( 'DPWAP_AI_LOADER_SEEN' ) || define( 'DPWAP_AI_LOADER_SEEN', true );
 
+		// Registered before the kill switch check so purge works when the module is off (ARC-143, ARC-175).
+		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {
+			\WP_CLI::add_command( 'dpwap-ai purge', array( '\DPWAP\AIAdvisor\Uninstaller', 'cli_purge' ) );
+		}
+
 		if ( ! self::is_enabled() ) {
 			return;
 		}
