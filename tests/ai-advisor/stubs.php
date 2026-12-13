@@ -191,9 +191,14 @@ if ( ! class_exists( 'WP_Error' ) ) {
 	class WP_Error {
 		public $code;
 		public $message;
-		public function __construct( $code = '', $message = '' ) {
+		public $data;
+		public function __construct( $code = '', $message = '', $data = '' ) {
 			$this->code    = $code;
 			$this->message = $message;
+			$this->data    = $data;
+		}
+		public function get_error_data( $code = '' ) {
+			return $this->data;
 		}
 		public function get_error_message() {
 			return $this->message;
@@ -234,5 +239,13 @@ $GLOBALS['dpwap_test_next_scheduled'] = array();
 if ( ! function_exists( 'wp_next_scheduled' ) ) {
 	function wp_next_scheduled( $hook ) {
 		return isset( $GLOBALS['dpwap_test_next_scheduled'][ $hook ] ) ? $GLOBALS['dpwap_test_next_scheduled'][ $hook ] : false;
+	}
+}
+
+// WP-06 additions (guarded).
+if ( ! function_exists( 'wp_cache_delete' ) ) {
+	function wp_cache_delete( $key, $group = '' ) {
+		unset( $GLOBALS['dpwap_test_cache'][ $group ][ $key ] );
+		return true;
 	}
 }
