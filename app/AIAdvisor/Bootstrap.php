@@ -70,19 +70,35 @@ final class Bootstrap {
 		foreach ( self::REPOSITORIES as $name => $class ) {
 			self::$container->set( 'repo.' . $name, fn() => new $class() );
 		}
+		self::$container->set( 'encryption', fn() => Support\Encryption::class );
+		self::$container->set( 'redactor', fn() => new Support\Redactor() );
+		self::$container->set( 'secrets', fn( $c ) => new Support\Secret_Store( $c->get( 'redactor' ) ) );
+		self::$container->set( 'consent', fn() => Http\ConsentGate::class );
+		self::$container->set( 'http', fn( $c ) => new Http\Client( $c->get( 'redactor' ) ) );
+		self::$container->set( 'pii', fn() => Support\PiiFilter::class );
+
+		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
+		Support\Capabilities::register();
+		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.
 		switch ( $context ) {
 			case 'admin':
 				add_action( 'admin_init', array( Storage\Migrator::class, 'maybe_upgrade' ) );
+				Support\Privacy::register();
+				break;
+			case 'ajax':
+				Support\Privacy::register();
 				break;
 			case 'cli':
 				if ( class_exists( '\WP_CLI' ) ) {
 					\WP_CLI::add_command( 'dpwap-ai status', array( Cli\Commands::class, 'status' ) );
 					\WP_CLI::add_command( 'dpwap-ai install', array( Cli\Commands::class, 'install' ) );
+					\WP_CLI::add_command( 'dpwap-ai secrets status', array( Cli\Commands::class, 'secrets_status' ) );
+					\WP_CLI::add_command( 'dpwap-ai secrets rotate', array( Cli\Commands::class, 'secrets_rotate' ) );
+					\WP_CLI::add_command( 'dpwap-ai i18n-check', array( Cli\Commands::class, 'i18n_check' ) );
 				}
 				break;
-			case 'ajax':
 			case 'rest':
 			case 'cron':
 			case 'front':
