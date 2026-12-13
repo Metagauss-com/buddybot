@@ -15,7 +15,8 @@ $GLOBALS['dpwap_test_ctx']           = array();
 if ( ! function_exists( 'apply_filters' ) ) {
 	function apply_filters( $hook, $value = null ) {
 		if ( array_key_exists( $hook, $GLOBALS['dpwap_test_filter_returns'] ) ) {
-			return $GLOBALS['dpwap_test_filter_returns'][ $hook ];
+			$ret = $GLOBALS['dpwap_test_filter_returns'][ $hook ];
+			return $ret instanceof \Closure ? call_user_func_array( $ret, array_slice( func_get_args(), 1 ) ) : $ret;
 		}
 		return $value;
 	}
@@ -31,9 +32,9 @@ if ( ! function_exists( 'get_option' ) ) {
 	}
 }
 if ( ! function_exists( 'update_option' ) ) {
-	function update_option( $k, $v ) {
+	function update_option( $k, $v, $autoload = null ) {
 		$GLOBALS['dpwap_test_options'][ $k ]  = $v;
-		$GLOBALS['dpwap_test_option_writes'][] = array( $k, $v );
+		$GLOBALS['dpwap_test_option_writes'][] = array( $k, $v, $autoload );
 		return true;
 	}
 }
@@ -145,5 +146,65 @@ if ( ! function_exists( 'wp_cache_set' ) ) {
 	function wp_cache_set( $key, $value, $group = '', $ttl = 0 ) {
 		$GLOBALS['dpwap_test_cache'][ $group ][ $key ] = $value;
 		return true;
+	}
+}
+
+// WP-04 additions (guarded): crypto, HTTP and option helpers for the security core.
+$GLOBALS['dpwap_test_salts'] = array();
+if ( ! function_exists( 'wp_salt' ) ) {
+	function wp_salt( $scheme = 'auth' ) {
+		return isset( $GLOBALS['dpwap_test_salts'][ $scheme ] ) ? $GLOBALS['dpwap_test_salts'][ $scheme ] : 'unit-salt-' . $scheme . '-0123456789abcdef';
+	}
+}
+if ( ! function_exists( 'add_option' ) ) {
+	function add_option( $k, $v = '', $deprecated = '', $autoload = null ) {
+		if ( array_key_exists( $k, $GLOBALS['dpwap_test_options'] ) ) {
+			return false;
+		}
+		$GLOBALS['dpwap_test_options'][ $k ]  = $v;
+		$GLOBALS['dpwap_test_option_writes'][] = array( $k, $v, $autoload );
+		return true;
+	}
+}
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	function wp_json_encode( $data, $options = 0, $depth = 512 ) {
+		return json_encode( $data, $options, $depth );
+	}
+}
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $url, $component = -1 ) {
+		return parse_url( $url, $component );
+	}
+}
+if ( ! function_exists( 'wp_http_validate_url' ) ) {
+	function wp_http_validate_url( $url ) {
+		$p = parse_url( (string) $url );
+		return is_array( $p ) && isset( $p['scheme'], $p['host'] ) && in_array( strtolower( $p['scheme'] ), array( 'http', 'https' ), true ) ? $url : false;
+	}
+}
+if ( ! function_exists( 'is_wp_error' ) ) {
+	function is_wp_error( $thing ) {
+		return $thing instanceof \WP_Error;
+	}
+}
+if ( ! class_exists( 'WP_Error' ) ) {
+	class WP_Error {
+		public $code;
+		public $message;
+		public function __construct( $code = '', $message = '' ) {
+			$this->code    = $code;
+			$this->message = $message;
+		}
+		public function get_error_message() {
+			return $this->message;
+		}
+		public function get_error_code() {
+			return $this->code;
+		}
+	}
+}
+if ( ! function_exists( 'wp_verify_nonce' ) ) {
+	function wp_verify_nonce( $nonce, $action = -1 ) {
+		return 'valid-nonce' === $nonce ? 1 : false;
 	}
 }
