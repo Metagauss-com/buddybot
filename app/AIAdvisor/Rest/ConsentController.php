@@ -231,15 +231,16 @@ final class ConsentController {
 		}
 		if ( (int) $window['count'] >= self::RATE_LIMIT ) {
 			$retry    = max( 1, (int) $window['start'] + self::RATE_WINDOW - $now );
-			$response = rest_convert_error_to_response(
-				new \WP_Error(
-					'dpwap_ai_rate_limited',
-					__( 'Too many requests. Please wait and try again.', 'download-plugin' ),
-					array(
+			$response = new \WP_REST_Response(
+				array(
+					'code'    => 'dpwap_ai_rate_limited',
+					'message' => __( 'Too many requests. Please wait and try again.', 'download-plugin' ),
+					'data'    => array(
 						'status'      => 429,
 						'retry_after' => $retry,
-					)
-				)
+					),
+				),
+				429
 			);
 			$response->header( 'Retry-After', (string) $retry );
 			return $response;

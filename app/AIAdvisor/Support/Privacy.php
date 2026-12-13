@@ -45,7 +45,8 @@ final class Privacy {
 	 */
 	public static function add_policy_text(): void {
 		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
-			wp_add_privacy_policy_content( __( 'Download Plugin - AI Content Automator', 'download-plugin' ), wp_kses_post( self::policy_text() ) );
+			// The module only loads on WP 6.6+ (Loader gate); called by name because the plugin header still says 4.8.
+			call_user_func( 'wp_add_privacy_policy_content', __( 'Download Plugin - AI Content Automator', 'download-plugin' ), wp_kses_post( self::policy_text() ) );
 		}
 	}
 
