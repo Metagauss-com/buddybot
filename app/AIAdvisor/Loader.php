@@ -102,16 +102,17 @@ final class Loader {
 		$reason = self::gate_reason();
 
 		if ( '' !== $reason ) {
-			if ( get_transient( self::GATE_TRANSIENT ) !== $reason ) {
-				set_transient( self::GATE_TRANSIENT, $reason, 12 * HOUR_IN_SECONDS );
-			}
+			// Transient bookkeeping only in wp-admin (the only place the notice shows): keeps the front end at zero extra queries (TST-041, D-064(2)).
 			if ( is_admin() ) {
+				if ( get_transient( self::GATE_TRANSIENT ) !== $reason ) {
+					set_transient( self::GATE_TRANSIENT, $reason, 12 * HOUR_IN_SECONDS );
+				}
 				add_action( 'admin_notices', array( __CLASS__, 'render_gate_notice' ) );
 			}
 			return;
 		}
 
-		if ( false !== get_transient( self::GATE_TRANSIENT ) ) {
+		if ( is_admin() && false !== get_transient( self::GATE_TRANSIENT ) ) {
 			delete_transient( self::GATE_TRANSIENT );
 		}
 
