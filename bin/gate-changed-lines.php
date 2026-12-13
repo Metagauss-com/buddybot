@@ -1,0 +1,92 @@
+<?php
+/**
+ * Changed-lines gate CLI (dev only, not shipped).
+ *
+ * php bin/gate-changed-lines.php --base=<sha> --phpcs=<json>[,<json>...] [--plugin-check=<raw>] [--out=<json>]
+ */
+
+require __DIR__ . '/lib/ChangedLinesGate.php';
+
+use DPWAP\DevTools\ChangedLinesGate;
+
+$opts = getopt( '', array( 'base:', 'phpcs:', 'plugin-check:', 'out:' ) );
+if ( empty( $opts['base'] ) ) {
+	fwrite( STDERR, "Usage: gate-changed-lines.php --base=<sha> --phpcs=a.json[,b.json] [--plugin-check=raw] [--out=json]\n" );
+	exit( 2 );
+}
+
+$root = dirname( __DIR__ );
+chdir( $root );
+putenv( 'DPWAP_PLUGIN_ROOT=' . $root );
+
+function dpwap_gate_git( $args ) {
+	$out = array();
+	$rc  = 0;
+	exec( 'git ' . $args . ' 2>/dev/null', $out, $rc );
+	return implode( "\n", $out );
+}
+
+$base    = (string) $opts['base'];
+$changed = ChangedLinesGate::parse_diff( dpwap_gate_git( 'diff -U0 --no-renames --no-color ' . escapeshellarg( $base . '...HEAD' ) ) );
+foreach ( ChangedLinesGate::parse_diff( dpwap_gate_git( 'diff -U0 --no-renames --no-color HEAD' ) ) as $path => $info ) {
+	if ( isset( $changed[ $path ] ) ) {
+		$changed[ $path ]['all']   = $changed[ $path ]['all'] || $info['all'];
+		$changed[ $path ]['lines'] = $changed[ $path ]['lines'] + $info['lines'];
+	} else {
+		$changed[ $path ] = $info;
+	}
+}
+$untracked = dpwap_gate_git( 'ls-files --others --exclude-standard' );
+foreach ( array_filter( explode( "\n", $untracked ) ) as $path ) {
+	$changed[ $path ] = array( 'all' => true, 'lines' => array() );
+}
+
+$findings = array();
+foreach ( array_filter( explode( ',', isset( $opts['phpcs'] ) ? $opts['phpcs'] : '' ) ) as $file ) {
+	$json = json_decode( (string) file_get_contents( $file ), true );
+	if ( ! is_array( $json ) ) {
+		fwrite( STDERR, "Cannot parse PHPCS JSON: $file\n" );
+		exit( 2 );
+	}
+	$findings = array_merge( $findings, ChangedLinesGate::normalise_phpcs( $json ) );
+}
+if ( ! empty( $opts['plugin-check'] ) && is_readable( $opts['plugin-check'] ) ) {
+	$findings = array_merge( $findings, ChangedLinesGate::normalise_plugin_check( (string) file_get_contents( $opts['plugin-check'] ) ) );
+}
+
+// De-duplicate identical findings reported by overlapping PHPCS runs.
+$seen   = array();
+$unique = array();
+foreach ( $findings as $f ) {
+	$k = implode( '|', array( $f['tool'], $f['file'], $f['line'], $f['column'], $f['source'] ) );
+	if ( ! isset( $seen[ $k ] ) ) {
+		$seen[ $k ] = true;
+		$unique[]   = $f;
+	}
+}
+
+$new      = ChangedLinesGate::intersect( $unique, $changed );
+$security = 0;
+foreach ( $new as $f ) {
+	$sec = ChangedLinesGate::is_security_relevant( $f );
+	$security += $sec ? 1 : 0;
+	fwrite( STDOUT, sprintf( "%sNEW %s %s %s:%d %s %s\n", $sec ? 'SECURITY ' : '', $f['tool'], $f['type'], $f['file'], $f['line'], $f['source'], $f['message'] ) );
+}
+
+$result = array(
+	'base'         => $base,
+	'head'         => trim( dpwap_gate_git( 'rev-parse HEAD' ) ),
+	'new'          => $new,
+	'total'        => count( $unique ),
+	'security_new' => $security,
+);
+if ( ! empty( $opts['out'] ) ) {
+	file_put_contents( $opts['out'], json_encode( $result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n" );
+}
+
+if ( $new ) {
+	echo 'GATE FAIL: ' . count( $new ) . " new findings on changed lines ($security security-relevant)\n";
+	exit( 1 );
+}
+printf( "GATE PASS: 0 new findings on changed lines (%d findings total, %d on untouched lines)\n", count( $unique ), count( $unique ) );
+exit( 0 );

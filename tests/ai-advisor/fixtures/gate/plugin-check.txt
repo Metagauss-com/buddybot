@@ -1,0 +1,4 @@
+FILE: app/Sample.php
+[{"line":12,"column":1,"type":"ERROR","code":"PluginCheck.CodeAnalysis.Example","message":"On a changed line"},{"line":50,"column":1,"type":"WARNING","code":"Example.Old","message":"On an untouched line"}]
+FILE: app/Untouched.php
+[{"line":1,"column":1,"type":"WARNING","code":"Example.Other","message":"Untouched file"}]

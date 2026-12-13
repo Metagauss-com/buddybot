@@ -1,0 +1,8 @@
+{"totals":{"errors":3,"warnings":1,"fixable":0},"files":{
+"/plugin/app/Sample.php":{"errors":2,"warnings":0,"messages":[
+{"message":"Detected usage of a non-sanitized input variable: $_GET['x']","source":"WordPress.Security.ValidatedSanitizedInput.InputNotSanitized","severity":5,"fixable":false,"type":"ERROR","line":11,"column":3},
+{"message":"Yoda condition required","source":"WordPress.PHP.YodaConditions.NotYoda","severity":5,"fixable":false,"type":"ERROR","line":40,"column":5}]},
+"/plugin/app/Fresh.php":{"errors":0,"warnings":1,"messages":[
+{"message":"Short echo","source":"Generic.Example.Warn","severity":5,"fixable":false,"type":"WARNING","line":1,"column":1}]},
+"/plugin/app/Untouched.php":{"errors":1,"warnings":0,"messages":[
+{"message":"Old problem","source":"Generic.Example.Old","severity":5,"fixable":false,"type":"ERROR","line":5,"column":1}]}}}

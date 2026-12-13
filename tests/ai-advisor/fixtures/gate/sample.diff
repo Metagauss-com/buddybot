@@ -1,0 +1,30 @@
+diff --git a/app/Sample.php b/app/Sample.php
+index 1111111..2222222 100644
+--- a/app/Sample.php
++++ b/app/Sample.php
+@@ -9,0 +10,3 @@ function a() {
++	one();
++	two();
++	three();
+@@ -30,2 +32,0 @@ function b() {
+-	gone();
+-	gone_too();
+diff --git a/app/Fresh.php b/app/Fresh.php
+new file mode 100644
+index 0000000..3333333
+--- /dev/null
++++ b/app/Fresh.php
+@@ -0,0 +1,5 @@
++<?php
++echo 1;
++echo 2;
++echo 3;
++echo 4;
+diff --git a/app/Removed.php b/app/Removed.php
+deleted file mode 100644
+index 4444444..0000000
+--- a/app/Removed.php
++++ /dev/null
+@@ -1,2 +0,0 @@
+-<?php
+-echo 0;
