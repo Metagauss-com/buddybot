@@ -107,3 +107,28 @@ if ( ! function_exists( 'esc_attr' ) ) {
 		return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 	}
 }
+
+// WP-01 additions (guarded; no effect on the core tests).
+if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
+	define( 'HOUR_IN_SECONDS', 3600 );
+}
+$GLOBALS['dpwap_test_get_plugins_calls'] = 0;
+if ( ! function_exists( 'get_plugins' ) ) {
+	function get_plugins( $folder = '' ) {
+		++$GLOBALS['dpwap_test_get_plugins_calls'];
+		return array();
+	}
+}
+// Subprocess runners (tests/ai-advisor/scripts/) preset stub state before the plugin loads.
+if ( getenv( 'DPWAP_TEST_PRESET' ) ) {
+	$dpwap_preset = json_decode( (string) getenv( 'DPWAP_TEST_PRESET' ), true );
+	if ( isset( $dpwap_preset['options'] ) ) {
+		$GLOBALS['dpwap_test_options'] = $dpwap_preset['options'];
+	}
+	if ( isset( $dpwap_preset['filter_returns'] ) ) {
+		$GLOBALS['dpwap_test_filter_returns'] = $dpwap_preset['filter_returns'];
+	}
+	if ( ! empty( $dpwap_preset['disable_constant'] ) && ! defined( 'DPWAP_AI_DISABLE' ) ) {
+		define( 'DPWAP_AI_DISABLE', true );
+	}
+}
