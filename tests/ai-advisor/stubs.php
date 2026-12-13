@@ -230,3 +230,9 @@ if ( ! function_exists( 'wp_delete_file' ) ) {
 if ( ! defined( 'DAY_IN_SECONDS' ) ) {
 	define( 'DAY_IN_SECONDS', 86400 );
 }
+$GLOBALS['dpwap_test_next_scheduled'] = array();
+if ( ! function_exists( 'wp_next_scheduled' ) ) {
+	function wp_next_scheduled( $hook ) {
+		return isset( $GLOBALS['dpwap_test_next_scheduled'][ $hook ] ) ? $GLOBALS['dpwap_test_next_scheduled'][ $hook ] : false;
+	}
+}

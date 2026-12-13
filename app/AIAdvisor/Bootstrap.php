@@ -78,6 +78,7 @@ final class Bootstrap {
 		self::$container->set( 'pii', fn() => Support\PiiFilter::class );
 		self::$container->set( 'logger', fn( $c ) => new Logging\Logger( $c->get( 'redactor' ), array( new Logging\DbSink( $c->get( 'repo.log' ) ), new Logging\FileSink() ), new Logging\DebugWindow() ) );
 		self::$container->set( 'catalogue', fn() => Support\ErrorCatalogue::class );
+		self::$container->set( 'health', fn() => new Health\HealthCheck( Health\HealthCheck::default_checks() ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
