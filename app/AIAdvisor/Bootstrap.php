@@ -47,12 +47,19 @@ final class Bootstrap {
 		defined( 'DPWAP_AI_VERSION' ) || define( 'DPWAP_AI_VERSION', self::VERSION );
 		defined( 'DPWAP_AI_DIR' ) || define( 'DPWAP_AI_DIR', __DIR__ );
 
+		defined( 'DPWAP_AI_SCHEMA_VERSION' ) || define( 'DPWAP_AI_SCHEMA_VERSION', Storage\Schema::VERSION );
+
 		self::$context   = $context;
 		self::$container = new Container();
+		self::$container->set( 'clock', fn() => Support\Clock::class );
+		self::$container->set( 'cache', fn() => Support\Cache::class );
+		self::$container->set( 'migrator', fn() => Storage\Migrator::class );
 
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.
 		switch ( $context ) {
 			case 'admin':
+				add_action( 'admin_init', array( Storage\Migrator::class, 'maybe_upgrade' ) );
+				break;
 			case 'ajax':
 			case 'rest':
 			case 'cron':

@@ -39,3 +39,5 @@ require $dpwap_tests_dir . '/includes/bootstrap.php';
 
 require_once dirname( __DIR__ ) . '/NetworkGuard.php';
 \DPWAP\AIAdvisor\Tests\NetworkGuard::install();
+
+require_once __DIR__ . '/RealTablesTestCase.php';
