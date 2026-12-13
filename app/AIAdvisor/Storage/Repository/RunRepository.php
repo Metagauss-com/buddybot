@@ -1,0 +1,183 @@
+<?php
+/**
+ * Runs table repository (SRS 03 section 3.6, DAT-050, 8.2).
+ *
+ * @package DPWAP\AIAdvisor
+ */
+
+namespace DPWAP\AIAdvisor\Storage\Repository;
+
+use DPWAP\AIAdvisor\Support\Clock;
+use DPWAP\AIAdvisor\Support\Hasher;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Pipeline runs with idempotent creation and compare-and-set status changes.
+ */
+final class RunRepository extends BaseRepository {
+
+	protected const NAME = 'runs';
+
+	public const STATUSES       = array( 'queued', 'running', 'paused', 'waiting', 'completed', 'completed_with_errors', 'failed', 'cancelled' );
+	public const ACTIVE         = array( 'queued', 'running', 'paused', 'waiting' );
+	public const FINAL_STATUSES = array( 'completed', 'completed_with_errors', 'failed', 'cancelled' );
+	public const PAUSE_REASONS  = array( 'budget_run', 'budget_day', 'budget_month', 'circuit_open', 'admin', 'rate_limited', 'consent_revoked', 'no_cron', 'host_time_limit', 'throttled' );
+	public const TRIGGER_TYPES  = array( 'daily', 'schedule', 'manual', 'publish', 'retry', 'onboarding' );
+	public const MODES          = array( 'refresh', 'analysis', 'dry_run', 'post' );
+
+	protected const COLUMNS      = array( 'id', 'idempotency_key', 'trigger_type', 'mode', 'status', 'stage', 'pause_reason', 'scope_json', 'settings_json', 'cursor_json', 'estimate_json', 'stats_json', 'budget_cap_micros', 'spent_micros', 'tokens_in', 'tokens_out', 'jobs_total', 'jobs_done', 'jobs_failed', 'error_code', 'error_message', 'created_by', 'created_gmt', 'started_gmt', 'heartbeat_gmt', 'finished_gmt' );
+	protected const JSON_COLUMNS = array( 'scope_json', 'settings_json', 'cursor_json', 'estimate_json', 'stats_json' );
+	protected const INT_COLUMNS  = array( 'id', 'budget_cap_micros', 'spent_micros', 'tokens_in', 'tokens_out', 'jobs_total', 'jobs_done', 'jobs_failed', 'created_by' );
+
+	/**
+	 * Creates a run, or returns the existing run with the same idempotency key (DAT-050).
+	 *
+	 * @param array $row Column => value; trigger_type required.
+	 * @return array The stored row.
+	 * @throws \InvalidArgumentException On a bad trigger/mode/status or a missing key for non-manual runs.
+	 * @throws \RuntimeException When the row cannot be written.
+	 */
+	public function create( array $row ): array {
+		unset( $row['id'] );
+		$trigger = self::must_be( (string) ( $row['trigger_type'] ?? '' ), self::TRIGGER_TYPES );
+		$key     = (string) ( $row['idempotency_key'] ?? '' );
+		if ( '' === $key ) {
+			if ( 'manual' !== $trigger ) {
+				throw new \InvalidArgumentException( 'Idempotency key required.' );
+			}
+			$key = 'manual:' . Hasher::uuid4();
+		}
+		$row['idempotency_key'] = $key;
+		$row['mode']            = self::must_be( (string) ( $row['mode'] ?? 'analysis' ), self::MODES );
+		$row['status']          = self::must_be( (string) ( $row['status'] ?? 'queued' ), self::STATUSES );
+		$row['created_gmt']     = $row['created_gmt'] ?? Clock::now_gmt();
+
+		$id  = $this->upsert_row( $row, array() );
+		$out = $id > 0 ? $this->find( $id ) : null;
+		if ( null === $out ) {
+			throw new \RuntimeException( 'Run could not be stored.' );
+		}
+		return $out;
+	}
+
+	/**
+	 * Compare-and-set status change.
+	 *
+	 * @param int    $id   Run id.
+	 * @param string $from Expected status.
+	 * @param string $to   New status.
+	 * @param array  $set  Other columns to set.
+	 * @return bool
+	 */
+	public function transition( int $id, string $from, string $to, array $set = array() ): bool {
+		self::must_be( $from, self::STATUSES );
+		$set['status'] = self::must_be( $to, self::STATUSES );
+		if ( isset( $set['pause_reason'] ) && '' !== $set['pause_reason'] ) {
+			self::must_be( (string) $set['pause_reason'], self::PAUSE_REASONS );
+		}
+		return $this->cas_update( $id, $from, $set );
+	}
+
+	/**
+	 * The newest run that is not final.
+	 *
+	 * @return array|null
+	 */
+	public function active(): ?array {
+		$table = $this->table();
+		$in    = $this->placeholders( self::ACTIVE, '%s' );
+		$rows  = $this->rows( "SELECT * FROM {$table} WHERE status IN ({$in}) ORDER BY id DESC LIMIT 1", self::ACTIVE );
+		return $rows ? $rows[0] : null;
+	}
+
+	/**
+	 * Sets heartbeat_gmt to now.
+	 *
+	 * @param int $id Run id.
+	 * @return bool True when the run exists.
+	 */
+	public function heartbeat( int $id ): bool {
+		$table = $this->table();
+		$n     = $this->write( "UPDATE {$table} SET heartbeat_gmt = %s WHERE id = %d", array( Clock::now_gmt(), $id ) );
+		return 1 === $n || $this->exists( $id );
+	}
+
+	/**
+	 * Atomically adds usage to the run totals.
+	 *
+	 * @param int $id          Run id.
+	 * @param int $tokens_in   Input tokens.
+	 * @param int $tokens_out  Output tokens.
+	 * @param int $cost_micros Cost in micro-units.
+	 * @return bool True when the run exists.
+	 */
+	public function add_usage( int $id, int $tokens_in, int $tokens_out, int $cost_micros ): bool {
+		$table = $this->table();
+		$sql   = "UPDATE {$table} SET spent_micros = spent_micros + %d, tokens_in = tokens_in + %d, tokens_out = tokens_out + %d WHERE id = %d";
+		$n     = $this->write( $sql, array( max( 0, $cost_micros ), max( 0, $tokens_in ), max( 0, $tokens_out ), $id ) );
+		return 1 === $n || $this->exists( $id );
+	}
+
+	/**
+	 * Prune candidates: final runs finished before the cutoff.
+	 *
+	 * @param string $finished_before_gmt Cutoff.
+	 * @param int    $limit               Max ids.
+	 * @return int[]
+	 */
+	public function prune_ids( string $finished_before_gmt, int $limit = 1000 ): array {
+		$in = $this->placeholders( self::FINAL_STATUSES, '%s' );
+		return $this->select_ids( "finished_gmt IS NOT NULL AND finished_gmt < %s AND status IN ({$in})", array_merge( array( $finished_before_gmt ), self::FINAL_STATUSES ), $limit );
+	}
+
+	/**
+	 * Rows referencing a user (privacy exporter, WP-04).
+	 *
+	 * @param int $user_id User id.
+	 * @param int $limit   Page size.
+	 * @param int $offset  Offset.
+	 * @return array[]
+	 */
+	public function user_refs( int $user_id, int $limit, int $offset ): array {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT id, created_gmt FROM {$table} WHERE created_by = %d ORDER BY id ASC LIMIT %d OFFSET %d", array( $user_id, self::limit( $limit ), max( 0, $offset ) ) );
+		$out   = array();
+		foreach ( $rows as $r ) {
+			$out[] = array(
+				'table'  => self::NAME,
+				'id'     => (int) $r['id'],
+				'column' => 'created_by',
+				'gmt'    => $r['created_gmt'],
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Blanks a user's id (privacy eraser, D-067(4)); rows are kept.
+	 *
+	 * @param int $user_id User id.
+	 * @return int Rows changed.
+	 */
+	public function anonymise_user( int $user_id ): int {
+		if ( $user_id <= 0 ) {
+			return 0;
+		}
+		$table = $this->table();
+		return $this->write( "UPDATE {$table} SET created_by = 0 WHERE created_by = %d", array( $user_id ) );
+	}
+
+	/**
+	 * Whether a run exists.
+	 *
+	 * @param int $id Run id.
+	 * @return bool
+	 */
+	private function exists( int $id ): bool {
+		$table = $this->table();
+		return null !== $this->value( "SELECT id FROM {$table} WHERE id = %d", array( $id ) );
+	}
+}
