@@ -54,5 +54,23 @@ build stubs.
 
 ## Deviations from SRS 02 section 5 tree
 - `Loader.php` does not register uninstall (S1-U calls `Uninstaller::run()` directly, ARC-170).
-- `Uninstaller.php` is a stub in WP-01 (no `purge()` yet; WP-03).
 - Only `Support/CoreBridge.php` exists under `Support/`; other folders arrive with their work packages.
+
+## Storage (WP-03)
+- Repositories live in `Storage/Repository/` (namespace `DPWAP\AIAdvisor\Storage\Repository`, PSR-4 of the
+  02 tree), singular class names from SRS 03 DAT-120 (A-03-2).
+- First install only through `Storage\Migrator::ensure()` (consent save, `wp dpwap-ai install`, tests);
+  `admin_init` -> `maybe_upgrade()` only upgrades/repairs an existing install (D-067(1), A-03-4). Activation creates nothing.
+- Migrator lock is a simple `add_option` lock (`dpwap_ai_lock_migrate`, stale takeover after expiry + 10 s).
+  The runner WP must switch it to `Jobs/Lock` (JOB-131 compare-and-delete) (A-03-6).
+- Migration failures are stored in `dpwap_ai_last_error` (safe mode); they are not logged yet (logger is WP-05).
+- New names: transient `dpwap_ai_schema_checked` (hourly missing-table check, A-03-5); network option
+  `dpwap_ai_uninstall_incomplete` (multisite uninstall time box 25 s, A-03-9).
+- Uninstaller deletes user meta and post meta through `delete_metadata()` / `delete_post_meta_by_key()` after a
+  prepared `LIKE` key lookup (cache-correct), instead of a raw `DELETE` + `wp_cache_flush_group` (A-03-10 changed).
+- `JobRepository::release_expired()` fails (instead of re-queueing) a leased job whose attempts already reached
+  `max_attempts`, so crash-looping jobs stop (SRS 03 8.2 intent).
+- Plugin Check honours `PluginCheck.Security.DirectDB.UnescapedDBParameter` in the same `phpcs:ignore` list;
+  it is added only on lines where Plugin Check reports it (generic SQL helpers in `BaseRepository`, `Schema::drop_all`).
+- Known schema issue: ledger `unit varchar(12)` cannot hold `credit_micros` (13 chars); SQL kept verbatim, SRS fix needed.
+- Google token revocation is not done on uninstall (no HTTP); it belongs to the Disconnect flow (WP-09, A-03-11).
