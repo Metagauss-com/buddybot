@@ -102,6 +102,10 @@ final class ChangedLinesGate {
 						if ( ! is_array( $row ) ) {
 							continue;
 						}
+						// Artifact of checking a copy in a temp directory (bin/harness.sh): the expected text domain is the directory name.
+						if ( false !== strpos( (string) ( $row['message'] ?? '' ), "Expected 'dpwap-pc-" ) ) {
+							continue;
+						}
 						$out[] = array(
 							'tool'    => 'plugin-check',
 							'file'    => self::plugin_check_path( (string) $file ),
