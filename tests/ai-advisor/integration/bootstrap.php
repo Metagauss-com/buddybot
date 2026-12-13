@@ -18,7 +18,7 @@ if ( ! $dpwap_polyfills ) {
 	$dpwap_polyfills = getenv( 'DPWAP_POLYFILLS' ); // Legacy name, still honoured.
 }
 if ( ! $dpwap_polyfills ) {
-	$dpwap_polyfills = dirname( __DIR__, 5 ) . '/.tools/vendor/yoast/phpunit-polyfills/phpunitpolyfills-autoload.php';
+	$dpwap_polyfills = dirname( __DIR__, 6 ) . '/.tools/vendor/yoast/phpunit-polyfills/phpunitpolyfills-autoload.php';
 }
 if ( ! is_readable( $dpwap_polyfills ) ) {
 	fwrite( STDERR, "PHPUnit polyfills not found. Set DPWAP_TEST_POLYFILLS to phpunitpolyfills-autoload.php.\n" );
