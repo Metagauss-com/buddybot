@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Increments transient dpwap_ai_log_failures at most once per request per sink. No error_log (A-05-5).
+ * Increments transient dpwap_ai_log_failures at most once per request per sink; there is no PHP error-log fallback (A-05-5).
  */
 final class Failures {
 

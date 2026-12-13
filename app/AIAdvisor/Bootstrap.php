@@ -102,6 +102,9 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai secrets status', array( Cli\Commands::class, 'secrets_status' ) );
 					\WP_CLI::add_command( 'dpwap-ai secrets rotate', array( Cli\Commands::class, 'secrets_rotate' ) );
 					\WP_CLI::add_command( 'dpwap-ai i18n-check', array( Cli\Commands::class, 'i18n_check' ) );
+					\WP_CLI::add_command( 'dpwap-ai log tail', array( Cli\Commands::class, 'log_tail' ) );
+					\WP_CLI::add_command( 'dpwap-ai log prune', array( Cli\Commands::class, 'log_prune' ) );
+					\WP_CLI::add_command( 'dpwap-ai health', array( Cli\Commands::class, 'health' ) );
 				}
 				break;
 			case 'rest':

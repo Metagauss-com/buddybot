@@ -75,6 +75,8 @@ class UninstallTest extends RealTablesTestCase {
 		wp_update_post( array( 'ID' => $this->post_id, 'post_content' => 'Edited body' ) );
 		update_post_meta( $this->post_id, Options::POST_META_ASSISTED, array( 'model' => 'm' ) );
 		set_transient( Options::TRANSIENT_SA_TOKEN, 'tok', 600 );
+		set_transient( Options::TRANSIENT_LOG_FAILURES, 2, DAY_IN_SECONDS );
+		set_transient( Options::TRANSIENT_HEALTH, array( 'x' => 1 ), 300 );
 		wp_schedule_event( time() + 60, 'daily', 'dpwap_ai_daily' );
 		wp_schedule_single_event( time() + 60, 'dpwap_ai_custom_hook', array( 5 ) );
 		wp_mkdir_p( $this->folder() );
@@ -114,6 +116,12 @@ class UninstallTest extends RealTablesTestCase {
 		$this->assertNotFalse( get_option( Options::SETTINGS ) );
 		$this->assertNotFalse( get_option( Options::VOICE_PREFIX . 'default' ) );
 		$this->assertNotEmpty( get_post_meta( $this->post_id, Options::POST_META_ASSISTED, true ) );
+		// WP-05 names with flag 0 (real behaviour, reported in build-state): options kept, transients purged.
+		foreach ( array( Options::LOG_LEVEL, Options::DEBUG_UNTIL, Options::LOG_RETENTION, Options::LOG_DIR_KEY ) as $name ) {
+			$this->assertNotFalse( get_option( $name ), $name );
+		}
+		$this->assertFalse( get_transient( Options::TRANSIENT_LOG_FAILURES ) );
+		$this->assertFalse( get_transient( Options::TRANSIENT_HEALTH ) );
 	}
 
 	/**
@@ -130,6 +138,11 @@ class UninstallTest extends RealTablesTestCase {
 		$this->assert_always_purged();
 		$this->assertSame( array(), $this->existing_tables() );
 		$this->assertSame( array(), $this->module_options() );
+		foreach ( array( Options::LOG_LEVEL, Options::DEBUG_UNTIL, Options::LOG_RETENTION, Options::LOG_DIR_KEY ) as $name ) {
+			$this->assertFalse( get_option( $name ), $name );
+		}
+		$this->assertFalse( get_transient( Options::TRANSIENT_LOG_FAILURES ) );
+		$this->assertFalse( get_transient( Options::TRANSIENT_HEALTH ) );
 		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key LIKE 'dpwap\\_ai\\_%'" ) );
 		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_dpwap\\_ai\\_%'" ) );
 		$this->assertSame( 10, Uninstaller::last_report()['tables'] );

@@ -63,7 +63,7 @@ build stubs.
   `admin_init` -> `maybe_upgrade()` only upgrades/repairs an existing install (D-067(1), A-03-4). Activation creates nothing.
 - Migrator lock is a simple `add_option` lock (`dpwap_ai_lock_migrate`, stale takeover after expiry + 10 s).
   The runner WP must switch it to `Jobs/Lock` (JOB-131 compare-and-delete) (A-03-6).
-- Migration failures are stored in `dpwap_ai_last_error` (safe mode); they are not logged yet (logger is WP-05).
+- Migration failures are stored in `dpwap_ai_last_error` (safe mode) and, since WP-05, also logged (channel `storage`).
 - New names: transient `dpwap_ai_schema_checked` (hourly missing-table check, A-03-5); network option
   `dpwap_ai_uninstall_incomplete` (multisite uninstall time box 25 s, A-03-9).
 - Uninstaller deletes user meta and post meta through `delete_metadata()` / `delete_post_meta_by_key()` after a
@@ -86,3 +86,17 @@ build stubs.
 - Privacy: policy text, exporter/eraser `dpwap-ai` (eraser blanks user ids, keeps audit rows, deletes user-addressed notices and `dpwap_ai_*` user meta).
 - New hooks: actions `dpwap_ai_security_event`, `dpwap_ai_consent_saved`, `dpwap_ai_consent_revoked`, `dpwap_ai_http_response`; filter `dpwap_ai_min_impressions`.
 - Deviations: `Encryption::decrypt_with_info()`, `method_available()`, `method_of()` and test-only `override_available_for_tests()` added; `Client` takes a test-only `?callable $transport`; `PiiFilter` drops rows under the threshold with reason `below_threshold`; `Secret_Store::masked()` returns `***` for Google ids and `...` for keys under 12 chars.
+
+## Logging (WP-05)
+
+- Logger: container id `logger` -> `Logging\Logger` (contract `Contracts\Logger`: `error|warning|info|debug|log|is_enabled`; `is_enabled` instead of the SRS `isEnabled` because WPCS reports camelCase, A-05-9). PSR-3 aliases: emergency/alert/critical -> error, notice -> info. Threshold option `dpwap_ai_log_level` (`error|warning|info`, default `warning`), read once per request; `debug` only while the debug window is open.
+- Rules: `{placeholder}` interpolation, then `Support\Redactor` on message, context and exception (`redact_context => 'gsc_query'` for GSC strings). `code` is required for warning/error; unknown -> `AI-SYS-099` + `context.original_code`. Channels are `LogRepository::CHANNELS`; unknown -> `runner` + `context.original_channel` (A-05-1). Context JSON is capped at 8 KB.
+- Buffering: one multi-row INSERT per request at `shutdown` priority 99 (`LogRepository::insert_many`, chunks of 200); an `error` line flushes at once; CLI/tests call `flush()`. Max 200 lines per request, then one `AI-SYS-008` line and info/debug are dropped. Action `dpwap_ai_log_written( array $record )` gets each redacted record. The logger never throws.
+- Sinks: `DbSink` (drops silently before install, on a newer schema, or in safe mode when the log table is missing); `FileSink` off unless the debug window "file" box is on or filter `dpwap_ai_log_file_enabled` returns true; folder `uploads/dpwap-ai/logs-<dpwap_ai_log_dir_key>/` with `index.php`, `.htaccess`, `web.config`; 1 MB rotation, 5 files, 0640 (A-05-2). A failing sink increments transient `dpwap_ai_log_failures` (1 day) once per request; there is no PHP error-log fallback (A-05-5).
+- Debug window: `Logging\DebugWindow::start( '15m'|'1h'|'24h', $user_id, $prompt_text, $file )`, option `dpwap_ai_debug_until`; expiry is lazy (no cron) and writes an info audit line, as do start/stop.
+- Retention: `Logging\LogPruner` (debug 1 d, info 14 d, warning/error 30 d; overrides in `dpwap_ai_log_retention` clamped debug 1..7, info 1..30, warning/error 7..90, A-05-4); row cap 10,000 (oldest non-error first); batches of 500; 10 s budget; resumable (`done=false`). `clear_all()` keeps one row (the clear event). `cutoffs()` gives level => GMT cutoff: the WP-17 viewer must apply it to `LogRepository::query()` results (LOG-042). Scheduling in `dpwap_ai_daily` is WP-12.
+- Events: `Logging\EventListener` logs `dpwap_ai_security_event` (warning, channel `security`, code via the catalogue) and `dpwap_ai_http_response` (debug; status 0 -> warning `AI-AIP-011`). No headers, no body, no query string.
+- Catalogue: `Support\ErrorCatalogue` (`all`, `get`, `map`, `for_code`, `is_catalogue_code`, `exists`, `is_mapped`). Strings are translated when read. New codes: AI-SYS-007, AI-SYS-008, AI-SYS-017, AI-SYS-018, AI-SET-004, AI-SET-005, AI-SET-006 (D-071(6)).
+- Health: container id `health` -> `Health\HealthCheck` (cached 5 min in transient `dpwap_ai_health`, `run( true )` bypasses). Built checks: `tables`, `cron` (skip until WP-12 records the last run), `storage_log`, `log_failures`, `revisions`, `email` (skip until WP-17). Later WPs add `google`, `ai_key` (passive), `site_kit`, `budget`, `license`, `loopback` through filter `dpwap_ai_health_checks` (A-05-7).
+- Diagnostics: container id `bundle` -> `Diagnostics\BundleBuilder` (`build`, `to_json`, `summary`). Data only; delivery is WP-17 (A-05-8). Sections owned by later WPs are `{ "available": false }`; secrets appear only as `{ "present": bool }`; a final redaction pass that would change anything throws `\RuntimeException( 'AI-SYS-009' )`. `Schema::table_sizes()` and `Schema::server_info()` were added for it.
+- CLI: `wp dpwap-ai log tail [--n=20] [--level=warning]`, `wp dpwap-ai log prune`, `wp dpwap-ai health`.

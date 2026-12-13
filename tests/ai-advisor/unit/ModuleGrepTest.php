@@ -51,4 +51,16 @@ class ModuleGrepTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * @covers-req LOG-021
+	 */
+	public function test_no_error_log_or_network_in_logging_health_diagnostics() {
+		foreach ( $this->files() as $rel => $src ) {
+			if ( ! preg_match( '#^app/AIAdvisor/(Logging|Health|Diagnostics)/|^app/AIAdvisor/Support/ErrorCatalogue\.php$#', $rel ) ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/\b(error_log|wp_remote_\w+|curl_\w+|fsockopen)\s*\(/', $src, $rel );
+		}
+	}
 }

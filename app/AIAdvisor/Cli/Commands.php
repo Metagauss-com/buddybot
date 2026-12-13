@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI commands `wp dpwap-ai status|install`, `secrets status|rotate` and `i18n-check` (purge lives in Uninstaller, ARC-143).
+ * WP-CLI commands `wp dpwap-ai status|install`, `secrets status|rotate`, `i18n-check`, `log tail|prune` and `health` (purge lives in Uninstaller, ARC-143).
  *
  * @package DPWAP\AIAdvisor
  */
@@ -8,11 +8,15 @@
 namespace DPWAP\AIAdvisor\Cli;
 
 use DPWAP\AIAdvisor\Bootstrap;
+use DPWAP\AIAdvisor\Health\HealthCheck;
+use DPWAP\AIAdvisor\Logging\LogPruner;
 use DPWAP\AIAdvisor\Loader;
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
+use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
 use DPWAP\AIAdvisor\Storage\Schema;
 use DPWAP\AIAdvisor\Support\I18nGuard;
+use DPWAP\AIAdvisor\Support\Redactor;
 use DPWAP\AIAdvisor\Support\Secret_Store;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -67,6 +71,99 @@ final class Commands {
 			return;
 		}
 		\WP_CLI::error( __( 'AI Content Automator schema was not installed (read-only, locked or failed; see status).', 'download-plugin' ) );
+	}
+
+	/**
+	 * Prints the newest log rows (time, level, channel, code, message); never context or secrets.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--n=<n>]
+	 * : Rows (1..200).
+	 * ---
+	 * default: 20
+	 * ---
+	 *
+	 * [--level=<level>]
+	 * : Minimum level: debug, info, warning or error.
+	 * ---
+	 * default: warning
+	 * ---
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function log_tail( array $args, array $assoc_args ): void {
+		$rows = self::log_tail_data( (int) ( $assoc_args['n'] ?? 20 ), (string) ( $assoc_args['level'] ?? 'warning' ) );
+		\WP_CLI\Utils\format_items( 'table', $rows, array( 'time', 'level', 'channel', 'code', 'message' ) );
+	}
+
+	/**
+	 * Runs the log pruner once and prints the count.
+	 *
+	 * @return void
+	 */
+	public static function log_prune(): void {
+		if ( ! Migrator::is_installed() ) {
+			\WP_CLI::error( __( 'AI Content Automator is not installed.', 'download-plugin' ) );
+		}
+		$res = ( new LogPruner( new LogRepository() ) )->prune();
+		/* translators: %d: number of deleted log rows. */
+		\WP_CLI::success( sprintf( __( 'Deleted %d log rows.', 'download-plugin' ), (int) $res['deleted'] ) . ( $res['done'] ? '' : ' ' . __( 'More remain; run it again.', 'download-plugin' ) ) );
+	}
+
+	/**
+	 * Runs every health check (no cache) and prints id, status and code.
+	 *
+	 * @return void
+	 */
+	public static function health(): void {
+		\WP_CLI\Utils\format_items( 'table', self::health_data(), array( 'id', 'status', 'code' ) );
+	}
+
+	/**
+	 * Redacted log rows for log tail (testable without WP-CLI).
+	 *
+	 * @param int    $n     Rows.
+	 * @param string $level Minimum level name.
+	 * @return array[]
+	 */
+	public static function log_tail_data( int $n, string $level ): array {
+		if ( ! Migrator::is_installed() || array() !== Schema::missing_tables() ) {
+			return array();
+		}
+		$min   = LogRepository::LEVELS[ $level ] ?? LogRepository::LEVELS['warning'];
+		$names = array_flip( LogRepository::LEVELS );
+		$red   = new Redactor();
+		$out   = array();
+		foreach ( ( new LogRepository() )->query( array( 'level' => $min ), max( 1, min( 200, $n ) ), 0 ) as $r ) {
+			$out[] = array(
+				'time'    => (string) $r['created_gmt'],
+				'level'   => $names[ (int) $r['level'] ] ?? (string) $r['level'],
+				'channel' => (string) $r['channel'],
+				'code'    => (string) $r['code'],
+				'message' => $red->redact_string( (string) $r['message'] ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Health rows (testable without WP-CLI).
+	 *
+	 * @return array[]
+	 */
+	public static function health_data(): array {
+		$out = array();
+		foreach ( ( new HealthCheck( HealthCheck::default_checks() ) )->run( true ) as $r ) {
+			$out[] = array(
+				'id'     => $r->id,
+				'status' => $r->status,
+				'code'   => $r->code,
+			);
+		}
+		return $out;
 	}
 
 	/**
