@@ -74,3 +74,15 @@ build stubs.
   it is added only on lines where Plugin Check reports it (generic SQL helpers in `BaseRepository`, `Schema::drop_all`).
 - Schema 2 (D-068): ledger `unit` widened from varchar(12) to varchar(16) so `credit_micros` fits; `Migration_0002` is an empty data step, dbDelta alters the column. SRS 03 section 3.8 must say varchar(16).
 - Google token revocation is not done on uninstall (no HTTP); it belongs to the Disconnect flow (WP-09, A-03-11).
+
+## Security core (WP-04)
+
+- Secrets: `Support\Secret_Store` is the only reader/writer of `dpwap_ai_provider_keys`, `dpwap_ai_google_sa`, `dpwap_ai_google_relay` (autoload no). Envelope `dpwap1:<sodium|openssl|opensslcbc>:<base64>`; key = salts + `DPWAP_AI_SECRET_KEY` pepper, bound to the secret id (A-04-1).
+- wp-config overrides, both spellings (A-04-2): `DPWAP_AI_<P>_KEY` then `DPWAP_AI_KEY_<P>` (P = ANTHROPIC, OPENAI, GEMINI, COMPAT); Google SA: `DPWAP_AI_GOOGLE_SA_JSON`, `DPWAP_AI_GOOGLE_SA_FILE`, `DPWAP_AI_GOOGLE_SERVICE_ACCOUNT_FILE` (file <= 16 KB).
+- Key rotation (A-04-3): changed salts/pepper make secrets `unreadable` (kept, never sent). Planned rotation: new `DPWAP_AI_SECRET_KEY` + old value in `DPWAP_AI_SECRET_KEY_PREVIOUS`; reads re-encrypt lazily, or run `wp dpwap-ai secrets rotate --yes`; then remove the previous constant. `rotate()` also upgrades openssl envelopes to sodium.
+- Outbound HTTP: `Http\Client::request()` is the only `wp_remote_request` call site; it calls `Http\ConsentGate::assert()` first (also refuses when the kill switch is on, A-04-8) and blocks top-level tool/browse/fetch keys in AI bodies.
+- Capabilities: `dpwap_ai_manage`, `dpwap_ai_review` (filter `dpwap_ai_capability`), `dpwap_ai_secrets` (always `manage_options`, not filterable); no role writes.
+- Consent route `POST /dpwap-ai/v1/consent`: cap `dpwap_ai_secrets`, cookie + `X-WP-Nonce` (Application Passwords refused unless `dpwap_ai_allow_external_clients`), 12/hour per user, optional `providers`/`scopes` (A-04-11); first grant runs `Migrator::ensure()`.
+- Privacy: policy text, exporter/eraser `dpwap-ai` (eraser blanks user ids, keeps audit rows, deletes user-addressed notices and `dpwap_ai_*` user meta).
+- New hooks: actions `dpwap_ai_security_event`, `dpwap_ai_consent_saved`, `dpwap_ai_consent_revoked`, `dpwap_ai_http_response`; filter `dpwap_ai_min_impressions`.
+- Deviations: `Encryption::decrypt_with_info()`, `method_available()`, `method_of()` and test-only `override_available_for_tests()` added; `Client` takes a test-only `?callable $transport`; `PiiFilter` drops rows under the threshold with reason `below_threshold`; `Secret_Store::masked()` returns `***` for Google ids and `...` for keys under 12 chars.

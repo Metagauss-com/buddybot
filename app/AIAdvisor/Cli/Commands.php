@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI commands `wp dpwap-ai status` and `wp dpwap-ai install` (purge lives in Uninstaller, ARC-143).
+ * WP-CLI commands `wp dpwap-ai status|install`, `secrets status|rotate` and `i18n-check` (purge lives in Uninstaller, ARC-143).
  *
  * @package DPWAP\AIAdvisor
  */
@@ -12,6 +12,8 @@ use DPWAP\AIAdvisor\Loader;
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Storage\Schema;
+use DPWAP\AIAdvisor\Support\I18nGuard;
+use DPWAP\AIAdvisor\Support\Secret_Store;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -101,5 +103,86 @@ final class Commands {
 			'consent'          => is_array( $consent ) ? sprintf( 'yes (version %d, %s)', (int) ( $consent['version'] ?? 0 ), (string) ( $consent['granted_gmt'] ?? '' ) ) : 'no',
 			'secrets'          => $secrets,
 		);
+	}
+	/**
+	 * Lists secret ids and their status (never values or masked values).
+	 *
+	 * @return void
+	 */
+	public static function secrets_status(): void {
+		$rows = array();
+		foreach ( self::secrets_status_data() as $id => $status ) {
+			$rows[] = array(
+				'id'     => $id,
+				'status' => $status,
+			);
+		}
+		\WP_CLI\Utils\format_items( 'table', $rows, array( 'id', 'status' ) );
+	}
+
+	/**
+	 * Re-encrypts every readable stored secret with the current key and method.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--yes]
+	 * : Skip the confirmation.
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function secrets_rotate( array $args, array $assoc_args ): void {
+		\WP_CLI::confirm( __( 'Re-encrypt all stored AI Content Automator secrets with the current key?', 'download-plugin' ), $assoc_args );
+		$rows = array();
+		foreach ( self::store()->rotate() as $id => $result ) {
+			$rows[] = array(
+				'id'     => $id,
+				'result' => $result,
+			);
+		}
+		\WP_CLI\Utils\format_items( 'table', $rows, array( 'id', 'result' ) );
+	}
+
+	/**
+	 * Checks every gettext call in the module for a literal 'download-plugin' text domain.
+	 *
+	 * @return void
+	 */
+	public static function i18n_check(): void {
+		$violations = I18nGuard::scan( dirname( __DIR__ ) );
+		foreach ( $violations as $v ) {
+			\WP_CLI::line( sprintf( '%s:%d %s %s', $v['file'], $v['line'], $v['function'], $v['problem'] ) );
+		}
+		/* translators: %d: number of violations. */
+		$summary = sprintf( _n( '%d violation', '%d violations', count( $violations ), 'download-plugin' ), count( $violations ) );
+		if ( array() !== $violations ) {
+			\WP_CLI::error( $summary );
+		}
+		\WP_CLI::success( $summary );
+	}
+
+	/**
+	 * Secret id => status (testable without WP-CLI).
+	 *
+	 * @return array<string,string>
+	 */
+	public static function secrets_status_data(): array {
+		$store = self::store();
+		$out   = array();
+		foreach ( Secret_Store::IDS as $id ) {
+			$out[ $id ] = $store->status( $id );
+		}
+		return $out;
+	}
+
+	/**
+	 * Secret store from the container.
+	 *
+	 * @return Secret_Store
+	 */
+	private static function store(): Secret_Store {
+		$c = Bootstrap::container();
+		return null !== $c && $c->has( 'secrets' ) ? $c->get( 'secrets' ) : new Secret_Store();
 	}
 }

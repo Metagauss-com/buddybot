@@ -32,4 +32,16 @@ class CliCommandsTest extends RealTablesTestCase {
 		$this->assertStringNotContainsString( 'secret-value', wp_json_encode( $s ) );
 		$this->assertStringNotContainsString( 'titles', wp_json_encode( $s ) );
 	}
+
+	/**
+	 * `wp dpwap-ai secrets status` data: ids and statuses only, never values.
+	 */
+	public function test_secrets_status_data() {
+		$data = Commands::secrets_status_data();
+		$this->assertSame( array_fill_keys( \DPWAP\AIAdvisor\Support\Secret_Store::IDS, 'missing' ), $data );
+		( new \DPWAP\AIAdvisor\Support\Secret_Store() )->set( 'provider:openai', 'sk-TEST-cli-0000000000000001' );
+		$data = Commands::secrets_status_data();
+		$this->assertSame( 'stored', $data['provider:openai'] );
+		$this->assertStringNotContainsString( 'sk-TEST', wp_json_encode( $data ) );
+	}
 }
