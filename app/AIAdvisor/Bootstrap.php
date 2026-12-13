@@ -76,9 +76,12 @@ final class Bootstrap {
 		self::$container->set( 'consent', fn() => Http\ConsentGate::class );
 		self::$container->set( 'http', fn( $c ) => new Http\Client( $c->get( 'redactor' ) ) );
 		self::$container->set( 'pii', fn() => Support\PiiFilter::class );
+		self::$container->set( 'logger', fn( $c ) => new Logging\Logger( $c->get( 'redactor' ), array( new Logging\DbSink( $c->get( 'repo.log' ) ), new Logging\FileSink() ), new Logging\DebugWindow() ) );
+		self::$container->set( 'catalogue', fn() => Support\ErrorCatalogue::class );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
+		Logging\EventListener::register();
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.

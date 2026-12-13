@@ -217,6 +217,22 @@ final class Migrator {
 			),
 			false
 		);
+		try {
+			$c = \DPWAP\AIAdvisor\Bootstrap::container();
+			if ( null !== $c && $c->has( 'logger' ) ) {
+				$c->get( 'logger' )->error(
+					'Schema step failed',
+					array(
+						'channel' => 'storage',
+						'code'    => \DPWAP\AIAdvisor\Support\ErrorCatalogue::for_code( $code ),
+						'step'    => $step,
+						'detail'  => $message,
+					)
+				);
+			}
+		} catch ( \Throwable $e ) {
+			unset( $e ); // Logging never changes the migration result.
+		}
 	}
 
 	/**

@@ -9,13 +9,14 @@ namespace DPWAP\AIAdvisor\Logging;
 
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
+use DPWAP\AIAdvisor\Storage\Schema;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * One multi-row insert per flush; silent drop before install or in read-only/safe mode.
+ * One multi-row insert per flush; silent drop before install, on a newer schema, or when the table is missing.
  */
 final class DbSink implements Sink {
 
@@ -36,13 +37,26 @@ final class DbSink implements Sink {
 	}
 
 	/**
+	 * Installed, not a newer schema (DAT-104), and in safe mode only when the log table exists,
+	 * so a failed migration can still be logged.
+	 *
+	 * @return bool
+	 */
+	private static function writable(): bool {
+		if ( ! Migrator::is_installed() || Migrator::installed_version() > Schema::VERSION ) {
+			return false;
+		}
+		return ! Migrator::is_safe_mode() || ! in_array( 'log', Schema::missing_tables(), true );
+	}
+
+	/**
 	 * Writes the batch.
 	 *
 	 * @param array[] $records Records.
 	 * @return void
 	 */
 	public function write( array $records ): void {
-		if ( array() === $records || ! Migrator::is_installed() || Migrator::is_read_only() ) {
+		if ( array() === $records || ! self::writable() ) {
 			return;
 		}
 		try {
