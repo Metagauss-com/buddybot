@@ -1,0 +1,161 @@
+<?php
+/**
+ * Compacted search/analytics rows (SRS 03 section 3.2, section 5).
+ *
+ * @package DPWAP\AIAdvisor
+ */
+
+namespace DPWAP\AIAdvisor\Storage\Repository;
+
+use DPWAP\AIAdvisor\Support\Cache;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Snapshot rows, idempotent on the natural key.
+ */
+final class SnapshotRepository extends BaseRepository {
+
+	protected const NAME = 'snapshots';
+
+	public const SOURCES      = array( 'gsc', 'ga4', 'csv', 'bing', 'wp' );
+	public const PERIOD_TYPES = array( 'week', 'month' );
+	public const ROW_KINDS    = array( 'page', 'query', 'other' );
+	public const CHUNK        = 200;
+
+	protected const COLUMNS      = array( 'id', 'source', 'period_type', 'period_start', 'period_end', 'page_id', 'post_id', 'query_hash', 'query', 'row_kind', 'clicks', 'impressions', 'ctr', 'position', 'extra', 'fetched_gmt' );
+	protected const JSON_COLUMNS = array( 'extra' );
+	protected const INT_COLUMNS  = array( 'id', 'page_id', 'post_id', 'clicks', 'impressions' );
+
+	/**
+	 * Columns written by upsert_many, in order.
+	 */
+	private const WRITE_COLUMNS = array( 'source', 'period_type', 'period_start', 'period_end', 'page_id', 'post_id', 'query_hash', 'query', 'row_kind', 'clicks', 'impressions', 'ctr', 'position', 'extra', 'fetched_gmt' );
+
+	/**
+	 * Multi-row upsert on the natural key, 200 rows per prepared statement.
+	 *
+	 * @param array[] $rows Rows (source, period_start, period_end required).
+	 * @return int Rows processed.
+	 * @throws \InvalidArgumentException On invalid enum values or missing dates.
+	 */
+	public function upsert_many( array $rows ): int {
+		$table = $this->table();
+		$cols  = implode( ', ', self::WRITE_COLUMNS );
+		$upd   = array();
+		foreach ( array_diff( self::WRITE_COLUMNS, array( 'source', 'period_type', 'period_start', 'page_id', 'query_hash' ) ) as $col ) {
+			$upd[] = "{$col} = VALUES({$col})";
+		}
+		$done = 0;
+		foreach ( array_chunk( $rows, self::CHUNK ) as $chunk ) {
+			$tuples = array();
+			$args   = array();
+			foreach ( $chunk as $row ) {
+				$row   = $this->normalise_row( $row );
+				$tuple = array();
+				foreach ( self::WRITE_COLUMNS as $col ) {
+					if ( null === $row[ $col ] ) {
+						$tuple[] = 'NULL';
+						continue;
+					}
+					$tuple[] = in_array( $col, self::INT_COLUMNS, true ) ? '%d' : '%s';
+					$args[]  = $row[ $col ];
+				}
+				$tuples[] = '(' . implode( ',', $tuple ) . ')';
+			}
+			$sql = "INSERT INTO {$table} ({$cols}) VALUES " . implode( ',', $tuples ) . ' ON DUPLICATE KEY UPDATE ' . implode( ', ', $upd );
+			$this->write( $sql, $args );
+			$done += count( $chunk );
+		}
+		return $done;
+	}
+
+	/**
+	 * Rows of a post inside a date window.
+	 *
+	 * @param int         $post_id Post id.
+	 * @param string      $from    First period_start (Y-m-d).
+	 * @param string      $to      Last period_end (Y-m-d).
+	 * @param string|null $source  Optional source filter.
+	 * @return array[]
+	 */
+	public function rows_for_post( int $post_id, string $from, string $to, ?string $source = null ): array {
+		$table = $this->table();
+		$sql   = "SELECT * FROM {$table} WHERE post_id = %d AND period_start >= %s AND period_end <= %s";
+		$args  = array( $post_id, $from, $to );
+		if ( null !== $source ) {
+			$sql   .= ' AND source = %s';
+			$args[] = self::must_be( $source, self::SOURCES );
+		}
+		return $this->rows( $sql . ' ORDER BY period_start ASC, id ASC', $args );
+	}
+
+	/**
+	 * Row count (cached 60 s).
+	 *
+	 * @return int
+	 */
+	public function count_rows(): int {
+		$cached = Cache::get( self::NAME, 'count', $found );
+		if ( $found ) {
+			return (int) $cached;
+		}
+		$n = parent::count_rows();
+		Cache::set( self::NAME, 'count', $n, MINUTE_IN_SECONDS );
+		return $n;
+	}
+
+	/**
+	 * Prune candidates: rows whose period ended before $date.
+	 *
+	 * @param string $date  Y-m-d cutoff.
+	 * @param int    $limit Max ids.
+	 * @return int[]
+	 */
+	public function prune_ids_older_than( string $date, int $limit = 1000 ): array {
+		return $this->select_ids( 'period_end < %s', array( $date ), $limit );
+	}
+
+	/**
+	 * Deletes rows by id (prune primitive for WP-10's Pruner).
+	 *
+	 * @param int[] $ids Ids.
+	 * @return int
+	 */
+	public function delete_by_ids( array $ids ): int {
+		return $this->delete_ids( $ids );
+	}
+
+	/**
+	 * Fills defaults, validates enums and encodes JSON.
+	 *
+	 * @param array $row Input row.
+	 * @return array
+	 * @throws \InvalidArgumentException On invalid values.
+	 */
+	private function normalise_row( array $row ): array {
+		if ( empty( $row['period_start'] ) || empty( $row['period_end'] ) ) {
+			throw new \InvalidArgumentException( 'period_start and period_end are required.' );
+		}
+		$out = array(
+			'source'       => self::must_be( (string) ( $row['source'] ?? '' ), self::SOURCES ),
+			'period_type'  => self::must_be( (string) ( $row['period_type'] ?? 'week' ), self::PERIOD_TYPES ),
+			'period_start' => (string) $row['period_start'],
+			'period_end'   => (string) $row['period_end'],
+			'page_id'      => (int) ( $row['page_id'] ?? 0 ),
+			'post_id'      => (int) ( $row['post_id'] ?? 0 ),
+			'query_hash'   => (string) ( $row['query_hash'] ?? '' ),
+			'query'        => (string) ( $row['query'] ?? '' ),
+			'row_kind'     => self::must_be( (string) ( $row['row_kind'] ?? 'query' ), self::ROW_KINDS ),
+			'clicks'       => (int) ( $row['clicks'] ?? 0 ),
+			'impressions'  => (int) ( $row['impressions'] ?? 0 ),
+			'ctr'          => sprintf( '%.6F', (float) ( $row['ctr'] ?? 0 ) ),
+			'position'     => sprintf( '%.2F', (float) ( $row['position'] ?? 0 ) ),
+			'extra'        => $row['extra'] ?? null,
+			'fetched_gmt'  => $row['fetched_gmt'] ?? null,
+		);
+		return $this->dehydrate( $out );
+	}
+}
