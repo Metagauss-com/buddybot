@@ -10,6 +10,13 @@ namespace DPWAP\AIAdvisor\Cli;
 use DPWAP\AIAdvisor\Bootstrap;
 use DPWAP\AIAdvisor\Health\HealthCheck;
 use DPWAP\AIAdvisor\Logging\LogPruner;
+use DPWAP\AIAdvisor\Providers\Budget_Guard;
+use DPWAP\AIAdvisor\Providers\Catalogue;
+use DPWAP\AIAdvisor\Providers\Estimator;
+use DPWAP\AIAdvisor\Providers\Ledger_Writer;
+use DPWAP\AIAdvisor\Providers\Run_Plan;
+use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
+use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
 use DPWAP\AIAdvisor\Loader;
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
@@ -281,5 +288,157 @@ final class Commands {
 	private static function store(): Secret_Store {
 		$c = Bootstrap::container();
 		return null !== $c && $c->has( 'secrets' ) ? $c->get( 'secrets' ) : new Secret_Store();
+	}
+
+	/**
+	 * Prints caps, spent and remaining per period (dollars, 2 decimals). Reads only.
+	 *
+	 * @return void
+	 */
+	public static function budget(): void {
+		\WP_CLI\Utils\format_items( 'table', self::budget_data(), array( 'period', 'cap', 'spent', 'remaining' ) );
+	}
+
+	/**
+	 * Budget rows (testable without WP-CLI).
+	 *
+	 * @return array[]
+	 */
+	public static function budget_data(): array {
+		$s     = Budget_Guard::settings();
+		$spent = array(
+			'run'   => 0,
+			'day'   => 0,
+			'month' => 0,
+		);
+		if ( Migrator::is_installed() && ! in_array( 'ledger', Schema::missing_tables(), true ) ) {
+			$spent = ( new Budget_Guard( new LedgerRepository(), new Catalogue() ) )->spent( 0, 'usd_micros' );
+		}
+		$out = array();
+		foreach ( array( 'run', 'day', 'month' ) as $cap ) {
+			$limit = $s[ $cap . '_cap_micros' ];
+			$out[] = array(
+				'period'    => $cap,
+				'cap'       => self::dollars( $limit ),
+				'spent'     => self::dollars( $spent[ $cap ] ),
+				'remaining' => self::dollars( max( 0, $limit - $spent[ $cap ] ) ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Dry-run estimate; no AI call.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--posts=<n>]
+	 * : Posts to digest.
+	 * ---
+	 * default: 10
+	 * ---
+	 *
+	 * [--provider=<id>]
+	 * : Provider id (default: the active provider).
+	 *
+	 * [--profile=<p>]
+	 * : balanced, economy or premium.
+	 * ---
+	 * default: balanced
+	 * ---
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function estimate( array $args, array $assoc_args ): void {
+		unset( $args );
+		$e = self::estimate_data( (int) ( $assoc_args['posts'] ?? 10 ), (string) ( $assoc_args['provider'] ?? '' ), (string) ( $assoc_args['profile'] ?? 'balanced' ) );
+		\WP_CLI\Utils\format_items( 'table', array( $e ), array( 'low', 'expected', 'max', 'tokens_in', 'tokens_out', 'price_known' ) );
+		if ( '' !== $e['banner'] ) {
+			\WP_CLI::warning( $e['banner'] );
+		}
+	}
+
+	/**
+	 * Estimate row for a simple plan (testable without WP-CLI): digest every post, plan 10 % as candidates.
+	 *
+	 * @param int    $posts    Posts.
+	 * @param string $provider Provider id.
+	 * @param string $profile  Profile.
+	 * @return array
+	 */
+	public static function estimate_data( int $posts, string $provider, string $profile ): array {
+		$plan             = new Run_Plan();
+		$plan->provider   = $provider;
+		$plan->profile    = $profile;
+		$plan->n_digest   = max( 0, $posts );
+		$plan->candidates = (int) ceil( max( 0, $posts ) / 10 );
+		$plan->edits      = (int) ceil( $plan->candidates / 2 );
+		$cat              = new Catalogue();
+		$runs             = Migrator::is_installed() && array() === Schema::missing_tables() ? new RunRepository() : null;
+		$e                = ( new Estimator( $cat, new Budget_Guard( new LedgerRepository(), $cat ), $runs ) )->run( $plan );
+		return array(
+			'low'         => self::dollars( $e->low_micros ),
+			'expected'    => self::dollars( $e->expected_micros ),
+			'max'         => self::dollars( $e->max_micros ),
+			'tokens_in'   => $e->tokens_in,
+			'tokens_out'  => $e->tokens_out,
+			'price_known' => $e->price_known ? 'yes' : 'no',
+			'banner'      => $e->banner,
+		);
+	}
+
+	/**
+	 * Voids stale reservations (Ledger_Writer::void_stale) and prints the count.
+	 *
+	 * @return void
+	 */
+	public static function ledger_void_stale(): void {
+		self::require_ledger();
+		/* translators: %d: number of ledger rows changed. */
+		\WP_CLI::success( sprintf( __( 'Changed %d ledger rows.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::writer()->void_stale() ) );
+	}
+
+	/**
+	 * Rolls up ledger rows older than 90 days and prints the count.
+	 *
+	 * @return void
+	 */
+	public static function ledger_rollup(): void {
+		self::require_ledger();
+		/* translators: %d: number of ledger rows rolled up. */
+		\WP_CLI::success( sprintf( __( 'Rolled up %d ledger rows.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::writer()->rollup() ) );
+	}
+
+	/**
+	 * Stops with an error when the ledger table is missing.
+	 *
+	 * @return void
+	 */
+	private static function require_ledger(): void {
+		if ( ! Migrator::is_installed() || in_array( 'ledger', Schema::missing_tables(), true ) ) {
+			\WP_CLI::error( __( 'The usage ledger table is not installed.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+		}
+	}
+
+	/**
+	 * Ledger writer.
+	 *
+	 * @return Ledger_Writer
+	 */
+	private static function writer(): Ledger_Writer {
+		return new Ledger_Writer( new LedgerRepository(), new Catalogue() );
+	}
+
+	/**
+	 * Integer micros as dollars with 2 decimals (display only).
+	 *
+	 * @param int $micros Micros.
+	 * @return string
+	 */
+	private static function dollars( int $micros ): string {
+		$cents = intdiv( $micros + 5000, 10000 );
+		return sprintf( '$%d.%02d', intdiv( $cents, 100 ), $cents % 100 );
 	}
 }

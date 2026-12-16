@@ -80,10 +80,21 @@ final class Bootstrap {
 		self::$container->set( 'catalogue', fn() => Support\ErrorCatalogue::class );
 		self::$container->set( 'health', fn() => new Health\HealthCheck( Health\HealthCheck::default_checks() ) );
 		self::$container->set( 'bundle', fn( $c ) => new Diagnostics\BundleBuilder( $c->get( 'redactor' ), $c->get( 'health' ), $c->get( 'repo.log' ), self::repositories( $c ) ) );
+		// Providers and budget (WP-06): lazy; a front-end request constructs none of these.
+		self::$container->set( 'catalogue.models', fn() => new Providers\Catalogue() );
+		self::$container->set( 'cost', fn() => Providers\Cost_Calculator::class );
+		self::$container->set( 'budget', fn( $c ) => new Providers\Budget_Guard( $c->get( 'repo.ledger' ), $c->get( 'catalogue.models' ) ) );
+		self::$container->set( 'ledger.writer', fn( $c ) => new Providers\Ledger_Writer( $c->get( 'repo.ledger' ), $c->get( 'catalogue.models' ) ) );
+		self::$container->set( 'circuit', fn() => new Providers\Circuit_Breaker() );
+		self::$container->set( 'transport', fn( $c ) => new Providers\Transport( $c->get( 'http' ) ) );
+		self::$container->set( 'providers', fn( $c ) => new Providers\Provider_Registry( $c->get( 'catalogue.models' ), fn( $class_name ) => new $class_name( $c->get( 'catalogue.models' ), $c->get( 'transport' ), $c->get( 'budget' ), $c->get( 'ledger.writer' ), $c->get( 'logger' ), $c->get( 'circuit' ) ) ) );
+		self::$container->set( 'router', fn( $c ) => Providers\Single_Provider_Router::resolve( $c->get( 'providers' ) ) );
+		self::$container->set( 'estimator', fn( $c ) => new Providers\Estimator( $c->get( 'catalogue.models' ), $c->get( 'budget' ), $c->get( 'repo.runs' ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
 		Logging\EventListener::register();
+		add_filter( 'dpwap_ai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.
@@ -105,6 +116,10 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai log tail', array( Cli\Commands::class, 'log_tail' ) );
 					\WP_CLI::add_command( 'dpwap-ai log prune', array( Cli\Commands::class, 'log_prune' ) );
 					\WP_CLI::add_command( 'dpwap-ai health', array( Cli\Commands::class, 'health' ) );
+					\WP_CLI::add_command( 'dpwap-ai budget', array( Cli\Commands::class, 'budget' ) );
+					\WP_CLI::add_command( 'dpwap-ai estimate', array( Cli\Commands::class, 'estimate' ) );
+					\WP_CLI::add_command( 'dpwap-ai ledger void-stale', array( Cli\Commands::class, 'ledger_void_stale' ) );
+					\WP_CLI::add_command( 'dpwap-ai ledger rollup', array( Cli\Commands::class, 'ledger_rollup' ) );
 				}
 				break;
 			case 'rest':
@@ -113,6 +128,21 @@ final class Bootstrap {
 			default:
 				break;
 		}
+	}
+
+	/**
+	 * Adds the WP-06 health checks (budget, catalogue) through `dpwap_ai_health_checks`.
+	 *
+	 * @param mixed $checks Checks.
+	 * @return mixed
+	 */
+	public static function provider_health_checks( $checks ) {
+		if ( ! is_array( $checks ) ) {
+			return $checks;
+		}
+		$checks[] = new Providers\Health\Budget_Check();
+		$checks[] = new Providers\Health\Catalogue_Check();
+		return $checks;
 	}
 
 	/**

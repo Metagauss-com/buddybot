@@ -77,6 +77,7 @@ class UninstallTest extends RealTablesTestCase {
 		set_transient( Options::TRANSIENT_SA_TOKEN, 'tok', 600 );
 		set_transient( Options::TRANSIENT_LOG_FAILURES, 2, DAY_IN_SECONDS );
 		set_transient( Options::TRANSIENT_HEALTH, array( 'x' => 1 ), 300 );
+		set_transient( Options::CIRCUIT_PREFIX . 'anthropic', array( 'failures' => 2 ), 600 ); // WP-06.
 		wp_schedule_event( time() + 60, 'daily', 'dpwap_ai_daily' );
 		wp_schedule_single_event( time() + 60, 'dpwap_ai_custom_hook', array( 5 ) );
 		wp_mkdir_p( $this->folder() );
@@ -122,6 +123,9 @@ class UninstallTest extends RealTablesTestCase {
 		}
 		$this->assertFalse( get_transient( Options::TRANSIENT_LOG_FAILURES ) );
 		$this->assertFalse( get_transient( Options::TRANSIENT_HEALTH ) );
+		// WP-06 names with flag 0: the circuit transient is purged; the warn-dedupe option is a setting-like option and kept.
+		$this->assertFalse( get_transient( Options::CIRCUIT_PREFIX . 'anthropic' ) );
+		$this->assertNotFalse( get_option( Options::BUDGET_WARNED ) );
 	}
 
 	/**
@@ -145,6 +149,8 @@ class UninstallTest extends RealTablesTestCase {
 		$this->assertFalse( get_transient( Options::TRANSIENT_HEALTH ) );
 		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key LIKE 'dpwap\\_ai\\_%'" ) );
 		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_dpwap\\_ai\\_%'" ) );
+		$this->assertFalse( get_transient( Options::CIRCUIT_PREFIX . 'anthropic' ) );
+		$this->assertFalse( get_option( Options::BUDGET_WARNED ) );
 		$this->assertSame( 10, Uninstaller::last_report()['tables'] );
 
 		// (c) Second run: nothing to do, no error.
