@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test and static-analysis harness (dev only, not shipped). Writes harness-result.json.
+# BuddyBot test and static-analysis harness (dev only, not shipped). Writes harness-result.json.
 # Env (optional): DPWAP_TOOLS, PHP_BIN, DPWAP_GATE_BASE, WP_TESTS_DIR, DPWAP_PLUGIN_CHECK=1, DPWAP_HARNESS_OUT.
 set -uo pipefail
 
@@ -9,7 +9,7 @@ cd "$ROOT" || exit 2
 TOOLS="${DPWAP_TOOLS:-$(cd ../../.. && pwd)/.tools}"
 PHP_BIN="${PHP_BIN:-php}"
 OUT="${DPWAP_HARNESS_OUT:-harness-result.json}"
-BASE="${DPWAP_GATE_BASE:-$(git merge-base origin/master HEAD 2>/dev/null || true)}"
+BASE="${DPWAP_GATE_BASE:-bb-extract-base}"
 PHPUNIT="$TOOLS/vendor/bin/phpunit"
 PHPCS="$TOOLS/vendor/bin/phpcs"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/dpwap-harness.XXXXXX")"
@@ -52,15 +52,14 @@ run_phpunit() {
 	if [ $rc -eq 0 ]; then record "$name" pass "$line"; else record "$name" fail "${line:-exit $rc}"; tail -20 "$TMP/$name.txt"; fi
 }
 
-# 2-3
-run_phpunit phpunit_core --testsuite core
+# 2
 run_phpunit phpunit_ai_advisor --testsuite ai-advisor
 
 # 4
 if [ -d tests/ai-advisor/non-admin ]; then
 	DPWAP_TEST_IS_ADMIN=0 run_phpunit phpunit_non_admin -c tests/ai-advisor/non-admin/phpunit.xml.dist
 else
-	record phpunit_non_admin skipped "added in WP-01"
+	record phpunit_non_admin fail "tests/ai-advisor/non-admin missing"
 fi
 
 # 5
@@ -91,7 +90,7 @@ PHPCS_FILES="$TMP/phpcs-a.json"
 A="$(phpcs_totals "$TMP/phpcs-a.json")"
 B_JSON='{}'; C_JSON='{}'
 if [ -f app/AIAdvisor/Loader.php ]; then
-	lf=(app/AIAdvisor/Loader.php download-plugin.php); [ -f app/AIAdvisor/Uninstaller.php ] && lf+=(app/AIAdvisor/Uninstaller.php)
+	lf=(buddybot.php uninstall.php app/AIAdvisor/Loader.php app/AIAdvisor/Uninstaller.php)
 	"$PHPCS" --standard=PHPCompatibilityWP --runtime-set testVersion 5.6- --report=json --basepath=. -q "${lf[@]}" > "$TMP/phpcs-b.json" 2>/dev/null
 	PHPCS_FILES="$PHPCS_FILES,$TMP/phpcs-b.json"; B_JSON="$(phpcs_totals "$TMP/phpcs-b.json")"
 fi
@@ -105,10 +104,8 @@ record phpcs pass "informational; gate decides" "{\"ruleset\":$A,\"loader_5_6\":
 chk_fail=0; chk_detail=""
 run_check() { if "$@" > "$TMP/chk.out" 2>&1; then chk_detail="$chk_detail $1:pass"; else chk_fail=1; chk_detail="$chk_detail $1:FAIL"; cat "$TMP/chk.out"; fi; }
 run_check bin/check-ignores.sh
-for c in bin/check-coupling.sh bin/check-seam-diff.sh; do
-	if [ -x "$c" ]; then run_check "$c"; else chk_detail="$chk_detail $c:skipped"; fi
-done
-if [ -e uninstall.php ]; then chk_fail=1; chk_detail="$chk_detail uninstall.php:FAIL(exists)"; else chk_detail="$chk_detail no-uninstall.php:pass"; fi
+run_check bin/check-standalone.sh
+if [ -f uninstall.php ] && ! grep -rlqE --include='*.php' 'register_uninstall_hook *\(' buddybot.php uninstall.php app; then chk_detail="$chk_detail uninstall.php-present:pass"; else chk_fail=1; chk_detail="$chk_detail uninstall.php-present:FAIL"; fi
 if [ $chk_fail -eq 0 ]; then record checks pass "${chk_detail# }"; else record checks fail "${chk_detail# }"; fi
 
 # 9 plugin check
@@ -116,7 +113,7 @@ PC_ARG=()
 if [ "${DPWAP_PLUGIN_CHECK:-0}" = 1 ]; then
 	SITE="$(cd ../../.. && pwd)"
 	# Check a shipped-tree copy (honours .distignore) so dev-only files never reach the gate.
-	PCDIR="dpwap-pc-head"; rm -rf "$SITE/wp-content/plugins/$PCDIR"; mkdir "$SITE/wp-content/plugins/$PCDIR"
+	PCDIR="bb-pc-head"; rm -rf "$SITE/wp-content/plugins/$PCDIR"; mkdir "$SITE/wp-content/plugins/$PCDIR"
 	rsync -a --exclude-from=.distignore ./ "$SITE/wp-content/plugins/$PCDIR/"
 	if "$PHP_BIN" -d memory_limit=512M "$SITE/wp-cli.phar" plugin check "$PCDIR" --format=json --path="$SITE" > "$TMP/plugin-check.txt" 2> "$TMP/plugin-check.err"; then
 		record plugin_check pass "ran"; PC_ARG=(--plugin-check="$TMP/plugin-check.txt")
