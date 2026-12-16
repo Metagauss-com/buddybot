@@ -37,7 +37,7 @@ no listener yet (WP-10/12 add one with a plain `add_action`).
 ## Future rename option (decided: not renamed, D-077(5))
 A rename would touch every file and test for no user-visible gain. If ever reopened: namespace
 `BuddyBot\...` collides with the BuddyBot 1.x namespace `BuddyBot`, so use e.g. `Metagauss\BuddyBot`;
-prefix `buddybot_` collides with 1.x options, so use a new prefix such as `bbai_` plus a data migration.
+the `buddybot` option prefix collides with 1.x options, so use a new prefix such as `bbai_` plus a data migration.
 After 2.0.0 ships, option and table names are frozen.
 
 ## Freemius (WP-20)
