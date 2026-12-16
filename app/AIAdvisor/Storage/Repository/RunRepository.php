@@ -134,6 +134,22 @@ final class RunRepository extends BaseRepository {
 	}
 
 	/**
+	 * Decoded stats_json of the most recent completed runs, newest first (estimator calibration, AIP-133; WP-06).
+	 *
+	 * @param int $limit Max runs (1..100).
+	 * @return array[] One stats array per run.
+	 */
+	public function recent_stats( int $limit = 20 ): array {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT id, stats_json FROM {$table} WHERE status IN (%s, %s) AND finished_gmt IS NOT NULL ORDER BY finished_gmt DESC, id DESC LIMIT %d", array( 'completed', 'completed_with_errors', max( 1, min( 100, $limit ) ) ) );
+		$out   = array();
+		foreach ( $rows as $row ) {
+			$out[] = is_array( $row['stats_json'] ?? null ) ? $row['stats_json'] : array();
+		}
+		return $out;
+	}
+
+	/**
 	 * Rows referencing a user (privacy exporter, WP-04).
 	 *
 	 * @param int $user_id User id.
