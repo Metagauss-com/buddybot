@@ -176,20 +176,20 @@ final class BundleBuilder {
 	 */
 	private function meta(): array {
 		return array(
-			'bundle_version' => self::VERSION,
-			'generated_gmt'  => Clock::now_gmt(),
-			'module_version' => defined( 'DPWAP_AI_VERSION' ) ? (string) DPWAP_AI_VERSION : '',
+			'bundle_version'  => self::VERSION,
+			'generated_gmt'   => Clock::now_gmt(),
+			'module_version'  => defined( 'DPWAP_AI_VERSION' ) ? (string) DPWAP_AI_VERSION : '',
 			'download_plugin' => array(
 				'present' => CoreBridge::core_present(),
 				'version' => CoreBridge::core_version(),
 			),
-			'db_version'     => Migrator::installed_version(),
-			'kill_switch'    => array(
+			'db_version'      => Migrator::installed_version(),
+			'kill_switch'     => array(
 				'constant' => defined( 'DPWAP_AI_DISABLE' ) && DPWAP_AI_DISABLE,
 				'enabled'  => (bool) Loader::is_enabled(),
 			),
-			'site_url_host'  => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
-			'is_multisite'   => is_multisite(),
+			'site_url_host'   => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
+			'is_multisite'    => is_multisite(),
 		);
 	}
 
