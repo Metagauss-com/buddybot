@@ -1,6 +1,6 @@
 <?php
 /**
- * AI Content Automator module uninstaller, called by core seam S1-U and `wp dpwap-ai purge`.
+ * BuddyBot module uninstaller, called by uninstall.php and `wp dpwap-ai purge`.
  *
  * PHP 5.6-SAFE FILE (ARC-120, ARC-151): no dependency on the rest of the module,
  * and it runs even when the module kill switch is on (ARC-143). No HTTP calls (D-067(3)).
