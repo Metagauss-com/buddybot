@@ -311,4 +311,29 @@ final class LedgerRepository extends BaseRepository {
 		}
 		return $out;
 	}
+
+	/**
+	 * Run/day/month cost sums of counted rows with id <= $max_id (post-reserve confirmation, AIP-112).
+	 * Rows reserved concurrently with a higher id are not counted, so the earlier reservation wins.
+	 *
+	 * @param int    $max_id  Highest id counted (the caller's own reservation).
+	 * @param int    $run_id  Run id.
+	 * @param string $unit    Unit.
+	 * @param array  $periods array( 'day' => array( from, to ), 'month' => array( from, to ) ), Y-m-d.
+	 * @return array run|day|month => int.
+	 */
+	public function sums_upto( int $max_id, int $run_id, string $unit, array $periods ): array {
+		self::must_be( $unit, self::UNITS );
+		$table = $this->table();
+		$in    = $this->placeholders( self::COUNTED, '%s' );
+		$sql   = "SELECT COALESCE(SUM(CASE WHEN run_id = %d AND %d > 0 THEN cost_micros ELSE 0 END), 0) AS run_sum, COALESCE(SUM(CASE WHEN usage_date >= %s AND usage_date <= %s THEN cost_micros ELSE 0 END), 0) AS day_sum, COALESCE(SUM(CASE WHEN usage_date >= %s AND usage_date <= %s THEN cost_micros ELSE 0 END), 0) AS month_sum FROM {$table} WHERE id <= %d AND unit = %s AND status IN ({$in})";
+		$args  = array_merge( array( $run_id, $run_id, (string) $periods['day'][0], (string) $periods['day'][1], (string) $periods['month'][0], (string) $periods['month'][1], $max_id, $unit ), self::COUNTED );
+		$rows  = $this->rows( $sql, $args );
+		$r     = $rows[0] ?? array();
+		return array(
+			'run'   => (int) ( $r['run_sum'] ?? 0 ),
+			'day'   => (int) ( $r['day_sum'] ?? 0 ),
+			'month' => (int) ( $r['month_sum'] ?? 0 ),
+		);
+	}
 }
