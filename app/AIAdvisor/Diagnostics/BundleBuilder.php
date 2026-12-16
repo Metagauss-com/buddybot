@@ -17,6 +17,7 @@ use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
 use DPWAP\AIAdvisor\Storage\Schema;
 use DPWAP\AIAdvisor\Support\Clock;
+use DPWAP\AIAdvisor\Support\CoreBridge;
 use DPWAP\AIAdvisor\Support\Redactor;
 use DPWAP\AIAdvisor\Support\Secret_Store;
 
@@ -152,7 +153,7 @@ final class BundleBuilder {
 			'AI Content Automator diagnostics summary',
 			'Generated (UTC): ' . ( $m['generated_gmt'] ?? '' ),
 			'Site host: ' . ( $m['site_url_host'] ?? '' ) . ( ! empty( $m['is_multisite'] ) ? ' (multisite)' : '' ),
-			'Plugin: ' . ( $m['plugin_version'] ?? '' ) . ', module: ' . ( $m['module_version'] ?? '' ) . ', schema: ' . ( $m['db_version'] ?? '' ),
+			'Download Plugin: ' . ( empty( $m['download_plugin']['present'] ) ? 'absent' : (string) $m['download_plugin']['version'] ) . ', module: ' . ( $m['module_version'] ?? '' ) . ', schema: ' . ( $m['db_version'] ?? '' ),
 			'Kill switch: ' . ( ! empty( $m['kill_switch']['constant'] ) || empty( $m['kill_switch']['enabled'] ) ? 'off/blocked' : 'enabled' ),
 			'WordPress: ' . ( $e['wp_version'] ?? '' ) . ', PHP: ' . ( $e['php_version'] ?? '' ) . ' (' . ( $e['php_sapi'] ?? '' ) . ')',
 			'Database: ' . ( $e['db_server'] ?? '' ) . ', charset ' . ( $e['db_charset'] ?? '' ),
@@ -178,7 +179,10 @@ final class BundleBuilder {
 			'bundle_version' => self::VERSION,
 			'generated_gmt'  => Clock::now_gmt(),
 			'module_version' => defined( 'DPWAP_AI_VERSION' ) ? (string) DPWAP_AI_VERSION : '',
-			'plugin_version' => defined( 'DPWAP_VERSION' ) ? (string) DPWAP_VERSION : '',
+			'download_plugin' => array(
+				'present' => CoreBridge::core_present(),
+				'version' => CoreBridge::core_version(),
+			),
 			'db_version'     => Migrator::installed_version(),
 			'kill_switch'    => array(
 				'constant' => defined( 'DPWAP_AI_DISABLE' ) && DPWAP_AI_DISABLE,

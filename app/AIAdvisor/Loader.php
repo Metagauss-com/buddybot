@@ -1,6 +1,6 @@
 <?php
 /**
- * AI Content Automator module loader: runtime gate and kill switch.
+ * BuddyBot module loader: runtime gate and kill switch.
  *
  * PHP 5.6-SAFE FILE (ARC-120): this file is parsed on every supported PHP
  * version, so it must not use any syntax newer than PHP 5.6.
@@ -47,7 +47,7 @@ final class Loader {
 	private static $gate = null;
 
 	/**
-	 * Called from the core seam S1. No DB query, no include, no output, no write.
+	 * Called from buddybot.php at plugin-file load. No DB query, no include, no output, no write.
 	 *
 	 * @return void
 	 */
@@ -228,11 +228,11 @@ final class Loader {
 			}
 		}
 
-		if ( 'plugins' !== $screen_id && false === strpos( $screen_id, 'dpwap' ) && false === strpos( $screen_id, 'download-plugin' ) ) {
+		if ( 'plugins' !== $screen_id && false === strpos( $screen_id, 'buddybot' ) && false === strpos( $screen_id, 'dpwap-ai' ) ) {
 			return;
 		}
 
-		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'AI Content Automator needs WordPress 6.6+ and PHP 7.4+. The rest of Download Plugin keeps working.', 'download-plugin' ) . '</p></div>';
+		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'BuddyBot needs WordPress 6.6+ and PHP 7.4+. It stays inactive until the site is updated.', 'download-plugin' ) . '</p></div>';
 	}
 
 	/**

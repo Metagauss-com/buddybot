@@ -1,6 +1,6 @@
 <?php
 /**
- * The only module class that reads the core plugin surface (ARC-112, ARC-161).
+ * The only module class that reads the optional Download Plugin surface (ARC-112, ARC-161).
  *
  * @package DPWAP\AIAdvisor
  */
@@ -12,7 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Read-only bridge to Download Plugin core. A standalone extraction stubs this class.
+ * Read-only, optional bridge to Download Plugin. Every method detects the plugin at
+ * call time and returns a neutral value when it is absent (BuddyBot runs standalone).
  */
 final class CoreBridge {
 
@@ -37,23 +38,22 @@ final class CoreBridge {
 	/**
 	 * Whether the paid Pro add-on is active.
 	 *
-	 * The core function dpwap_is_pro_active() is declared unconditionally below the
-	 * is_admin() gate, so PHP hoists it and it exists on every request; the guard
-	 * covers a standalone build. Outside admin it loads wp-admin/includes/plugin.php,
-	 * so entitlements must use the stored licence status instead (ARC-138, WP-11).
+	 * Only answered in wp-admin: outside admin the Download Plugin function loads
+	 * wp-admin/includes/plugin.php, so entitlements must use the stored licence
+	 * status instead (ARC-138, WP-11). False when Download Plugin is absent.
 	 *
 	 * @return bool
 	 */
 	public static function is_pro_active(): bool {
-		return function_exists( 'dpwap_is_pro_active' ) ? (bool) dpwap_is_pro_active() : false;
+		return function_exists( 'dpwap_is_pro_active' ) && is_admin() ? (bool) dpwap_is_pro_active() : false;
 	}
 
 	/**
-	 * Core free download counter (read-only).
+	 * Download Plugin free download counter (read-only); 0 when it is absent.
 	 *
 	 * @return int
 	 */
 	public static function free_download_count(): int {
-		return (int) get_option( 'dpwap_free_download_count', 0 );
+		return self::core_present() ? (int) get_option( 'dpwap_free_download_count', 0 ) : 0;
 	}
 }

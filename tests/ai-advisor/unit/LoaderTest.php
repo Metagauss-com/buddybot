@@ -177,7 +177,7 @@ class LoaderTest extends TestCase {
 		$GLOBALS['dpwap_test_transients'][ Loader::GATE_TRANSIENT ] = 'php_version';
 		Loader::boot();
 		$this->assertTrue( defined( 'DPWAP_AI_LOADED' ) );
-		$this->assertSame( '1.0.0-dev', DPWAP_AI_VERSION );
+		$this->assertSame( '2.0.0', DPWAP_AI_VERSION );
 		$this->assertSame( 'admin', Bootstrap::context() );
 		$this->assertInstanceOf( 'DPWAP\AIAdvisor\Container', Bootstrap::container() );
 		$this->assertFalse( get_transient( Loader::GATE_TRANSIENT ) );

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Bootstrap {
 
-	public const VERSION = '1.0.0-dev';
+	public const VERSION = '2.0.0';
 
 	public const REPOSITORIES = array(
 		'page_map'    => Storage\Repository\PageMapRepository::class,
