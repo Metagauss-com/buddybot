@@ -103,7 +103,8 @@ final class ChangedLinesGate {
 							continue;
 						}
 						// Artifact of checking a copy in a temp directory (bin/harness.sh): the expected text domain is the directory name.
-						if ( false !== strpos( (string) ( $row['message'] ?? '' ), "Expected 'bb-pc-" ) ) {
+						$msg = (string) ( $row['message'] ?? '' );
+						if ( false !== strpos( $msg, "Expected 'bb-pc-" ) || ( 'textdomain_mismatch' === ( $row['code'] ?? '' ) && false !== strpos( $msg, 'expected "bb-pc-' ) ) ) {
 							continue;
 						}
 						$out[] = array(

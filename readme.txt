@@ -1,4 +1,4 @@
-=== BuddyBot – OpenAI Assistants, AI Chatbots and Support Agents for WordPress ===
+=== BuddyBot AI - Custom AI Assistant and Chat Agent ===
 Contributors: buddybot
 Tags: AI, content, SEO, OpenAI, AI writing
 Requires at least: 6.6

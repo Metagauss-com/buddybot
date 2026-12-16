@@ -89,4 +89,12 @@ class ChangedLinesGateTest extends TestCase {
 		$f   = ChangedLinesGate::normalise_plugin_check( $raw );
 		$this->assertSame( array( 'app/AIAdvisor/Loader.php', 'app/AIAdvisor/Uninstaller.php', 'buddybot.php' ), array_column( $f, 'file' ) );
 	}
+
+	public function test_temp_copy_text_domain_artifact_is_ignored_exactly() {
+		$raw = "FILE: buddybot.php\n[{\"line\":0,\"column\":0,\"type\":\"WARNING\",\"code\":\"textdomain_mismatch\",\"message\":\"The \\\"Text Domain\\\" header in the plugin file does not match the slug. Found \\\"buddybot-ai-custom-ai-assistant-and-chat-agent\\\", expected \\\"bb-pc-head\\\".\",\"docs\":\"\"}]\n"
+			. "FILE: app/AIAdvisor/Loader.php\n[{\"line\":5,\"column\":1,\"type\":\"ERROR\",\"code\":\"WordPress.WP.I18n.TextDomainMismatch\",\"message\":\"Mismatched text domain. Expected 'bb-pc-head' but got 'x'.\",\"docs\":\"\"}]\n"
+			. "FILE: readme.txt\n[{\"line\":0,\"column\":0,\"type\":\"WARNING\",\"code\":\"textdomain_mismatch\",\"message\":\"expected \\\"other\\\"\",\"docs\":\"\"}]\n";
+		$f   = ChangedLinesGate::normalise_plugin_check( $raw );
+		$this->assertSame( array( 'readme.txt' ), array_column( $f, 'file' ) );
+	}
 }
