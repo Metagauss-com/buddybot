@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * add_option-based lock around budget check + reserve. add_option is an INSERT on a unique
+ * Lock built on add_option around budget check + reserve. add_option is an INSERT on a unique
  * option_name, so only one process wins. Known gap (A-06-14): the takeover of an expired lock and
  * the owner-checked release are read-then-delete through the options API, not a true
  * compare-and-delete (`DELETE ... WHERE option_value = %s` needs $wpdb); WP-12's lock helper
@@ -23,11 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Budget_Lock {
 
-	public const TTL      = 30;
-	public const GRACE    = 10;
-	public const WAIT_MS  = 3000;
-	public const STEP_MS  = 50;
-	private const PREFIX  = 'budget_';
+	public const TTL     = 30;
+	public const GRACE   = 10;
+	public const WAIT_MS = 3000;
+	public const STEP_MS = 50;
+	private const PREFIX = 'budget_';
 
 	/**
 	 * Sleeper: receives microseconds.
