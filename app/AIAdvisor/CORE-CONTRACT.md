@@ -1,9 +1,11 @@
-# Core contract (ARC-112, ARC-161)
+# Optional Download Plugin integration (ARC-112, ARC-161)
 
-The module may use ONLY the Download Plugin core surface below, and only through
-`Support/CoreBridge.php` (except the hook listener on `dpwap_after_download`).
+Download Plugin is OPTIONAL (D-076): BuddyBot never requires it and has no `Requires Plugins:` header.
+The module may use ONLY the Download Plugin surface below, and only through
+`Support/CoreBridge.php` (except a future plain `add_action` listener on `dpwap_after_download`).
+Every row is optional and may be absent; `CoreBridge` detects it at call time.
 
-| Surface | Kind | Notes |
+| Surface (optional, may be absent) | Kind | Notes |
 |---|---|---|
 | `DPWAP_PLUGIN_FILE` | constant | Defined on every request (before the S2 gate). |
 | `DPWAP_VERSION` | constant | Every request; idempotent define (ARC-137). |
@@ -34,6 +36,8 @@ Call sites (one action per downloaded item):
 The action is placed before the core counter call so it also fires for Pro users (the counter returns
 early when Pro is active). User, comment and term CSV exports do not fire it.
 
-## Standalone extraction
-Stub `Support/CoreBridge.php`: `core_present()` false, `core_version()` '', `is_pro_active()` false,
-`free_download_count()` 0 ("not available"). No other core symbol is referenced.
+## Behaviour when Download Plugin is absent
+`CoreBridge::core_present()` false, `core_version()` '', `is_pro_active()` false (also false outside
+wp-admin), `free_download_count()` 0. `dpwap_after_download` is simply never fired. No other Download
+Plugin symbol is referenced (`bin/check-standalone.sh`). The call-site table above documents the emitter
+in Download Plugin 3.0.0; line numbers refer to that plugin.

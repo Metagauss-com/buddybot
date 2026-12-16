@@ -1,41 +1,69 @@
-# AI Content Automator module (`app/AIAdvisor/`)
+# BuddyBot module (`app/AIAdvisor/`)
 
-Removable module of Download Plugin. Namespace `DPWAP\AIAdvisor`, prefix `dpwap_ai_` / `DPWAP_AI_`,
-text domain `download-plugin`. Spec: SRS 02 (architecture), 03 sect. 13 (uninstall). Core surface it may
-use: `CORE-CONTRACT.md`. Excluded from the release zip via `.distignore` (with `CORE-CONTRACT.md`).
+The whole of BuddyBot 2.0.0 (wordpress.org slug and text domain
+`buddybot-ai-custom-ai-assistant-and-chat-agent`, decision D-076). Extracted from Download Plugin on
+2026-12-16 (WP-05b, see `SOURCE.md`). Internal identifiers stay: namespace `DPWAP\AIAdvisor`, prefix
+`dpwap_ai_` / `DPWAP_AI_`, REST `dpwap-ai/v1`, CLI `wp dpwap-ai` (D-077(5)). Spec: SRS 02 (architecture),
+03 sect. 13 (uninstall). Optional Download Plugin integration: `CORE-CONTRACT.md`. This file and
+`CORE-CONTRACT.md` are excluded from the wordpress.org build via `.distignore`.
 
-## Core seams (the only core edits)
-- **S1** `download-plugin.php`, right after `require_once ... vendor/autoload.php`:
-  `// AI Content Automator module (removable), see app/AIAdvisor/README-MODULE.md.`
-  `class_exists( '\DPWAP\AIAdvisor\Loader' ) && \DPWAP\AIAdvisor\Loader::register();`
-- **S2** the old `if( !is_admin() ) return;` (top of file) moved below S1 as
-  `if ( ! is_admin() ) { return; }`. Constants, `dpwap_add_utm_params()`, `wp_upload_dir()` and the
-  Composer autoloader now run on every request; everything from the activation hooks down stays admin-only.
-  `DPWAP_VERSION` is defined only `if ( ! defined( 'DPWAP_VERSION' ) )` (ARC-137).
-- **S1-U** first statement of `dpwap_func_uninstall()`:
-  `class_exists( '\DPWAP\AIAdvisor\Uninstaller' ) && \DPWAP\AIAdvisor\Uninstaller::run();`
-  The module never calls `register_uninstall_hook` or listens on `uninstall_{plugin}`; core has no `uninstall.php`.
-- **S3** `do_action( 'dpwap_after_download', $type, $slug, array( 'user_id' => ... ) )`, generic core API
-  with no module reference. Call sites: `CORE-CONTRACT.md`.
+## How it loads
+- Main file `buddybot.php` (the name must never change: WordPress stores active plugins as
+  `folder/file.php`, a rename would deactivate BuddyBot on every site at upgrade). PHP 5.6-safe, four
+  statements: `ABSPATH` guard, `DPWAP_AI_PLUGIN_FILE` define, `require_once app/AIAdvisor/Loader.php`,
+  `\DPWAP\AIAdvisor\Loader::register()`. No Composer autoloader; `Loader::boot()` registers the module
+  `Autoloader`.
+- No activation hook (the module installs lazily), no `register_uninstall_hook`.
+- No `Requires Plugins:` header: Download Plugin is optional (see "Download Plugin integration").
+
+## Uninstall
+`uninstall.php` (PHP 5.6-safe) calls `\DPWAP\AIAdvisor\Uninstaller::run()`. Data is deleted only when
+`dpwap_ai_delete_data_on_uninstall` is set (keep-data default); multisite, time box and
+`dpwap_ai_uninstall_incomplete` unchanged; no HTTP call (D-067(3)). Data of BuddyBot 1.x (`buddybot*`
+options, tables, cron events) is never read or deleted (D-076(6); `OldBuddyBotDataSurvivesTest`).
+`wp dpwap-ai purge` stays registered by `Loader::register()`.
+
+## Text domain
+Literal `'buddybot-ai-custom-ai-assistant-and-chat-agent'` in every gettext call (`Support/I18nGuard::DOMAIN`,
+`wp dpwap-ai i18n-check`, `bin/check-standalone.sh`). No `Domain Path`; translations come from
+wordpress.org language packs. JS translations (`wp_set_script_translations`) arrive with WP-18.
+
+## Download Plugin integration (optional)
+`Support/CoreBridge.php` is the only class that reads Download Plugin symbols; every method detects the
+plugin at call time and returns a neutral value when it is absent. The diagnostics bundle reports
+`meta.download_plugin = { present, version }`. Download Plugin emits `dpwap_after_download`; BuddyBot has
+no listener yet (WP-10/12 add one with a plain `add_action`).
+
+## Future rename option (decided: not renamed, D-077(5))
+A rename would touch every file and test for no user-visible gain. If ever reopened: namespace
+`BuddyBot\...` collides with the BuddyBot 1.x namespace `BuddyBot`, so use e.g. `Metagauss\BuddyBot`;
+prefix `buddybot_` collides with 1.x options, so use a new prefix such as `bbai_` plus a data migration.
+After 2.0.0 ships, option and table names are frozen.
+
+## Freemius (WP-20)
+No SDK, no `fs_*` call and no key in this tree. `Contracts/Entitlement.php` stays the only seam. WP-20
+integrates a NEW Freemius product "BuddyBot" (owner creates product and plans; the four "AI Content
+Automator" plans on the Download Plugin product are superseded, D-076). Premium files keep the
+`__premium_only` suffix. No build work package reads `ops/access/`.
 
 ## Kill switch (evaluated in `Loader::register()`, first match wins)
 1. Constant `define( 'DPWAP_AI_DISABLE', true );` in `wp-config.php`.
-2. Filter `dpwap_ai_enabled` returning false. At S1 time only mu-plugins and plugins loaded before
-   Download Plugin can hook it.
+2. Filter `dpwap_ai_enabled` returning false. At plugin-file load only mu-plugins and plugins loaded
+   before BuddyBot can hook it.
 3. Option `dpwap_ai_module_enabled` = `'0'` (read through `wp_load_alloptions()`, no extra query).
-4. Code level: comment out the S1 line. Core keeps working.
+4. Code level: comment out the `Loader::register()` line in `buddybot.php`.
 
-When off, `Loader::boot` is never added: no module hook, include, query or output. Uninstall (S1-U)
+When off, `Loader::boot` is never added: no module hook, include, query or output. `uninstall.php`
 still runs.
 
 ## Runtime gate (`Loader::gate_reason()`, on `plugins_loaded` priority 20)
 Codes, first failure wins: `php_version` (< 7.4), `wp_version` (< 6.6), `ext_json`,
 `ext_openssl_or_sodium`, `utf8mb4_db`, `not_standalone_dup` (`DPWAP_AI_LOADED` already defined).
 A failure stores the code in transient `dpwap_ai_gate_reason` (12 h) and shows one admin notice on the
-Plugins screen and Download Plugin screens. The module's own files are never included.
+Plugins screen and BuddyBot screens (ids containing `buddybot` or `dpwap-ai`). The module's own files are never included.
 
 ## PHP 5.6-safe files
-`Loader.php` and `Uninstaller.php` only (checked with PHPCompatibilityWP `testVersion 5.6-`). Every other
+`buddybot.php`, `uninstall.php`, `Loader.php` and `Uninstaller.php` only (checked with PHPCompatibilityWP `testVersion 5.6-`). Every other
 file may use PHP 7.4 syntax and is loaded only after the gate passes.
 
 ## Request context caveat
@@ -43,17 +71,8 @@ file may use PHP 7.4 syntax and is loaded only after the gate passes.
 `REST_REQUEST` is not yet defined, so REST requests report `front`. Later work packages register REST
 routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 
-## Removal (SRS 02 sect. 7)
-Ship the purge release first, then delete `app/AIAdvisor/`, the S1 comment + line and the S1-U line.
-S2 and S3 may stay. Because S1 and S1-U use `class_exists`, core keeps working even if only the folder
-is deleted (tested: Composer PSR-4 `class_exists` on a missing file returns false silently).
-
-## Extraction
-See SRS 02 sect. 6. `Support/CoreBridge.php` is the only class that reads core and is what a standalone
-build stubs.
-
 ## Deviations from SRS 02 section 5 tree
-- `Loader.php` does not register uninstall (S1-U calls `Uninstaller::run()` directly, ARC-170).
+- `Loader.php` does not register uninstall (`uninstall.php` calls `Uninstaller::run()` directly, ARC-170).
 - Only `Support/CoreBridge.php` exists under `Support/`; other folders arrive with their work packages.
 
 ## Storage (WP-03)
