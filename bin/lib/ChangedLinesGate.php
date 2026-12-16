@@ -103,7 +103,7 @@ final class ChangedLinesGate {
 							continue;
 						}
 						// Artifact of checking a copy in a temp directory (bin/harness.sh): the expected text domain is the directory name.
-						if ( false !== strpos( (string) ( $row['message'] ?? '' ), "Expected 'dpwap-pc-" ) ) {
+						if ( false !== strpos( (string) ( $row['message'] ?? '' ), "Expected 'bb-pc-" ) ) {
 							continue;
 						}
 						$out[] = array(
@@ -168,14 +168,14 @@ final class ChangedLinesGate {
 
 	/**
 	 * Plugin Check prints some files as absolute paths that omit the plugin directory
-	 * (`.../wp-content/plugins/app/Main.php`) and others relative to the plugin root.
+	 * (`.../wp-content/plugins/app/AIAdvisor/Loader.php`) and others relative to the plugin root.
 	 * Reduce both to a plugin-relative path.
 	 */
 	private static function plugin_check_path( string $path ): string {
 		$path = trim( $path );
 		if ( preg_match( '#/wp-content/plugins/(.*)$#', $path, $m ) ) {
 			$path = $m[1];
-			$path = preg_replace( '#^(?:dpwap-pc-[^/]+|download-plugin)/(?=.)#', '', $path );
+			$path = preg_replace( '#^(?:bb-pc-[^/]+|buddybot-ai-custom-ai-assistant-and-chat-agent)/(?=.)#', '', $path );
 		}
 		return self::clean_path( $path );
 	}

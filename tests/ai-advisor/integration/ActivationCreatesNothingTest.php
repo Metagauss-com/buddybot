@@ -12,16 +12,10 @@ class ActivationCreatesNothingTest extends RealTablesTestCase {
 	 */
 	public function test_activation_upgrade_and_admin_init_create_nothing() {
 		NetworkGuard::reset();
-		$plugin = 'download-plugin/download-plugin.php';
+		$plugin = 'buddybot-ai-custom-ai-assistant-and-chat-agent/buddybot.php';
 
-		if ( function_exists( 'dpwap_on_plugin_activation' ) ) {
-			dpwap_on_plugin_activation();
-		}
-		if ( function_exists( 'dpwap_func_activate' ) ) {
-			dpwap_func_activate();
-		}
 		do_action( 'activate_' . $plugin, false );
-		// Core's own update checks on this hook call wordpress.org; they are not module code.
+		// WordPress core's own update checks on this hook call wordpress.org; they are not module code.
 		remove_action( 'upgrader_process_complete', 'wp_version_check', 10 );
 		remove_action( 'upgrader_process_complete', 'wp_update_plugins', 10 );
 		remove_action( 'upgrader_process_complete', 'wp_update_themes', 10 );
@@ -39,7 +33,7 @@ class ActivationCreatesNothingTest extends RealTablesTestCase {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $admin );
 		set_current_screen( 'dashboard' );
-		// Run the module's admin_init callbacks (core's own admin_init handlers send headers and call wordpress.org).
+		// Run the module's admin_init callbacks (WordPress core's own admin_init handlers send headers and call wordpress.org).
 		add_action( 'admin_init', array( Migrator::class, 'maybe_upgrade' ) );
 		$ran = 0;
 		foreach ( $GLOBALS['wp_filter']['admin_init']->callbacks as $callbacks ) {

@@ -66,9 +66,10 @@ class GrepRulesTest extends TestCase {
 		}
 	}
 
-	public function test_requires_at_least_keeps_i_ban() {
-		preg_match( '/Requires at least:\s*([0-9.]+)/', file_get_contents( $this->root() . '/download-plugin.php' ), $m );
+	public function test_requires_at_least_matches_loader_gate() {
+		// BuddyBot requires WP 6.6, so %i would be available; the %i ban above is kept by choice.
+		preg_match( '/Requires at least:\s*([0-9.]+)/', file_get_contents( $this->root() . '/buddybot.php' ), $m );
 		$this->assertNotEmpty( $m );
-		$this->assertTrue( version_compare( $m[1], '6.2', '<' ) );
+		$this->assertSame( \DPWAP\AIAdvisor\Loader::MIN_WP, $m[1] );
 	}
 }

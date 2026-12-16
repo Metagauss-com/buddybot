@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ignore/grep checks for the AI Advisor module (TST-036, NFR-063 f). Dev only, not shipped.
+# Ignore/grep checks for the BuddyBot module (TST-036, NFR-063 f). Dev only, not shipped.
 # Usage: bin/check-ignores.sh [--write-register]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -59,7 +59,7 @@ for f in $files; do
 	# Variable text domains (heuristic).
 	while IFS= read -r hit; do
 		[ -n "$hit" ] && report "$f:$hit gettext call with a non-literal text domain"
-	done < <(grep -nE '(__|_e|esc_html__|esc_attr__|_x|_n)\(.*, \$' "$f" | grep -vE "'download-plugin' *\)" | cut -d: -f1 || true)
+	done < <(grep -nE '(__|_e|esc_html__|esc_attr__|_x|_n)\(.*, \$' "$f" | grep -vE "'buddybot-ai-custom-ai-assistant-and-chat-agent' *\)" | cut -d: -f1 || true)
 
 	# %i placeholder in SQL strings (NFR-067).
 	while IFS= read -r hit; do

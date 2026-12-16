@@ -16,14 +16,14 @@ class NoNetworkOnActivationTest extends RealTablesTestCase {
 		NetworkGuard::reset();
 		set_current_screen( 'dashboard' ); // Admin request.
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$plugin = plugin_basename( dirname( __DIR__, 3 ) . '/download-plugin.php' );
+		$plugin = plugin_basename( dirname( __DIR__, 3 ) . '/buddybot.php' );
 		do_action( 'activate_' . $plugin, false );
 		remove_action( 'upgrader_process_complete', array( 'Language_Pack_Upgrader', 'async_upgrade' ), 20 );
 		foreach ( array( 'wp_version_check', 'wp_update_plugins', 'wp_update_themes' ) as $core_cb ) {
 			remove_action( 'upgrader_process_complete', $core_cb, 10 );
 		}
 		do_action( 'upgrader_process_complete', null, array( 'action' => 'update', 'type' => 'plugin', 'plugins' => array( $plugin ) ) );
-		// admin_init: run every callback the plugin (module and core plugin) registered; WordPress core's own
+		// admin_init: run every callback the plugin (the BuddyBot module) registered; WordPress core's own
 		// admin_init callbacks (update checks, headers) are not ours and would fail or call out under PHPUnit.
 		global $wp_filter;
 		foreach ( $wp_filter['admin_init']->callbacks as $callbacks ) {

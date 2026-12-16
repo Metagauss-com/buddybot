@@ -4,7 +4,7 @@ namespace DPWAP\AIAdvisor\Tests\NonAdmin;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
- * Runs with DPWAP_TEST_IS_ADMIN=0: the bootstrap loaded download-plugin.php as a non-admin request.
+ * Runs with DPWAP_TEST_IS_ADMIN=0: the bootstrap loaded buddybot.php as a non-admin request.
  * Assertions read the state left by that load, so nothing is reset here.
  */
 class NonAdminLoadTest extends TestCase {
@@ -23,17 +23,13 @@ class NonAdminLoadTest extends TestCase {
 		);
 	}
 
-	public function test_non_admin_does_not_instantiate_main_or_call_get_plugins() {
-		$this->assertFalse( class_exists( 'DPWAP\Main', false ) );
-		// Conditionally declared core functions below the gate do not exist. (Unconditional top-level
-		// functions such as dpwap_plugin_loaded() are hoisted by PHP and exist, but are not hooked.)
-		$this->assertFalse( function_exists( 'dpwap_func_uninstall' ) );
+	public function test_non_admin_load_does_not_call_get_plugins() {
 		$this->assertSame( 0, $GLOBALS['dpwap_test_get_plugins_calls'] );
 	}
 
-	public function test_constants_defined_before_gate() {
-		$this->assertTrue( defined( 'DPWAP_VERSION' ) );
-		$this->assertTrue( defined( 'DPWAP_DIR' ) );
-		$this->assertTrue( defined( 'DPWAP_PLUGINS_TEMP' ) );
+	public function test_standalone_constants() {
+		$this->assertTrue( defined( 'DPWAP_AI_PLUGIN_FILE' ) );
+		$this->assertFalse( defined( 'DPWAP_VERSION' ) );
+		$this->assertFalse( class_exists( 'DPWAP\Main', false ) );
 	}
 }

@@ -61,7 +61,7 @@ class PrivacyToolsTest extends RealTablesTestCase {
 		array_pop( $wp_current_filter );
 		$found = false;
 		foreach ( (array) \WP_Privacy_Policy_Content::get_suggested_policy_text() as $item ) {
-			if ( 'Download Plugin - AI Content Automator' === $item['plugin_name'] ) {
+			if ( 'BuddyBot' === $item['plugin_name'] ) {
 				$found = true;
 				$this->assertStringContainsString( 'never sent', $item['policy_text'] );
 			}

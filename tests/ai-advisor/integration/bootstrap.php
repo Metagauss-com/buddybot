@@ -31,7 +31,7 @@ require_once $dpwap_tests_dir . '/includes/functions.php';
 tests_add_filter(
 	'muplugins_loaded',
 	function () {
-		require dirname( __DIR__, 3 ) . '/download-plugin.php';
+		require dirname( __DIR__, 3 ) . '/buddybot.php';
 	}
 );
 

@@ -25,13 +25,13 @@ class KillSwitchMatrixTest extends TestCase {
 	}
 
 	/**
-	 * Copies the parts of the plugin that load at boot (main file, app/, vendor/) to a temp dir.
+	 * Copies the parts of the plugin that load at boot (buddybot.php, app/) to a temp dir.
 	 */
 	private function copy_plugin() {
 		$dir = sys_get_temp_dir() . '/dpwap-ks-' . uniqid( '', true );
 		mkdir( $dir );
 		$this->tmp_dirs[] = $dir;
-		foreach ( array( 'download-plugin.php', 'app', 'vendor' ) as $part ) {
+		foreach ( array( 'buddybot.php', 'app' ) as $part ) {
 			exec( 'cp -R ' . escapeshellarg( self::root() . '/' . $part ) . ' ' . escapeshellarg( $dir . '/' ), $o, $rc );
 			$this->assertSame( 0, $rc );
 		}
@@ -58,51 +58,42 @@ class KillSwitchMatrixTest extends TestCase {
 		return array( $json, $stderr );
 	}
 
-	private function assert_core_only( array $json, $stderr ) {
+	private function assert_module_off( array $json, $stderr ) {
 		$this->assertSame( '', trim( $stderr ) );
-		$this->assertTrue( $json['main_hooks_present'] );
+		$this->assertTrue( $json['main_file_loaded'] );
 		$this->assertFalse( $json['loader_registered'] );
 	}
 
 	public function test_baseline_module_registered() {
 		list( $json, $stderr ) = $this->run_case( array() );
 		$this->assertSame( '', trim( $stderr ) );
-		$this->assertTrue( $json['main_hooks_present'] );
+		$this->assertTrue( $json['main_file_loaded'] );
 		$this->assertTrue( $json['loader_registered'] );
 	}
 
-	public function test_commented_s1_line_core_still_boots() {
+	public function test_commented_register_line_plugin_file_still_loads() {
 		$dir  = $this->copy_plugin();
-		$file = $dir . '/download-plugin.php';
-		$s1   = "class_exists( '\\DPWAP\\AIAdvisor\\Loader' ) && \\DPWAP\\AIAdvisor\\Loader::register();";
+		$file = $dir . '/buddybot.php';
+		$line = '\\DPWAP\\AIAdvisor\\Loader::register();';
 		$src  = file_get_contents( $file );
-		$this->assertSame( 1, substr_count( $src, $s1 ) );
-		file_put_contents( $file, str_replace( $s1, '// ' . $s1, $src ) );
-		list( $json, $stderr ) = $this->run_case( array( 'DPWAP_TEST_PLUGIN_FILE' => $file, 'DPWAP_TEST_SOURCE' => $file ) );
-		$this->assert_core_only( $json, $stderr );
-	}
-
-	public function test_deleted_module_folder_core_still_boots() {
-		$dir = $this->copy_plugin();
-		exec( 'rm -rf ' . escapeshellarg( $dir . '/app/AIAdvisor' ) );
-		$this->assertDirectoryDoesNotExist( $dir . '/app/AIAdvisor' );
-		$file = $dir . '/download-plugin.php';
-		list( $json, $stderr ) = $this->run_case( array( 'DPWAP_TEST_PLUGIN_FILE' => $file, 'DPWAP_TEST_SOURCE' => $file ) );
-		$this->assert_core_only( $json, $stderr );
+		$this->assertSame( 1, substr_count( $src, $line ) );
+		file_put_contents( $file, str_replace( $line, '// ' . $line, $src ) );
+		list( $json, $stderr ) = $this->run_case( array( 'DPWAP_TEST_PLUGIN_FILE' => $file ) );
+		$this->assert_module_off( $json, $stderr );
 	}
 
 	public function test_constant_off_zero_module_hooks() {
 		list( $json, $stderr ) = $this->run_case( array( 'DPWAP_TEST_PRESET' => json_encode( array( 'disable_constant' => true ) ) ) );
-		$this->assert_core_only( $json, $stderr );
+		$this->assert_module_off( $json, $stderr );
 	}
 
 	public function test_filter_off_zero_module_hooks() {
 		list( $json, $stderr ) = $this->run_case( array( 'DPWAP_TEST_PRESET' => json_encode( array( 'filter_returns' => array( 'dpwap_ai_enabled' => false ) ) ) ) );
-		$this->assert_core_only( $json, $stderr );
+		$this->assert_module_off( $json, $stderr );
 	}
 
 	public function test_option_off_zero_module_hooks() {
 		list( $json, $stderr ) = $this->run_case( array( 'DPWAP_TEST_PRESET' => json_encode( array( 'options' => array( 'dpwap_ai_module_enabled' => '0' ) ) ) ) );
-		$this->assert_core_only( $json, $stderr );
+		$this->assert_module_off( $json, $stderr );
 	}
 }
