@@ -1,0 +1,117 @@
+<?php
+namespace DPWAP\AIAdvisor\Tests\Integration;
+
+require_once __DIR__ . '/ProviderTestCase.php';
+
+use DPWAP\AIAdvisor\Http\ConsentGate;
+use DPWAP\AIAdvisor\Providers\Errors;
+use DPWAP\AIAdvisor\Providers\Request;
+use DPWAP\AIAdvisor\Providers\Result;
+use DPWAP\AIAdvisor\Tests\Doubles\FakeProvider;
+use DPWAP\AIAdvisor\Tests\NetworkGuard;
+
+/**
+ * Fixture-driven contract runner (TST-010). WP-07/08 append real adapters to adapters().
+ * Runs in the integration suite because complete() reserves and settles real ledger rows.
+ *
+ * @covers-req TST-010
+ * @covers-req AIP-001
+ * @covers-req AIP-002
+ * @covers-req AIP-162
+ * @covers-req AIP-154
+ */
+class ProviderContractTest extends ProviderTestCase {
+
+	/**
+	 * Adapter factories: name => array( fixture folder, factory fn( array $queue ): AiProvider ).
+	 */
+	public static function adapters() {
+		return array(
+			'fake' => array(
+				'fake',
+				function ( array $queue, array $options = array() ) {
+					return new FakeProvider( $queue, $options );
+				},
+			),
+		);
+	}
+
+	public function cases() {
+		$out = array();
+		foreach ( self::adapters() as $name => $a ) {
+			foreach ( glob( dirname( __DIR__ ) . '/fixtures/ai/' . $a[0] . '/*.json' ) as $file ) {
+				$out[ $name . ':' . basename( $file, '.json' ) ] = array( $a[1], $file );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * @dataProvider cases
+	 */
+	public function test_fixture( $factory, $file ) {
+		$fx      = json_decode( file_get_contents( $file ), true );
+		$item    = isset( $fx['throw'] ) ? array( 'throw' => $fx['throw'] ) : array( 'http' => $fx['http'] );
+		$p       = $factory( array( $item ) );
+		$request = Request::from_array( $fx['request'] );
+		$out     = $p->complete( $request );
+		$expect  = $fx['expect'];
+		$rows    = $this->rows( $request->run_id );
+		$this->assertCount( 1, $rows, 'exactly one ledger row per call' );
+		if ( isset( $expect['result'] ) ) {
+			$this->assertInstanceOf( Result::class, $out );
+			$this->assertSame( $expect['result']['finish_reason'], $out->finish_reason );
+			$this->assertSame( $expect['result']['text'], $out->raw_text );
+			$this->assertSame( $expect['result']['usage_input'], $out->usage->input );
+			$this->assertSame( $expect['result']['usage_output'], $out->usage->output );
+			$this->assertSame( 'settled', $rows[0]['status'] );
+			$this->assertGreaterThan( 0, (int) $rows[0]['cost_micros'] );
+		} else {
+			$this->assertInstanceOf( \WP_Error::class, $out );
+			$this->assertSame( $expect['error_code'], $out->get_error_code() );
+			$data = $out->get_error_data();
+			foreach ( array( 'provider', 'status', 'retryable', 'retry_after', 'raw_code', 'request_id', 'usage' ) as $k ) {
+				$this->assertArrayHasKey( $k, $data );
+			}
+			$this->assertSame( Errors::is_retryable( $expect['error_code'] ), $data['retryable'] );
+			$this->assertStringNotContainsString( 'sk-ant-TESTKEY', (string) $data['raw_code'] );
+			if ( isset( $expect['retry_after'] ) ) {
+				$this->assertSame( $expect['retry_after'], $data['retry_after'] );
+			}
+			$this->assertSame( $expect['ledger_status'] ?? 'void', $rows[0]['status'] );
+		}
+		if ( isset( $expect['http_calls'] ) ) {
+			$this->assertSame( $expect['http_calls'], $p->http_calls );
+		}
+		$this->assertSame( array(), NetworkGuard::blocked_calls() );
+	}
+
+	/**
+	 * @dataProvider adapters
+	 */
+	public function test_consent_missing_is_not_consented_and_writes_nothing( $folder, $factory ) {
+		unset( $folder );
+		ConsentGate::revoke( 1 );
+		$out = $factory( array( array( 'text' => 'x' ) ) )->complete( Request::from_array( array( 'run_id' => 12, 'tier' => 'draft' ) ) );
+		$this->assertSame( Errors::NOT_CONSENTED, $out->get_error_code() );
+		$this->assertSame( array(), $this->rows( 12 ) );
+	}
+
+	/**
+	 * @dataProvider adapters
+	 */
+	public function test_not_configured( $folder, $factory ) {
+		unset( $folder );
+		$out = $factory( array( array( 'text' => 'x' ) ), array( 'configured' => false ) )->complete( Request::from_array( array( 'run_id' => 13, 'tier' => 'draft' ) ) );
+		$this->assertSame( Errors::NOT_CONFIGURED, $out->get_error_code() );
+		$this->assertSame( array(), $this->rows( 13 ) );
+	}
+
+	/**
+	 * @dataProvider adapters
+	 */
+	public function test_batch_not_supported_by_default( $folder, $factory ) {
+		unset( $folder );
+		$this->assertSame( Errors::NOT_SUPPORTED, $factory( array() )->submit_batch( array() )->get_error_code() );
+	}
+}

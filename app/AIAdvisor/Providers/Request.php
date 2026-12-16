@@ -136,6 +136,14 @@ final class Request {
 	public int $attempt = 1;
 
 	/**
+	 * Run state the budget guard reads: downgraded (bool, runs.stats_json.downgraded), trigger_type, profile.
+	 * Set by the runner (WP-12); never sent to a provider.
+	 *
+	 * @var array
+	 */
+	public array $run_state = array();
+
+	/**
 	 * Pure validation.
 	 *
 	 * @return \WP_Error|null

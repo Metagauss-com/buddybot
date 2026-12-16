@@ -1,0 +1,24 @@
+{
+ "request": {
+  "run_id": 11,
+  "job_id": 0,
+  "stage": "section",
+  "tier": "draft",
+  "system": "You write.",
+  "user_blocks": [
+   {
+    "text": "Hello world"
+   }
+  ],
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 401,
+  "headers": {},
+  "body": "{\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key sk-ant-TESTKEY0123456789abcdef\"}}"
+ },
+ "expect": {
+  "error_code": "dpwap_ai_auth",
+  "http_calls": 1
+ }
+}

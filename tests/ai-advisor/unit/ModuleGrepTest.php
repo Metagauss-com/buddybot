@@ -63,4 +63,29 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/\b(error_log|wp_remote_\w+|curl_\w+|fsockopen)\s*\(/', $src, $rel );
 		}
 	}
+
+	/**
+	 * @covers-req AIP-001
+	 * @covers-req AIP-003
+	 * @covers-req NFR-020
+	 */
+	public function test_providers_folder_rules() {
+		$n = 0;
+		foreach ( $this->files() as $rel => $src ) {
+			if ( 0 !== strpos( $rel, 'app/AIAdvisor/Providers/' ) ) {
+				continue;
+			}
+			++$n;
+			$this->assertDoesNotMatchRegularExpression( '/\bwp_remote_|\bcurl_|\bfsockopen|\berror_log\(|\bvendor\/|Anthropic\\\\|OpenAI\\\\|Google\\\\Cloud/', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/CoreBridge|DPWAP\\\\Main\b/', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/\bsleep\s*\(/', $src, $rel );
+		}
+		$this->assertGreaterThan( 20, $n );
+		foreach ( $this->files() as $rel => $src ) {
+			if ( 'app/AIAdvisor/Providers/Provider_Registry.php' === $rel ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/new\s+[A-Za-z_\\\\]*_Provider\s*\(/', $src, $rel . ' constructs a provider outside the registry' );
+		}
+	}
 }
