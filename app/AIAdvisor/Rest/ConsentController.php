@@ -61,7 +61,7 @@ final class ConsentController {
 		}
 		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
 		if ( self::app_password_used() || '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'dpwap_ai_cookie_required', __( 'This action needs a logged-in browser session.', 'download-plugin' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'dpwap_ai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
 		}
 		return true;
 	}
@@ -92,7 +92,7 @@ final class ConsentController {
 			return rest_ensure_response( array( 'granted' => false ) );
 		}
 		if ( ! Migrator::ensure() ) {
-			return new \WP_Error( 'dpwap_ai_safe_mode', __( 'The AI Content Automator could not prepare its database tables. Check Tools > Site Health or run wp dpwap-ai status.', 'download-plugin' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'dpwap_ai_safe_mode', __( 'The AI Content Automator could not prepare its database tables. Check Tools > Site Health or run wp dpwap-ai status.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
 		}
 		$previous = ConsentGate::record();
 		$record   = ConsentGate::save( $user_id, $valid['providers'], $valid['scopes'], $valid['payload_level'] );
@@ -205,7 +205,7 @@ final class ConsentController {
 		return new \WP_Error(
 			'dpwap_ai_invalid_param',
 			/* translators: %s: request field name. */
-			sprintf( __( 'Invalid or unexpected field: %s', 'download-plugin' ), sanitize_key( $param ) ),
+			sprintf( __( 'Invalid or unexpected field: %s', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), sanitize_key( $param ) ),
 			array(
 				'status' => 400,
 				'param'  => sanitize_key( $param ),
@@ -234,7 +234,7 @@ final class ConsentController {
 			$response = new \WP_REST_Response(
 				array(
 					'code'    => 'dpwap_ai_rate_limited',
-					'message' => __( 'Too many requests. Please wait and try again.', 'download-plugin' ),
+					'message' => __( 'Too many requests. Please wait and try again.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'data'    => array(
 						'status'      => 429,
 						'retry_after' => $retry,

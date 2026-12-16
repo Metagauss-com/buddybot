@@ -46,7 +46,7 @@ final class Privacy {
 	public static function add_policy_text(): void {
 		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
 			// The module only loads on WP 6.6+ (Loader gate); called by name because the plugin header still says 4.8.
-			call_user_func( 'wp_add_privacy_policy_content', __( 'Download Plugin - AI Content Automator', 'download-plugin' ), wp_kses_post( self::policy_text() ) );
+			call_user_func( 'wp_add_privacy_policy_content', __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), wp_kses_post( self::policy_text() ) );
 		}
 	}
 
@@ -57,12 +57,12 @@ final class Privacy {
 	 */
 	public static function policy_text(): string {
 		$paragraphs = array(
-			__( 'The AI Content Automator in Download Plugin is off until a site administrator accepts its consent screen. Until then it sends nothing anywhere.', 'download-plugin' ),
-			__( 'After consent, the site may send post titles, URLs, excerpts or selected post content, and page-level search numbers to the AI provider the administrator chose. If Google Search Console or Google Analytics is connected, the site sends authorisation and report requests for this site only to Google.', 'download-plugin' ),
-			__( 'Comments, visitor data such as IP addresses, user accounts or email addresses, orders, drafts and private posts are never sent.', 'download-plugin' ),
-			__( 'The site stores aggregate search numbers, content suggestions and the numeric user ids of administrators who started runs or approved or discarded suggestions. It stores no visitor data.', 'download-plugin' ),
-			__( 'The site owner is the controller of this data. The AI provider processes it under the site owner\'s own account and API key; see the provider\'s terms for how it handles requests. API keys are stored encrypted.', 'download-plugin' ),
-			__( 'Search data is kept for 180 days. Logs are kept for a period set by their level. Suggestions are kept according to the history setting of the plan in use.', 'download-plugin' ),
+			__( 'BuddyBot is off until a site administrator accepts its consent screen. Until then it sends nothing anywhere.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__( 'After consent, the site may send post titles, URLs, excerpts or selected post content, and page-level search numbers to the AI provider the administrator chose. If Google Search Console or Google Analytics is connected, the site sends authorisation and report requests for this site only to Google.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__( 'Comments, visitor data such as IP addresses, user accounts or email addresses, orders, drafts and private posts are never sent.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__( 'The site stores aggregate search numbers, content suggestions and the numeric user ids of administrators who started runs or approved or discarded suggestions. It stores no visitor data.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__( 'The site owner is the controller of this data. The AI provider processes it under the site owner\'s own account and API key; see the provider\'s terms for how it handles requests. API keys are stored encrypted.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__( 'Search data is kept for 180 days. Logs are kept for a period set by their level. Suggestions are kept according to the history setting of the plan in use.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 		);
 
 		$out = '';
@@ -81,7 +81,7 @@ final class Privacy {
 	public static function register_exporter( $exporters ) {
 		$exporters             = is_array( $exporters ) ? $exporters : array();
 		$exporters[ self::ID ] = array(
-			'exporter_friendly_name' => __( 'AI Content Automator activity', 'download-plugin' ),
+			'exporter_friendly_name' => __( 'AI Content Automator activity', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 			'callback'               => array( __CLASS__, 'export' ),
 		);
 		return $exporters;
@@ -96,7 +96,7 @@ final class Privacy {
 	public static function register_eraser( $erasers ) {
 		$erasers             = is_array( $erasers ) ? $erasers : array();
 		$erasers[ self::ID ] = array(
-			'eraser_friendly_name' => __( 'AI Content Automator activity', 'download-plugin' ),
+			'eraser_friendly_name' => __( 'AI Content Automator activity', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 			'callback'             => array( __CLASS__, 'erase' ),
 		);
 		return $erasers;
@@ -140,15 +140,15 @@ final class Privacy {
 				}
 				$items[] = array(
 					'group_id'    => self::ID,
-					'group_label' => __( 'AI Content Automator', 'download-plugin' ),
+					'group_label' => __( 'AI Content Automator', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'item_id'     => 'usermeta-' . $key,
 					'data'        => array(
 						array(
-							'name'  => __( 'Setting', 'download-plugin' ),
+							'name'  => __( 'Setting', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 							'value' => $key,
 						),
 						array(
-							'name'  => __( 'Value', 'download-plugin' ),
+							'name'  => __( 'Value', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 							'value' => (string) wp_json_encode( $value ),
 						),
 					),
@@ -210,29 +210,29 @@ final class Privacy {
 	 */
 	private static function item( array $ref ): array {
 		$labels = array(
-			'suggestions:decided_by' => array( __( 'Suggestion', 'download-plugin' ), __( 'Approved or discarded a suggestion', 'download-plugin' ) ),
-			'runs:created_by'        => array( __( 'Run', 'download-plugin' ), __( 'Started a run', 'download-plugin' ) ),
-			'discards:created_by'    => array( __( 'Discarded topic', 'download-plugin' ), __( 'Discarded a topic', 'download-plugin' ) ),
-			'notices:user_id'        => array( __( 'Notice', 'download-plugin' ), __( 'Received a notice', 'download-plugin' ) ),
-			'notices:done_by'        => array( __( 'Notice', 'download-plugin' ), __( 'Dismissed or completed a notice', 'download-plugin' ) ),
+			'suggestions:decided_by' => array( __( 'Suggestion', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Approved or discarded a suggestion', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) ),
+			'runs:created_by'        => array( __( 'Run', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Started a run', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) ),
+			'discards:created_by'    => array( __( 'Discarded topic', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Discarded a topic', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) ),
+			'notices:user_id'        => array( __( 'Notice', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Received a notice', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) ),
+			'notices:done_by'        => array( __( 'Notice', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Dismissed or completed a notice', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) ),
 		);
 		$key    = (string) $ref['table'] . ':' . (string) $ref['column'];
 		$label  = $labels[ $key ] ?? array( (string) $ref['table'], (string) $ref['column'] );
 		return array(
 			'group_id'    => self::ID,
-			'group_label' => __( 'AI Content Automator', 'download-plugin' ),
+			'group_label' => __( 'AI Content Automator', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 			'item_id'     => $ref['table'] . '-' . $ref['id'],
 			'data'        => array(
 				array(
-					'name'  => __( 'Record', 'download-plugin' ),
+					'name'  => __( 'Record', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'value' => $label[0],
 				),
 				array(
-					'name'  => __( 'Action', 'download-plugin' ),
+					'name'  => __( 'Action', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'value' => $label[1],
 				),
 				array(
-					'name'  => __( 'Date (UTC)', 'download-plugin' ),
+					'name'  => __( 'Date (UTC)', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'value' => (string) $ref['gmt'],
 				),
 			),

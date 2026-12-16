@@ -22,7 +22,7 @@ class I18nGuardTest extends TestCase {
 			$got[] = $row['function'] . ':' . $row['problem'];
 		}
 		$this->assertSame(
-			array( '__:non_literal_domain', '__:wrong_domain', 'esc_html__:missing_domain', '__:non_literal_text', '_nx:wrong_domain' ),
+			array( '__:non_literal_domain', '__:wrong_domain', 'esc_html__:missing_domain', '__:non_literal_text', '_nx:wrong_domain', '__:wrong_domain' ),
 			$got
 		);
 	}

@@ -12,12 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Token-based scan: every gettext call has literal text and the literal 'download-plugin' domain.
+ * Token-based scan: every gettext call has literal text and the literal 'buddybot-ai-custom-ai-assistant-and-chat-agent' domain.
  * No runtime hooks. The make-pot count check (NFR-085) stays a release-time step (WP-20).
  */
 final class I18nGuard {
 
-	public const DOMAIN    = 'download-plugin';
+	public const DOMAIN    = 'buddybot-ai-custom-ai-assistant-and-chat-agent';
 	public const FUNCTIONS = array( '__', '_e', '_x', '_ex', '_n', '_nx', 'esc_html__', 'esc_html_e', 'esc_html_x', 'esc_attr__', 'esc_attr_e', 'esc_attr_x', '_n_noop', '_nx_noop' );
 
 	/**

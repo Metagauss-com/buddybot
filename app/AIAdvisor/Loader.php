@@ -232,7 +232,7 @@ final class Loader {
 			return;
 		}
 
-		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'BuddyBot needs WordPress 6.6+ and PHP 7.4+. It stays inactive until the site is updated.', 'download-plugin' ) . '</p></div>';
+		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'BuddyBot needs WordPress 6.6+ and PHP 7.4+. It stays inactive until the site is updated.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) . '</p></div>';
 	}
 
 	/**

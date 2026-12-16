@@ -67,10 +67,10 @@ final class Commands {
 	public static function install(): void {
 		if ( Migrator::ensure() ) {
 			/* translators: %d: schema version. */
-			\WP_CLI::success( sprintf( __( 'AI Content Automator schema installed (version %d).', 'download-plugin' ), Migrator::installed_version() ) );
+			\WP_CLI::success( sprintf( __( 'AI Content Automator schema installed (version %d).', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), Migrator::installed_version() ) );
 			return;
 		}
-		\WP_CLI::error( __( 'AI Content Automator schema was not installed (read-only, locked or failed; see status).', 'download-plugin' ) );
+		\WP_CLI::error( __( 'AI Content Automator schema was not installed (read-only, locked or failed; see status).', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 	}
 
 	/**
@@ -106,11 +106,11 @@ final class Commands {
 	 */
 	public static function log_prune(): void {
 		if ( ! Migrator::is_installed() ) {
-			\WP_CLI::error( __( 'AI Content Automator is not installed.', 'download-plugin' ) );
+			\WP_CLI::error( __( 'AI Content Automator is not installed.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
 		$res = ( new LogPruner( new LogRepository() ) )->prune();
 		/* translators: %d: number of deleted log rows. */
-		\WP_CLI::success( sprintf( __( 'Deleted %d log rows.', 'download-plugin' ), (int) $res['deleted'] ) . ( $res['done'] ? '' : ' ' . __( 'More remain; run it again.', 'download-plugin' ) ) );
+		\WP_CLI::success( sprintf( __( 'Deleted %d log rows.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), (int) $res['deleted'] ) . ( $res['done'] ? '' : ' ' . __( 'More remain; run it again.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) ) );
 	}
 
 	/**
@@ -230,7 +230,7 @@ final class Commands {
 	 * @return void
 	 */
 	public static function secrets_rotate( array $args, array $assoc_args ): void {
-		\WP_CLI::confirm( __( 'Re-encrypt all stored AI Content Automator secrets with the current key?', 'download-plugin' ), $assoc_args );
+		\WP_CLI::confirm( __( 'Re-encrypt all stored AI Content Automator secrets with the current key?', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $assoc_args );
 		$rows = array();
 		foreach ( self::store()->rotate() as $id => $result ) {
 			$rows[] = array(
@@ -242,7 +242,7 @@ final class Commands {
 	}
 
 	/**
-	 * Checks every gettext call in the module for a literal 'download-plugin' text domain.
+	 * Checks every gettext call in the module for a literal 'buddybot-ai-custom-ai-assistant-and-chat-agent' text domain.
 	 *
 	 * @return void
 	 */
@@ -252,7 +252,7 @@ final class Commands {
 			\WP_CLI::line( sprintf( '%s:%d %s %s', $v['file'], $v['line'], $v['function'], $v['problem'] ) );
 		}
 		/* translators: %d: number of violations. */
-		$summary = sprintf( _n( '%d violation', '%d violations', count( $violations ), 'download-plugin' ), count( $violations ) );
+		$summary = sprintf( _n( '%d violation', '%d violations', count( $violations ), 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), count( $violations ) );
 		if ( array() !== $violations ) {
 			\WP_CLI::error( $summary );
 		}
