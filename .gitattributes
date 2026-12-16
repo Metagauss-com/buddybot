@@ -1,0 +1,17 @@
+.gitignore export-ignore
+.gitattributes export-ignore
+.distignore export-ignore
+bin export-ignore
+tests export-ignore
+docs export-ignore
+.phpcs.xml.dist export-ignore
+phpunit.xml.dist export-ignore
+phpunit-integration.xml.dist export-ignore
+harness-result.json export-ignore
+SOURCE.md export-ignore
+app/AIAdvisor/README-MODULE.md export-ignore
+app/AIAdvisor/CORE-CONTRACT.md export-ignore
+composer.json export-ignore
+composer.lock export-ignore
+node_modules export-ignore
+.DS_Store export-ignore
