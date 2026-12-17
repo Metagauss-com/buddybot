@@ -21,6 +21,7 @@ final class Uninstaller {
 
 	const TABLES         = array( 'page_map', 'snapshots', 'digests', 'suggestions', 'discards', 'runs', 'jobs', 'ledger', 'notices', 'log' );
 	const SECRET_OPTIONS = array( 'dpwap_ai_provider_keys', 'dpwap_ai_google_sa', 'dpwap_ai_google_relay', 'dpwap_ai_consent' );
+	const STATE_OPTIONS  = array( 'dpwap_ai_fetch_state', 'dpwap_ai_prune_cursor' );
 	const CRON_HOOKS     = array( 'dpwap_ai_daily', 'dpwap_ai_tick', 'dpwap_ai_process_dirty', 'dpwap_ai_notify_digest' );
 	const DELETE_DATA    = 'dpwap_ai_delete_data_on_uninstall';
 	const INCOMPLETE     = 'dpwap_ai_uninstall_incomplete';
@@ -135,8 +136,8 @@ final class Uninstaller {
 			'postmeta'   => 0,
 		);
 
-		// Always: secrets and consent, locks and circuits.
-		foreach ( self::SECRET_OPTIONS as $name ) {
+		// Always: secrets and consent, resumable job state (WP-10), locks and circuits.
+		foreach ( array_merge( self::SECRET_OPTIONS, self::STATE_OPTIONS ) as $name ) {
 			if ( delete_option( $name ) ) {
 				++$counts['options'];
 			}

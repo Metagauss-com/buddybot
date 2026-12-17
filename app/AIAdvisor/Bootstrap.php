@@ -109,6 +109,15 @@ final class Bootstrap {
 				}
 			)
 		);
+		// Fetch, mapping, pruning and signals (WP-10): lazy; a front-end request constructs none of these.
+		self::$container->set( 'query_filter', fn() => new Google\Query_Filter() );
+		self::$container->set( 'page_resolver', fn( $c ) => new Analytics\PageResolver( null, $c->get( 'logger' ) ) );
+		self::$container->set( 'page_mapper', fn( $c ) => new Google\Page_Mapper( $c->get( 'repo.page_map' ), $c->get( 'page_resolver' ) ) );
+		self::$container->set( 'snapshot_writer', fn( $c ) => new Analytics\SnapshotWriter( $c->get( 'repo.snapshots' ), $c->get( 'query_filter' ) ) );
+		self::$container->set( 'fetch_job', fn( $c ) => new Google\Fetch_Job( $c->get( 'google.sources' ), $c->get( 'snapshot_writer' ), $c->get( 'page_mapper' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'pruner', fn( $c ) => new Storage\Pruner( $c->get( 'repo.snapshots' ), $c->get( 'repo.page_map' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'detectors', fn( $c ) => Pipeline\Detectors\Registry::defaults( $c->get( 'logger' ) ) );
+		self::$container->set( 'signals', fn( $c ) => new Signals\Engine( $c->get( 'detectors' ), null, $c->get( 'logger' ) ) );
 		self::$container->set( 'estimator', fn( $c ) => new Providers\Estimator( $c->get( 'catalogue.models' ), $c->get( 'budget' ), $c->get( 'repo.runs' ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
@@ -118,6 +127,8 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\GoogleConnectionsController::class, 'register_routes' ) );
+		// REST requests boot as 'front'; mapping invalidation joins only once REST is serving (block editor saves).
+		add_action( 'rest_api_init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
 		add_filter( 'dpwap_ai_providers', array( self::class, 'register_providers' ) );
 		add_filter( 'dpwap_ai_model_catalogue', array( Providers\OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
 
@@ -126,11 +137,13 @@ final class Bootstrap {
 			case 'admin':
 				add_action( 'admin_init', array( Storage\Migrator::class, 'maybe_upgrade' ) );
 				Support\Privacy::register();
+				add_action( 'init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
 				break;
 			case 'ajax':
 				Support\Privacy::register();
 				break;
 			case 'cli':
+				add_action( 'init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
 				if ( class_exists( '\WP_CLI' ) ) {
 					\WP_CLI::add_command( 'dpwap-ai status', array( Cli\Commands::class, 'status' ) );
 					\WP_CLI::add_command( 'dpwap-ai install', array( Cli\Commands::class, 'install' ) );
@@ -150,6 +163,12 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai google status', array( Cli\Commands::class, 'google_status' ) );
 					\WP_CLI::add_command( 'dpwap-ai google test', array( Cli\Commands::class, 'google_test' ) );
 					\WP_CLI::add_command( 'dpwap-ai google import-csv', array( Cli\Commands::class, 'google_import_csv' ) );
+					\WP_CLI::add_command( 'dpwap-ai fetch plan', array( Cli\Commands::class, 'fetch_plan' ) );
+					\WP_CLI::add_command( 'dpwap-ai fetch step', array( Cli\Commands::class, 'fetch_step' ) );
+					\WP_CLI::add_command( 'dpwap-ai fetch reset', array( Cli\Commands::class, 'fetch_reset' ) );
+					\WP_CLI::add_command( 'dpwap-ai map', array( Cli\Commands::class, 'map' ) );
+					\WP_CLI::add_command( 'dpwap-ai prune', array( Cli\Commands::class, 'prune' ) );
+					\WP_CLI::add_command( 'dpwap-ai signals run', array( Cli\Commands::class, 'signals_run' ) );
 				}
 				break;
 			case 'front':
@@ -158,6 +177,9 @@ final class Bootstrap {
 				break;
 			case 'rest':
 			case 'cron':
+				// Post edits through REST or scheduled publishing mark mapped URLs for recheck (DAT-086).
+				add_action( 'init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
+				break;
 			default:
 				break;
 		}

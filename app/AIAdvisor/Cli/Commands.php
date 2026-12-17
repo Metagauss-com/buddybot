@@ -29,6 +29,8 @@ use DPWAP\AIAdvisor\Google\Sitekit_Source;
 use DPWAP\AIAdvisor\Google\Source_Manager;
 use DPWAP\AIAdvisor\Google\Source_Status;
 use DPWAP\AIAdvisor\Google\Window;
+use DPWAP\AIAdvisor\Pipeline\Detectors\Detector_Context;
+use DPWAP\AIAdvisor\Signals\Window_Aggregator;
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
@@ -733,5 +735,179 @@ final class Commands {
 			$out['preview'] = $res['preview'];
 		}
 		return $out;
+	}
+
+	/**
+	 * Lists the fetch units still needed (WP-10; no network).
+	 *
+	 * @return void
+	 */
+	public static function fetch_plan(): void {
+		\WP_CLI\Utils\format_items( 'table', self::fetch_plan_data(), array( 'key', 'source_family', 'shape', 'week_start', 'week_end' ) );
+	}
+
+	/**
+	 * Plan rows (testable).
+	 *
+	 * @return array[]
+	 */
+	public static function fetch_plan_data(): array {
+		$out = array();
+		foreach ( Bootstrap::container()->get( 'fetch_job' )->plan() as $u ) {
+			$out[] = array_intersect_key( $u, array_flip( array( 'key', 'source_family', 'shape', 'week_start', 'week_end' ) ) );
+		}
+		return $out;
+	}
+
+	/**
+	 * Runs one fetch step (calls Google when a real source is configured; owner-run only).
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--budget=<seconds>]
+	 * : Step budget in seconds (default 20).
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function fetch_step( array $args, array $assoc_args ): void {
+		unset( $args );
+		$res = self::fetch_step_data( (float) ( $assoc_args['budget'] ?? 20 ) );
+		if ( $res instanceof \WP_Error ) {
+			\WP_CLI::error( $res->get_error_code() );
+			return;
+		}
+		\WP_CLI::log( (string) wp_json_encode( $res ) );
+	}
+
+	/**
+	 * Step body (testable): status and counts only.
+	 *
+	 * @param float $budget Seconds.
+	 * @return array|\WP_Error
+	 */
+	public static function fetch_step_data( float $budget ) {
+		return Bootstrap::container()->get( 'fetch_job' )->step( max( 1.0, min( 120.0, $budget ) ) );
+	}
+
+	/**
+	 * Clears the fetch state (weeks are re-planned; snapshots stay).
+	 *
+	 * @return void
+	 */
+	public static function fetch_reset(): void {
+		Bootstrap::container()->get( 'fetch_job' )->reset();
+		\WP_CLI::success( __( 'Fetch state cleared.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+	}
+
+	/**
+	 * Resolves one URL to a post, or re-resolves due rows with `recheck`.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <url>
+	 * : A URL of this site, or `recheck`.
+	 *
+	 * [--limit=<n>]
+	 * : Rows for recheck (default 200).
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function map( array $args, array $assoc_args ): void {
+		$what = (string) ( $args[0] ?? '' );
+		if ( 'recheck' === $what ) {
+			/* translators: %d: number of URLs. */
+			\WP_CLI::success( sprintf( __( '%d URLs re-resolved.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::map_recheck_data( (int) ( $assoc_args['limit'] ?? 200 ) ) ) );
+			return;
+		}
+		\WP_CLI\Utils\format_items( 'table', array( self::map_data( $what ) ), array( 'status', 'resolver', 'post_id' ) );
+	}
+
+	/**
+	 * One mapping (testable).
+	 *
+	 * @param string $url URL.
+	 * @return array{status:string,resolver:string,post_id:int}
+	 */
+	public static function map_data( string $url ): array {
+		$row = Bootstrap::container()->get( 'page_mapper' )->resolve( $url );
+		return array(
+			'status'   => (string) ( $row['status'] ?? '' ),
+			'resolver' => (string) ( $row['resolver'] ?? '' ),
+			'post_id'  => (int) ( $row['post_id'] ?? 0 ),
+		);
+	}
+
+	/**
+	 * Recheck body (testable).
+	 *
+	 * @param int $limit Rows.
+	 * @return int
+	 */
+	public static function map_recheck_data( int $limit ): int {
+		return Bootstrap::container()->get( 'page_mapper' )->recheck( max( 1, min( 1000, $limit ) ) );
+	}
+
+	/**
+	 * Runs the snapshot and page-map pruner within a budget.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--budget=<seconds>]
+	 * : Budget in seconds (default 20).
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function prune( array $args, array $assoc_args ): void {
+		unset( $args );
+		\WP_CLI::log( (string) wp_json_encode( self::prune_data( (float) ( $assoc_args['budget'] ?? 20 ) ) ) );
+	}
+
+	/**
+	 * Prune body (testable).
+	 *
+	 * @param float $budget Seconds.
+	 * @return array
+	 */
+	public static function prune_data( float $budget ): array {
+		return Bootstrap::container()->get( 'pruner' )->prune( max( 1.0, min( 120.0, $budget ) ) );
+	}
+
+	/**
+	 * Computes signals and prints ids and counts only (no query text). Always a dry run in WP-10.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--dry-run]
+	 * : Compute only (the default; nothing is stored).
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function signals_run( array $args, array $assoc_args ): void {
+		unset( $args, $assoc_args );
+		\WP_CLI::log( (string) wp_json_encode( self::signals_run_data() ) );
+	}
+
+	/**
+	 * Signals body (testable): counts per id and skipped reasons.
+	 *
+	 * @return array{counts:array,skipped:array,signals:int}
+	 */
+	public static function signals_run_data(): array {
+		$c   = Bootstrap::container();
+		$ctx = new Detector_Context( new Window_Aggregator( $c->get( 'repo.snapshots' ), $c->get( 'repo.page_map' ) ), null, $c->get( 'page_mapper' ) );
+		$res = $c->get( 'signals' )->run( $ctx );
+		return array(
+			'counts'  => $res['stats']['counts'],
+			'skipped' => $res['skipped'],
+			'signals' => $res['stats']['signals'],
+		);
 	}
 }
