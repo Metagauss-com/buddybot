@@ -1,0 +1,55 @@
+{
+ "request": {
+  "run_id": 22,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "http_sequence": [
+  {
+   "method": "GET",
+   "url_suffix": "/v1/messages/batches/msgbatch_TEST0001",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "request-id": "req_TEST0004"
+   },
+   "body": "{\"id\": \"msgbatch_TEST0001\", \"type\": \"message_batch\", \"processing_status\": \"ended\", \"request_counts\": {\"processing\": 0, \"succeeded\": 2, \"errored\": 0, \"canceled\": 0, \"expired\": 0}, \"ended_at\": null, \"created_at\": \"2026-12-17T10:00:00Z\", \"expires_at\": \"2026-12-18T10:00:00Z\", \"cancel_initiated_at\": null, \"results_url\": \"https://api.anthropic.com/v1/messages/batches/msgbatch_TEST0001/results\"}"
+  }
+ ],
+ "expect": {
+  "state": "ended",
+  "counts": {
+   "processing": 0,
+   "succeeded": 2,
+   "errored": 0,
+   "canceled": 0,
+   "expired": 0
+  }
+ }
+}

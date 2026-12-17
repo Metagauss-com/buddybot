@@ -7,6 +7,8 @@
 
 namespace DPWAP\AIAdvisor\Providers;
 
+use DPWAP\AIAdvisor\Providers\Batch\Anthropic_Batch;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -168,6 +170,114 @@ final class Anthropic_Provider extends Http_Adapter {
 		);
 		$model = is_string( $data['model'] ?? null ) ? $data['model'] : $m->id;
 		return $this->result( $text, self::FINISH[ $stop ] ?? 'other', $usage, $model, self::header( $response, 'request-id' ) );
+	}
+
+	/**
+	 * Capabilities: batch supported (WP-08, digest stage only).
+	 *
+	 * @return Capabilities
+	 */
+	public function capabilities(): Capabilities {
+		$c        = parent::capabilities();
+		$c->batch = true;
+		return $c;
+	}
+
+	/**
+	 * The sync Messages body for a request (no network). WP-08: batch params reuse it.
+	 *
+	 * @param Request    $r Request.
+	 * @param Model_Info $m Model.
+	 * @return array|\WP_Error
+	 */
+	public function build_params( Request $r, Model_Info $m ) {
+		return $this->prepare( $r, $m );
+	}
+
+	/**
+	 * Submits a Message Batch (AIP-143).
+	 *
+	 * @param array $requests Request[].
+	 * @return Batch_Handle|\WP_Error
+	 */
+	public function submit_batch( array $requests ) {
+		return $this->safe_call(
+			function () use ( $requests ) {
+				return $this->batch()->submit( $requests );
+			}
+		);
+	}
+
+	/**
+	 * Polls a batch (JOB-122).
+	 *
+	 * @param Batch_Handle $handle Handle.
+	 * @return Batch_Status|\WP_Error
+	 */
+	public function poll_batch( Batch_Handle $handle ) {
+		return $this->safe_call(
+			function () use ( $handle ) {
+				return $this->batch()->poll( $handle );
+			}
+		);
+	}
+
+	/**
+	 * Fetches and settles batch results (JOB-125).
+	 *
+	 * @param Batch_Handle $handle Handle.
+	 * @return array|\WP_Error
+	 */
+	public function fetch_batch_results( Batch_Handle $handle ) {
+		return $this->safe_call(
+			function () use ( $handle ) {
+				return $this->batch()->fetch( $handle );
+			}
+		);
+	}
+
+	/**
+	 * Clock for the batch abandon rule (null = time()).
+	 *
+	 * @var callable|null
+	 */
+	private $batch_clock = null;
+
+	/**
+	 * Test seam: clock for the 48 h abandon rule.
+	 *
+	 * @internal tests only.
+	 * @param callable $now fn(): int.
+	 * @return void
+	 */
+	public function set_batch_clock( callable $now ): void {
+		$this->batch_clock = $now;
+	}
+
+	/**
+	 * Batch helper over this adapter's key-bearing sender and parser (the key never leaves send()).
+	 *
+	 * @return Anthropic_Batch
+	 */
+	private function batch(): Anthropic_Batch {
+		return new Anthropic_Batch(
+			$this,
+			$this->guard,
+			$this->ledger,
+			$this->catalogue,
+			function ( string $method, string $url, ?string $body, int $timeout, bool $jsonl = false ) {
+				$classify = ! $jsonl ? null : function ( array $response, string $provider ) {
+					// Results are JSONL, not one JSON document: any 2xx body is accepted here.
+					$status = (int) ( $response['status'] ?? 0 );
+					return $status >= 200 && $status < 300 ? null : $this->classify( $response, $provider );
+				};
+				return $this->send( $method, $url, $body, $timeout, $classify );
+			},
+			function ( array $message, array $response, Model_Info $m ) {
+				return $this->parse( $message, $response, $m );
+			},
+			$this->batch_clock
+		);
 	}
 
 	/**

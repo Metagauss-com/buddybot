@@ -1,0 +1,276 @@
+{
+ "request": {
+  "run_id": 22,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "requests": [
+  {
+   "run_id": 31,
+   "job_id": 0,
+   "stage": "digest",
+   "tier": "triage",
+   "system": "Reply with the JSON object requested.",
+   "user_blocks": [
+    {
+     "label": "POST_TITLE",
+     "text": "Return ok true."
+    }
+   ],
+   "json_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ok",
+     "note"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   },
+   "schema_name": "dpwap_conn_test_v1",
+   "max_output_tokens": 400,
+   "custom_id": "r1"
+  },
+  {
+   "run_id": 31,
+   "job_id": 0,
+   "stage": "digest",
+   "tier": "triage",
+   "system": "Reply with the JSON object requested.",
+   "user_blocks": [
+    {
+     "label": "POST_TITLE",
+     "text": "Return ok true."
+    }
+   ],
+   "json_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ok",
+     "note"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   },
+   "schema_name": "dpwap_conn_test_v1",
+   "max_output_tokens": 400,
+   "custom_id": "r2"
+  },
+  {
+   "run_id": 31,
+   "job_id": 0,
+   "stage": "digest",
+   "tier": "triage",
+   "system": "Reply with the JSON object requested.",
+   "user_blocks": [
+    {
+     "label": "POST_TITLE",
+     "text": "Return ok true."
+    }
+   ],
+   "json_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ok",
+     "note"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   },
+   "schema_name": "dpwap_conn_test_v1",
+   "max_output_tokens": 400,
+   "custom_id": "r3"
+  },
+  {
+   "run_id": 31,
+   "job_id": 0,
+   "stage": "digest",
+   "tier": "triage",
+   "system": "Reply with the JSON object requested.",
+   "user_blocks": [
+    {
+     "label": "POST_TITLE",
+     "text": "Return ok true."
+    }
+   ],
+   "json_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ok",
+     "note"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   },
+   "schema_name": "dpwap_conn_test_v1",
+   "max_output_tokens": 400,
+   "custom_id": "r4"
+  },
+  {
+   "run_id": 31,
+   "job_id": 0,
+   "stage": "digest",
+   "tier": "triage",
+   "system": "Reply with the JSON object requested.",
+   "user_blocks": [
+    {
+     "label": "POST_TITLE",
+     "text": "Return ok true."
+    }
+   ],
+   "json_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ok",
+     "note"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   },
+   "schema_name": "dpwap_conn_test_v1",
+   "max_output_tokens": 400,
+   "custom_id": "r5"
+  },
+  {
+   "run_id": 31,
+   "job_id": 0,
+   "stage": "digest",
+   "tier": "triage",
+   "system": "Reply with the JSON object requested.",
+   "user_blocks": [
+    {
+     "label": "POST_TITLE",
+     "text": "Return ok true."
+    }
+   ],
+   "json_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ok",
+     "note"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   },
+   "schema_name": "dpwap_conn_test_v1",
+   "max_output_tokens": 400,
+   "custom_id": "r6"
+  }
+ ],
+ "http_sequence": [
+  {
+   "method": "POST",
+   "url_suffix": "/v1/messages/batches",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "request-id": "req_TEST0004"
+   },
+   "body": "{\"id\": \"msgbatch_TEST0001\", \"type\": \"message_batch\", \"processing_status\": \"in_progress\", \"request_counts\": {\"processing\": 2, \"succeeded\": 0, \"errored\": 0, \"canceled\": 0, \"expired\": 0}, \"ended_at\": null, \"created_at\": \"2026-12-17T10:00:00Z\", \"expires_at\": \"2026-12-18T10:00:00Z\", \"cancel_initiated_at\": null, \"results_url\": null}"
+  },
+  {
+   "method": "GET",
+   "url_suffix": "/v1/messages/batches/msgbatch_TEST0001",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "request-id": "req_TEST0004"
+   },
+   "body": "{\"id\": \"msgbatch_TEST0001\", \"type\": \"message_batch\", \"processing_status\": \"ended\", \"request_counts\": {\"processing\": 2, \"succeeded\": 0, \"errored\": 0, \"canceled\": 0, \"expired\": 0}, \"ended_at\": null, \"created_at\": \"2026-12-17T10:00:00Z\", \"expires_at\": \"2026-12-18T10:00:00Z\", \"cancel_initiated_at\": null, \"results_url\": \"https://api.anthropic.com/v1/messages/batches/msgbatch_TEST0001/results\"}"
+  },
+  {
+   "method": "GET",
+   "url_suffix": "/msgbatch_TEST0001/results",
+   "status": 200,
+   "headers": {
+    "content-type": "application/binary"
+   },
+   "body": "{\"custom_id\": \"r1\", \"result\": {\"type\": \"succeeded\", \"message\": {\"id\": \"msg_TEST0001\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-haiku-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"ok\\\":true,\\\"note\\\":\\\"fine\\\"}\"}], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 50, \"output_tokens\": 10}}}}\n{\"custom_id\": \"r2\", \"result\": {\"type\": \"errored\", \"error\": {\"type\": \"error\", \"error\": {\"type\": \"invalid_request_error\", \"message\": \"Invalid request\"}}}}\n{\"custom_id\": \"r3\", \"result\": {\"type\": \"canceled\"}}\n{\"custom_id\": \"r4\", \"result\": {\"type\": \"expired\"}}\n{\"custom_id\": \"r5\", \"result\": {\"type\": \"succeeded\", \"mess\n"
+  }
+ ],
+ "expect": {
+  "results": {
+   "r1": "settled",
+   "r2": "dpwap_ai_bad_request",
+   "r3": "dpwap_ai_not_supported",
+   "r4": "dpwap_ai_not_supported",
+   "r5": "dpwap_ai_bad_request",
+   "r6": "dpwap_ai_internal"
+  },
+  "ledger": {
+   "r1": "settled",
+   "r2": "void",
+   "r3": "void",
+   "r4": "void",
+   "r5": "void",
+   "r6": "reserved"
+  }
+ }
+}
