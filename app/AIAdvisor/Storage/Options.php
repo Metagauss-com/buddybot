@@ -52,6 +52,9 @@ final class Options {
 	public const CIRCUIT_PREFIX = 'dpwap_ai_circuit_';
 	public const VOICE_PREFIX   = 'dpwap_ai_voice_';
 
+	// Transient prefix: last connection-test result per provider, 600 s (AIP-081, WP-07).
+	public const CONN_TEST_PREFIX = 'dpwap_ai_conn_test_';
+
 	// User meta.
 	public const USER_META_UI_STATE     = 'dpwap_ai_ui_state';
 	public const USER_META_NOTICE_STATE = 'dpwap_ai_notice_state';
