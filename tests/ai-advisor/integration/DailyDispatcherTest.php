@@ -195,11 +195,10 @@ class DailyDispatcherTest extends RunnerTestCase {
 	public function test_replan_skips_while_fetch_lock_held() {
 		update_option( Options::FETCH_STATE, array( 'weeks' => array( 'ga4:2026-12-28' => 'missing' ) ), false );
 		$d     = $this->dispatcher();
-		$lock  = new \DPWAP\AIAdvisor\Support\Lock( $this->kit->clock->now_fn() );
-		$owner = $lock->acquire( 'fetch', 60 );
+		$owner = $this->kit->lock->try_acquire( 'fetch', 60 );
 		$this->assertNotNull( $owner );
 		$this->assertSame( 0, $d->replan_missing() );
 		$this->assertSame( array(), Runner_State::get()['missing_seen'] );
-		$lock->release( 'fetch', $owner );
+		$this->kit->lock->release( $owner );
 	}
 }

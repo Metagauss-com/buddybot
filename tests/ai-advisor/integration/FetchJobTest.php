@@ -6,7 +6,8 @@ require_once __DIR__ . '/FetchTestCase.php';
 use DPWAP\AIAdvisor\Google\Fetch_Job;
 use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Support\Lock;
+use DPWAP\AIAdvisor\Jobs\Lock;
+use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
 use DPWAP\AIAdvisor\Tests\Doubles\FakeGoogleSource;
 
 /**
@@ -161,12 +162,13 @@ class FetchJobTest extends FetchTestCase {
 	}
 
 	public function test_lock_held_returns_fetch_locked_and_lock_released_after_step() {
-		$lock  = new Lock( fn() => $this->now );
-		$owner = $lock->acquire( 'fetch', 60 );
+		$lock  = new Lock( new LockRepository(), fn() => $this->now );
+		$owner = $lock->try_acquire( 'fetch', 60 );
+		$this->assertNotNull( $owner );
 		$e     = $this->job()->step( 20 );
 		$this->assertWPError( $e );
 		$this->assertSame( 'dpwap_ai_fetch_locked', $e->get_error_code() );
-		$lock->release( 'fetch', $owner );
+		$lock->release( $owner );
 		$this->job()->step( 20 );
 		$this->assertFalse( get_option( 'dpwap_ai_lock_fetch' ) );
 		$this->assertSame( 'dpwap_ai_lock_fetch', Lock::option( 'fetch' ) );
@@ -221,9 +223,15 @@ class FetchJobTest extends FetchTestCase {
 		$this->assertSame( $before, count( $this->snap_rows() ), 'idempotent rerun (natural key + fetch_id replace)' );
 	}
 
+	public function test_old_array_lock_value_is_taken_over() {
+		add_option( Options::LOCK_FETCH, array( 'owner' => 'abc', 'expires' => $this->now + 600 ), '', 'no' );
+		$this->assertIsArray( $this->job()->step( 20 ) );
+		$this->assertFalse( get_option( Options::LOCK_FETCH ) );
+	}
+
 	public function test_reset_clears_state_and_lock() {
 		$this->job()->step( 20 );
-		( new Lock() )->acquire( 'fetch', 60 );
+		$this->assertNotNull( ( new Lock( new LockRepository() ) )->try_acquire( 'fetch', 60 ) );
 		$this->job()->reset();
 		$this->assertFalse( get_option( Options::FETCH_STATE ) );
 		$this->assertFalse( get_option( Options::LOCK_FETCH ) );

@@ -11,7 +11,8 @@ use DPWAP\AIAdvisor\Analytics\SnapshotWriter;
 use DPWAP\AIAdvisor\Contracts\Logger;
 use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Support\Lock;
+use DPWAP\AIAdvisor\Jobs\Lock;
+use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -88,7 +89,7 @@ final class Fetch_Job {
 	private $clock_seconds;
 
 	/**
-	 * Lock.
+	 * Lock (CAS, D-098).
 	 *
 	 * @var Lock
 	 */
@@ -117,7 +118,7 @@ final class Fetch_Job {
 		$this->clock_seconds = null === $clock_seconds ? static function () {
 			return microtime( true );
 		} : $clock_seconds;
-		$this->lock          = new Lock( $this->now );
+		$this->lock          = new Lock( new LockRepository(), $this->now );
 	}
 
 	/**
@@ -259,14 +260,14 @@ final class Fetch_Job {
 	 * @return array|\WP_Error
 	 */
 	public function step( float $budget_seconds ) {
-		$owner = $this->lock->acquire( self::LOCK, max( 30, (int) ceil( $budget_seconds * 3 ) ) );
-		if ( null === $owner ) {
+		$handle = $this->lock->try_acquire( self::LOCK, max( 30, (int) ceil( $budget_seconds * 3 ) ) );
+		if ( null === $handle ) {
 			return Errors::make( 'fetch_locked', 'fetch' );
 		}
 		try {
 			return $this->run_step( $budget_seconds );
 		} finally {
-			$this->lock->release( self::LOCK, $owner );
+			$this->lock->release( $handle );
 		}
 	}
 
@@ -277,7 +278,7 @@ final class Fetch_Job {
 	 */
 	public function reset(): void {
 		delete_option( Options::FETCH_STATE );
-		$this->lock->force_release( self::LOCK );
+		delete_option( Options::LOCK_FETCH );
 	}
 
 	/**

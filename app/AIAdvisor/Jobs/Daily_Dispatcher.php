@@ -12,7 +12,6 @@ use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Storage\Repository\JobRepository;
 use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
 use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Support\Lock as Fetch_Lock;
 use DPWAP\AIAdvisor\Triggers\Dispatcher;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -231,9 +230,8 @@ final class Daily_Dispatcher {
 	 * @return int Weeks cleared.
 	 */
 	public function replan_missing(): int {
-		$lock  = new Fetch_Lock( $this->now );
-		$owner = $lock->acquire( self::FETCH_LOCK, 30 );
-		if ( null === $owner ) {
+		$handle = $this->s['lock']->try_acquire( self::FETCH_LOCK, 30 );
+		if ( null === $handle ) {
 			return 0;
 		}
 		try {
@@ -271,7 +269,7 @@ final class Daily_Dispatcher {
 			Runner_State::update( array( 'missing_seen' => $next ) );
 			return $clear;
 		} finally {
-			$lock->release( self::FETCH_LOCK, $owner );
+			$this->s['lock']->release( $handle );
 		}
 	}
 

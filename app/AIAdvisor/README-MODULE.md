@@ -215,7 +215,7 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - Locks: `Jobs\Lock` over `Storage\Repository\LockRepository` (INSERT IGNORE + exact-value compare-and-
   delete/compare-and-swap; JSON `{owner, expires, pid, host}`; never transients). Names `runner`, `migrate`,
   `prune`, `google_refresh`, `budget_<run>` (`Providers\Budget_Lock` keeps its API). WP-10's `fetch` lock
-  keeps its own `Support\Lock` (follow-up: move it to CAS).
+  (`Google\Fetch_Job`, `Daily_Dispatcher::replan_missing()`) uses `Jobs\Lock` too since WP-13a (D-098).
 - Leases and reaper: expired job leases go back to pending; stale named locks are removed by CAS; a run
   whose heartbeat is older than the runner TTL is continued (AI-RUN-005). `awaiting_batch` jobs are never reaped.
 - Exec modes: `sync`, `batch` (digest on Anthropic only, D-089), `split`; host limits learnt through a
