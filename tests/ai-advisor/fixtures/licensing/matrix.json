@@ -1,0 +1,194 @@
+{
+ "_comment": "AC-11-A re-scoped (D-088): Freemius snapshot x DPWAP_AI_FORCE_PLAN. No filter source, no bridges.",
+ "cases": [
+  {
+   "freemius": "none",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "free",
+   "expect_source": "default"
+  },
+  {
+   "freemius": "none",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "none",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "free",
+   "expect_source": "default"
+  },
+  {
+   "freemius": "free",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "free",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "free",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "free",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "free",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "plus",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "plus",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "plus",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "plus",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "plus",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "pro",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "pro",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "pro",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "pro",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "pro",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "agency",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "agency",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "agency",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "agency",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "agency",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "trial_pro_active",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "pro",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "trial_pro_active",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "trial_pro_active",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "pro",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "trial_pro_expired",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "free",
+   "expect_source": "default"
+  },
+  {
+   "freemius": "trial_pro_expired",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "trial_pro_expired",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "free",
+   "expect_source": "default"
+  },
+  {
+   "freemius": "paid_without_premium_code",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "free",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "paid_without_premium_code",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "paid_without_premium_code",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "free",
+   "expect_source": "freemius"
+  },
+  {
+   "freemius": "snapshot_past_grace",
+   "force": "unset",
+   "force_plan": null,
+   "expect_plan": "free",
+   "expect_source": "default"
+  },
+  {
+   "freemius": "snapshot_past_grace",
+   "force": "allowed",
+   "force_plan": "plus",
+   "expect_plan": "plus",
+   "expect_source": "forced"
+  },
+  {
+   "freemius": "snapshot_past_grace",
+   "force": "ignored",
+   "force_plan": "agency",
+   "expect_plan": "free",
+   "expect_source": "default"
+  }
+ ]
+}
