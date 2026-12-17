@@ -173,6 +173,128 @@ final class RunRepository extends BaseRepository {
 	}
 
 	/**
+	 * Active runs whose heartbeat is older than the cutoff (run reaper, JOB-106).
+	 *
+	 * @param string $heartbeat_before_gmt Cutoff.
+	 * @return array[]
+	 */
+	public function stale_active( string $heartbeat_before_gmt ): array {
+		$table = $this->table();
+		return $this->rows( "SELECT * FROM {$table} WHERE status IN ('running','waiting') AND (heartbeat_gmt IS NULL OR heartbeat_gmt < %s) ORDER BY id ASC LIMIT %d", array( $heartbeat_before_gmt, 20 ) );
+	}
+
+	/**
+	 * Replaces cursor_json.
+	 *
+	 * @param int   $id     Run id.
+	 * @param array $cursor Cursor.
+	 * @return bool True when the run exists.
+	 */
+	public function set_cursor( int $id, array $cursor ): bool {
+		return $this->set_columns( $id, array( 'cursor_json' => $cursor ) );
+	}
+
+	/**
+	 * Moves the run to the next stage only when it is still at the expected one (CAS on stage).
+	 *
+	 * @param int    $id     Run id.
+	 * @param string $from   Expected stage ('' = none yet).
+	 * @param string $to     New stage.
+	 * @param array  $cursor New cursor.
+	 * @return bool
+	 */
+	public function advance_stage( int $id, string $from, string $to, array $cursor ): bool {
+		$table                  = $this->table();
+		list( $set_sql, $args ) = $this->set_clause(
+			$this->dehydrate(
+				array(
+					'stage'       => $to,
+					'cursor_json' => $cursor,
+				)
+			)
+		);
+		$args[]                 = $id;
+		$args[]                 = $from;
+		return 1 === $this->write( "UPDATE {$table} SET {$set_sql} WHERE id = %d AND IFNULL(stage, '') = %s", $args );
+	}
+
+	/**
+	 * Shallow-merges keys into stats_json (read-modify-write; callers hold the runner lock).
+	 *
+	 * @param int   $id    Run id.
+	 * @param array $stats Keys.
+	 * @return bool
+	 */
+	public function merge_stats( int $id, array $stats ): bool {
+		$run = $this->find( $id );
+		if ( null === $run ) {
+			return false;
+		}
+		$cur = is_array( $run['stats_json'] ?? null ) ? $run['stats_json'] : array();
+		return $this->set_columns( $id, array( 'stats_json' => array_merge( $cur, $stats ) ) );
+	}
+
+	/**
+	 * Sets job counters.
+	 *
+	 * @param int $id     Run id.
+	 * @param int $total  Jobs total.
+	 * @param int $done   Jobs done.
+	 * @param int $failed Jobs failed.
+	 * @return bool
+	 */
+	public function set_progress( int $id, int $total, int $done, int $failed ): bool {
+		return $this->set_columns(
+			$id,
+			array(
+				'jobs_total'  => max( 0, $total ),
+				'jobs_done'   => max( 0, $done ),
+				'jobs_failed' => max( 0, $failed ),
+			)
+		);
+	}
+
+	/**
+	 * Newest run of a mode.
+	 *
+	 * @param string $mode Mode.
+	 * @return array|null
+	 */
+	public function latest_by_mode( string $mode ): ?array {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT * FROM {$table} WHERE mode = %s ORDER BY id DESC LIMIT 1", array( self::must_be( $mode, self::MODES ) ) );
+		return $rows ? $rows[0] : null;
+	}
+
+	/**
+	 * Run by idempotency key.
+	 *
+	 * @param string $key Key.
+	 * @return array|null
+	 */
+	public function find_by_key( string $key ): ?array {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT * FROM {$table} WHERE idempotency_key = %s LIMIT 1", array( $key ) );
+		return $rows ? $rows[0] : null;
+	}
+
+	/**
+	 * Writes columns of a run (no status change).
+	 *
+	 * @param int   $id  Run id.
+	 * @param array $set Columns.
+	 * @return bool True when the run exists.
+	 */
+	private function set_columns( int $id, array $set ): bool {
+		unset( $set['status'], $set['id'] );
+		$table                  = $this->table();
+		list( $set_sql, $args ) = $this->set_clause( $this->dehydrate( $set ) );
+		$args[]                 = $id;
+		$n                      = $this->write( "UPDATE {$table} SET {$set_sql} WHERE id = %d", $args );
+		return 1 === $n || $this->exists( $id );
+	}
+
+	/**
 	 * Rows referencing a user (privacy exporter, WP-04).
 	 *
 	 * @param int $user_id User id.
