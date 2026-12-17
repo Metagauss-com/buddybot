@@ -272,6 +272,9 @@ final class ErrorCatalogue {
 			'migration_failed'          => 'AI-SYS-010',
 			'log_sink_failed'           => 'AI-SYS-007',
 			'log_volume_exceeded'       => 'AI-SYS-008',
+			// WP-11 licensing: invalid filtered plan config (no SRS code); licence client absent or failing.
+			'plan_config_invalid'       => 'AI-SYS-099',
+			'license_unavailable'       => 'AI-LIC-002',
 		);
 	}
 
