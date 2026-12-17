@@ -8,6 +8,7 @@
 namespace DPWAP\AIAdvisor\Pipeline;
 
 use DPWAP\AIAdvisor\Jobs\Exec_Mode;
+use DPWAP\AIAdvisor\Jobs\HostProfile;
 use DPWAP\AIAdvisor\Providers\Tiers;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -105,12 +106,21 @@ final class Stage_Registry {
 	private ?Exec_Mode $exec;
 
 	/**
+	 * Host profile (slice time budget cap), or null.
+	 *
+	 * @var HostProfile|null
+	 */
+	private ?HostProfile $host;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Exec_Mode|null $exec Exec mode for expected_seconds().
+	 * @param Exec_Mode|null   $exec Exec mode for expected_seconds().
+	 * @param HostProfile|null $host Host profile; caps expected_seconds below one slice.
 	 */
-	public function __construct( ?Exec_Mode $exec = null ) {
+	public function __construct( ?Exec_Mode $exec = null, ?HostProfile $host = null ) {
 		$this->exec = $exec;
+		$this->host = $host;
 	}
 
 	/**
@@ -210,6 +220,9 @@ final class Stage_Registry {
 		$b   = self::budget( (string) ( self::STAGES[ $stage ]['request_stage'] ?? $stage ) );
 		$out = (int) ( $b['max_output_tokens'] ?? 1000 );
 		$s   = null === $this->exec ? (int) ceil( 3 + $out / 60 ) : $this->exec->expected_seconds( $provider, $model, $out );
-		return max( 1, $s + intdiv( max( 0, $input_tokens ), 4000 ) );
+		$s   = max( 1, $s + intdiv( max( 0, $input_tokens ), 4000 ) );
+		// The runner skips a job whose expected time exceeds the slice; cap it so a model call
+		// always fits one slice (the call itself is bounded by the provider timeout).
+		return null === $this->host ? $s : min( $s, max( 1, (int) floor( $this->host->time_budget() ) - 1 ) );
 	}
 }
