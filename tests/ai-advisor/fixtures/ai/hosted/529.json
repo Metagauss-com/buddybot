@@ -1,0 +1,24 @@
+{
+ "request": {
+  "run_id": 11,
+  "job_id": 0,
+  "stage": "section",
+  "tier": "draft",
+  "system": "You write.",
+  "user_blocks": [
+   {
+    "text": "Hello world"
+   }
+  ],
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 529,
+  "headers": {},
+  "body": "{\"error\":\"overloaded\"}"
+ },
+ "expect": {
+  "error_code": "dpwap_ai_overloaded",
+  "http_calls": 3
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "request": {
+  "run_id": 11,
+  "job_id": 0,
+  "stage": "section",
+  "tier": "draft",
+  "system": "You write.",
+  "user_blocks": [
+   {
+    "text": "Hello world"
+   }
+  ],
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 200,
+  "headers": {
+   "request-id": "req_ok_1"
+  },
+  "body": "{\"text\": \"Done.\", \"usage\": {\"input\": 120, \"output\": 40}, \"finish_reason\": \"end_turn\", \"model\": \"\", \"request_id\": \"req_ok_1\"}"
+ },
+ "expect": {
+  "result": {
+   "finish_reason": "complete",
+   "text": "Done.",
+   "usage_input": 120,
+   "usage_output": 40
+  }
+ }
+}

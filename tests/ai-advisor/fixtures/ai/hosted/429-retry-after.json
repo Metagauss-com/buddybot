@@ -1,0 +1,27 @@
+{
+ "request": {
+  "run_id": 11,
+  "job_id": 0,
+  "stage": "section",
+  "tier": "draft",
+  "system": "You write.",
+  "user_blocks": [
+   {
+    "text": "Hello world"
+   }
+  ],
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 429,
+  "headers": {
+   "retry-after": "30"
+  },
+  "body": "{\"error\":\"rate\"}"
+ },
+ "expect": {
+  "error_code": "dpwap_ai_rate_limit",
+  "retry_after": 30,
+  "http_calls": 1
+ }
+}

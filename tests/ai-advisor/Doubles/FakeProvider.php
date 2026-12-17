@@ -29,7 +29,7 @@ use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
  *   real Transport and Http\Client with a fake transport; the body is JSON { text, json, usage, finish_reason, model }.
  * An empty queue throws inside do_complete(); complete() turns that into dpwap_ai_internal.
  */
-final class FakeProvider extends Provider_Base {
+class FakeProvider extends Provider_Base {
 
 	/** @var array */
 	private $queue;

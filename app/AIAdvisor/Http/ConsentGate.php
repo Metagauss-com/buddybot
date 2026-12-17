@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ConsentGate {
 
 	public const VERSION   = 1;
-	public const PROVIDERS = array( 'anthropic', 'openai', 'gemini', 'compat', 'wp_client', 'google_gsc', 'google_ga4' );
+	public const PROVIDERS = array( 'anthropic', 'openai', 'gemini', 'compat', 'wp_client', 'hosted', 'google_gsc', 'google_ga4' );
 	public const SCOPES    = array( 'titles', 'excerpts', 'bodies', 'urls', 'gsc', 'ga4' );
 
 	/**

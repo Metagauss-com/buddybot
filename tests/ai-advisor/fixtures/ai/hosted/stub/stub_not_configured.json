@@ -1,0 +1,21 @@
+{
+ "request": {
+  "run_id": 41,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "max_output_tokens": 400
+ },
+ "expect": {
+  "error_code": "dpwap_ai_not_configured",
+  "ledger_rows": 0,
+  "calls": 0
+ }
+}

@@ -1,0 +1,24 @@
+{
+	"catalogue_version": "2026-12-17.test",
+	"models": [
+		{
+			"id": "hosted-standard",
+			"provider": "hosted",
+			"label": "Hosted standard (test row)",
+			"tier_hint": "mid",
+			"unit": "credit_micros",
+			"price_in": 1000000,
+			"price_out": 4000000,
+			"notes": "test row (AIP-152): credits, not USD"
+		}
+	],
+	"tier_defaults": {
+		"balanced": {
+			"hosted": {
+				"triage": "hosted-standard",
+				"analysis": "hosted-standard",
+				"draft": "hosted-standard"
+			}
+		}
+	}
+}

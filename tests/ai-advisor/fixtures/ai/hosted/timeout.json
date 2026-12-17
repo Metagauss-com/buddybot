@@ -1,0 +1,20 @@
+{
+ "request": {
+  "run_id": 11,
+  "job_id": 0,
+  "stage": "section",
+  "tier": "draft",
+  "system": "You write.",
+  "user_blocks": [
+   {
+    "text": "Hello world"
+   }
+  ],
+  "max_output_tokens": 400
+ },
+ "throw": "cURL error 28: Operation timed out after 110000 milliseconds",
+ "expect": {
+  "error_code": "dpwap_ai_timeout",
+  "http_calls": 2
+ }
+}
