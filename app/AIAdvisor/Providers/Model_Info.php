@@ -173,6 +173,13 @@ final class Model_Info {
 	);
 
 	/**
+	 * Generation-config field that carries the JSON schema (Gemini; null = adapter default), WP-08.
+	 *
+	 * @var string|null
+	 */
+	public ?string $schema_field = null;
+
+	/**
 	 * Builds from a catalogue JSON row.
 	 *
 	 * @param array $row Row.
@@ -210,6 +217,7 @@ final class Model_Info {
 		$m->no_temperature    = ! empty( $row['no_temperature'] );
 		$m->reasoning         = ! empty( $row['reasoning'] );
 		$m->ui_offered        = ! array_key_exists( 'ui_offered', $row ) || ! empty( $row['ui_offered'] );
+		$m->schema_field      = isset( $row['schema_field'] ) && is_string( $row['schema_field'] ) && 1 === preg_match( '/^[A-Za-z]{1,40}$/', $row['schema_field'] ) ? $row['schema_field'] : null;
 		$m->unit              = 'credit_micros' === ( $row['unit'] ?? '' ) ? 'credit_micros' : 'usd_micros';
 		$known                = array_key_exists( 'price_known', $row ) ? (bool) $row['price_known'] : true;
 		$m->price_known       = $known && null !== $m->price_in_micros && null !== $m->price_out_micros;

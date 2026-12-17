@@ -9,6 +9,9 @@ use DPWAP\AIAdvisor\Providers\Budget_Guard;
 use DPWAP\AIAdvisor\Providers\Budget_Lock;
 use DPWAP\AIAdvisor\Providers\Catalogue;
 use DPWAP\AIAdvisor\Providers\Circuit_Breaker;
+use DPWAP\AIAdvisor\Providers\Gemini_Provider;
+use DPWAP\AIAdvisor\Providers\OpenAI_Compatible_Provider;
+use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Providers\Ledger_Writer;
 use DPWAP\AIAdvisor\Providers\OpenAI_Provider;
 use DPWAP\AIAdvisor\Providers\Prompt_Renderer;
@@ -26,6 +29,26 @@ final class AdapterKit {
 	public const KEYS = array(
 		'anthropic' => 'sk-ant-TEST-000000000000000000000000000000000000',
 		'openai'    => 'sk-TEST-0000000000000000000000000000000000000000',
+		'gemini'    => 'AIzaTEST00000000000000000000000000000',
+		'compat'    => 'sk-TEST-compat-00000000000000000000000000000000',
+	);
+
+	/** WP-08: compat test settings (public IP literal: no DNS lookup and passes wp_http_validate_url (WP 7.2 refuses TEST-NET); never contacted, replay transport only). */
+	public const COMPAT = array(
+		'base_url'         => 'https://8.8.8.8/v1',
+		'local_server'     => false,
+		'schema_mode'      => 'json_schema',
+		'label'            => 'Test Compat',
+		'terms_url'        => '',
+		'extra_headers'    => array(),
+		'max_tokens_param' => 'max_tokens',
+	);
+
+	public const CLASSES = array(
+		'anthropic' => Anthropic_Provider::class,
+		'openai'    => OpenAI_Provider::class,
+		'gemini'    => Gemini_Provider::class,
+		'compat'    => OpenAI_Compatible_Provider::class,
 	);
 
 	/** @var array|null Item replayed for every attempt; a list replays in order (last repeats). */
@@ -44,15 +67,29 @@ final class AdapterKit {
 	public $transport;
 
 	/**
-	 * @param string $id      anthropic|openai.
+	 * @param string $id      anthropic|openai|gemini|compat.
 	 * @param array  $items   Replay items.
-	 * @param array  $options configured (bool, default true), catalogue, ids (block ids fn), logger, now.
+	 * @param array  $options configured (bool, default true), catalogue, ids (block ids fn), logger, now, compat (settings override), keyless.
 	 */
 	public function __construct( $id, array $items = array(), array $options = array() ) {
 		$this->items  = array_values( $items );
 		$this->logger = $options['logger'] ?? new NullLogger();
 		$secrets      = new Secret_Store();
-		if ( $options['configured'] ?? true ) {
+		if ( 'compat' === $id ) {
+			$all           = get_option( Options::PROVIDER_SETTINGS, array() );
+			$all           = is_array( $all ) ? $all : array();
+			$all['compat'] = array_merge( self::COMPAT, (array) ( $options['compat'] ?? array() ) );
+			update_option( Options::PROVIDER_SETTINGS, $all, false );
+			$tm           = get_option( Options::TIER_MODELS, array() );
+			$tm           = is_array( $tm ) ? $tm : array();
+			$tm['compat'] = array(
+				'triage'   => 'test-compat-model',
+				'analysis' => 'test-compat-model',
+				'draft'    => 'test-compat-model',
+			);
+			update_option( Options::TIER_MODELS, $tm, false );
+		}
+		if ( ( $options['configured'] ?? true ) && empty( $options['keyless'] ) ) {
 			$secrets->set( 'provider:' . $id, self::KEYS[ $id ] );
 		} else {
 			$secrets->delete( 'provider:' . $id );
@@ -70,7 +107,7 @@ final class AdapterKit {
 			}
 		);
 		$renderer        = new Prompt_Renderer( $options['ids'] ?? null );
-		$class           = 'anthropic' === $id ? Anthropic_Provider::class : OpenAI_Provider::class;
+		$class           = self::CLASSES[ $id ];
 		$this->provider  = new $class(
 			$catalogue,
 			$this->transport,
@@ -137,5 +174,44 @@ final class AdapterKit {
 	 */
 	public static function item( array $fx ) {
 		return isset( $fx['throw'] ) ? array( 'throw' => $fx['throw'] ) : array( 'http' => $fx['http'] );
+	}
+
+	/**
+	 * Replay items of a fixture: http_sequence (ordered multi-call, A-08-8) or the single item.
+	 *
+	 * @param array $fx Fixture.
+	 * @return array[]
+	 */
+	public static function items( array $fx ) {
+		if ( isset( $fx['http_sequence'] ) ) {
+			$out = array();
+			foreach ( $fx['http_sequence'] as $h ) {
+				$out[] = isset( $h['throw'] ) ? array( 'throw' => $h['throw'] ) : array( 'http' => $h );
+			}
+			return $out;
+		}
+		return array( self::item( $fx ) );
+	}
+
+	/**
+	 * Asserts method and URL suffix of each recorded call against an http_sequence (A-08-8).
+	 *
+	 * @param array $fx Fixture.
+	 * @return string '' when every call matches, else the first mismatch.
+	 */
+	public function sequence_mismatch( array $fx ) {
+		foreach ( (array) ( $fx['http_sequence'] ?? array() ) as $i => $h ) {
+			if ( ! isset( $this->calls[ $i ] ) ) {
+				return 'missing call ' . $i;
+			}
+			list( $url, $args ) = $this->calls[ $i ];
+			if ( isset( $h['method'] ) && $h['method'] !== ( $args['method'] ?? '' ) ) {
+				return 'method ' . $i;
+			}
+			if ( isset( $h['url_suffix'] ) && substr( $url, -strlen( $h['url_suffix'] ) ) !== $h['url_suffix'] ) {
+				return 'url ' . $i . ' ' . $url;
+			}
+		}
+		return '';
 	}
 }

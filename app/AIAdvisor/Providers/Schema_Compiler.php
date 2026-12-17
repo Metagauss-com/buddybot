@@ -42,10 +42,19 @@ final class Schema_Compiler {
 		}
 		$out = self::strip( $schema );
 		switch ( $provider ) {
+			case Provider_Ids::GEMINI:
+				// WP-08: Gemini responseJsonSchema accepts the whole subset (ai.google.dev structured output); identical copy.
+				return $out;
+			case Provider_Ids::COMPAT:
+				// WP-08: OpenAI strict subset; json_object/prompt_only modes send the same text in the system prompt.
+				return $out;
+			case Provider_Ids::WP_CLIENT:
+				// WP-08: as_json_response() takes the same schema; the connector may ignore it (AIP-022).
+				return $out;
 			case Provider_Ids::ANTHROPIC:
 			case Provider_Ids::OPENAI:
 			default:
-				// Same subset for every v1 provider (OpenAI strict mode); WP-08 adds Gemini/compat specifics.
+				// Same subset for every v1 provider (OpenAI strict mode).
 				return $out;
 		}
 	}

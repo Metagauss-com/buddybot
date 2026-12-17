@@ -157,25 +157,22 @@ abstract class Http_Adapter extends Provider_Base {
 	 */
 	protected function do_complete( Request $r, Model_Info $m ) {
 		$id   = $this->id();
-		$text = $this->renderer->render( $r );
-		if ( $text instanceof \WP_Error ) {
-			return $this->with_provider( $text );
+		$body = $this->prepare( $r, $m );
+		if ( $body instanceof \WP_Error ) {
+			return $body;
 		}
-		$schema = null;
-		if ( array() !== $r->json_schema ) {
-			$schema = Schema_Compiler::for_provider( $r->json_schema, $id );
-			if ( $schema instanceof \WP_Error ) {
-				return $schema;
-			}
-		}
-		$json = wp_json_encode( $this->body( $r, $m, $text, $schema ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$json = wp_json_encode( $body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		if ( ! is_string( $json ) ) {
 			return Errors::make( Errors::ENCODE_FAILED, $id, array( 'raw_code' => 'json_encode' ) );
 		}
 		if ( $m->context > 0 && strlen( $json ) > $m->context * 3 ) {
 			return Errors::make( Errors::CONTEXT_TOO_LONG, $id, array( 'raw_code' => 'request_too_large' ) );
 		}
-		$response = $this->send( 'POST', $this->endpoint(), $json, $r->timeout );
+		$url = $this->endpoint_for( $m );
+		if ( $url instanceof \WP_Error ) {
+			return $url;
+		}
+		$response = $this->send( 'POST', $url, $json, $r->timeout );
 		if ( $response instanceof \WP_Error ) {
 			return $response;
 		}
@@ -192,6 +189,70 @@ abstract class Http_Adapter extends Provider_Base {
 	}
 
 	/**
+	 * Rendered and compiled request body (no network), WP-08: shared by the sync path and batches.
+	 *
+	 * @param Request    $r Request.
+	 * @param Model_Info $m Model.
+	 * @return array|\WP_Error
+	 */
+	protected function prepare( Request $r, Model_Info $m ) {
+		$text = $this->renderer->render( $r );
+		if ( $text instanceof \WP_Error ) {
+			return $this->with_provider( $text );
+		}
+		$schema = null;
+		if ( array() !== $r->json_schema ) {
+			$schema = Schema_Compiler::for_provider( $r->json_schema, $this->id() );
+			if ( $schema instanceof \WP_Error ) {
+				return $schema;
+			}
+		}
+		return $this->body( $r, $m, $text, $schema );
+	}
+
+	/**
+	 * Generation URL for a model (WP-08: Gemini puts the model in the path).
+	 *
+	 * @param Model_Info $m Model.
+	 * @return string|\WP_Error
+	 */
+	protected function endpoint_for( Model_Info $m ) {
+		unset( $m );
+		return $this->endpoint();
+	}
+
+	/**
+	 * Whether a stored key is required to send (WP-08: compat local servers need none).
+	 *
+	 * @return bool
+	 */
+	protected function key_required(): bool {
+		return true;
+	}
+
+	/**
+	 * Ids from a decoded model-list body (default: OpenAI/Anthropic `data[].id`).
+	 *
+	 * @param array $data Decoded body.
+	 * @return array{ids:string[],partial:bool}|null Null when the shape is wrong.
+	 */
+	protected function model_ids_from( array $data ): ?array {
+		if ( ! isset( $data['data'] ) || ! is_array( $data['data'] ) ) {
+			return null;
+		}
+		$ids = array();
+		foreach ( $data['data'] as $row ) {
+			if ( is_array( $row ) && isset( $row['id'] ) && is_string( $row['id'] ) ) {
+				$ids[] = substr( $row['id'], 0, 128 );
+			}
+		}
+		return array(
+			'ids'     => $ids,
+			'partial' => ! empty( $data['has_more'] ),
+		);
+	}
+
+	/**
 	 * Model ids from the provider's model list (first page only, A-07-11). Needs consent.
 	 *
 	 * @param int $timeout Timeout seconds.
@@ -205,18 +266,13 @@ abstract class Http_Adapter extends Provider_Base {
 			return $response;
 		}
 		$data = json_decode( (string) $response['body'], true, self::JSON_DEPTH );
-		if ( ! is_array( $data ) || ! isset( $data['data'] ) || ! is_array( $data['data'] ) ) {
+		$list = is_array( $data ) ? $this->model_ids_from( $data ) : null;
+		if ( null === $list ) {
 			return $this->bad_response( $response );
 		}
-		$ids = array();
-		foreach ( $data['data'] as $row ) {
-			if ( is_array( $row ) && isset( $row['id'] ) && is_string( $row['id'] ) ) {
-				$ids[] = substr( $row['id'], 0, 128 );
-			}
-		}
 		return array(
-			'ids'        => $ids,
-			'partial'    => ! empty( $data['has_more'] ),
+			'ids'        => $list['ids'],
+			'partial'    => $list['partial'],
 			'latency_ms' => $ms,
 		);
 	}
@@ -235,21 +291,26 @@ abstract class Http_Adapter extends Provider_Base {
 	}
 
 	/**
-	 * Sends with the key header. The key lives only in this call frame.
+	 * Sends with the key header. The key lives only in this call frame (subclasses call it, never store the key).
 	 *
-	 * @param string      $method  GET|POST.
-	 * @param string      $url     URL.
-	 * @param string|null $body    JSON body.
-	 * @param int         $timeout Timeout.
+	 * @param string        $method  GET|POST.
+	 * @param string        $url     URL.
+	 * @param string|null   $body    JSON body.
+	 * @param int           $timeout  Timeout.
+	 * @param callable|null $classify Classifier (default: this adapter's classify()).
 	 * @return array|\WP_Error
 	 */
-	private function send( string $method, string $url, ?string $body, int $timeout ) {
+	protected function send( string $method, string $url, ?string $body, int $timeout, ?callable $classify = null ) {
 		$id  = $this->id();
 		$key = $this->secrets->get( 'provider:' . $id );
 		if ( null === $key || '' === $key ) {
-			return Errors::make( Errors::NOT_CONFIGURED, $id );
+			if ( $this->key_required() ) {
+				return Errors::make( Errors::NOT_CONFIGURED, $id );
+			}
+			$key = '';
+		} else {
+			Redactor::add_secret( $key );
 		}
-		Redactor::add_secret( $key );
 		$args = array(
 			'headers' => $this->headers( $key ),
 			'timeout' => $timeout,
@@ -258,7 +319,7 @@ abstract class Http_Adapter extends Provider_Base {
 		if ( null !== $body ) {
 			$args['body'] = $body;
 		}
-		return $this->transport->send( $id, $method, $url, $args, $this->purpose(), array( $this, 'classify' ) );
+		return $this->transport->send( $id, $method, $url, $args, $this->purpose(), null === $classify ? array( $this, 'classify' ) : $classify );
 	}
 
 	/**

@@ -1,0 +1,82 @@
+{
+ "request": {
+  "run_id": 22,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "candidates": [
+    {
+     "content": {
+      "role": "model",
+      "parts": [
+       {
+        "text": "Thinking about it (hidden).",
+        "thought": true
+       },
+       {
+        "text": "{\"ok\":true,\"note\":\"fine\"}"
+       }
+      ]
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 50,
+    "candidatesTokenCount": 10,
+    "thoughtsTokenCount": 30,
+    "totalTokenCount": 90
+   },
+   "modelVersion": "gemini-3.5-flash-lite",
+   "responseId": "gemTEST0001"
+  }
+ },
+ "expect": {
+  "result": {
+   "finish_reason": "complete",
+   "text": "{\"ok\":true,\"note\":\"fine\"}",
+   "usage_input": 50,
+   "usage_output": 40,
+   "request_id": "gemTEST0001",
+   "model": "gemini-3.5-flash-lite",
+   "json": {
+    "ok": true,
+    "note": "fine"
+   },
+   "reasoning": 30
+  }
+ }
+}
