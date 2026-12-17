@@ -175,6 +175,40 @@ final class SnapshotRepository extends BaseRepository {
 	}
 
 	/**
+	 * Window-atomic replace (GOO-086, A-10-6; WP-10, additive): deletes rows of one source/period whose
+	 * `extra.fetch_id` differs from the given one, in batches of 1,000.
+	 *
+	 * @param string        $source       Source.
+	 * @param string        $period_type  week|month.
+	 * @param string        $period_start Y-m-d.
+	 * @param string        $fetch_id     Fetch id of the rows to keep.
+	 * @param string[]|null $row_kinds    Limit to these row kinds (one fetch shape), or null for all.
+	 * @return int Rows deleted.
+	 */
+	public function delete_stale_week( string $source, string $period_type, string $period_start, string $fetch_id, ?array $row_kinds = null ): int {
+		$where = 'source = %s AND period_type = %s AND period_start = %s AND (extra IS NULL OR extra NOT LIKE %s)';
+		$args  = array( self::must_be( $source, self::SOURCES ), self::must_be( $period_type, self::PERIOD_TYPES ), $period_start, '%' . $this->db->esc_like( '"fetch_id":"' . $fetch_id . '"' ) . '%' );
+		if ( null !== $row_kinds ) {
+			$kinds = array();
+			foreach ( $row_kinds as $k ) {
+				$kinds[] = self::must_be( (string) $k, self::ROW_KINDS );
+			}
+			if ( array() === $kinds ) {
+				return 0;
+			}
+			$where .= ' AND row_kind IN (' . $this->placeholders( $kinds, '%s' ) . ')';
+			$args   = array_merge( $args, $kinds );
+		}
+		$n = 0;
+		do {
+			$ids  = $this->select_ids( $where, $args, self::MAX_BATCH );
+			$n   += $this->delete_ids( $ids );
+			$full = self::MAX_BATCH === count( $ids );
+		} while ( $full );
+		return $n;
+	}
+
+	/**
 	 * Fills defaults, validates enums and encodes JSON.
 	 *
 	 * @param array $row Input row.
