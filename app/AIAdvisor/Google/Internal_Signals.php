@@ -130,14 +130,13 @@ final class Internal_Signals {
 			}
 			$posts = get_posts(
 				array(
-					'post_type'        => $types,
-					'post_status'      => 'publish',
-					'posts_per_page'   => self::BATCH,
-					'paged'            => $paged,
-					'orderby'          => 'ID',
-					'order'            => 'ASC',
-					'suppress_filters' => true,
-					'no_found_rows'    => true,
+					'post_type'      => $types,
+					'post_status'    => 'publish',
+					'posts_per_page' => self::BATCH,
+					'paged'          => $paged,
+					'orderby'        => 'ID',
+					'order'          => 'ASC',
+					'no_found_rows'  => true,
 				)
 			);
 			if ( array() === $posts ) {

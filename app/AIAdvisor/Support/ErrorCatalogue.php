@@ -232,6 +232,8 @@ final class ErrorCatalogue {
 			'no_data'                   => 'AI-GOO-005',
 			'google_not_supported'      => 'AI-SYS-099', // WP-09 A-09-12: source cannot serve the method; fallback taken.
 			'google_internal'           => 'AI-GOO-006', // WP-09 A-09-12: unexpected throwable caught at the source boundary.
+			'google_sa_saved'           => 'AI-SYS-099', // WP-09 security event; no SRS 10 code yet (open question).
+			'google_sa_deleted'         => 'AI-SYS-099', // WP-09 security event; no SRS 10 code yet (open question).
 			'relay_unreachable'         => 'AI-GOO-008',
 			'relay_unavailable'         => 'AI-GOO-013',
 			'relay_state_mismatch'      => 'AI-GOO-009',
