@@ -101,7 +101,7 @@ class LedgerWriterTest extends RealTablesTestCase {
 		$this->assertSame( 7001, $row['cost_micros'] ); // 7000 + 10 cached x 100,000 / 1e6 = 1.
 		$this->assertSame( 7001, $res->cost_micros );
 		$this->assertSame( 0, $row['cost_estimated'] );
-		$this->assertSame( '2026-12-14.1', $row['price_version'] );
+		$this->assertSame( '2026-12-17.1', $row['price_version'] );
 		$this->assertSame( 100, strlen( $row['request_id'] ) );
 		$this->assertSame( 10, $row['tokens_cache_read'] );
 		$this->assertSame( 3, $row['tokens_reasoning'] );

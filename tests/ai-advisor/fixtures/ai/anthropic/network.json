@@ -1,0 +1,38 @@
+{
+ "request": {
+  "run_id": 21,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "throw": "cURL error 6: Could not resolve host: api.anthropic.com",
+ "expect": {
+  "error_code": "dpwap_ai_network",
+  "attempts": 2
+ }
+}

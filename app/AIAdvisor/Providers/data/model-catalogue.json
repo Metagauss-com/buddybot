@@ -1,8 +1,8 @@
 {
-	"catalogue_version": "2026-12-14.1",
+	"catalogue_version": "2026-12-17.1",
 	"currency": "USD",
 	"price_unit": "usd_micros_per_million_tokens",
-	"notes": "Source: SRS 05 section 9.1 (rows verified 2026-12-13). context/max_output 0 = not stated (VERIFY). Re-verify every price at each release (AIP-092).",
+	"notes": "Source: SRS 05 section 9.1 (rows verified 2026-12-13). context/max_output and reasoning for anthropic/openai rows verified 2026-12-17 from the vendors' model pages (WP-07); gemini rows still 0 = not stated (VERIFY, WP-08). Re-verify every price at each release (AIP-092).",
 	"models": [
 		{
 			"id": "claude-haiku-5-5",
@@ -15,15 +15,15 @@
 			"price_out": 500000,
 			"price_batch_in": 50000,
 			"price_batch_out": 250000,
-			"context": 0,
-			"max_output": 0,
+			"context": 1000000,
+			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); step above 100k prompt tokens",
+			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); step above 100k prompt tokens; context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17",
 			"price_steps": [
 				{
 					"over_tokens": 100000,
@@ -47,11 +47,11 @@
 			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": "2027-09-28",
-			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard"
+			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17"
 		},
 		{
 			"id": "claude-opus-5-5",
@@ -64,15 +64,15 @@
 			"price_out": 20000000,
 			"price_batch_in": 2000000,
 			"price_batch_out": 10000000,
-			"context": 0,
-			"max_output": 0,
+			"context": 1000000,
+			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY)"
+			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17"
 		},
 		{
 			"id": "claude-fable-5-2",
@@ -85,15 +85,15 @@
 			"price_out": 40000000,
 			"price_batch_in": 4000000,
 			"price_batch_out": 20000000,
-			"context": 0,
-			"max_output": 0,
+			"context": 1000000,
+			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); catalogue only, not offered in the v1 UI",
+			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); catalogue only, not offered in the v1 UI; context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17",
 			"ui_offered": false
 		},
 		{
@@ -107,15 +107,15 @@
 			"price_out": 4500000,
 			"price_batch_in": 375000,
 			"price_batch_out": 2250000,
-			"context": 0,
-			"max_output": 0,
+			"context": 400000,
+			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; legacy fallback, tier hint VERIFY"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; legacy fallback, tier hint VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-5.4-mini verified 2026-12-17; temperature support not stated (VERIFY)"
 		},
 		{
 			"id": "gpt-6-luna",
@@ -128,15 +128,15 @@
 			"price_out": 500000,
 			"price_batch_in": 50000,
 			"price_batch_out": 250000,
-			"context": 0,
-			"max_output": 0,
+			"context": 1050000,
+			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6-luna verified 2026-12-17; temperature support not stated (VERIFY)"
 		},
 		{
 			"id": "gpt-6.1-terra",
@@ -149,15 +149,15 @@
 			"price_out": 5000000,
 			"price_batch_in": 500000,
 			"price_batch_out": 2500000,
-			"context": 0,
-			"max_output": 0,
+			"context": 1050000,
+			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.1-terra verified 2026-12-17; temperature support not stated (VERIFY)"
 		},
 		{
 			"id": "gpt-6.2-sol",
@@ -170,15 +170,15 @@
 			"price_out": 10000000,
 			"price_batch_in": 1000000,
 			"price_batch_out": 5000000,
-			"context": 0,
-			"max_output": 0,
+			"context": 1050000,
+			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.2-sol verified 2026-12-17; temperature support not stated (VERIFY)"
 		},
 		{
 			"id": "gpt-6.3-astra",
@@ -191,15 +191,15 @@
 			"price_out": 40000000,
 			"price_batch_in": 4000000,
 			"price_batch_out": 20000000,
-			"context": 0,
-			"max_output": 0,
+			"context": 1050000,
+			"max_output": 128000,
 			"supports_schema": true,
 			"no_temperature": false,
-			"reasoning": false,
+			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.3-astra verified 2026-12-17; temperature support not stated (VERIFY)"
 		},
 		{
 			"id": "gemini-3.5-flash-lite",
@@ -316,6 +316,15 @@
 				"analysis": "gemini-4-carbon",
 				"draft": "gemini-4-carbon"
 			}
+		}
+	},
+	"provider_meta": {
+		"anthropic": {
+			"version": "2026-10-21",
+			"notes": "anthropic-version 2026-10-21 is the latest per https://platform.claude.com/docs/en/api/versioning verified 2026-12-17; this version rejects temperature/top_p/top_k (400), so the adapter never sends temperature"
+		},
+		"openai": {
+			"notes": "Responses API; text.format json_schema strict; store false; prompt_cache_key (https://developers.openai.com/api/docs/guides/prompt-caching verified 2026-12-17)"
 		}
 	}
 }

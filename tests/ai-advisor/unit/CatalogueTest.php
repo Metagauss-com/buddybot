@@ -111,7 +111,7 @@ class CatalogueTest extends TestCase {
 			$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_model_catalogue'] = 42;
 			$c = new Catalogue();
 			$this->assertCount( 12, $c->models() );
-			$this->assertSame( '2026-12-14.1', $c->version() );
+			$this->assertSame( '2026-12-17.1', $c->version() );
 			$c2 = new Catalogue( '/nonexistent/file.json' );
 			$this->assertSame( array(), $c2->models() );
 		} finally {
@@ -170,7 +170,7 @@ class CatalogueTest extends TestCase {
 
 	public function test_age_days() {
 		$c = new Catalogue();
-		$this->assertSame( 0, $c->age_days( strtotime( '2026-12-14 10:00:00 UTC' ) ) );
-		$this->assertSame( 91, $c->age_days( strtotime( '2027-03-15 10:00:00 UTC' ) ) );
+		$this->assertSame( 0, $c->age_days( strtotime( '2026-12-17 10:00:00 UTC' ) ) );
+		$this->assertSame( 91, $c->age_days( strtotime( '2027-03-18 10:00:00 UTC' ) ) );
 	}
 }

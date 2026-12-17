@@ -1,0 +1,46 @@
+{
+ "request": {
+  "run_id": 21,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 401,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_TEST0001"
+  },
+  "body": "{\"type\": \"error\", \"error\": {\"type\": \"authentication_error\", \"message\": \"invalid x-api-key\"}, \"request_id\": \"req_TEST0001\"}"
+ },
+ "expect": {
+  "error_code": "dpwap_ai_auth",
+  "raw_code": "authentication_error",
+  "request_id": "req_TEST0001"
+ }
+}

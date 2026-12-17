@@ -1,0 +1,71 @@
+{
+ "request": {
+  "run_id": 21,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_TEST0001"
+  },
+  "body": {
+   "id": "msg_01TEST0000000000000000",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"ok\": tru"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 50,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10
+   }
+  }
+ },
+ "expect": {
+  "result": {
+   "finish_reason": "complete",
+   "text": "{\"ok\": tru",
+   "usage_input": 50,
+   "usage_output": 10,
+   "request_id": "req_TEST0001",
+   "model": "claude-haiku-5-5",
+   "json": null
+  }
+ }
+}

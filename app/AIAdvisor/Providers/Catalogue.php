@@ -206,6 +206,29 @@ final class Catalogue {
 	}
 
 	/**
+	 * Per-provider metadata (`provider_meta`, e.g. the pinned anthropic-version), WP-07. Layers in
+	 * the model order: bundled, signed remote, override option (the filter layer carries models only).
+	 *
+	 * @param string $provider Provider id.
+	 * @return array
+	 */
+	public function provider_meta( string $provider ): array {
+		$meta   = array();
+		$remote = get_option( Options::CATALOGUE_REMOTE, null );
+		$layers = array(
+			$this->bundled(),
+			is_array( $remote ) && true === ( $remote['signature_ok'] ?? null ) ? ( $remote['catalogue'] ?? null ) : null,
+			get_option( Options::CATALOGUE_OVERRIDE, null ),
+		);
+		foreach ( $layers as $layer ) {
+			if ( is_array( $layer ) && isset( $layer['provider_meta'][ $provider ] ) && is_array( $layer['provider_meta'][ $provider ] ) ) {
+				$meta = array_merge( $meta, $layer['provider_meta'][ $provider ] );
+			}
+		}
+		return $meta;
+	}
+
+	/**
 	 * Quality profile option (default balanced).
 	 *
 	 * @return string

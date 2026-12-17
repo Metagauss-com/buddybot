@@ -42,9 +42,10 @@ class EstimatorTest extends ProviderTestCase {
 		$this->assertGreaterThan( 0, $e->low_micros );
 		$s = $e->per_stage;
 		$this->assertSame( 10 * Cost_Calculator::anthropic_heuristic( 1500 ), $s['digest']['tokens_in'] );
-		$this->assertSame( 3000, $s['digest']['tokens_out'] );
+		// Anthropic rows are reasoning models since WP-07 (adaptive thinking): +50 % output.
+		$this->assertSame( 4500, $s['digest']['tokens_out'] );
 		$this->assertSame( 6000 + 450 * 4, $s['plan']['tokens_in'] );
-		$this->assertSame( 220 * 4, $s['plan']['tokens_out'] );
+		$this->assertSame( intdiv( 220 * 4 * 3 + 1, 2 ), $s['plan']['tokens_out'] );
 		$this->assertSame( 2 * 4500, $s['generate']['tokens_in'] );
 		$this->assertSame( 3000, $s['outline']['tokens_in'] );
 		$this->assertSame( 6, $s['section']['calls'] );
@@ -52,7 +53,7 @@ class EstimatorTest extends ProviderTestCase {
 		$this->assertArrayNotHasKey( 'voice', $s );
 		$this->assertSame( array_sum( array_column( $s, 'expected_micros' ) ), $e->expected_micros );
 		$cat = new Catalogue();
-		$this->assertSame( Cost_Calculator::estimate( $cat->model( 'anthropic', 'claude-haiku-5-5' ), $s['digest']['tokens_in'], 3000 ), $s['digest']['expected_micros'] );
+		$this->assertSame( Cost_Calculator::estimate( $cat->model( 'anthropic', 'claude-haiku-5-5' ), $s['digest']['tokens_in'], 4500 ), $s['digest']['expected_micros'] );
 	}
 
 	public function test_economy_uses_batch_prices_for_digest_only() {

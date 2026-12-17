@@ -2,11 +2,13 @@
 namespace DPWAP\AIAdvisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
+require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 
 use DPWAP\AIAdvisor\Http\ConsentGate;
 use DPWAP\AIAdvisor\Providers\Errors;
 use DPWAP\AIAdvisor\Providers\Request;
 use DPWAP\AIAdvisor\Providers\Result;
+use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
 use DPWAP\AIAdvisor\Tests\Doubles\FakeProvider;
 use DPWAP\AIAdvisor\Tests\NetworkGuard;
 
@@ -31,6 +33,13 @@ class ProviderContractTest extends ProviderTestCase {
 				'fake',
 				function ( array $queue, array $options = array() ) {
 					return new FakeProvider( $queue, $options );
+				},
+			),
+			// WP-07: real adapters over a replay transport (recorded-shape fixtures).
+			'anthropic' => array(
+				'anthropic',
+				function ( array $queue, array $options = array() ) {
+					return ( new AdapterKit( 'anthropic', $queue, $options ) )->provider;
 				},
 			),
 		);
@@ -65,7 +74,13 @@ class ProviderContractTest extends ProviderTestCase {
 			$this->assertSame( $expect['result']['usage_input'], $out->usage->input );
 			$this->assertSame( $expect['result']['usage_output'], $out->usage->output );
 			$this->assertSame( 'settled', $rows[0]['status'] );
-			$this->assertGreaterThan( 0, (int) $rows[0]['cost_micros'] );
+			if ( ! empty( $expect['result']['cost_unknown'] ) ) {
+				// Answering model not in the catalogue: priced at 0 and flagged estimated (WP-06 settle rule).
+				$this->assertSame( 0, (int) $rows[0]['cost_micros'] );
+				$this->assertTrue( $out->cost_estimated );
+			} else {
+				$this->assertGreaterThan( 0, (int) $rows[0]['cost_micros'] );
+			}
 		} else {
 			$this->assertInstanceOf( \WP_Error::class, $out );
 			$this->assertSame( $expect['error_code'], $out->get_error_code() );

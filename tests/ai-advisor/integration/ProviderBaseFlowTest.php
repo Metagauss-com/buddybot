@@ -151,7 +151,8 @@ class ProviderBaseFlowTest extends ProviderTestCase {
 		$this->assertTrue( $e->price_known );
 		$this->assertGreaterThanOrEqual( $e->expected_micros, $e->max_micros );
 		$this->assertGreaterThanOrEqual( $e->low_micros, $e->expected_micros );
-		$this->assertSame( 1000, $e->tokens_out );
+		// claude-sonnet/haiku rows are reasoning models since WP-07: +50 % output.
+		$this->assertSame( 1500, $e->tokens_out );
 		// chars/4 x 1.3 (anthropic heuristic): (23 + 1000) chars.
 		$this->assertSame( (int) ceil( ceil( 1023 / 4 ) * 1.3 ), $e->tokens_in );
 	}
