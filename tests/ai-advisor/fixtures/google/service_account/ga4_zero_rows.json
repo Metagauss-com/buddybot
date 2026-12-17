@@ -1,0 +1,31 @@
+{
+ "http_sequence": [
+  {
+   "method": "POST",
+   "url_suffix": "oauth2.googleapis.com/token",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body": {
+    "access_token": "ya29.TEST-access-token-000000000000",
+    "expires_in": 3599,
+    "token_type": "Bearer"
+   }
+  },
+  {
+   "method": "POST",
+   "url_suffix": ":runReport",
+   "status": 200,
+   "body": {
+    "metricHeaders": [
+     {
+      "name": "sessions"
+     }
+    ],
+    "rowCount": 0,
+    "metadata": {}
+   }
+  }
+ ]
+}

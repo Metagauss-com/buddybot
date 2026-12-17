@@ -1,0 +1,12 @@
+{
+ "http": {
+  "status": 400,
+  "headers": {
+   "date": "__NOW_PLUS_3600__"
+  },
+  "body": {
+   "error": "invalid_grant",
+   "error_description": "Invalid JWT: Token must be a short-lived token"
+  }
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "http_sequence": [
+  {
+   "method": "POST",
+   "url_suffix": "oauth2.googleapis.com/token",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body": {
+    "access_token": "ya29.TEST-access-token-000000000000",
+    "expires_in": 3599,
+    "token_type": "Bearer"
+   }
+  },
+  {
+   "method": "POST",
+   "url_suffix": "/searchAnalytics/query",
+   "status": 200,
+   "body": {
+    "rows": [
+     {
+      "keys": [
+       "https://example.test/a/",
+       "dummy query a"
+      ],
+      "clicks": 10,
+      "impressions": 200,
+      "ctr": 0.05,
+      "position": 4.2
+     },
+     {
+      "keys": [
+       "https://example.test/b/",
+       "dummy query b"
+      ],
+      "clicks": 3,
+      "impressions": 90,
+      "ctr": 0.0333,
+      "position": 8.9
+     },
+     {
+      "keys": [
+       "https://example.test/c/",
+       "mail me at someone@example.test"
+      ],
+      "clicks": 1,
+      "impressions": 40,
+      "ctr": 0.025,
+      "position": 12.0
+     }
+    ],
+    "responseAggregationType": "byPage"
+   }
+  }
+ ]
+}

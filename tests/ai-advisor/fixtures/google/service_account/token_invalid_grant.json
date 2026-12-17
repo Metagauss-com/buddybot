@@ -1,0 +1,12 @@
+{
+ "http": {
+  "status": 400,
+  "headers": {
+   "date": "__NOW__"
+  },
+  "body": {
+   "error": "invalid_grant",
+   "error_description": "Invalid JWT Signature."
+  }
+ }
+}

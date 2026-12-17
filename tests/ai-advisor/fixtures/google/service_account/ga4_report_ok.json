@@ -1,0 +1,108 @@
+{
+ "http_sequence": [
+  {
+   "method": "POST",
+   "url_suffix": "oauth2.googleapis.com/token",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body": {
+    "access_token": "ya29.TEST-access-token-000000000000",
+    "expires_in": 3599,
+    "token_type": "Bearer"
+   }
+  },
+  {
+   "method": "POST",
+   "url_suffix": ":runReport",
+   "status": 200,
+   "body": {
+    "dimensionHeaders": [
+     {
+      "name": "pagePath"
+     }
+    ],
+    "metricHeaders": [
+     {
+      "name": "screenPageViews",
+      "type": "TYPE_INTEGER"
+     },
+     {
+      "name": "engagedSessions",
+      "type": "TYPE_INTEGER"
+     },
+     {
+      "name": "userEngagementDuration",
+      "type": "TYPE_SECONDS"
+     },
+     {
+      "name": "sessions",
+      "type": "TYPE_INTEGER"
+     }
+    ],
+    "rows": [
+     {
+      "dimensionValues": [
+       {
+        "value": "/a/"
+       }
+      ],
+      "metricValues": [
+       {
+        "value": "120"
+       },
+       {
+        "value": "40"
+       },
+       {
+        "value": "3600"
+       },
+       {
+        "value": "55"
+       }
+      ]
+     },
+     {
+      "dimensionValues": [
+       {
+        "value": "/b/"
+       }
+      ],
+      "metricValues": [
+       {
+        "value": "30"
+       },
+       {
+        "value": "9"
+       },
+       {
+        "value": "600"
+       },
+       {
+        "value": "12"
+       }
+      ]
+     }
+    ],
+    "rowCount": 5,
+    "metadata": {
+     "currencyCode": "USD",
+     "timeZone": "UTC",
+     "subjectToThresholding": true,
+     "dataLossFromOtherRow": false
+    },
+    "propertyQuota": {
+     "tokensPerDay": {
+      "consumed": 11,
+      "remaining": 199989
+     },
+     "tokensPerHour": {
+      "consumed": 11,
+      "remaining": 39989
+     }
+    }
+   }
+  }
+ ]
+}

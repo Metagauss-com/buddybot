@@ -1,0 +1,69 @@
+{
+ "http_sequence": [
+  {
+   "method": "POST",
+   "url_suffix": "oauth2.googleapis.com/token",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body": {
+    "access_token": "ya29.TEST-access-token-000000000000",
+    "expires_in": 3599,
+    "token_type": "Bearer"
+   }
+  },
+  {
+   "method": "GET",
+   "url_suffix": "/webmasters/v3/sites",
+   "status": 200,
+   "body": {
+    "siteEntry": [
+     {
+      "siteUrl": "sc-domain:example.test",
+      "permissionLevel": "siteFullUser"
+     },
+     {
+      "siteUrl": "https://example.test/",
+      "permissionLevel": "siteOwner"
+     },
+     {
+      "siteUrl": "https://other.test/",
+      "permissionLevel": "siteOwner"
+     },
+     {
+      "siteUrl": "sc-domain:example.test.evil",
+      "permissionLevel": "siteOwner"
+     },
+     {
+      "siteUrl": "https://example.test/blog/",
+      "permissionLevel": "siteUnverifiedUser"
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "url_suffix": "/accountSummaries",
+   "status": 200,
+   "body": {
+    "accountSummaries": [
+     {
+      "account": "accounts/1",
+      "displayName": "Dummy",
+      "propertySummaries": [
+       {
+        "property": "properties/123456789",
+        "displayName": "Dummy GA4"
+       },
+       {
+        "property": "properties/bad-id",
+        "displayName": "Bad"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

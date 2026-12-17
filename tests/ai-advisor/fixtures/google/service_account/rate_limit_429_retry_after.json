@@ -1,0 +1,37 @@
+{
+ "http_sequence": [
+  {
+   "method": "POST",
+   "url_suffix": "oauth2.googleapis.com/token",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body": {
+    "access_token": "ya29.TEST-access-token-000000000000",
+    "expires_in": 3599,
+    "token_type": "Bearer"
+   }
+  },
+  {
+   "status": 429,
+   "headers": {
+    "retry-after": "30"
+   },
+   "body": {
+    "error": {
+     "code": 429,
+     "message": "dummy",
+     "status": "RESOURCE_EXHAUSTED",
+     "errors": [
+      {
+       "reason": "rateLimitExceeded"
+      }
+     ]
+    }
+   },
+   "method": "POST",
+   "url_suffix": "/searchAnalytics/query"
+  }
+ ]
+}
