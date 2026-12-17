@@ -1,0 +1,75 @@
+{
+ "posts": {
+  "a": {
+   "title": "Garden tools"
+  },
+  "b": {
+   "title": "Lawn care"
+  },
+  "c": {
+   "title": "Rakes"
+  }
+ },
+ "rows": [
+  {
+   "post": "a",
+   "query": "garden tools",
+   "week": "2026-11-16",
+   "impressions": 150,
+   "clicks": 2,
+   "position": 8,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "pruning shears",
+   "week": "2026-11-16",
+   "impressions": 500,
+   "clicks": 5,
+   "position": 4.9,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "hedge trimmer",
+   "week": "2026-11-23",
+   "impressions": 100,
+   "clicks": 1,
+   "position": 20,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "b",
+   "query": "lawn mower",
+   "week": "2026-11-16",
+   "impressions": 99,
+   "clicks": 0,
+   "position": 12,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "b",
+   "query": "rake guide",
+   "week": "2026-11-16",
+   "impressions": 300,
+   "clicks": 3,
+   "position": 10,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "c",
+   "query": "rake guide",
+   "week": "2026-11-16",
+   "impressions": 50,
+   "clicks": 9,
+   "position": 2,
+   "source": "gsc",
+   "kind": "query"
+  }
+ ]
+}

@@ -289,4 +289,97 @@ final class SnapshotRepository extends BaseRepository {
 		);
 		return $this->dehydrate( $out );
 	}
+
+	/**
+	 * Page totals per post over a window (WP-10 Window_Aggregator; additive). Rows overlapping the
+	 * window are pro-rated by days; `gsc` is preferred over `csv` per week (DAT-027, A-10-3).
+	 *
+	 * @param string $from  Window start (Y-m-d).
+	 * @param string $to    Window end (Y-m-d).
+	 * @param int    $limit Max posts.
+	 * @return array[] {post_id, source, clicks, impressions, position}
+	 */
+	public function window_page_totals( string $from, string $to, int $limit = 25000 ): array {
+		return $this->window_rows( 'page', 't.post_id', 't.post_id > 0', $from, $to, 0, $limit );
+	}
+
+	/**
+	 * Post + query pairs over a window (pro-rated, gsc preferred; additive).
+	 *
+	 * @param string $from            Window start.
+	 * @param string $to              Window end.
+	 * @param int    $min_impressions Minimum summed impressions (SQL HAVING).
+	 * @param int    $limit           Max pairs.
+	 * @return array[] {post_id, query_hash, query, source, clicks, impressions, position}
+	 */
+	public function window_pairs( string $from, string $to, int $min_impressions = 1, int $limit = 25000 ): array {
+		return $this->window_rows( 'query', 't.post_id, t.query_hash', 't.post_id > 0', $from, $to, $min_impressions, $limit );
+	}
+
+	/**
+	 * Query totals over a window across all pages (pro-rated, gsc preferred; additive).
+	 *
+	 * @param string $from            Window start.
+	 * @param string $to              Window end.
+	 * @param int    $min_impressions Minimum summed impressions.
+	 * @param int    $limit           Max queries.
+	 * @return array[] {post_id(0), query_hash, query, source, clicks, impressions, position}
+	 */
+	public function window_query_totals( string $from, string $to, int $min_impressions = 1, int $limit = 25000 ): array {
+		return $this->window_rows( 'query', 't.query_hash', '1 = 1', $from, $to, $min_impressions, $limit );
+	}
+
+	/**
+	 * Site search terms (`wp` rows, `_search:` prefix) with counts over a window (additive).
+	 *
+	 * @param string $from      Window start.
+	 * @param string $to        Window end.
+	 * @param int    $min_count Minimum count.
+	 * @param int    $limit     Max terms.
+	 * @return array[] {query, impressions}
+	 */
+	public function window_search_terms( string $from, string $to, int $min_count = 1, int $limit = 5000 ): array {
+		$table = $this->table();
+		$sql   = "SELECT query, SUM(impressions) AS impressions FROM {$table} WHERE source = 'wp' AND row_kind = 'query' AND query LIKE %s AND period_end >= %s AND period_start <= %s GROUP BY query_hash, query HAVING SUM(impressions) >= %d ORDER BY impressions DESC, query ASC LIMIT %d";
+		return $this->rows( $sql, array( $this->db->esc_like( '_search:' ) . '%', $from, $to, max( 1, $min_count ), max( 1, $limit ) ) );
+	}
+
+	/**
+	 * Shared aggregate reader: SQL-level grouping, pro-rating and source preference (NFR-096).
+	 *
+	 * @param string $kind   Row kind (page|query).
+	 * @param string $group  GROUP BY list (code constant).
+	 * @param string $where  Extra condition (code constant).
+	 * @param string $from   Window start.
+	 * @param string $to     Window end.
+	 * @param int    $min    Minimum impressions (0 = none).
+	 * @param int    $limit  Max rows.
+	 * @return array[]
+	 */
+	private function window_rows( string $kind, string $group, string $where, string $from, string $to, int $min, int $limit ): array {
+		$table  = $this->table();
+		$factor = '( ( DATEDIFF( LEAST( t.period_end, %s ), GREATEST( t.period_start, %s ) ) + 1 ) / ( DATEDIFF( t.period_end, t.period_start ) + 1 ) )';
+		$post   = 't.query_hash' === $group ? '0' : 't.post_id';
+		$sql    = "SELECT {$post} AS post_id, MAX(t.query_hash) AS query_hash, MAX(t.query) AS query, MAX(t.source) AS source,"
+			. " SUM(t.clicks * {$factor}) AS clicks, SUM(t.impressions * {$factor}) AS impressions,"
+			. " SUM(t.position * t.impressions * {$factor}) AS pos_weight"
+			. " FROM {$table} t WHERE t.row_kind = %s AND {$where} AND t.period_end >= %s AND t.period_start <= %s"
+			. " AND ( t.source = 'gsc' OR ( t.source = 'csv' AND NOT EXISTS ( SELECT 1 FROM {$table} g WHERE g.source = 'gsc' AND g.period_type = t.period_type AND g.period_start = t.period_start AND g.row_kind = t.row_kind ) ) )"
+			. " GROUP BY {$group} HAVING SUM(t.impressions * {$factor}) >= %d ORDER BY impressions DESC, post_id ASC, query_hash ASC LIMIT %d";
+		$args   = array( $to, $from, $to, $from, $to, $from, self::must_be( $kind, self::ROW_KINDS ), $from, $to, $to, $from, max( 0, $min ), max( 1, $limit ) );
+		$out    = array();
+		foreach ( $this->rows( $sql, $args ) as $r ) {
+			$impr  = (float) $r['impressions'];
+			$out[] = array(
+				'post_id'     => (int) $r['post_id'],
+				'query_hash'  => (string) $r['query_hash'],
+				'query'       => (string) $r['query'],
+				'source'      => (string) $r['source'],
+				'clicks'      => round( (float) $r['clicks'], 4 ),
+				'impressions' => round( $impr, 4 ),
+				'position'    => $impr > 0 ? round( (float) $r['pos_weight'] / $impr, 4 ) : 0.0,
+			);
+		}
+		return $out;
+	}
 }

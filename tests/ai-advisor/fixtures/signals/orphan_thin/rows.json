@@ -1,0 +1,56 @@
+{
+ "posts": {
+  "a": {
+   "title": "Thin",
+   "words": 50
+  },
+  "b": {
+   "title": "Hub",
+   "words": 400,
+   "links_to": [
+    "a",
+    "c"
+   ]
+  },
+  "c": {
+   "title": "Linked",
+   "words": 400
+  },
+  "d": {
+   "title": "No data",
+   "words": 50
+  }
+ },
+ "rows": [
+  {
+   "post": "a",
+   "query": "",
+   "week": "2026-11-16",
+   "impressions": 10,
+   "clicks": 0,
+   "position": 5,
+   "source": "gsc",
+   "kind": "page"
+  },
+  {
+   "post": "b",
+   "query": "",
+   "week": "2026-11-16",
+   "impressions": 10,
+   "clicks": 0,
+   "position": 5,
+   "source": "gsc",
+   "kind": "page"
+  },
+  {
+   "post": "c",
+   "query": "",
+   "week": "2026-11-16",
+   "impressions": 10,
+   "clicks": 0,
+   "position": 5,
+   "source": "gsc",
+   "kind": "page"
+  }
+ ]
+}

@@ -239,6 +239,7 @@ final class ErrorCatalogue {
 			'fetch_locked'              => 'AI-SYS-005', // WP-10: another fetch holds the lock.
 			'retry_later'               => 'AI-GOO-004', // WP-10: GOO-084 backoff exhausted; step re-queued.
 			'mapping_failed'            => 'AI-SYS-099', // WP-10: URL could not be resolved; no SRS 10 code yet.
+			'signal_skipped'            => 'AI-GOO-005', // WP-10: a detector lacks data (GOO-093 skipped:<reason>).
 			'relay_unreachable'         => 'AI-GOO-008',
 			'relay_unavailable'         => 'AI-GOO-013',
 			'relay_state_mismatch'      => 'AI-GOO-009',

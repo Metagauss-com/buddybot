@@ -1,0 +1,69 @@
+{
+ "posts": {
+  "a": {
+   "title": "Garden tools guide"
+  }
+ },
+ "rows": [
+  {
+   "post": "a",
+   "query": "solar panel install",
+   "week": "2026-11-16",
+   "impressions": 60,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "install solar panels",
+   "week": "2026-11-23",
+   "impressions": 50,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "garden tools review",
+   "week": "2026-11-30",
+   "impressions": 500,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "battery charger",
+   "week": "2026-12-07",
+   "impressions": 99,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "kayak paddle",
+   "week": "2026-11-16",
+   "impressions": 29,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "kayak paddles",
+   "week": "2026-11-23",
+   "impressions": 80,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "gsc",
+   "kind": "query"
+  }
+ ]
+}

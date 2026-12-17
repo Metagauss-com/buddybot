@@ -1,0 +1,12 @@
+{
+ "signals": [
+  {
+   "post": "a",
+   "query": "blue widget"
+  },
+  {
+   "post": "b",
+   "query": "green widget"
+  }
+ ]
+}

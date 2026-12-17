@@ -1,0 +1,52 @@
+{
+ "posts": {
+  "a": {
+   "title": "Widgets"
+  },
+  "b": {
+   "title": "More widgets"
+  }
+ },
+ "rows": [
+  {
+   "post": "a",
+   "query": "blue widget",
+   "week": "2026-11-16",
+   "impressions": 1000,
+   "clicks": 50,
+   "position": 3,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "red widget",
+   "week": "2026-11-16",
+   "impressions": 1000,
+   "clicks": 61,
+   "position": 3,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "b",
+   "query": "green widget",
+   "week": "2026-11-16",
+   "impressions": 200,
+   "clicks": 1,
+   "position": 11,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "b",
+   "query": "tiny query",
+   "week": "2026-11-16",
+   "impressions": 199,
+   "clicks": 0,
+   "position": 1,
+   "source": "gsc",
+   "kind": "query"
+  }
+ ]
+}

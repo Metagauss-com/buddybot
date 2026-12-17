@@ -1,0 +1,39 @@
+{
+ "posts": {
+  "a": {
+   "title": "Garden tools"
+  }
+ },
+ "rows": [
+  {
+   "post": "",
+   "query": "_search:solar battery",
+   "week": "2026-11-16",
+   "impressions": 5,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "wp",
+   "kind": "query"
+  },
+  {
+   "post": "",
+   "query": "_search:garden tools",
+   "week": "2026-11-16",
+   "impressions": 9,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "wp",
+   "kind": "query"
+  },
+  {
+   "post": "",
+   "query": "_search:canoe",
+   "week": "2026-11-16",
+   "impressions": 4,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "wp",
+   "kind": "query"
+  }
+ ]
+}

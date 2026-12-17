@@ -1,0 +1,19 @@
+{
+ "posts": {
+  "a": {
+   "title": "A"
+  }
+ },
+ "rows": [
+  {
+   "post": "a",
+   "query": "x",
+   "week": "2026-11-16",
+   "impressions": 10,
+   "clicks": 0,
+   "position": 5.0,
+   "source": "gsc",
+   "kind": "query"
+  }
+ ]
+}

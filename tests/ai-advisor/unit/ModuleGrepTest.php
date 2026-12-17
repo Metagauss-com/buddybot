@@ -188,4 +188,33 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/->get\(\s*(self::SECRET_ID|[\'"]google:sa[\'"]|Service_Account_Source::SECRET_ID)/', $src, $rel );
 		}
 	}
+
+	/**
+	 * WP-10: fetch, mapping, pruning and signals stay offline and repository-bound; detector
+	 * class names only in Signals/ and the Registry (TST-188 free part).
+	 *
+	 * @covers-req PIP-223
+	 * @covers-req TST-188
+	 * @covers-req NFR-020
+	 */
+	public function test_wp10_rules() {
+		$files = $this->files();
+		$n     = 0;
+		foreach ( $files as $rel => $src ) {
+			if ( ! preg_match( '#^app/AIAdvisor/(Analytics/|Signals/|Pipeline/|Storage/Pruner\.php$|Google/(Fetch_Job|Query_Filter|Page_Mapper)\.php$)#', $rel ) ) {
+				continue;
+			}
+			++$n;
+			$this->assertDoesNotMatchRegularExpression( '/\bwp_remote_|\bcurl_|\bu?sleep\s*\(|\berror_log\(|DPWAP\\\\Main\b|CoreBridge|\$wpdb\b/', $src, $rel );
+		}
+		$this->assertGreaterThanOrEqual( 20, $n );
+		$names = '/\b(Striking_Distance|Ctr_Gap|Zero_Click|New_Query_Cluster|Orphan_Thin|Search_Gap|Download_Demand)\b/';
+		foreach ( $files as $rel => $src ) {
+			if ( 0 === strpos( $rel, 'app/AIAdvisor/Signals/' ) || 'app/AIAdvisor/Pipeline/Detectors/Registry.php' === $rel ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( $names, $src, $rel );
+			$this->assertStringNotContainsString( '__premium_only', $rel, $rel );
+		}
+	}
 }

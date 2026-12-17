@@ -133,4 +133,26 @@ final class PageMapRepository extends BaseRepository {
 	public function delete_by_ids( array $ids ): int {
 		return $this->delete_ids( $ids );
 	}
+
+	/**
+	 * Language per post from mapped rows (WP-10 signals; additive).
+	 *
+	 * @param int[] $post_ids Post ids.
+	 * @return array post_id => lang
+	 */
+	public function langs_for_posts( array $post_ids ): array {
+		$ids = array_values( array_filter( array_unique( array_map( 'intval', $post_ids ) ) ) );
+		if ( array() === $ids ) {
+			return array();
+		}
+		$table = $this->table();
+		$out   = array();
+		foreach ( array_chunk( $ids, 500 ) as $chunk ) {
+			$sql = "SELECT post_id, MAX(lang) AS lang FROM {$table} WHERE post_id IN (" . $this->placeholders( $chunk, '%d' ) . ') GROUP BY post_id';
+			foreach ( $this->rows( $sql, $chunk ) as $r ) {
+				$out[ (int) $r['post_id'] ] = (string) $r['lang'];
+			}
+		}
+		return $out;
+	}
 }

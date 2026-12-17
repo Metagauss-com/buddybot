@@ -1,0 +1,52 @@
+{
+ "posts": {
+  "a": {
+   "title": "X"
+  },
+  "b": {
+   "title": "Y"
+  }
+ },
+ "rows": [
+  {
+   "post": "a",
+   "query": "what is x",
+   "week": "2026-11-16",
+   "impressions": 200,
+   "clicks": 0,
+   "position": 10,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "a",
+   "query": "how y",
+   "week": "2026-11-16",
+   "impressions": 199,
+   "clicks": 0,
+   "position": 5,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "b",
+   "query": "why z",
+   "week": "2026-11-16",
+   "impressions": 500,
+   "clicks": 0,
+   "position": 10.5,
+   "source": "gsc",
+   "kind": "query"
+  },
+  {
+   "post": "b",
+   "query": "when w",
+   "week": "2026-11-16",
+   "impressions": 300,
+   "clicks": 1,
+   "position": 3,
+   "source": "gsc",
+   "kind": "query"
+  }
+ ]
+}

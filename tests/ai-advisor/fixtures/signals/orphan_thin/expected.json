@@ -1,0 +1,12 @@
+{
+ "signals": [
+  {
+   "post": "a",
+   "query": ""
+  },
+  {
+   "post": "b",
+   "query": ""
+  }
+ ]
+}
