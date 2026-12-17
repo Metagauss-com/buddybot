@@ -1,0 +1,70 @@
+{
+ "request": {
+  "run_id": 22,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "settings": {
+  "base_url": "http://127.0.0.1:11434/v1",
+  "local_server": false
+ },
+ "http": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_TEST0003"
+  },
+  "body": {
+   "id": "chatcmpl-TEST0001",
+   "object": "chat.completion",
+   "created": 1765900000,
+   "model": "test-compat-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "{\"ok\":true,\"note\":\"fine\"}"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 50,
+    "completion_tokens": 10,
+    "total_tokens": 60
+   }
+  }
+ },
+ "expect": {
+  "error_code": "dpwap_ai_bad_request",
+  "raw_code": "base_url_insecure",
+  "attempts": 0
+ }
+}
