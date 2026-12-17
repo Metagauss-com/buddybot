@@ -175,6 +175,57 @@ final class SnapshotRepository extends BaseRepository {
 	}
 
 	/**
+	 * Tier-2 merge cursor (DAT-022; WP-10, additive): the oldest week row ending before $before.
+	 *
+	 * @param string $before Y-m-d.
+	 * @return array|null {source, period_start, page_id}
+	 */
+	public function oldest_week_group( string $before ): ?array {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT source, period_start, page_id FROM {$table} WHERE period_type = 'week' AND period_end < %s ORDER BY period_start ASC, id ASC LIMIT 1", array( $before ) );
+		return $rows ? $rows[0] : null;
+	}
+
+	/**
+	 * Rows of one source/page/period type whose period_start lies in [from, to] (WP-10, additive).
+	 *
+	 * @param string $source      Source.
+	 * @param int    $page_id     page_map id.
+	 * @param string $period_type week|month.
+	 * @param string $from        Y-m-d.
+	 * @param string $to          Y-m-d.
+	 * @param int    $limit       Max rows (1..1000).
+	 * @return array[]
+	 */
+	public function group_rows( string $source, int $page_id, string $period_type, string $from, string $to, int $limit = 1000 ): array {
+		$table = $this->table();
+		return $this->rows(
+			"SELECT * FROM {$table} WHERE source = %s AND page_id = %d AND period_type = %s AND period_start >= %s AND period_start <= %s ORDER BY period_start ASC, id ASC LIMIT %d",
+			array( self::must_be( $source, self::SOURCES ), $page_id, self::must_be( $period_type, self::PERIOD_TYPES ), $from, $to, max( 1, min( self::MAX_BATCH, $limit ) ) )
+		);
+	}
+
+	/**
+	 * Row-cap victims (DAT-024; WP-10, additive): oldest query rows with zero clicks.
+	 *
+	 * @param int $limit Max ids (1..1000).
+	 * @return int[]
+	 */
+	public function oldest_zero_click_query_ids( int $limit ): array {
+		return $this->select_ids( "row_kind = 'query' AND clicks = 0", array(), $limit );
+	}
+
+	/**
+	 * Row-cap victims, second tier (DAT-024; WP-10, additive): oldest month rows.
+	 *
+	 * @param int $limit Max ids (1..1000).
+	 * @return int[]
+	 */
+	public function oldest_month_ids( int $limit ): array {
+		return $this->select_ids( "period_type = 'month'", array(), $limit );
+	}
+
+	/**
 	 * Window-atomic replace (GOO-086, A-10-6; WP-10, additive): deletes rows of one source/period whose
 	 * `extra.fetch_id` differs from the given one, in batches of 1,000.
 	 *

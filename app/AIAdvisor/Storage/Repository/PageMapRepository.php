@@ -123,4 +123,14 @@ final class PageMapRepository extends BaseRepository {
 		$where = "(last_seen_gmt < %s AND NOT EXISTS (SELECT 1 FROM {$snaps} s WHERE s.page_id = {$table}.id)) OR (status = 'gone' AND resolved_gmt IS NOT NULL AND resolved_gmt < %s)";
 		return $this->select_ids( $where, array( $before_gmt, Clock::now_gmt( -self::GONE_DAYS * DAY_IN_SECONDS ) ), $limit );
 	}
+
+	/**
+	 * Deletes rows by id (WP-10 Pruner; additive).
+	 *
+	 * @param int[] $ids Ids.
+	 * @return int
+	 */
+	public function delete_by_ids( array $ids ): int {
+		return $this->delete_ids( $ids );
+	}
 }
