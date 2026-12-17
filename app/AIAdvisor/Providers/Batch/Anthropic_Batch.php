@@ -13,8 +13,10 @@ use DPWAP\AIAdvisor\Providers\Batch_Handle;
 use DPWAP\AIAdvisor\Providers\Batch_Status;
 use DPWAP\AIAdvisor\Providers\Budget_Decision;
 use DPWAP\AIAdvisor\Providers\Budget_Guard;
+use DPWAP\AIAdvisor\Providers\Budget_Lock;
 use DPWAP\AIAdvisor\Providers\Catalogue;
 use DPWAP\AIAdvisor\Providers\Cost_Calculator;
+use DPWAP\AIAdvisor\Providers\Cost_Estimate;
 use DPWAP\AIAdvisor\Providers\Errors;
 use DPWAP\AIAdvisor\Providers\Ledger_Writer;
 use DPWAP\AIAdvisor\Providers\Model_Info;
@@ -103,6 +105,13 @@ final class Anthropic_Batch {
 	private $now;
 
 	/**
+	 * Per-run budget lock (WP-12, D-089 item 4).
+	 *
+	 * @var Budget_Lock
+	 */
+	private Budget_Lock $lock;
+
+	/**
 	 * Constructor (built by Anthropic_Provider, which owns the key-bearing sender).
 	 *
 	 * @param Anthropic_Provider $provider  Provider.
@@ -112,8 +121,9 @@ final class Anthropic_Batch {
 	 * @param callable           $send      Sender.
 	 * @param callable           $parse     Parser.
 	 * @param callable|null      $now       Clock.
+	 * @param Budget_Lock|null   $lock      Budget lock (null = new Budget_Lock(), same option row).
 	 */
-	public function __construct( Anthropic_Provider $provider, Budget_Guard $guard, Ledger_Writer $ledger, Catalogue $catalogue, callable $send, callable $parse, ?callable $now = null ) {
+	public function __construct( Anthropic_Provider $provider, Budget_Guard $guard, Ledger_Writer $ledger, Catalogue $catalogue, callable $send, callable $parse, ?callable $now = null, ?Budget_Lock $lock = null ) {
 		$this->provider  = $provider;
 		$this->guard     = $guard;
 		$this->ledger    = $ledger;
@@ -121,6 +131,7 @@ final class Anthropic_Batch {
 		$this->send      = $send;
 		$this->parse     = $parse;
 		$this->now       = null === $now ? 'time' : $now;
+		$this->lock      = null === $lock ? new Budget_Lock() : $lock;
 	}
 
 	/**
@@ -194,43 +205,20 @@ final class Anthropic_Batch {
 			}
 		}
 
-		// One budget check on the sum (A-08-12).
-		$first    = $items[0];
-		$decision = $this->guard->check(
-			$first[0],
-			$sum,
-			array(
-				'provider' => $id,
-				'model'    => $first[1],
-			) + $first[0]->run_state
-		);
-		if ( Budget_Decision::STOP === $decision->action ) {
-			return Errors::make(
-				'price_unknown' === $decision->reason ? Errors::PRICE_UNKNOWN : Errors::BUDGET_EXCEEDED,
-				$id,
-				array(
-					'raw_code'  => $decision->reason,
-					'remaining' => $decision->remaining,
-				)
-			);
-		}
-
-		// One reservation per request, before the POST.
-		$map  = array();
-		$body = array( 'requests' => array() );
+		// All requests of one batch belong to one run: the budget lock and caps are per run.
+		$run_id = (int) $items[0][0]->run_id;
 		foreach ( $items as $it ) {
-			$res = $this->ledger->reserve( $it[0], $it[1], $id, $it[3], true );
-			if ( $res <= 0 ) {
-				$this->void_all( $map );
-				return Errors::make( Errors::INTERNAL, $id, array( 'raw_code' => 'reserve_failed' ) );
+			if ( (int) $it[0]->run_id !== $run_id ) {
+				return Errors::make( Errors::BAD_REQUEST, $id, array( 'raw_code' => 'batch_mixed_runs' ) );
 			}
-			$map[ $it[0]->custom_id ] = array( $res, $it[1]->id );
-			$body['requests'][]       = array(
-				'custom_id' => $it[0]->custom_id,
-				'params'    => $it[2],
-			);
 		}
-		$json = wp_json_encode( $body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$reserved = $this->reserve_under_lock( $items, $sum, $run_id );
+		if ( $reserved instanceof \WP_Error ) {
+			return $reserved;
+		}
+		list( $map, $body ) = $reserved;
+		$first              = $items[0];
+		$json               = wp_json_encode( $body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		if ( ! is_string( $json ) ) {
 			$this->void_all( $map );
 			return Errors::make( Errors::ENCODE_FAILED, $id, array( 'raw_code' => 'json_encode' ) );
@@ -399,6 +387,93 @@ final class Anthropic_Batch {
 	private function model( string $model_id ): Model_Info {
 		$m = $this->catalogue->model( Provider_Ids::ANTHROPIC, $model_id );
 		return null === $m ? Model_Info::synthetic( Provider_Ids::ANTHROPIC, $model_id ) : $m;
+	}
+
+	/**
+	 * Budget block (D-089 item 4): under the run's budget lock, one check on the summed estimate,
+	 * one reservation per request, then one confirm() on the last reservation; any failure voids
+	 * every reservation. The lock is never waited for (held -> retryable budget_locked).
+	 *
+	 * @param array         $items  [Request, Model_Info, params, Cost_Estimate] per request.
+	 * @param Cost_Estimate $sum    Summed estimate.
+	 * @param int           $run_id Run id.
+	 * @return array|\WP_Error [custom_id map, body]
+	 */
+	private function reserve_under_lock( array $items, Cost_Estimate $sum, int $run_id ) {
+		$id    = Provider_Ids::ANTHROPIC;
+		$owner = $this->lock->try_acquire( $run_id );
+		if ( null === $owner ) {
+			return Errors::make(
+				Errors::RATE_LIMIT,
+				$id,
+				array(
+					'raw_code'    => 'budget_locked',
+					'retryable'   => true,
+					'retry_after' => 5,
+				)
+			);
+		}
+		$map = array();
+		try {
+			$first    = $items[0];
+			$decision = $this->guard->check(
+				$first[0],
+				$sum,
+				array(
+					'provider' => $id,
+					'model'    => $first[1],
+				) + $first[0]->run_state
+			);
+			if ( Budget_Decision::STOP === $decision->action ) {
+				return $this->stop( $decision->reason, $decision->remaining );
+			}
+			$body = array( 'requests' => array() );
+			$last = 0;
+			foreach ( $items as $it ) {
+				$res = $this->ledger->reserve( $it[0], $it[1], $id, $it[3], true );
+				if ( $res <= 0 ) {
+					$this->void_all( $map );
+					return Errors::make( Errors::INTERNAL, $id, array( 'raw_code' => 'reserve_failed' ) );
+				}
+				$last                     = $res;
+				$map[ $it[0]->custom_id ] = array( $res, $it[1]->id );
+				$body['requests'][]       = array(
+					'custom_id' => $it[0]->custom_id,
+					'params'    => $it[2],
+				);
+			}
+			if ( $sum->price_known ) {
+				$fail = $this->guard->confirm( $last, $run_id, $sum->unit );
+				if ( '' !== $fail ) {
+					$this->void_all( $map );
+					return $this->stop( $fail, $decision->remaining );
+				}
+			}
+			return array( $map, $body );
+		} catch ( \Throwable $e ) {
+			$this->void_all( $map );
+			return Errors::from_throwable( $e, $id );
+		} finally {
+			$this->lock->release( $run_id, $owner );
+		}
+	}
+
+	/**
+	 * Budget refusal error.
+	 *
+	 * @param string $reason    Reason.
+	 * @param array  $remaining Remaining amounts.
+	 * @return \WP_Error
+	 */
+	private function stop( string $reason, array $remaining ): \WP_Error {
+		return Errors::make(
+			'price_unknown' === $reason ? Errors::PRICE_UNKNOWN : Errors::BUDGET_EXCEEDED,
+			Provider_Ids::ANTHROPIC,
+			array(
+				'raw_code'  => $reason,
+				'remaining' => $remaining,
+			)
+		);
 	}
 
 	/**

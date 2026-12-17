@@ -52,4 +52,19 @@ final class Batch_Handle {
 	public function to_array(): array {
 		return get_object_vars( $this );
 	}
+
+	/**
+	 * Rebuilds a handle stored by to_array() (runs.cursor_json.batches, WP-12). Unknown keys ignored.
+	 *
+	 * @param array $a Stored array.
+	 * @return self
+	 */
+	public static function from_array( array $a ): self {
+		$h                = new self();
+		$h->provider      = is_string( $a['provider'] ?? null ) ? $a['provider'] : '';
+		$h->id            = is_string( $a['id'] ?? null ) ? $a['id'] : '';
+		$h->submitted_gmt = is_string( $a['submitted_gmt'] ?? null ) ? $a['submitted_gmt'] : '';
+		$h->custom_ids    = is_array( $a['custom_ids'] ?? null ) ? $a['custom_ids'] : array();
+		return $h;
+	}
 }
