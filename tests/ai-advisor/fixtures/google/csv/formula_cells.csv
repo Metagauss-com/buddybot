@@ -1,0 +1,4 @@
+Top queries,Clicks,Impressions,CTR,Position
+=HYPERLINK("http://evil.test"),5,50,10%,3
++cmd,=1+1,50,10%,3
+@SUM(A1),2,20,10%,3

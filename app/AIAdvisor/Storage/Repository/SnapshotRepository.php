@@ -93,6 +93,52 @@ final class SnapshotRepository extends BaseRepository {
 	}
 
 	/**
+	 * Rows of one source overlapping a window (WP-09 Csv_Source; additive).
+	 *
+	 * @param string      $source   Source.
+	 * @param string      $from     Window start (Y-m-d).
+	 * @param string      $to       Window end (Y-m-d).
+	 * @param string|null $row_kind Optional row kind.
+	 * @param int         $limit    Max rows.
+	 * @return array[]
+	 */
+	public function rows_for_source( string $source, string $from, string $to, ?string $row_kind = null, int $limit = 25000 ): array {
+		$table = $this->table();
+		$sql   = "SELECT * FROM {$table} WHERE source = %s AND period_end >= %s AND period_start <= %s";
+		$args  = array( self::must_be( $source, self::SOURCES ), $from, $to );
+		if ( null !== $row_kind ) {
+			$sql   .= ' AND row_kind = %s';
+			$args[] = self::must_be( $row_kind, self::ROW_KINDS );
+		}
+		$args[] = max( 1, $limit );
+		return $this->rows( $sql . ' ORDER BY period_start ASC, id ASC LIMIT %d', $args );
+	}
+
+	/**
+	 * Inserts the row with impressions 1, or adds 1 on the natural key (WP-09 Search_Logger; additive).
+	 *
+	 * @param array $row Row (source, period_type, period_start, period_end, page_id, query_hash, query, row_kind).
+	 * @return int Row id.
+	 */
+	public function increment_impressions( array $row ): int {
+		$row['impressions'] = 1;
+		$row['clicks']      = 0;
+		$data               = $this->normalise_row( $row );
+		return $this->upsert_row( $data, array( 'fetched_gmt' ), array( 'impressions = impressions + 1' ) );
+	}
+
+	/**
+	 * Whether any row of a source exists (WP-09; additive).
+	 *
+	 * @param string $source Source.
+	 * @return bool
+	 */
+	public function has_source( string $source ): bool {
+		$table = $this->table();
+		return null !== $this->value( "SELECT id FROM {$table} WHERE source = %s LIMIT 1", array( self::must_be( $source, self::SOURCES ) ) );
+	}
+
+	/**
 	 * Row count (cached 60 s).
 	 *
 	 * @return int
