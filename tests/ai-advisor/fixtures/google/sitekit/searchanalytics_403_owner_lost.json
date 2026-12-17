@@ -1,0 +1,12 @@
+{
+ "rest": [
+  {
+   "method": "GET",
+   "route": "/google-site-kit/v1/modules/search-console/data/searchanalytics",
+   "status": 403,
+   "error": {
+    "code": "rest_forbidden"
+   }
+  }
+ ]
+}

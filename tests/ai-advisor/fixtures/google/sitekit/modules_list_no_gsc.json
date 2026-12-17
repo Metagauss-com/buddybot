@@ -1,0 +1,26 @@
+{
+ "rest": [
+  {
+   "method": "GET",
+   "route": "/google-site-kit/v1/core/modules/data/list",
+   "status": 200,
+   "data": [
+    {
+     "slug": "site-verification",
+     "active": true,
+     "connected": true
+    },
+    {
+     "slug": "search-console",
+     "active": true,
+     "connected": false
+    },
+    {
+     "slug": "analytics-4",
+     "active": true,
+     "connected": true
+    }
+   ]
+  }
+ ]
+}

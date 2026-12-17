@@ -1,0 +1,13 @@
+{
+ "rest": [
+  {
+   "method": "GET",
+   "route": "/google-site-kit/v1/modules/search-console/data/settings",
+   "status": 200,
+   "data": {
+    "propertyID": "sc-domain:example.test",
+    "ownerID": 1
+   }
+  }
+ ]
+}

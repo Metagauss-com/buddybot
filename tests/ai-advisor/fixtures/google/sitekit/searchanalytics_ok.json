@@ -1,0 +1,31 @@
+{
+ "rest": [
+  {
+   "method": "GET",
+   "route": "/google-site-kit/v1/modules/search-console/data/searchanalytics",
+   "status": 200,
+   "data": [
+    {
+     "keys": [
+      "https://example.test/a/",
+      "dummy query a"
+     ],
+     "clicks": 10,
+     "impressions": 200,
+     "ctr": 0.05,
+     "position": 4.2
+    },
+    {
+     "keys": [
+      "https://example.test/b/",
+      "dummy query b"
+     ],
+     "clicks": 3,
+     "impressions": 90,
+     "ctr": 0.033,
+     "position": 8.9
+    }
+   ]
+  }
+ ]
+}

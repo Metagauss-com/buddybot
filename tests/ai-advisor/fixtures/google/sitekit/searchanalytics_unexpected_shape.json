@@ -1,0 +1,14 @@
+{
+ "rest": [
+  {
+   "method": "GET",
+   "route": "/google-site-kit/v1/modules/search-console/data/searchanalytics",
+   "status": 200,
+   "data": {
+    "rows": {
+     "unexpected": true
+    }
+   }
+  }
+ ]
+}

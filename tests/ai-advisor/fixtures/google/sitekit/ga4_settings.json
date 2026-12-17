@@ -1,0 +1,14 @@
+{
+ "rest": [
+  {
+   "method": "GET",
+   "route": "/google-site-kit/v1/modules/analytics-4/data/settings",
+   "status": 200,
+   "data": {
+    "propertyID": "123456789",
+    "webDataStreamID": "1",
+    "measurementID": "G-TEST"
+   }
+  }
+ ]
+}
