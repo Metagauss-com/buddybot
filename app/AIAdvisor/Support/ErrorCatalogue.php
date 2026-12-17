@@ -230,6 +230,8 @@ final class ErrorCatalogue {
 			'csv_invalid'               => 'AI-GOO-007',
 			'file_too_large'            => 'AI-GOO-007',
 			'no_data'                   => 'AI-GOO-005',
+			'google_not_supported'      => 'AI-SYS-099', // WP-09 A-09-12: source cannot serve the method; fallback taken.
+			'google_internal'           => 'AI-GOO-006', // WP-09 A-09-12: unexpected throwable caught at the source boundary.
 			'relay_unreachable'         => 'AI-GOO-008',
 			'relay_unavailable'         => 'AI-GOO-013',
 			'relay_state_mismatch'      => 'AI-GOO-009',

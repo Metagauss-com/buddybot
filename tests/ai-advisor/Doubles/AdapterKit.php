@@ -125,6 +125,20 @@ final class AdapterKit {
 	}
 
 	/**
+	 * WP-09: replay-only kit (no adapter built) for non-AI callers such as Google_Transport.
+	 *
+	 * @param array $items Replay items.
+	 * @return self
+	 */
+	public static function bare( array $items ) {
+		$kit         = ( new \ReflectionClass( self::class ) )->newInstanceWithoutConstructor();
+		$kit->items  = array_values( $items );
+		$kit->calls  = array();
+		$kit->logger = new NullLogger();
+		return $kit;
+	}
+
+	/**
 	 * Fake wp_remote_request.
 	 *
 	 * @param string $url  URL.

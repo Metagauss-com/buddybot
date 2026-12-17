@@ -45,6 +45,8 @@ final class Options {
 	public const DEBUG_UNTIL        = 'dpwap_ai_debug_until'; // { until, by, prompt_text, file } (LOG-030).
 	public const LOG_RETENTION      = 'dpwap_ai_log_retention'; // Level => days override (LOG-040).
 	public const LOG_DIR_KEY        = 'dpwap_ai_log_dir_key'; // 16 hex, file sink folder (LOG-022).
+	public const GOOGLE_FALLBACK    = 'dpwap_ai_google_fallback'; // csv|internal, GOO-016 (WP-09).
+	public const LOG_SEARCHES       = 'dpwap_ai_log_searches'; // { search: bool, not_found: bool }, default off (04 7.2, WP-09).
 	public const BUDGET_WARNED      = 'dpwap_ai_budget_warned'; // { "<cap>_<period>": true } warn dedupe (AIP-111 rule 4), WP-06.
 
 	// Option name prefixes.
@@ -69,13 +71,16 @@ final class Options {
 	public const POST_META_BUILDER      = '_dpwap_ai_builder';
 
 	// Transients.
-	public const TRANSIENT_SA_TOKEN       = 'dpwap_ai_sa_token';
-	public const TRANSIENT_RELAY_AT       = 'dpwap_ai_relay_at';
-	public const TRANSIENT_RELAY_PREFIX   = 'dpwap_ai_relay_';
-	public const TRANSIENT_SCHEMA_CHECKED = 'dpwap_ai_schema_checked';
-	public const TRANSIENT_LOG_FAILURES   = 'dpwap_ai_log_failures'; // 1 day (LOG-021).
-	public const TRANSIENT_HEALTH         = 'dpwap_ai_health'; // 5 min (LOG-080).
-	public const TRANSIENT_CIRCUIT_TTL    = 1800; // Seconds a provider circuit stays open (AIP-061); transient name CIRCUIT_PREFIX . provider.
+	public const TRANSIENT_SA_TOKEN             = 'dpwap_ai_sa_token';
+	public const TRANSIENT_SITEKIT_INCOMPATIBLE = 'dpwap_ai_sitekit_incompatible'; // { version, code, gmt } 24 h (GOO-013).
+	public const TRANSIENT_GOOGLE_TEST_PREFIX   = 'dpwap_ai_google_test_'; // . method, 600 s.
+	public const TRANSIENT_CSV_PREVIEW_PREFIX   = 'dpwap_ai_csv_preview_'; // . user id, 900 s, normalised rows only.
+	public const TRANSIENT_RELAY_AT             = 'dpwap_ai_relay_at';
+	public const TRANSIENT_RELAY_PREFIX         = 'dpwap_ai_relay_';
+	public const TRANSIENT_SCHEMA_CHECKED       = 'dpwap_ai_schema_checked';
+	public const TRANSIENT_LOG_FAILURES         = 'dpwap_ai_log_failures'; // 1 day (LOG-021).
+	public const TRANSIENT_HEALTH               = 'dpwap_ai_health'; // 5 min (LOG-080).
+	public const TRANSIENT_CIRCUIT_TTL          = 1800; // Seconds a provider circuit stays open (AIP-061); transient name CIRCUIT_PREFIX . provider.
 
 	// Network (site) option written by a time-boxed multisite uninstall (A-03-9).
 	public const SITE_UNINSTALL_INCOMPLETE = 'dpwap_ai_uninstall_incomplete';
