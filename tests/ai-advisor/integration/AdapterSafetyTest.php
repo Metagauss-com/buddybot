@@ -47,7 +47,8 @@ class AdapterSafetyTest extends ProviderTestCase {
 	}
 
 	public function test_encode_failure_is_refused_without_partial_output() {
-		$kit            = new AdapterKit( 'openai', array() );
+		// Gemini sends temperature (GPT-6 rows are no_temperature since WP-08).
+		$kit            = new AdapterKit( 'gemini', array() );
 		$r              = AnthropicRequestBodyTest::request();
 		$r->temperature = INF;
 		$out            = $kit->provider->complete( $r );

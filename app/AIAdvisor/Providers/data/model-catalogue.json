@@ -1,8 +1,8 @@
 {
-	"catalogue_version": "2026-12-17.1",
+	"catalogue_version": "2026-12-17.2",
 	"currency": "USD",
 	"price_unit": "usd_micros_per_million_tokens",
-	"notes": "Source: SRS 05 section 9.1 (rows verified 2026-12-13). context/max_output and reasoning for anthropic/openai rows verified 2026-12-17 from the vendors' model pages (WP-07); gemini rows still 0 = not stated (VERIFY, WP-08). Re-verify every price at each release (AIP-092).",
+	"notes": "Source: SRS 05 section 9.1 (rows verified 2026-12-13). context/max_output and reasoning for anthropic/openai rows verified 2026-12-17 from the vendors' model pages (WP-07); gemini rows still 0 = not stated (VERIFY, WP-08). Re-verify every price at each release (AIP-092). WP-08 (2026-12-17): OpenAI GPT-6 cache-write prices (30 min write column) from https://developers.openai.com/api/docs/pricing; Anthropic retire_not_before from https://platform.claude.com/docs/en/about-claude/model-deprecations; GPT-6 rows no_temperature true (D-086 safe default); gemini schema_field responseJsonSchema (generateContent reference).",
 	"models": [
 		{
 			"id": "claude-haiku-5-5",
@@ -22,8 +22,8 @@
 			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
-			"retire_not_before": null,
-			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); step above 100k prompt tokens; context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17",
+			"retire_not_before": "2027-10-07",
+			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); step above 100k prompt tokens; context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17; retirement not sooner than 2027-10-07 (platform.claude.com/docs/en/about-claude/model-deprecations, verified 2026-12-17)",
 			"price_steps": [
 				{
 					"over_tokens": 100000,
@@ -71,8 +71,8 @@
 			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
-			"retire_not_before": null,
-			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17"
+			"retire_not_before": "2027-09-22",
+			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17; retirement not sooner than 2027-09-22 (platform.claude.com/docs/en/about-claude/model-deprecations, verified 2026-12-17)"
 		},
 		{
 			"id": "claude-fable-5-2",
@@ -92,8 +92,8 @@
 			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
-			"retire_not_before": null,
-			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); catalogue only, not offered in the v1 UI; context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17",
+			"retire_not_before": "2027-11-09",
+			"notes": "platform.claude.com pricing (https://platform.claude.com/docs/en/about-claude/pricing), verified 2026-12-13; batch 50 percent of standard; cache write derived at 1.25x input (VERIFY); catalogue only, not offered in the v1 UI; context 1M, max output 128K, adaptive thinking: platform.claude.com/docs/en/about-claude/models/overview verified 2026-12-17; retirement not sooner than 2027-11-09 (platform.claude.com/docs/en/about-claude/model-deprecations, verified 2026-12-17)",
 			"ui_offered": false
 		},
 		{
@@ -124,19 +124,19 @@
 			"tier_hint": "cheap",
 			"price_in": 100000,
 			"price_cached_in": 10000,
-			"price_cache_write_5m": null,
+			"price_cache_write_5m": 125000,
 			"price_out": 500000,
 			"price_batch_in": 50000,
 			"price_batch_out": 250000,
 			"context": 1050000,
 			"max_output": 128000,
 			"supports_schema": true,
-			"no_temperature": false,
+			"no_temperature": true,
 			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6-luna verified 2026-12-17; temperature support not stated (VERIFY)"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6-luna verified 2026-12-17; temperature support not stated (VERIFY); cache write = 30 min write price (developers.openai.com/api/docs/pricing, verified 2026-12-17; field name is the catalogue's generic cache-write slot); no_temperature true per D-086 until a vendor page says otherwise"
 		},
 		{
 			"id": "gpt-6.1-terra",
@@ -145,19 +145,19 @@
 			"tier_hint": "low",
 			"price_in": 1000000,
 			"price_cached_in": 50000,
-			"price_cache_write_5m": null,
+			"price_cache_write_5m": 1250000,
 			"price_out": 5000000,
 			"price_batch_in": 500000,
 			"price_batch_out": 2500000,
 			"context": 1050000,
 			"max_output": 128000,
 			"supports_schema": true,
-			"no_temperature": false,
+			"no_temperature": true,
 			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.1-terra verified 2026-12-17; temperature support not stated (VERIFY)"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.1-terra verified 2026-12-17; temperature support not stated (VERIFY); cache write = 30 min write price (developers.openai.com/api/docs/pricing, verified 2026-12-17; field name is the catalogue's generic cache-write slot); no_temperature true per D-086 until a vendor page says otherwise"
 		},
 		{
 			"id": "gpt-6.2-sol",
@@ -166,19 +166,19 @@
 			"tier_hint": "mid",
 			"price_in": 2000000,
 			"price_cached_in": 100000,
-			"price_cache_write_5m": null,
+			"price_cache_write_5m": 2500000,
 			"price_out": 10000000,
 			"price_batch_in": 1000000,
 			"price_batch_out": 5000000,
 			"context": 1050000,
 			"max_output": 128000,
 			"supports_schema": true,
-			"no_temperature": false,
+			"no_temperature": true,
 			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.2-sol verified 2026-12-17; temperature support not stated (VERIFY)"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.2-sol verified 2026-12-17; temperature support not stated (VERIFY); cache write = 30 min write price (developers.openai.com/api/docs/pricing, verified 2026-12-17; field name is the catalogue's generic cache-write slot); no_temperature true per D-086 until a vendor page says otherwise"
 		},
 		{
 			"id": "gpt-6.3-astra",
@@ -187,19 +187,19 @@
 			"tier_hint": "premium",
 			"price_in": 8000000,
 			"price_cached_in": 400000,
-			"price_cache_write_5m": null,
+			"price_cache_write_5m": 10000000,
 			"price_out": 40000000,
 			"price_batch_in": 4000000,
 			"price_batch_out": 20000000,
 			"context": 1050000,
 			"max_output": 128000,
 			"supports_schema": true,
-			"no_temperature": false,
+			"no_temperature": true,
 			"reasoning": true,
 			"schema_field": null,
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.3-astra verified 2026-12-17; temperature support not stated (VERIFY)"
+			"notes": "developers.openai.com pricing (https://developers.openai.com/api/docs/pricing), verified 2026-12-13; batch 50 percent of standard; reasoning flag VERIFY; context/max output/reasoning tokens: developers.openai.com/api/docs/models/gpt-6.3-astra verified 2026-12-17; temperature support not stated (VERIFY); cache write = 30 min write price (developers.openai.com/api/docs/pricing, verified 2026-12-17; field name is the catalogue's generic cache-write slot); no_temperature true per D-086 until a vendor page says otherwise"
 		},
 		{
 			"id": "gemini-3.5-flash-lite",
@@ -217,10 +217,10 @@
 			"supports_schema": true,
 			"no_temperature": false,
 			"reasoning": false,
-			"schema_field": null,
+			"schema_field": "responseJsonSchema",
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "ai.google.dev pricing (https://ai.google.dev/gemini-api/docs/pricing), input/output verified 2026-12-13; cached input derived from the 90 percent caching discount (VERIFY); batch price not stated"
+			"notes": "ai.google.dev pricing (https://ai.google.dev/gemini-api/docs/pricing), input/output verified 2026-12-13; cached input derived from the 90 percent caching discount (VERIFY); batch price not stated; schema_field responseJsonSchema (generateContent reference, verified 2026-12-17); context/max_output still VERIFY"
 		},
 		{
 			"id": "gemini-4-hydrogen",
@@ -238,10 +238,10 @@
 			"supports_schema": true,
 			"no_temperature": false,
 			"reasoning": false,
-			"schema_field": null,
+			"schema_field": "responseJsonSchema",
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "ai.google.dev pricing (https://ai.google.dev/gemini-api/docs/pricing), input/output verified 2026-12-13; cached input derived from the 90 percent caching discount (VERIFY); batch price not stated; reasoning flag VERIFY"
+			"notes": "ai.google.dev pricing (https://ai.google.dev/gemini-api/docs/pricing), input/output verified 2026-12-13; cached input derived from the 90 percent caching discount (VERIFY); batch price not stated; reasoning flag VERIFY; schema_field responseJsonSchema (generateContent reference, verified 2026-12-17); context/max_output still VERIFY"
 		},
 		{
 			"id": "gemini-4-carbon",
@@ -259,10 +259,10 @@
 			"supports_schema": true,
 			"no_temperature": false,
 			"reasoning": false,
-			"schema_field": null,
+			"schema_field": "responseJsonSchema",
 			"deprecated_after": null,
 			"retire_not_before": null,
-			"notes": "ai.google.dev pricing (https://ai.google.dev/gemini-api/docs/pricing), input/output verified 2026-12-13; cached input derived from the 90 percent caching discount (VERIFY); batch price not stated; reasoning flag VERIFY; intro pricing ended 2026-11-30"
+			"notes": "ai.google.dev pricing (https://ai.google.dev/gemini-api/docs/pricing), input/output verified 2026-12-13; cached input derived from the 90 percent caching discount (VERIFY); batch price not stated; reasoning flag VERIFY; intro pricing ended 2026-11-30; schema_field responseJsonSchema (generateContent reference, verified 2026-12-17); context/max_output still VERIFY"
 		}
 	],
 	"tier_defaults": {
@@ -325,6 +325,16 @@
 		},
 		"openai": {
 			"notes": "Responses API; text.format json_schema strict; store false; prompt_cache_key (https://developers.openai.com/api/docs/guides/prompt-caching verified 2026-12-17)"
+		},
+		"gemini": {
+			"schema_field": "responseJsonSchema",
+			"notes": "POST /v1beta/models/{model}:generateContent; key in x-goog-api-key header only; implicit caching only; promptTokenCount includes cachedContentTokenCount (aistudio.google.com/api-reference/generate-content verified 2026-12-17); 402 = depleted prepay credits (aistudio.google.com/docs/troubleshooting)"
+		},
+		"compat": {
+			"notes": "OpenAI Chat Completions shape at an admin-set base URL; no bundled models or prices (token-cap mode unless the admin enters prices)"
+		},
+		"wp_client": {
+			"notes": "WordPress core AI Client (wp_ai_client_prompt, WP 7.0+); model chosen by WordPress from the preference list; answering model must be a catalogue tier model (AIP-020)"
 		}
 	}
 }

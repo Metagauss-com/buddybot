@@ -134,6 +134,9 @@ final class ErrorCatalogue {
 			'AI-SET-004' => self::e( __( 'The key could not be saved.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), '`Secret_Result` `empty`, `too_long`, `unknown_id`, `write_failed`.', __( 'Check the key and try again', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
 			'AI-SET-005' => self::e( __( 'This key is set in wp-config.php and cannot be changed here.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), '`Secret_Result` `constant`.', $none, 'info' ),
 			'AI-SET-006' => self::e( __( 'Your server cannot encrypt stored keys. Define the key in wp-config.php instead.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), '`Secret_Result` `cannot_encrypt` (AIP-073).', __( 'Show me how', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'error' ),
+			// WP-08 additions (D-086(3)): security events for AI key changes.
+			'AI-SET-007' => self::e( __( 'AI key saved', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Security event `ai_key_saved` (REST save with a key).', $none, 'info' ),
+			'AI-SET-008' => self::e( __( 'AI key removed', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Security event `ai_key_deleted` (REST delete).', $none, 'info' ),
 		);
 	}
 
@@ -253,8 +256,8 @@ final class ErrorCatalogue {
 			'constant'                  => 'AI-SET-005',
 			'cannot_encrypt'            => 'AI-SET-006',
 			// WP-07 security events (key saved / deleted, provider id only); SRS 10 has no dedicated code yet.
-			'ai_key_saved'              => 'AI-SYS-099',
-			'ai_key_deleted'            => 'AI-SYS-099',
+			'ai_key_saved'              => 'AI-SET-007',
+			'ai_key_deleted'            => 'AI-SET-008',
 			'tables_missing'            => 'AI-SYS-003',
 			'migration_failed'          => 'AI-SYS-010',
 			'log_sink_failed'           => 'AI-SYS-007',

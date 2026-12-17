@@ -111,7 +111,7 @@ class CatalogueTest extends TestCase {
 			$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_model_catalogue'] = 42;
 			$c = new Catalogue();
 			$this->assertCount( 12, $c->models() );
-			$this->assertSame( '2026-12-17.1', $c->version() );
+			$this->assertSame( '2026-12-17.2', $c->version() );
 			$c2 = new Catalogue( '/nonexistent/file.json' );
 			$this->assertSame( array(), $c2->models() );
 		} finally {

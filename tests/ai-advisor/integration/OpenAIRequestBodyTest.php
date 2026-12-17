@@ -49,7 +49,7 @@ class OpenAIRequestBodyTest extends ProviderTestCase {
 				),
 			),
 			'max_output_tokens' => 700,
-			'temperature'       => 0.2,
+			// D-086(2): GPT-6 reasoning rows carry no_temperature, so no temperature is sent.
 			'store'             => false,
 			'prompt_cache_key'  => 'dpwap-ai-digest-dpwap_digest_v1',
 			'text'              => array(

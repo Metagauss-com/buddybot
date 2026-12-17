@@ -58,7 +58,8 @@ class CostCalculatorTest extends TestCase {
 
 	public function test_unknown_price_is_null() {
 		$this->assertNull( Cost_Calculator::micros( Model_Info::synthetic( 'compat', 'x' ), $this->u( array( 'input' => 1 ) ) ) );
-		$openai = $this->m( 'openai', 'gpt-6.2-sol' );
+		// gpt-5.4-mini lists no cache-write price (WP-08 filled the GPT-6 rows).
+		$openai = $this->m( 'openai', 'gpt-5.4-mini' );
 		$this->assertNull( $openai->price_cache_write_micros );
 		$this->assertNull( Cost_Calculator::micros( $openai, $this->u( array( 'cache_write' => 10 ) ) ) );
 	}
