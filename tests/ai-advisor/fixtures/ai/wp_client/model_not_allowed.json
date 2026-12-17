@@ -1,0 +1,51 @@
+{
+ "request": {
+  "run_id": 22,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "wp_client": {
+  "supported": true,
+  "prevented": false,
+  "result": {
+   "text": "{\"ok\":true,\"note\":\"fine\"}",
+   "finish": "stop",
+   "prompt": 50,
+   "completion": 10,
+   "model": "some-other-model",
+   "provider": "anthropic",
+   "id": "wpTEST0001"
+  }
+ },
+ "expect": {
+  "error_code": "dpwap_ai_model_not_allowed",
+  "raw_code": "some-other-model",
+  "ledger_status": "failed"
+ }
+}
