@@ -1,0 +1,27 @@
+{
+	"_note": "Hand-written dummy samples (GOO-091). 'drop' entries must be rejected for storage, 'keep' entries kept. Display names come from the test names provider.",
+	"display_names": [ "Jane Example", "Rob Q Tester", "Single" ],
+	"drop": [
+		{ "q": "contact jane@example.test", "reason": "email" },
+		{ "q": "call 555 123 4567", "reason": "phone" },
+		{ "q": "order 12345678", "reason": "long_digits" },
+		{ "q": "@someone widget", "reason": "handle" },
+		{ "q": "token abc123def456ghi789jkl012mno", "reason": "long_token" },
+		{ "q": "https://admin@localhost/login", "reason": "url_at" },
+		{ "q": "login 2001:db8::1", "reason": "ip" },
+		{ "q": "server 10.0.0.1", "reason": "ip" },
+		{ "q": "card 4111 1111 1111 1111", "reason": "phone" },
+		{ "q": "widget review by Jane Example", "reason": "display_name" },
+		{ "q": "Rob Q Tester pricing", "reason": "display_name" }
+	],
+	"keep": [
+		"widget pricing",
+		"best widget 2026",
+		"how to install a widget",
+		"Widget Pricing Guide",
+		"jane example",
+		"Single Widget",
+		"version 1.2 widget",
+		"widget model 4111"
+	]
+}

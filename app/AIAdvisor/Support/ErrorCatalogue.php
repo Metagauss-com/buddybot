@@ -137,6 +137,8 @@ final class ErrorCatalogue {
 			// WP-08 additions (D-086(3)): security events for AI key changes.
 			'AI-SET-007' => self::e( __( 'AI key saved', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Security event `ai_key_saved` (REST save with a key).', $none, 'info' ),
 			'AI-SET-008' => self::e( __( 'AI key removed', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Security event `ai_key_deleted` (REST delete).', $none, 'info' ),
+			'AI-SET-009' => self::e( __( 'Google service account saved', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Security event `google_sa_saved` (REST save of the service-account JSON, D-091).', $none, 'info' ),
+			'AI-SET-010' => self::e( __( 'Google service account removed', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Security event `google_sa_deleted` (REST delete, D-091).', $none, 'info' ),
 		);
 	}
 
@@ -232,8 +234,11 @@ final class ErrorCatalogue {
 			'no_data'                   => 'AI-GOO-005',
 			'google_not_supported'      => 'AI-SYS-099', // WP-09 A-09-12: source cannot serve the method; fallback taken.
 			'google_internal'           => 'AI-GOO-006', // WP-09 A-09-12: unexpected throwable caught at the source boundary.
-			'google_sa_saved'           => 'AI-SYS-099', // WP-09 security event; no SRS 10 code yet (open question).
-			'google_sa_deleted'         => 'AI-SYS-099', // WP-09 security event; no SRS 10 code yet (open question).
+			'google_sa_saved'           => 'AI-SET-009', // WP-09 security event (D-091).
+			'google_sa_deleted'         => 'AI-SET-010', // WP-09 security event (D-091).
+			'fetch_locked'              => 'AI-SYS-005', // WP-10: another fetch holds the lock.
+			'retry_later'               => 'AI-GOO-004', // WP-10: GOO-084 backoff exhausted; step re-queued.
+			'mapping_failed'            => 'AI-SYS-099', // WP-10: URL could not be resolved; no SRS 10 code yet.
 			'relay_unreachable'         => 'AI-GOO-008',
 			'relay_unavailable'         => 'AI-GOO-013',
 			'relay_state_mismatch'      => 'AI-GOO-009',

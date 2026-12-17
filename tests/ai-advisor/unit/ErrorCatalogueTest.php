@@ -48,7 +48,7 @@ class ErrorCatalogueTest extends TestCase {
 
 	public function test_log_102_and_new_rows_present() {
 		$all = ErrorCatalogue::all();
-		foreach ( array( 'AI-SYS-001', 'AI-SYS-009', 'AI-SYS-099', 'AI-GOO-013', 'AI-AIP-014', 'AI-RUN-012', 'AI-SUG-012', 'AI-APL-022', 'AI-NTF-002', 'AI-LIC-004', 'AI-SET-003', 'AI-SYS-007', 'AI-SYS-008', 'AI-SYS-017', 'AI-SYS-018', 'AI-SET-004', 'AI-SET-005', 'AI-SET-006', 'AI-SET-007', 'AI-SET-008' ) as $code ) {
+		foreach ( array( 'AI-SYS-001', 'AI-SYS-009', 'AI-SYS-099', 'AI-GOO-013', 'AI-AIP-014', 'AI-RUN-012', 'AI-SUG-012', 'AI-APL-022', 'AI-NTF-002', 'AI-LIC-004', 'AI-SET-003', 'AI-SYS-007', 'AI-SYS-008', 'AI-SYS-017', 'AI-SYS-018', 'AI-SET-004', 'AI-SET-005', 'AI-SET-006', 'AI-SET-007', 'AI-SET-008', 'AI-SET-009', 'AI-SET-010' ) as $code ) {
 			$this->assertArrayHasKey( $code, $all );
 		}
 	}
@@ -82,6 +82,12 @@ class ErrorCatalogueTest extends TestCase {
 		// D-086(3): key security events have their own info codes.
 		$this->assertSame( 'AI-SET-007', ErrorCatalogue::for_code( 'ai_key_saved' ) );
 		$this->assertSame( 'AI-SET-008', ErrorCatalogue::for_code( 'ai_key_deleted' ) );
+		$this->assertSame( 'AI-SET-009', ErrorCatalogue::for_code( 'google_sa_saved' ) );
+		$this->assertSame( 'AI-SET-010', ErrorCatalogue::for_code( 'google_sa_deleted' ) );
+		$this->assertSame( 'info', ErrorCatalogue::get( 'AI-SET-009' )['severity'] );
+		$this->assertSame( 'info', ErrorCatalogue::get( 'AI-SET-010' )['severity'] );
+		$this->assertSame( 'AI-SYS-005', ErrorCatalogue::for_code( 'fetch_locked' ) );
+		$this->assertSame( 'AI-GOO-004', ErrorCatalogue::for_code( 'retry_later' ) );
 		$this->assertSame( 'info', ErrorCatalogue::get( 'AI-SET-007' )['severity'] );
 	}
 
