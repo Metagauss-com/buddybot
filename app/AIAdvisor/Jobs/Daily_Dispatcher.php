@@ -95,7 +95,7 @@ final class Daily_Dispatcher {
 			'resume'         => array( $this, 'task_resume' ),
 			'dirty'          => array( $this, 'task_dirty' ),
 			'google_refresh' => array( $this, 'task_google_refresh' ),
-			'scheduled'      => array( $this, 'task_scheduled' ),
+			'scheduled'      => array( $this, 'task_cadence' ),
 			'prune'          => array( $this, 'task_prune' ),
 			'host_profile'   => array( $this, 'task_host_profile' ),
 		);
@@ -280,7 +280,7 @@ final class Daily_Dispatcher {
 	 *
 	 * @return string
 	 */
-	public function task_scheduled(): string {
+	public function task_cadence(): string {
 		$key = Dispatcher::scheduled_due( $this->now() );
 		if ( null === $key ) {
 			return 'not_due';

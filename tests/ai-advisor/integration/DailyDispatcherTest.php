@@ -128,16 +128,16 @@ class DailyDispatcherTest extends RunnerTestCase {
 	public function test_weekly_cadence_one_analysis_per_iso_week_with_gates() {
 		update_option( Options::SETTINGS, array( 'schedule' => array( 'cadence' => 'weekly', 'weekday' => 1 ) ) );
 		$d = $this->dispatcher();
-		$this->assertSame( 'no_recent_refresh', $d->task_scheduled() );
+		$this->assertSame( 'no_recent_refresh', $d->task_cadence() );
 		$r = $d->task_google_refresh();
-		$this->assertSame( 'run_active', $d->task_scheduled() );
+		$this->assertSame( 'run_active', $d->task_cadence() );
 		$this->finish( (int) substr( $r['created'], 4 ) );
-		$a = $d->task_scheduled();
+		$a = $d->task_cadence();
 		$this->assertStringStartsWith( 'run:', $a );
 		$this->finish( (int) substr( $a, 4 ) );
-		$this->assertSame( $a, $d->task_scheduled(), 'second dispatcher run in the same ISO week: same run' );
+		$this->assertSame( $a, $d->task_cadence(), 'second dispatcher run in the same ISO week: same run' );
 		$this->kit->clock->advance( 8 * 86400 );
-		$this->assertSame( 'no_recent_refresh', $d->task_scheduled(), 'refresh older than 7 days' );
+		$this->assertSame( 'no_recent_refresh', $d->task_cadence(), 'refresh older than 7 days' );
 	}
 
 	public function test_scheduled_throttled_is_deferred_and_not_retried_before_deferral() {
@@ -146,8 +146,8 @@ class DailyDispatcherTest extends RunnerTestCase {
 		$r = $d->task_google_refresh();
 		$this->finish( (int) substr( $r['created'], 4 ) );
 		$this->kit->entitlement->grant['runs'] = 0;
-		$this->assertSame( 'dpwap_ai_throttled', $d->task_scheduled() );
-		$this->assertSame( 'deferred', $d->task_scheduled() );
+		$this->assertSame( 'dpwap_ai_throttled', $d->task_cadence() );
+		$this->assertSame( 'deferred', $d->task_cadence() );
 		$this->assertNull( $this->kit->runs->active() );
 	}
 
