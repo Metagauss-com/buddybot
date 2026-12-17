@@ -92,6 +92,23 @@ final class Bootstrap {
 		self::$container->set( 'providers', fn( $c ) => new Providers\Provider_Registry( $c->get( 'catalogue.models' ), fn( $class_name ) => new $class_name( $c->get( 'catalogue.models' ), $c->get( 'transport' ), $c->get( 'budget' ), $c->get( 'ledger.writer' ), $c->get( 'logger' ), $c->get( 'circuit' ), null, $c->get( 'secrets' ), $c->get( 'renderer' ) ) ) );
 		self::$container->set( 'conn.tester', fn( $c ) => new Providers\Connection_Tester( $c->get( 'providers' ), $c->get( 'secrets' ), $c->get( 'transport' ), $c->get( 'catalogue.models' ) ) );
 		self::$container->set( 'router', fn( $c ) => Providers\Single_Provider_Router::resolve( $c->get( 'providers' ) ) );
+		// Google sources (WP-09): lazy; only the manager constructs sources.
+		self::$container->set( 'google.transport', fn( $c ) => new Google\Google_Transport( $c->get( 'http' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'google.csv', fn() => new Google\Csv_Importer() );
+		self::$container->set(
+			'google.sources',
+			fn( $c ) => new Google\Source_Manager(
+				function ( $class_name, $id ) use ( $c ) {
+					if ( 'service_account' === $id ) {
+						return new Google\Service_Account_Source( $c->get( 'google.transport' ), $c->get( 'secrets' ) );
+					}
+					if ( 'csv' === $id ) {
+						return new Google\Csv_Source( $c->get( 'repo.snapshots' ) );
+					}
+					return new $class_name();
+				}
+			)
+		);
 		self::$container->set( 'estimator', fn( $c ) => new Providers\Estimator( $c->get( 'catalogue.models' ), $c->get( 'budget' ), $c->get( 'repo.runs' ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
@@ -100,6 +117,7 @@ final class Bootstrap {
 		add_filter( 'dpwap_ai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
+		add_action( 'rest_api_init', array( Rest\GoogleConnectionsController::class, 'register_routes' ) );
 		add_filter( 'dpwap_ai_providers', array( self::class, 'register_providers' ) );
 		add_filter( 'dpwap_ai_model_catalogue', array( Providers\OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
 
@@ -129,11 +147,17 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai provider status', array( Cli\Commands::class, 'provider_status' ) );
 					\WP_CLI::add_command( 'dpwap-ai provider test', array( Cli\Commands::class, 'provider_test' ) );
 					\WP_CLI::add_command( 'dpwap-ai provider batch-status', array( Cli\Commands::class, 'provider_batch_status' ) );
+					\WP_CLI::add_command( 'dpwap-ai google status', array( Cli\Commands::class, 'google_status' ) );
+					\WP_CLI::add_command( 'dpwap-ai google test', array( Cli\Commands::class, 'google_test' ) );
+					\WP_CLI::add_command( 'dpwap-ai google import-csv', array( Cli\Commands::class, 'google_import_csv' ) );
 				}
+				break;
+			case 'front':
+				// Opt-in search/404 logging (GOO-077): no hook unless enabled; no query to find out.
+				Google\Search_Logger::register();
 				break;
 			case 'rest':
 			case 'cron':
-			case 'front':
 			default:
 				break;
 		}
@@ -179,6 +203,8 @@ final class Bootstrap {
 		$checks[] = new Providers\Health\Budget_Check();
 		$checks[] = new Providers\Health\Catalogue_Check();
 		$checks[] = new Providers\Health\Ai_Key_Check();
+		$checks[] = new Health\Checks\GoogleCheck();
+		$checks[] = new Health\Checks\SitekitCheck();
 		return $checks;
 	}
 

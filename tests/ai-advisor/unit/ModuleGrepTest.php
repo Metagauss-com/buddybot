@@ -110,7 +110,7 @@ class ModuleGrepTest extends TestCase {
 		}
 		// The key is read (Secret_Store::get) only by the adapter base (and Secret_Store itself).
 		foreach ( $files as $rel => $src ) {
-			if ( in_array( $rel, array( 'app/AIAdvisor/Providers/Http_Adapter.php', 'app/AIAdvisor/Support/Secret_Store.php' ), true ) ) {
+			if ( in_array( $rel, array( 'app/AIAdvisor/Providers/Http_Adapter.php', 'app/AIAdvisor/Support/Secret_Store.php', 'app/AIAdvisor/Google/Service_Account_Source.php' ), true ) ) { // WP-09: the google:sa credential is read only there.
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( '/secrets->get\(|Secret_Store\(\s*\)\)?->get\(|->get\(\s*[\'"]provider:/', $src, $rel );
@@ -157,5 +157,35 @@ class ModuleGrepTest extends TestCase {
 		// WP client: no Http\Client, consent asserted in the adapter.
 		$this->assertMatchesRegularExpression( '/ConsentGate::assert\(/', $files['app/AIAdvisor/Providers/WP_Client_Provider.php'] );
 		$this->assertDoesNotMatchRegularExpression( '/transport->send/', $files['app/AIAdvisor/Providers/WP_Client_Provider.php'] );
+	}
+
+	/**
+	 * WP-09: Google sources and their controller.
+	 *
+	 * @covers-req GOO-005
+	 * @covers-req GOO-010
+	 * @covers-req NFR-020
+	 */
+	public function test_google_folder_rules() {
+		$files = $this->files();
+		$n     = 0;
+		foreach ( $files as $rel => $src ) {
+			if ( 0 !== strpos( $rel, 'app/AIAdvisor/Google/' ) && 'app/AIAdvisor/Rest/GoogleConnectionsController.php' !== $rel ) {
+				continue;
+			}
+			++$n;
+			$this->assertDoesNotMatchRegularExpression( '/\bwp_remote_|\bcurl_|\bfsockopen|file_get_contents\(\s*[\'"]http|\berror_log\(|\bvendor\/|DPWAP\\\\Main\b|get_option\(\s*[\'"]googlesitekit|Google\\\\Site_Kit|\bu?sleep\s*\(|firebase|\beval\s*\(/', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/app\/Plugins|app\/Themes/', $src, $rel );
+			if ( 'app/AIAdvisor/Google/Download_Counts.php' !== $rel ) {
+				$this->assertStringNotContainsString( 'CoreBridge', $src, $rel . ' (only Download_Counts may use CoreBridge)' );
+			}
+		}
+		$this->assertGreaterThanOrEqual( 15, $n );
+		foreach ( $files as $rel => $src ) {
+			if ( in_array( $rel, array( 'app/AIAdvisor/Google/Service_Account_Source.php', 'app/AIAdvisor/Support/Secret_Store.php', 'app/AIAdvisor/Providers/Http_Adapter.php' ), true ) ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/->get\(\s*(self::SECRET_ID|[\'"]google:sa[\'"]|Service_Account_Source::SECRET_ID)/', $src, $rel );
+		}
 	}
 }

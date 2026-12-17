@@ -23,6 +23,12 @@ use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
 use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
 use DPWAP\AIAdvisor\Loader;
 use DPWAP\AIAdvisor\Rest\AiConnectionsController;
+use DPWAP\AIAdvisor\Rest\GoogleConnectionsController;
+use DPWAP\AIAdvisor\Google\Csv_Importer;
+use DPWAP\AIAdvisor\Google\Sitekit_Source;
+use DPWAP\AIAdvisor\Google\Source_Manager;
+use DPWAP\AIAdvisor\Google\Source_Status;
+use DPWAP\AIAdvisor\Google\Window;
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
@@ -590,5 +596,142 @@ final class Commands {
 	private static function dollars( int $micros ): string {
 		$cents = intdiv( $micros + 5000, 10000 );
 		return sprintf( '$%d.%02d', intdiv( $cents, 100 ), $cents % 100 );
+	}
+
+	/**
+	 * Google sources, active source per family and statuses (no secrets).
+	 *
+	 * @return void
+	 */
+	public static function google_status(): void {
+		\WP_CLI\Utils\format_items( 'table', self::google_status_data(), array( 'source', 'state', 'active_for', 'code' ) );
+	}
+
+	/**
+	 * Status rows (testable without WP-CLI). No network: sources report cached state only.
+	 *
+	 * @return array[]
+	 */
+	public static function google_status_data(): array {
+		$m   = Bootstrap::container()->get( 'google.sources' );
+		$map = Source_Manager::active_map();
+		$out = array();
+		foreach ( $m->ids() as $id ) {
+			$src = $m->get( $id );
+			if ( null === $src ) {
+				continue;
+			}
+			$st    = 'sitekit' === $id && ! Sitekit_Source::installed() ? new Source_Status( 'sitekit', 'not_installed' ) : $src->status();
+			$out[] = array(
+				'source'     => $id,
+				'state'      => $st->state,
+				'active_for' => implode( ',', array_keys( $map, $id, true ) ),
+				'code'       => '' === $st->message_code ? '-' : $st->message_code,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Runs a Google connection test (calls Google; owner-run only on a real site).
+	 *
+	 * ## OPTIONS
+	 *
+	 * <method>
+	 * : sitekit or service_account.
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function google_test( array $args, array $assoc_args ): void {
+		unset( $assoc_args );
+		$method = (string) ( $args[0] ?? '' );
+		if ( ! in_array( $method, array( 'sitekit', 'service_account' ), true ) ) {
+			\WP_CLI::error( __( 'Unknown Google connection method.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+			return;
+		}
+		$res  = GoogleConnectionsController::run_test( $method, get_current_user_id() );
+		$rows = array();
+		foreach ( $res['checks'] as $c ) {
+			$rows[] = array(
+				'check'  => $c['id'],
+				'status' => $c['status'],
+				'code'   => '' === $c['code'] ? '-' : $c['code'],
+			);
+		}
+		\WP_CLI\Utils\format_items( 'table', $rows, array( 'check', 'status', 'code' ) );
+	}
+
+	/**
+	 * Parses a Search Console export (preview), or writes it with --commit.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <path>
+	 * : ZIP or CSV file.
+	 *
+	 * [--start=<date>]
+	 * : Range start (Y-m-d) when the export has no Filters.csv.
+	 *
+	 * [--end=<date>]
+	 * : Range end (Y-m-d).
+	 *
+	 * [--commit]
+	 * : Write snapshots.
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function google_import_csv( array $args, array $assoc_args ): void {
+		$res = self::google_import_csv_data( (string) ( $args[0] ?? '' ), (string) ( $assoc_args['start'] ?? '' ), (string) ( $assoc_args['end'] ?? '' ), ! empty( $assoc_args['commit'] ) );
+		if ( $res instanceof \WP_Error ) {
+			\WP_CLI::error( $res->get_error_code() . ' ' . (string) ( $res->get_error_data()['raw_code'] ?? '' ) );
+			return;
+		}
+		\WP_CLI::log( (string) wp_json_encode( $res ) );
+	}
+
+	/**
+	 * Import body (testable). Never prints file content beyond the 10-row preview.
+	 *
+	 * @param string $path   Path.
+	 * @param string $start  Start.
+	 * @param string $end    End.
+	 * @param bool   $commit Commit.
+	 * @return array|\WP_Error
+	 */
+	public static function google_import_csv_data( string $path, string $start, string $end, bool $commit ) {
+		$range = '' === $start && '' === $end ? null : Window::try_make( $start, $end );
+		if ( ( '' !== $start || '' !== $end ) && null === $range ) {
+			return new \WP_Error( 'dpwap_ai_invalid_param', __( 'Invalid date range.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'raw_code' => 'range' ) );
+		}
+		$imp = new Csv_Importer( 'is_readable' );
+		$res = $imp->parse_upload(
+			array(
+				'name'     => basename( $path ),
+				'tmp_name' => $path,
+				'size'     => is_readable( $path ) ? (int) filesize( $path ) : 0,
+				'error'    => 0,
+			),
+			$range
+		);
+		if ( $res instanceof \WP_Error ) {
+			return $res;
+		}
+		$out = array(
+			'rows'     => count( $res['rows'] ),
+			'period'   => $res['period'],
+			'counts'   => $res['counts'],
+			'mapped'   => $res['mapped'],
+			'unmapped' => $res['unmapped'],
+		);
+		if ( $commit ) {
+			$out['written'] = Csv_Importer::commit( $res['rows'], $res['period'] );
+		} else {
+			$out['preview'] = $res['preview'];
+		}
+		return $out;
 	}
 }
