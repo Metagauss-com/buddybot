@@ -4,6 +4,7 @@ namespace DPWAP\AIAdvisor\Tests\Integration;
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once __DIR__ . '/ConnectionTesterTest.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
+require_once dirname( __DIR__ ) . '/Doubles/FakeWpAiClientBuilder.php';
 
 use DPWAP\AIAdvisor\Bootstrap;
 use DPWAP\AIAdvisor\Providers\Catalogue;
@@ -108,7 +109,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		$this->assertSame( 'dpwap_ai_cookie_required', $res->as_error()->get_error_code() );
 		$this->assertSame( 403, $this->req( 'DELETE', 'anthropic' )->get_status() );
 		$this->assertFalse( ( new Secret_Store() )->status( 'provider:anthropic' ) === 'stored' );
-		$this->assertSame( 404, $this->req( 'POST', 'gemini', array() )->get_status(), 'provider outside the WP-07 regex' );
+		$this->assertSame( 404, $this->req( 'POST', 'hosted', array() )->get_status(), 'hosted is never routable (WP-08)' );
 	}
 
 	public function test_save_key_returns_last4_only_and_stores_encrypted() {
@@ -197,7 +198,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		$d = $res->get_data();
 		$this->assertTrue( $d['ok'] );
 		$this->assertSame( '', $d['code'] );
-		$this->assertCount( 5, $d['checks'] );
+		$this->assertCount( 6, $d['checks'] );
 		$this->assertTrue( $d['test_cost']['price_known'] );
 		$this->assertStringNotContainsString( AdapterKit::KEYS['anthropic'], wp_json_encode( $d ) );
 
@@ -245,7 +246,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		$this->replay( 'anthropic', array( ConnectionTesterTest::models( array( 'claude-haiku-5-5', 'claude-sonnet-5-5' ) ) ), true );
 		$this->assertNull( \DPWAP\AIAdvisor\Cli\Commands::provider_test_data( 'nope', false ) );
 		$rows = \DPWAP\AIAdvisor\Cli\Commands::provider_test_data( 'anthropic', false );
-		$this->assertSame( array( 'key_present', 'auth', 'models_available', 'generate', 'region_hint' ), array_column( $rows, 'check' ) );
+		$this->assertSame( array( 'key_present', 'auth', 'models_available', 'generate', 'schema_mode', 'region_hint' ), array_column( $rows, 'check' ) );
 		$this->assertSame( 'pass', $rows[1]['status'] );
 		$status = \DPWAP\AIAdvisor\Cli\Commands::provider_status_data();
 		$by     = array_column( $status, null, 'provider' );
@@ -268,5 +269,107 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		$res = $this->req( 'POST', 'openai', array() );
 		$this->assertSame( 'constant', $res->get_data()['source'] );
 		$this->assertStringNotContainsString( 'from-wp-config', wp_json_encode( $res->get_data() ) );
+	}
+
+	/**
+	 * @covers-req AIP-011
+	 */
+	public function test_gemini_and_compat_key_save_delete_never_echo_the_key() {
+		wp_set_current_user( $this->admin );
+		$this->replay( 'gemini', array() );
+		$seen = array();
+		add_action(
+			'dpwap_ai_security_event',
+			function ( $code, $ctx ) use ( &$seen ) {
+				$seen[] = array( $code, $ctx );
+			},
+			10,
+			2
+		);
+		$res = $this->req( 'POST', 'gemini', array( 'api_key' => AdapterKit::KEYS['gemini'] ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertTrue( $res->get_data()['configured'] );
+		$this->assertNotEmpty( $res->get_data()['warning'], 'static free-tier note' );
+		$this->assertStringNotContainsString( AdapterKit::KEYS['gemini'], wp_json_encode( $res->get_data() ) );
+		$this->assertSame( 200, $this->req( 'DELETE', 'gemini' )->get_status() );
+		$this->assertContains( array( 'ai_key_saved', array( 'provider' => 'gemini' ) ), $seen );
+		$this->assertContains( array( 'ai_key_deleted', array( 'provider' => 'gemini' ) ), $seen );
+
+		$this->replay( 'compat', array() );
+		$res = $this->req(
+			'POST',
+			'compat',
+			array(
+				'api_key'       => AdapterKit::KEYS['compat'],
+				'base_url'      => 'https://8.8.8.8/v1',
+				'label'         => 'My Router',
+				'extra_headers' => array( 'X-Title' => 'secret-looking-value-is-not-echoed' ),
+			)
+		);
+		$this->assertSame( 200, $res->get_status() );
+		$d = $res->get_data();
+		$this->assertSame( array( 'X-Title' ), $d['settings']['extra_headers'], 'header names only' );
+		$this->assertStringNotContainsString( AdapterKit::KEYS['compat'], wp_json_encode( $d ) );
+		$this->assertStringNotContainsString( 'secret-looking-value', wp_json_encode( $d ) );
+	}
+
+	public function test_compat_validation_and_keyless_local_server() {
+		wp_set_current_user( $this->admin );
+		$this->replay( 'compat', array() );
+		foreach (
+			array(
+				array( 'base_url' => 'http://8.8.8.8/v1' ),
+				array( 'base_url' => 'http://169.254.169.254/v1', 'local_server' => true ),
+				array( 'base_url' => 'https://8.8.8.8/v1?x=1' ),
+				array( 'extra_headers' => array( 'Authorization' => 'Bearer x' ) ),
+				array( 'schema_mode' => 'tools' ),
+				array( 'terms_url' => 'http://example.org/terms' ),
+				array( 'prices' => array( 'in' => -1, 'out' => 2 ) ),
+			) as $body
+		) {
+			$res = $this->req( 'POST', 'compat', $body );
+			$this->assertSame( 400, $res->get_status(), wp_json_encode( $body ) );
+			$this->assertSame( 'dpwap_ai_invalid_param', $res->as_error()->get_error_code() );
+		}
+		( new Secret_Store() )->delete( 'provider:compat' );
+		$res = $this->req(
+			'POST',
+			'compat',
+			array(
+				'base_url'     => 'http://127.0.0.1:11434/v1',
+				'local_server' => true,
+				'make_active'  => true,
+			)
+		);
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertTrue( $res->get_data()['configured'] );
+		$this->assertTrue( $res->get_data()['active'] );
+	}
+
+	public function test_wp_client_body_rules_and_hosted_not_routable() {
+		wp_set_current_user( $this->admin );
+		if ( ! function_exists( 'wp_ai_client_prompt' ) ) {
+			$this->markTestSkipped( 'WordPress AI Client not present on this test site.' );
+		}
+		Bootstrap::container()->set(
+			'providers',
+			function () {
+				return new Provider_Registry(
+					new Catalogue(),
+					function () {
+						return \DPWAP\AIAdvisor\Tests\Doubles\FakeWpAiClientBuilder::provider( array( 'supported' => true ) )[0];
+					}
+				);
+			}
+		);
+		$res = $this->req( 'POST', 'wp_client', array( 'api_key' => 'sk-TEST-x' ) );
+		$this->assertSame( 400, $res->get_status() );
+		$res = $this->req( 'POST', 'wp_client', array( 'enabled' => true ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertTrue( $res->get_data()['enabled'] );
+		$this->assertArrayNotHasKey( 'last4', $res->get_data() );
+		$this->assertSame( 200, $this->req( 'DELETE', 'wp_client' )->get_status() );
+		$this->assertFalse( get_option( Options::PROVIDER_SETTINGS )['wp_client']['enabled'] );
+		$this->assertSame( 404, $this->req( 'POST', 'hosted', array() )->get_status() );
 	}
 }

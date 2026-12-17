@@ -3,6 +3,7 @@ namespace DPWAP\AIAdvisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
+require_once dirname( __DIR__ ) . '/Doubles/FakeWpAiClientBuilder.php';
 
 use DPWAP\AIAdvisor\Http\ConsentGate;
 use DPWAP\AIAdvisor\Providers\Anthropic_Provider;
@@ -11,7 +12,10 @@ use DPWAP\AIAdvisor\Providers\Connection_Tester;
 use DPWAP\AIAdvisor\Providers\OpenAI_Provider;
 use DPWAP\AIAdvisor\Providers\Provider_Registry;
 use DPWAP\AIAdvisor\Support\Secret_Store;
+use DPWAP\AIAdvisor\Providers\OpenAI_Compatible_Provider;
+use DPWAP\AIAdvisor\Providers\WP_Client_Provider;
 use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
+use DPWAP\AIAdvisor\Tests\Doubles\FakeWpAiClientBuilder;
 
 /**
  * @covers-req AIP-080
@@ -58,7 +62,7 @@ class ConnectionTesterTest extends ProviderTestCase {
 		add_filter(
 			'dpwap_ai_providers',
 			function ( $p ) use ( $id ) {
-				$p[ $id ] = 'anthropic' === $id ? Anthropic_Provider::class : OpenAI_Provider::class;
+				$p[ $id ] = AdapterKit::CLASSES[ $id ];
 				return $p;
 			}
 		);
@@ -96,6 +100,7 @@ class ConnectionTesterTest extends ProviderTestCase {
 				'auth'             => 'pass',
 				'models_available' => 'pass',
 				'generate'         => 'skip',
+				'schema_mode'      => 'skip',
 				'region_hint'      => 'warn',
 			),
 			$this->statuses( $checks )
@@ -131,7 +136,7 @@ class ConnectionTesterTest extends ProviderTestCase {
 		$this->assertSame( array( 'gpt-6.2-sol' ), $m->data['missing'] );
 		$this->assertArrayHasKey( 'gpt-6.2-sol', $m->data['replacement'] );
 		$this->assertTrue( $m->data['partial'] );
-		$this->assertSame( 'skip', $checks[4]->status, 'openai has no region hint' );
+		$this->assertSame( 'skip', $checks[5]->status, 'openai has no region hint' );
 		$this->assertTrue( Connection_Tester::summary( $checks )['ok'] );
 	}
 
@@ -177,7 +182,7 @@ class ConnectionTesterTest extends ProviderTestCase {
 		$t->run( 'anthropic', true );
 		$cached = $t->cached( 'anthropic' );
 		$this->assertSame( '2026-12-17 12:00:00', $cached['checked_gmt'] );
-		$this->assertCount( 5, $cached['checks'] );
+		$this->assertCount( 6, $cached['checks'] );
 		$json = wp_json_encode( get_transient( 'dpwap_ai_conn_test_anthropic' ) );
 		$this->assertStringNotContainsString( AdapterKit::KEYS['anthropic'], $json );
 		$this->assertStringNotContainsString( 'Return ok true', $json );
@@ -194,5 +199,113 @@ class ConnectionTesterTest extends ProviderTestCase {
 		$this->assertTrue( $c['price_known'] );
 		$this->assertGreaterThan( 0, $c['micros'] );
 		$this->assertSame( 'usd_micros', $c['unit'] );
+	}
+
+	/**
+	 * @covers-req AIP-080
+	 */
+	public function test_gemini_model_list_prefix_and_free_tier_hint() {
+		$list   = array(
+			'http' => array(
+				'status'  => 200,
+				'headers' => array(),
+				'body'    => array(
+					'models' => array(
+						array( 'name' => 'models/gemini-3.5-flash-lite' ),
+						array( 'name' => 'models/gemini-4-hydrogen' ),
+					),
+				),
+			),
+		);
+		$checks = $this->tester( 'gemini', array( $list ) )->run( 'gemini' );
+		$st     = $this->statuses( $checks );
+		$this->assertSame( 'pass', $st['auth'] );
+		$this->assertSame( 'pass', $st['models_available'] );
+		$this->assertSame( 'skip', $st['schema_mode'] );
+		$this->assertSame( 'warn', $st['region_hint'] );
+		$this->assertSame( 'gemini_free_tier', $checks[5]->data['note'] );
+	}
+
+	public function test_compat_model_list_404_is_skip_and_host_hint() {
+		$checks = $this->tester(
+			'compat',
+			array(
+				array(
+					'http' => array(
+						'status'  => 404,
+						'headers' => array(),
+						'body'    => '{"error":{"message":"Not found","type":"invalid_request_error","code":null}}',
+					),
+				),
+			)
+		)->run( 'compat' );
+		$st     = $this->statuses( $checks );
+		$this->assertSame( 'skip', $st['auth'] );
+		$this->assertSame( 'skip', $st['models_available'] );
+		$this->assertSame( 'warn', $st['region_hint'] );
+		$this->assertSame( '8.8.8.8', $checks[5]->data['host'] );
+		$this->assertTrue( Connection_Tester::summary( $checks )['ok'] );
+	}
+
+	public function test_compat_schema_mode_reports_the_mode_that_worked() {
+		$fx     = json_decode( file_get_contents( dirname( __DIR__ ) . '/fixtures/ai/compat/downgrade_json_schema_to_json_object.json' ), true );
+		$items  = array_merge( array( self::models( array( 'test-compat-model' ) ) ), AdapterKit::items( $fx ) );
+		$checks = $this->tester( 'compat', $items )->run( 'compat', true );
+		$st     = $this->statuses( $checks );
+		$this->assertSame( 'pass', $st['generate'], wp_json_encode( $checks[3]->to_array() ) );
+		$this->assertSame( 'pass', $st['schema_mode'] );
+		$this->assertSame( 'json_object', $checks[4]->data['mode'] );
+		$this->assertSame( 'json_object', OpenAI_Compatible_Provider::settings()['schema_mode'] );
+	}
+
+	public function test_compat_local_server_needs_no_key() {
+		$checks = $this->tester(
+			'compat',
+			array( self::models( array( 'test-compat-model' ) ) ),
+			array(
+				'keyless' => true,
+				'compat'  => array(
+					'base_url'     => 'http://127.0.0.1:11434/v1',
+					'local_server' => true,
+				),
+			)
+		)->run( 'compat' );
+		$st     = $this->statuses( $checks );
+		$this->assertSame( 'pass', $st['key_present'] );
+		$this->assertSame( 'local', $checks[0]->data['source'] );
+		$this->assertSame( 'pass', $st['auth'] );
+		$this->assertArrayNotHasKey( 'Authorization', $this->kit->calls[0][1]['headers'] );
+		$this->assertSame( 'skip', $st['region_hint'] );
+	}
+
+	public function test_wp_client_supported_and_model_hint() {
+		list( $p ) = FakeWpAiClientBuilder::provider( array( 'supported' => true ) );
+		add_filter(
+			'dpwap_ai_providers',
+			function ( $list ) {
+				$list['wp_client'] = WP_Client_Provider::class;
+				return $list;
+			}
+		);
+		$kit    = new AdapterKit( 'openai', array() );
+		$tester = new Connection_Tester(
+			new Provider_Registry(
+				new Catalogue(),
+				function () use ( $p ) {
+					return $p;
+				}
+			),
+			new Secret_Store(),
+			$kit->transport,
+			new Catalogue()
+		);
+		$checks = $tester->run( 'wp_client' );
+		$st     = $this->statuses( $checks );
+		$this->assertSame( 'pass', $st['key_present'] );
+		$this->assertSame( 'supported', $checks[0]->data['source'] );
+		$this->assertSame( 'pass', $st['auth'] );
+		$this->assertSame( 'warn', $st['region_hint'] );
+		$this->assertSame( 'model_chosen_by_wordpress', $checks[5]->data['note'] );
+		$this->assertCount( 0, $kit->calls );
 	}
 }

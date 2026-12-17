@@ -28,7 +28,7 @@ final class Connection_Tester {
 	public const GENERATE_MAX   = 32;
 	public const GENERATE_SYS   = 'Reply with the JSON object requested.';
 	public const GENERATE_USER  = 'Return ok true.';
-	public const ORDER          = array( 'key_present', 'auth', 'models_available', 'generate', 'region_hint' );
+	public const ORDER          = array( 'key_present', 'auth', 'models_available', 'generate', 'schema_mode', 'region_hint' );
 	public const AUTH_FAIL_CODE = 'AI-AIP-002';
 
 	/**
@@ -222,26 +222,89 @@ final class Connection_Tester {
 	private function check( string $id, $provider, bool $generate, array $done ): Connection_Check {
 		switch ( $id ) {
 			case 'key_present':
-				return $this->key_present( $provider->id() );
+				return $this->key_present( $provider );
 			case 'auth':
 				return $this->auth( $provider );
 			case 'models_available':
 				return $this->models_available( $provider, $done );
 			case 'generate':
 				return $generate ? $this->generate( $provider ) : new Connection_Check( 'generate', 'skip' );
+			case 'schema_mode':
+				return $this->schema_mode( $provider, $done );
 			default:
-				// Evaluation-tier note (R2 1.3): informational warn, no network.
-				return Provider_Ids::ANTHROPIC === $provider->id() ? new Connection_Check( 'region_hint', 'warn', '', array( 'note' => 'evaluation_tier' ) ) : new Connection_Check( 'region_hint', 'skip' );
+				return $this->region_hint( $provider );
 		}
 	}
 
 	/**
-	 * Key present (status only).
+	 * Check 5 (compat only, AIP-080 step 5): the schema mode that worked in the generate check
+	 * (a downgrade during that call is saved by the adapter).
 	 *
-	 * @param string $provider_id Provider id.
+	 * @param \DPWAP\AIAdvisor\Contracts\AiProvider $provider Provider.
+	 * @param Connection_Check[]                    $done     Checks so far.
 	 * @return Connection_Check
 	 */
-	private function key_present( string $provider_id ): Connection_Check {
+	private function schema_mode( $provider, array $done ): Connection_Check {
+		if ( Provider_Ids::COMPAT !== $provider->id() ) {
+			return new Connection_Check( 'schema_mode', 'skip' );
+		}
+		foreach ( $done as $c ) {
+			if ( 'generate' === $c->id && 'pass' === $c->status ) {
+				return new Connection_Check( 'schema_mode', 'pass', '', array( 'mode' => OpenAI_Compatible_Provider::settings()['schema_mode'] ) );
+			}
+		}
+		return new Connection_Check( 'schema_mode', 'skip' );
+	}
+
+	/**
+	 * Check 6: static, informational hints (no network).
+	 *
+	 * @param \DPWAP\AIAdvisor\Contracts\AiProvider $provider Provider.
+	 * @return Connection_Check
+	 */
+	private function region_hint( $provider ): Connection_Check {
+		switch ( $provider->id() ) {
+			case Provider_Ids::ANTHROPIC:
+				// Evaluation-tier note (R2 1.3).
+				return new Connection_Check( 'region_hint', 'warn', '', array( 'note' => 'evaluation_tier' ) );
+			case Provider_Ids::GEMINI:
+				return new Connection_Check( 'region_hint', 'warn', '', array( 'note' => Gemini_Provider::FREE_TIER_NOTE ) );
+			case Provider_Ids::COMPAT:
+				$s = OpenAI_Compatible_Provider::settings();
+				if ( $s['local_server'] ) {
+					return new Connection_Check( 'region_hint', 'skip' );
+				}
+				$host = wp_parse_url( $s['base_url'], PHP_URL_HOST );
+				return new Connection_Check(
+					'region_hint',
+					'warn',
+					'',
+					array(
+						'note' => 'data_to_host',
+						'host' => is_string( $host ) ? strtolower( $host ) : '',
+					)
+				);
+			case Provider_Ids::WP_CLIENT:
+				return new Connection_Check( 'region_hint', 'warn', '', array( 'note' => 'model_chosen_by_wordpress' ) );
+			default:
+				return new Connection_Check( 'region_hint', 'skip' );
+		}
+	}
+
+	/**
+	 * Key present (status only). WP client: supported by core instead; compat local server: no key needed.
+	 *
+	 * @param \DPWAP\AIAdvisor\Contracts\AiProvider $provider Provider.
+	 * @return Connection_Check
+	 */
+	private function key_present( $provider ): Connection_Check {
+		$provider_id = $provider->id();
+		if ( Provider_Ids::WP_CLIENT === $provider_id ) {
+			return $provider->is_configured() ? new Connection_Check( 'key_present', 'pass', '', array( 'source' => 'supported' ) ) : new Connection_Check( 'key_present', 'fail', ErrorCatalogue::for_code( Errors::NOT_CONFIGURED ), array( 'source' => 'unsupported' ) );
+		}
+		if ( Provider_Ids::COMPAT === $provider_id && OpenAI_Compatible_Provider::settings()['local_server'] && '' !== OpenAI_Compatible_Provider::settings()['base_url'] ) {
+			return new Connection_Check( 'key_present', 'pass', '', array( 'source' => 'local' ) );
+		}
 		$status = $this->secrets->status( 'provider:' . $provider_id );
 		if ( in_array( $status, array( 'constant', 'stored' ), true ) ) {
 			return new Connection_Check( 'key_present', 'pass', '', array( 'source' => $status ) );
@@ -269,6 +332,10 @@ final class Connection_Tester {
 		}
 		if ( $r instanceof \WP_Error ) {
 			$data = (array) $r->get_error_data();
+			if ( Provider_Ids::COMPAT === $provider->id() && in_array( (int) ( $data['status'] ?? 0 ), array( 404, 405 ), true ) ) {
+				// Many compatible servers have no model list: not a failure.
+				return new Connection_Check( 'auth', 'skip', '', array( 'status' => (int) $data['status'] ) );
+			}
 			return new Connection_Check(
 				'auth',
 				'fail',
@@ -312,7 +379,7 @@ final class Connection_Tester {
 		if ( null !== $auth ) {
 			unset( $auth->data['ids'] );
 		}
-		if ( ! $provider instanceof Http_Adapter ) {
+		if ( ! $provider instanceof Http_Adapter || ( null !== $auth && 'skip' === $auth->status ) ) {
 			return new Connection_Check( 'models_available', 'skip' );
 		}
 		$missing     = array();

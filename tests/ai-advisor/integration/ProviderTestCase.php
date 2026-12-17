@@ -11,7 +11,7 @@ use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
 
 /**
- * Real tables, consent for anthropic, UTC site time (provider-layer tests).
+ * Real tables, consent for every AI provider id (WP-08), UTC site time (provider-layer tests).
  */
 abstract class ProviderTestCase extends RealTablesTestCase {
 
@@ -25,7 +25,7 @@ abstract class ProviderTestCase extends RealTablesTestCase {
 		Catalogue::reset_cache();
 		Provider_Log::reset();
 		update_option( 'timezone_string', 'UTC' );
-		ConsentGate::save( 1, array( 'anthropic', 'openai' ), array( 'titles' ), 'titles_urls_metrics' );
+		ConsentGate::save( 1, array( 'anthropic', 'openai', 'gemini', 'compat', 'wp_client', 'hosted' ), array( 'titles' ), 'titles_urls_metrics' );
 	}
 
 	public function tear_down() {

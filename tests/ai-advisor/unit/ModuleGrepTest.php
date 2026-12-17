@@ -117,4 +117,45 @@ class ModuleGrepTest extends TestCase {
 		}
 		$this->assertMatchesRegularExpression( '/secrets->get\(\s*\'provider:\'/', $files['app/AIAdvisor/Providers/Http_Adapter.php'] );
 	}
+
+	/**
+	 * WP-08: remaining adapters, batch, hosted seam.
+	 *
+	 * @covers-req AIP-160
+	 * @covers-req NFR-026
+	 * @covers-req TST-024
+	 * @covers-req AIP-020
+	 */
+	public function test_wp08_adapter_rules() {
+		$files = $this->files();
+		$new   = array(
+			'app/AIAdvisor/Providers/Gemini_Provider.php',
+			'app/AIAdvisor/Providers/OpenAI_Compatible_Provider.php',
+			'app/AIAdvisor/Providers/WP_Client_Provider.php',
+			'app/AIAdvisor/Providers/Hosted_Provider.php',
+			'app/AIAdvisor/Providers/Batch/Anthropic_Batch.php',
+		);
+		foreach ( $new as $rel ) {
+			$this->assertArrayHasKey( $rel, $files );
+			$this->assertDoesNotMatchRegularExpression( '/\bwp_remote_|\bcurl_|\bfsockopen|\berror_log\(|\bvendor\/|CoreBridge|DPWAP\\\\Main\b|use WordPress\\\\AiClient/', $files[ $rel ], $rel );
+			$this->assertDoesNotMatchRegularExpression( '/[\'"](tools|tool_choice|previous_response_id|stream|conversation|background|citations)[\'"]/', $files[ $rel ], $rel );
+		}
+		foreach ( $files as $rel => $src ) {
+			if ( 0 !== strpos( $rel, 'app/AIAdvisor/' ) ) {
+				continue;
+			}
+			// AIP-160: the WP client never enables web search, tools, files, history or abilities.
+			$this->assertDoesNotMatchRegularExpression( '/using_web_search|using_function_declarations|with_file\b|with_history|using_abilities/', $src, $rel );
+		}
+		foreach ( $files as $rel => $src ) {
+			if ( 0 === strpos( $rel, 'app/AIAdvisor/Providers/' ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/[?&]key=/', $src, $rel . ' builds a key query string' );
+			}
+		}
+		// Hosted makes no network call in v1.
+		$this->assertDoesNotMatchRegularExpression( '/transport->send|->send\(/', $files['app/AIAdvisor/Providers/Hosted_Provider.php'] );
+		// WP client: no Http\Client, consent asserted in the adapter.
+		$this->assertMatchesRegularExpression( '/ConsentGate::assert\(/', $files['app/AIAdvisor/Providers/WP_Client_Provider.php'] );
+		$this->assertDoesNotMatchRegularExpression( '/transport->send/', $files['app/AIAdvisor/Providers/WP_Client_Provider.php'] );
+	}
 }

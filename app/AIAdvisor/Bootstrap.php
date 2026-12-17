@@ -101,6 +101,7 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
 		add_filter( 'dpwap_ai_providers', array( self::class, 'register_providers' ) );
+		add_filter( 'dpwap_ai_model_catalogue', array( Providers\OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
 
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.
 		switch ( $context ) {
@@ -127,6 +128,7 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai ledger rollup', array( Cli\Commands::class, 'ledger_rollup' ) );
 					\WP_CLI::add_command( 'dpwap-ai provider status', array( Cli\Commands::class, 'provider_status' ) );
 					\WP_CLI::add_command( 'dpwap-ai provider test', array( Cli\Commands::class, 'provider_test' ) );
+					\WP_CLI::add_command( 'dpwap-ai provider batch-status', array( Cli\Commands::class, 'provider_batch_status' ) );
 				}
 				break;
 			case 'rest':
@@ -138,7 +140,7 @@ final class Bootstrap {
 	}
 
 	/**
-	 * Registers the WP-07 adapters (lazy class strings; nothing is constructed here).
+	 * Registers the WP-07/WP-08 adapters (lazy class strings; nothing is constructed here).
 	 *
 	 * @param mixed $providers id => class.
 	 * @return mixed
@@ -150,7 +152,17 @@ final class Bootstrap {
 		$providers += array(
 			Providers\Provider_Ids::ANTHROPIC => Providers\Anthropic_Provider::class,
 			Providers\Provider_Ids::OPENAI    => Providers\OpenAI_Provider::class,
+			Providers\Provider_Ids::GEMINI    => Providers\Gemini_Provider::class,
+			Providers\Provider_Ids::COMPAT    => Providers\OpenAI_Compatible_Provider::class,
 		);
+		// WP-08: the WordPress AI Client adapter only where core provides it (WP 7.0+, A-08-4).
+		if ( function_exists( 'wp_ai_client_prompt' ) ) {
+			$providers += array( Providers\Provider_Ids::WP_CLIENT => Providers\WP_Client_Provider::class );
+		}
+		// WP-08: the hosted seam only when wp-config enables it (AIP-150).
+		if ( defined( 'DPWAP_AI_HOSTED_ENABLED' ) && true === constant( 'DPWAP_AI_HOSTED_ENABLED' ) ) {
+			$providers += array( Providers\Provider_Ids::HOSTED => Providers\Hosted_Provider::class );
+		}
 		return $providers;
 	}
 

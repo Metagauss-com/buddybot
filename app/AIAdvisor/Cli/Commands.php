@@ -10,12 +10,14 @@ namespace DPWAP\AIAdvisor\Cli;
 use DPWAP\AIAdvisor\Bootstrap;
 use DPWAP\AIAdvisor\Health\HealthCheck;
 use DPWAP\AIAdvisor\Logging\LogPruner;
+use DPWAP\AIAdvisor\Providers\Batch_Handle;
 use DPWAP\AIAdvisor\Providers\Budget_Guard;
 use DPWAP\AIAdvisor\Providers\Catalogue;
 use DPWAP\AIAdvisor\Providers\Connection_Check;
 use DPWAP\AIAdvisor\Providers\Connection_Tester;
 use DPWAP\AIAdvisor\Providers\Estimator;
 use DPWAP\AIAdvisor\Providers\Ledger_Writer;
+use DPWAP\AIAdvisor\Providers\Provider_Ids;
 use DPWAP\AIAdvisor\Providers\Run_Plan;
 use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
 use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
@@ -25,6 +27,7 @@ use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
 use DPWAP\AIAdvisor\Storage\Schema;
+use DPWAP\AIAdvisor\Support\ErrorCatalogue;
 use DPWAP\AIAdvisor\Support\I18nGuard;
 use DPWAP\AIAdvisor\Support\Redactor;
 use DPWAP\AIAdvisor\Support\Secret_Store;
@@ -454,7 +457,7 @@ final class Commands {
 		$tester   = $c->get( 'conn.tester' );
 		$out      = array();
 		foreach ( $registry->ids() as $id ) {
-			if ( ! in_array( $id, Secret_Store::PROVIDERS, true ) ) {
+			if ( ! in_array( $id, AiConnectionsController::PROVIDERS, true ) ) {
 				continue;
 			}
 			$conn   = AiConnectionsController::connection( $id );
@@ -472,7 +475,7 @@ final class Commands {
 				'provider'   => $id,
 				'configured' => $conn['configured'] ? 'yes' : 'no',
 				'source'     => $conn['source'],
-				'last4'      => '' === $conn['last4'] ? '-' : $conn['last4'],
+				'last4'      => '' === ( $conn['last4'] ?? '' ) ? '-' : $conn['last4'],
 				'active'     => $conn['active'] ? 'yes' : 'no',
 				'last_test'  => $last,
 			);
@@ -486,7 +489,7 @@ final class Commands {
 	 * ## OPTIONS
 	 *
 	 * <provider>
-	 * : anthropic or openai.
+	 * : anthropic, openai, gemini, compat or wp_client.
 	 *
 	 * [--generate]
 	 * : Also run the tiny paid generation check (ledgered as `test`).
@@ -525,6 +528,57 @@ final class Commands {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * One status poll of an Anthropic message batch (real call; owner-run only on a real site).
+	 *
+	 * ## OPTIONS
+	 *
+	 * <batch_id>
+	 * : Provider batch id.
+	 *
+	 * @param array $args Positional args.
+	 * @return void
+	 */
+	public static function provider_batch_status( array $args ): void {
+		$row = self::provider_batch_status_data( (string) ( $args[0] ?? '' ) );
+		if ( isset( $row['error'] ) ) {
+			\WP_CLI::error( (string) $row['error'] );
+			return;
+		}
+		\WP_CLI\Utils\format_items( 'table', array( $row ), array( 'batch', 'state', 'counts' ) );
+	}
+
+	/**
+	 * Batch status row (testable without WP-CLI): batch, state, counts; or error (catalogue code).
+	 *
+	 * @param string $batch_id Batch id.
+	 * @return array
+	 */
+	public static function provider_batch_status_data( string $batch_id ): array {
+		$p = Bootstrap::container()->get( 'providers' )->get( Provider_Ids::ANTHROPIC );
+		if ( null === $p ) {
+			return array( 'error' => ErrorCatalogue::for_code( 'not_configured' ) );
+		}
+		$h           = new Batch_Handle();
+		$h->provider = Provider_Ids::ANTHROPIC;
+		$h->id       = $batch_id;
+		// Unknown submit time: the 48 h rule is the runner's job (WP-12); poll only.
+		$h->submitted_gmt = gmdate( 'Y-m-d H:i:s' );
+		$st               = $p->poll_batch( $h );
+		if ( $st instanceof \WP_Error ) {
+			return array( 'error' => ErrorCatalogue::for_code( (string) $st->get_error_code() ) );
+		}
+		$counts = array();
+		foreach ( $st->counts as $k => $v ) {
+			$counts[] = $k . '=' . (int) $v;
+		}
+		return array(
+			'batch'  => substr( (string) preg_replace( '/[^A-Za-z0-9_-]/', '', $batch_id ), 0, 128 ),
+			'state'  => $st->state,
+			'counts' => implode( ' ', $counts ),
+		);
 	}
 
 	/**

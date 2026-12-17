@@ -3,6 +3,8 @@ namespace DPWAP\AIAdvisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
+require_once dirname( __DIR__ ) . '/Doubles/FakeWpAiClientBuilder.php';
+require_once dirname( __DIR__ ) . '/Doubles/Fake_Hosted_Provider.php';
 
 use DPWAP\AIAdvisor\Http\ConsentGate;
 use DPWAP\AIAdvisor\Providers\Errors;
@@ -10,6 +12,8 @@ use DPWAP\AIAdvisor\Providers\Request;
 use DPWAP\AIAdvisor\Providers\Result;
 use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
 use DPWAP\AIAdvisor\Tests\Doubles\FakeProvider;
+use DPWAP\AIAdvisor\Tests\Doubles\FakeWpAiClientBuilder;
+use DPWAP\AIAdvisor\Tests\Doubles\Fake_Hosted_Provider;
 use DPWAP\AIAdvisor\Tests\NetworkGuard;
 
 /**
@@ -48,6 +52,35 @@ class ProviderContractTest extends ProviderTestCase {
 					return ( new AdapterKit( 'openai', $queue, $options ) )->provider;
 				},
 			),
+			// WP-08.
+			'gemini'    => array(
+				'gemini',
+				function ( array $queue, array $options = array() ) {
+					return ( new AdapterKit( 'gemini', $queue, $options ) )->provider;
+				},
+			),
+			'compat'    => array(
+				'compat',
+				function ( array $queue, array $options = array() ) {
+					return ( new AdapterKit( 'compat', $queue, $options ) )->provider;
+				},
+			),
+			'wp_client' => array(
+				'wp_client',
+				function ( array $queue, array $options = array() ) {
+					$spec = $queue[0]['wp_client'] ?? array(
+						'supported' => true,
+						'result'    => array( 'text' => '{}', 'model' => 'claude-haiku-5-5' ),
+					);
+					return FakeWpAiClientBuilder::provider( $spec, $options )[0];
+				},
+			),
+			'hosted'    => array(
+				'hosted',
+				function ( array $queue, array $options = array() ) {
+					return new Fake_Hosted_Provider( $queue, $options );
+				},
+			),
 		);
 	}
 
@@ -66,19 +99,33 @@ class ProviderContractTest extends ProviderTestCase {
 	 */
 	public function test_fixture( $factory, $file ) {
 		$fx      = json_decode( file_get_contents( $file ), true );
-		$item    = isset( $fx['throw'] ) ? array( 'throw' => $fx['throw'] ) : array( 'http' => $fx['http'] );
-		$p       = $factory( array( $item ) );
+		$queue   = isset( $fx['wp_client'] ) ? array( array( 'wp_client' => $fx['wp_client'] ) ) : AdapterKit::items( $fx );
+		$options = array(
+			'compat'  => $fx['settings'] ?? array(),
+			'keyless' => ! empty( $fx['keyless'] ),
+		);
+		$p       = $factory( $queue, $options );
+		if ( ! empty( $fx['no_consent'] ) ) {
+			ConsentGate::revoke( 1 );
+		}
 		$request = Request::from_array( $fx['request'] );
 		$out     = $p->complete( $request );
 		$expect  = $fx['expect'];
 		$rows    = $this->rows( $request->run_id );
-		$this->assertCount( 1, $rows, 'exactly one ledger row per call' );
+		$this->assertCount( $expect['ledger_rows'] ?? 1, $rows, 'exactly one ledger row per admitted call' );
 		if ( isset( $expect['result'] ) ) {
 			$this->assertInstanceOf( Result::class, $out );
 			$this->assertSame( $expect['result']['finish_reason'], $out->finish_reason );
 			$this->assertSame( $expect['result']['text'], $out->raw_text );
-			$this->assertSame( $expect['result']['usage_input'], $out->usage->input );
-			$this->assertSame( $expect['result']['usage_output'], $out->usage->output );
+			if ( empty( $expect['result']['usage_missing'] ) ) {
+				$this->assertSame( $expect['result']['usage_input'], $out->usage->input );
+				$this->assertSame( $expect['result']['usage_output'], $out->usage->output );
+			} else {
+				// AIP-121: no usage reported -> the WP-06 settle estimates and flags it.
+				$this->assertNull( $out->usage );
+				$this->assertTrue( $out->cost_estimated );
+				$this->assertSame( '1', (string) $rows[0]['cost_estimated'] );
+			}
 			$this->assertSame( 'settled', $rows[0]['status'] );
 			if ( ! empty( $expect['result']['cost_unknown'] ) ) {
 				// Answering model not in the catalogue: priced at 0 and flagged estimated (WP-06 settle rule).
@@ -99,7 +146,9 @@ class ProviderContractTest extends ProviderTestCase {
 			if ( isset( $expect['retry_after'] ) ) {
 				$this->assertSame( $expect['retry_after'], $data['retry_after'] );
 			}
-			$this->assertSame( $expect['ledger_status'] ?? 'void', $rows[0]['status'] );
+			if ( array() !== $rows ) {
+				$this->assertSame( $expect['ledger_status'] ?? 'void', $rows[0]['status'] );
+			}
 		}
 		if ( isset( $expect['http_calls'] ) ) {
 			$this->assertSame( $expect['http_calls'], $p->http_calls );
@@ -132,7 +181,8 @@ class ProviderContractTest extends ProviderTestCase {
 	 * @dataProvider adapters
 	 */
 	public function test_batch_not_supported_by_default( $folder, $factory ) {
-		unset( $folder );
-		$this->assertSame( Errors::NOT_SUPPORTED, $factory( array() )->submit_batch( array() )->get_error_code() );
+		// WP-08: Anthropic batches exist (an empty list is a bad request); every other adapter stays not_supported (A-08-6).
+		$expected = 'anthropic' === $folder ? Errors::BAD_REQUEST : Errors::NOT_SUPPORTED;
+		$this->assertSame( $expected, $factory( array() )->submit_batch( array() )->get_error_code() );
 	}
 }
