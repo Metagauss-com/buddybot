@@ -10,6 +10,7 @@ namespace DPWAP\AIAdvisor\Triggers;
 use DPWAP\AIAdvisor\Bootstrap;
 use DPWAP\AIAdvisor\Contracts\JobQueue;
 use DPWAP\AIAdvisor\Jobs\CronQueue;
+use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Repository\DigestRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -205,6 +206,9 @@ final class PostHooks {
 	 * @return bool
 	 */
 	private static function ignored( \WP_Post $post ): bool {
+		if ( ! Migrator::is_installed() ) {
+			return true; // Nothing to mark before the module tables exist.
+		}
 		return ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || defined( 'WP_IMPORTING' ) || false !== wp_is_post_autosave( $post ) || false !== wp_is_post_revision( $post );
 	}
 

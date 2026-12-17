@@ -127,6 +127,40 @@ final class Bootstrap {
 		self::$container->set( 'license.client', fn() => null );
 		self::$container->set( 'entitlements', fn( $c ) => new Licensing\Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'usage' ), $c->get( 'capabilities.registry' ), array( new Licensing\FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
 
+		// Runner, cron and triggers (WP-12): lazy; a front-end request constructs none of these.
+		self::$container->set( 'lock', fn() => new Jobs\Lock( new Storage\Repository\LockRepository() ) );
+		self::$container->set( 'jobs.handlers', fn( $c ) => Jobs\Handler_Registry::defaults( new Jobs\Handlers\Collect_Handler( fn() => $c->get( 'fetch_job' ) ) ) );
+		self::$container->set( 'jobs.queue', fn() => new Jobs\CronQueue() );
+		self::$container->set( 'jobs.backoff', fn() => new Jobs\Backoff() );
+		self::$container->set( 'jobs.host', fn( $c ) => new Jobs\HostProfile( $c->get( 'repo.jobs' ) ) );
+		self::$container->set( 'jobs.exec', fn( $c ) => new Jobs\Exec_Mode( $c->get( 'jobs.host' ), $c->get( 'repo.jobs' ) ) );
+		self::$container->set( 'jobs.batch', fn( $c ) => new Jobs\Batch_Driver( $c->get( 'repo.jobs' ), $c->get( 'repo.runs' ), $c->get( 'jobs.handlers' ), fn( $id ) => $c->get( 'providers' )->get( (string) $id ), $c->get( 'logger' ) ) );
+		self::$container->set( 'jobs.throttle', fn( $c ) => new Jobs\Throttle_Gate( $c->get( 'entitlements' ), $c->get( 'repo.runs' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'jobs.advancer', fn( $c ) => new Jobs\StageAdvancer( $c->get( 'repo.runs' ), $c->get( 'repo.jobs' ), $c->get( 'jobs.handlers' ), $c->get( 'jobs.backoff' ) ) );
+		self::$container->set( 'runner', array( self::class, 'make_runner' ) );
+		self::$container->set( 'runs.factory', fn( $c ) => new Jobs\Run_Factory( $c->get( 'repo.runs' ), $c->get( 'jobs.throttle' ), $c->get( 'jobs.queue' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'cron', fn() => Jobs\Cron::class );
+		self::$container->set( 'cron.health', fn( $c ) => new Jobs\Cron_Health( $c->get( 'repo.runs' ) ) );
+		self::$container->set(
+			'daily',
+			fn( $c ) => new Jobs\Daily_Dispatcher(
+				$c->get( 'repo.runs' ),
+				$c->get( 'repo.jobs' ),
+				$c->get( 'lock' ),
+				$c->get( 'runs.factory' ),
+				$c->get( 'runner' ),
+				$c->get( 'jobs.host' ),
+				$c->get( 'logger' ),
+				array(
+					'pruner'     => fn() => $c->get( 'pruner' ),
+					'log_pruner' => fn() => new Logging\LogPruner( $c->get( 'repo.log' ) ),
+					'ledger'     => fn() => $c->get( 'ledger.writer' ),
+					'queue'      => $c->get( 'jobs.queue' ),
+				)
+			)
+		);
+		self::$container->set( 'triggers', fn( $c ) => new Triggers\Dispatcher( $c->get( 'runs.factory' ), fn() => $c->get( 'daily' ) ) );
+
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
 		Logging\EventListener::register();
@@ -134,6 +168,10 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\GoogleConnectionsController::class, 'register_routes' ) );
+		add_action( 'rest_api_init', array( Rest\RunnerController::class, 'register_routes' ) );
+		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.
+		Jobs\Cron::register_handlers();
+		Triggers\PostHooks::register();
 		// REST requests boot as 'front'; mapping invalidation joins only once REST is serving (block editor saves).
 		add_action( 'rest_api_init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
 		add_filter( 'dpwap_ai_providers', array( self::class, 'register_providers' ) );
@@ -143,6 +181,8 @@ final class Bootstrap {
 		switch ( $context ) {
 			case 'admin':
 				add_action( 'admin_init', array( Storage\Migrator::class, 'maybe_upgrade' ) );
+				add_action( 'admin_init', array( Jobs\Cron::class, 'admin_upkeep' ), 20 );
+				add_action( 'admin_init', array( Jobs\Piggyback::class, 'maybe_register' ), 30, 0 );
 				Support\Privacy::register();
 				add_action( 'init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
 				break;
@@ -181,6 +221,12 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai plan usage', array( Cli\Commands::class, 'plan_usage' ) );
 					\WP_CLI::add_command( 'dpwap-ai plan reserve', array( Cli\Commands::class, 'plan_reserve' ) );
 					\WP_CLI::add_command( 'dpwap-ai plan refresh', array( Cli\Commands::class, 'plan_refresh' ) );
+					\WP_CLI::add_command( 'dpwap-ai tick', array( Cli\Runner_Commands::class, 'tick' ) );
+					\WP_CLI::add_command( 'dpwap-ai cron status', array( Cli\Runner_Commands::class, 'cron_status' ) );
+					\WP_CLI::add_command( 'dpwap-ai cron reschedule', array( Cli\Runner_Commands::class, 'cron_reschedule' ) );
+					\WP_CLI::add_command( 'dpwap-ai lock list', array( Cli\Runner_Commands::class, 'lock_list' ) );
+					\WP_CLI::add_command( 'dpwap-ai circuit status', array( Cli\Runner_Commands::class, 'circuit_status' ) );
+					\WP_CLI::add_command( 'dpwap-ai circuit reset', array( Cli\Runner_Commands::class, 'circuit_reset' ) );
 				}
 				break;
 			case 'front':
@@ -239,7 +285,28 @@ final class Bootstrap {
 		$checks[] = new Providers\Health\Ai_Key_Check();
 		$checks[] = new Health\Checks\GoogleCheck();
 		$checks[] = new Health\Checks\SitekitCheck();
+		// WP-12: the cron check reads the last daily run; loopback infers trouble from staleness (no HTTP).
+		foreach ( $checks as $i => $check ) {
+			if ( $check instanceof Health\Checks\CronCheck ) {
+				$checks[ $i ] = new Health\Checks\CronCheck( array( Jobs\Runner_State::class, 'last_daily_ts' ) );
+			}
+		}
+		$c        = self::$container;
+		$checks[] = new Jobs\Health\Loopback_Check( null !== $c ? $c->get( 'cron.health' ) : null );
 		return $checks;
+	}
+
+	/**
+	 * Builds the runner (WP-12) with its seams wired to the container.
+	 *
+	 * @param Container $c Container.
+	 * @return Jobs\Runner
+	 */
+	public static function make_runner( Container $c ): Jobs\Runner {
+		$r = new Jobs\Runner( $c->get( 'repo.runs' ), $c->get( 'repo.jobs' ), $c->get( 'lock' ), $c->get( 'jobs.handlers' ), $c->get( 'jobs.advancer' ), $c->get( 'jobs.backoff' ), $c->get( 'jobs.host' ), $c->get( 'jobs.exec' ), $c->get( 'jobs.batch' ), $c->get( 'circuit' ), $c->get( 'jobs.throttle' ), $c->get( 'jobs.queue' ), $c->get( 'logger' ) );
+		$r->set_provider_lookup( fn( $id ) => $c->get( 'providers' )->get( (string) $id ) );
+		$r->set_context_services( $c->get( 'entitlements' ), $c->get( 'providers' ) );
+		return $r;
 	}
 
 	/**

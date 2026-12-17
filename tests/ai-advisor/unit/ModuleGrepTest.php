@@ -254,4 +254,26 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/[=!]==?\s*[\'"](plus|pro|agency)[\'"]|[\'"](plus|pro|agency)[\'"]\s*[=!]==?|plan_key\(\)\s*[=!]==?/', $src, $rel . ' compares plan keys outside Entitlements' );
 		}
 	}
+
+	/**
+	 * WP-12: Jobs/ and Triggers/ make no network call, never sleep or spawn cron, use no $wpdb and
+	 * no transient locks; $wpdb->options only in LockRepository and the Uninstaller.
+	 *
+	 * @covers-req JOB-130
+	 * @covers-req JOB-160
+	 */
+	public function test_wp12_jobs_rules() {
+		$n = 0;
+		foreach ( $this->files() as $rel => $src ) {
+			if ( preg_match( '#^app/AIAdvisor/(Jobs|Triggers)/#', $rel ) ) {
+				++$n;
+				$this->assertDoesNotMatchRegularExpression( '/wp_remote_|curl_|spawn_cron\(|\bsleep\(|usleep\(|error_log\(|\$wpdb|set_transient\(|[\'"](free|plus|pro|agency)[\'"]\s*[=!]==/', $src, $rel );
+			}
+			if ( false !== strpos( $src, 'wpdb->options' ) ) {
+				$this->assertContains( $rel, array( 'app/AIAdvisor/Storage/Repository/LockRepository.php', 'app/AIAdvisor/Uninstaller.php' ), $rel );
+			}
+		}
+		$this->assertGreaterThanOrEqual( 20, $n );
+		$this->assertStringNotContainsString( 'delete_option', $this->files()['app/AIAdvisor/Providers/Budget_Lock.php'] );
+	}
 }

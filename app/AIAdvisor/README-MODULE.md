@@ -202,3 +202,49 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
   `dpwap_ai_entitlement_sources`, `dpwap_ai_enable_filter_sources`, Freemius plan IDs in code.
 - Later: wiring into runs and deferral (WP-12/13), notices (WP-17), Plans screen (WP-17/18), SDK and
   `__premium_only` files (WP-20), retention pruning by `history_retention_days`.
+
+## Runner, cron and triggers (WP-12)
+- Tick model: `Jobs\Runner::tick( $trigger, ?$max_seconds )` (`cron|admin_step|cli|piggyback`) = gates
+  (module on, schema ok, not safe mode) -> runner lock -> reapers -> active run -> resume check -> batch
+  poll -> claim/handle/persist loop -> continuation (`dpwap_ai_tick [run_id, slice_no]`) -> release. No state
+  between ticks except DB rows and `runs.cursor_json` (`stage`, `stage_cursor`, `slice_no`, `batches`).
+  Budget: `min( setting 20 s, 0.6 x max_execution_time, filter dpwap_ai_time_budget )`, floor 5 s, at most
+  25 items (`dpwap_ai_slice_max_items`). Handlers implement `Contracts\StepHandler` (`dpwap_ai_step_handlers`);
+  only `Collect_Handler` (drives `Google\Fetch_Job`) exists until WP-13. `StageAdvancer` pages items through
+  the handler's `next_items()` (D-093) and finalizes runs (`dpwap_ai_run_completed`).
+- Locks: `Jobs\Lock` over `Storage\Repository\LockRepository` (INSERT IGNORE + exact-value compare-and-
+  delete/compare-and-swap; JSON `{owner, expires, pid, host}`; never transients). Names `runner`, `migrate`,
+  `prune`, `google_refresh`, `budget_<run>` (`Providers\Budget_Lock` keeps its API). WP-10's `fetch` lock
+  keeps its own `Support\Lock` (follow-up: move it to CAS).
+- Leases and reaper: expired job leases go back to pending; stale named locks are removed by CAS; a run
+  whose heartbeat is older than the runner TTL is continued (AI-RUN-005). `awaiting_batch` jobs are never reaped.
+- Exec modes: `sync`, `batch` (digest on Anthropic only, D-089), `split`; host limits learnt through a
+  shutdown function (`host_time_limit`, AI-RUN-006). Backoff: Retry-After or 30 s doubling to 3600 s with
+  jitter (`dpwap_ai_backoff_delay`); Retry-After over 6 h pauses `rate_limited`.
+- Circuit: `Providers\Circuit_Breaker` (option `dpwap_ai_circuit_<id>`): 5 consecutive failures, 900/3600/21600 s
+  (`dpwap_ai_circuit_thresholds`), one half-open probe, auth-open never auto-closes; actions
+  `dpwap_ai_circuit_opened`, `dpwap_ai_circuit_closed`; runs pause `circuit_open`.
+- Throttle wiring: `Jobs\Throttle_Gate` asks `Entitlements::reserve()` with `run_started_gmt` (D-096): `runs`
+  at creation (`Run_Factory`), `suggestions` through `grant()` (stored in `stats_json.throttle`, idempotent).
+  A scheduled run that is refused is not created (AI-RUN-004, deferral in `dpwap_ai_runner_state`); a
+  manual one answers `dpwap_ai_throttled`. Throttle never pauses a run mid-way.
+- Cron: `Jobs\CronQueue` (`dpwap_ai_daily` at 03:00 site time + `dpwap_ai_daily_offset`; one tick per run;
+  `dpwap_ai_process_dirty` debounced by `dpwap_ai_debounce_seconds`, 300-900 s); no `spawn_cron()`.
+  `Jobs\Cron` registers the handlers in every context; `dpwap_ai_runner_mode` (`cron|admin|both`).
+  `Jobs\Daily_Dispatcher` tasks: reap, resume, dirty (`dpwap_ai_dirty_processor` seam), google_refresh
+  (re-plans weeks marked `missing` for 7 days, D-094; one `refresh:<date>` run), scheduled analysis
+  (cadence from `schedule.cadence`, missing = off), prune, host_profile; more via `dpwap_ai_daily_tasks`.
+- Triggers: `Triggers\PostHooks` (one digests upsert + one schedule check per save; `dpwap_ai_post_eligible`,
+  `dpwap_ai_supported_post_types`; `PostHooks::$applying` seam for WP-15), `Triggers\Dispatcher`.
+- Kill switch: module off -> no handler registered, leftover events fire as no-ops; on re-enable
+  `Cron::ensure_scheduled()` keeps exactly one daily event and the in-flight run is continued. Consent
+  revoked -> ticks and dirty events cleared on the next admin load and the active run paused `consent_revoked`.
+- No-loopback fallback: `POST /dpwap-ai/v1/runs/{id}/step` (`Rest\RunnerController`, `dpwap_ai_manage`, cookie
+  nonce, 60/min, 423 `dpwap_ai_locked` + `Retry-After: 3`), admin piggyback (`Jobs\Piggyback`, 5 s, once per
+  300 s, only when stale with work pending), `wp dpwap-ai tick`. Health check `loopback` makes no HTTP request.
+- Names: option `dpwap_ai_runner_state`; container ids `lock`, `jobs.handlers`, `jobs.queue`, `jobs.backoff`,
+  `jobs.host`, `jobs.exec`, `jobs.batch`, `jobs.throttle`, `jobs.advancer`, `runner`, `runs.factory`, `cron`,
+  `cron.health`, `daily`, `triggers`; CLI `tick [--budget]`, `cron status|reschedule`, `lock list`,
+  `circuit status [<id>]`, `circuit reset <id> --yes`.
+- Later: pipeline handlers and the dirty processor (WP-13), `Applying::active()` (WP-15), `RunsController`
+  and notices (WP-17), the React runner hook (WP-18).

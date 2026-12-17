@@ -67,4 +67,13 @@ final class Runner_State {
 		$t = strtotime( $v . ' UTC' );
 		return false === $t ? 0 : (int) $t;
 	}
+
+	/**
+	 * Last daily dispatcher run (unix, 0 = never); read by the cron health check.
+	 *
+	 * @return int
+	 */
+	public static function last_daily_ts(): int {
+		return self::ts( 'last_daily_gmt' );
+	}
 }
