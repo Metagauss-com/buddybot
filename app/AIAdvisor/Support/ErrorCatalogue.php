@@ -252,6 +252,9 @@ final class ErrorCatalogue {
 			'write_failed'              => 'AI-SET-004',
 			'constant'                  => 'AI-SET-005',
 			'cannot_encrypt'            => 'AI-SET-006',
+			// WP-07 security events (key saved / deleted, provider id only); SRS 10 has no dedicated code yet.
+			'ai_key_saved'              => 'AI-SYS-099',
+			'ai_key_deleted'            => 'AI-SYS-099',
 			'tables_missing'            => 'AI-SYS-003',
 			'migration_failed'          => 'AI-SYS-010',
 			'log_sink_failed'           => 'AI-SYS-007',
