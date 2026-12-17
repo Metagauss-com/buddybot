@@ -1,0 +1,256 @@
+[
+ {
+  "name": "plain post",
+  "url": "https://example.test/widget-guide/",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "page",
+  "url": "https://example.test/about/",
+  "expect_status": "mapped",
+  "expect_post_ref": "page_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "child page",
+  "url": "https://example.test/about/team/",
+  "expect_status": "mapped",
+  "expect_post_ref": "child",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "no trailing slash",
+  "url": "https://example.test/widget-guide",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "utm and gclid",
+  "url": "https://example.test/widget-guide/?utm_source=news&gclid=abc",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "?p=ID alias",
+  "url": "https://example.test/?p={id:post_a}",
+  "expect_status": "redirect",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "www and http variant",
+  "url": "http://www.example.test/widget-guide/",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "foreign host",
+  "url": "https://other.test/widget-guide/",
+  "expect_status": "foreign",
+  "expect_post_ref": null,
+  "expect_resolver": "",
+  "setup": {}
+ },
+ {
+  "name": "fragment",
+  "url": "https://example.test/widget-guide/#pricing",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "upper-case host",
+  "url": "https://EXAMPLE.TEST/widget-guide/",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "percent-encoding",
+  "url": "https://example.test/widget%2Dguide/",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "old slug",
+  "url": "https://example.test/old-name/",
+  "expect_status": "redirect",
+  "expect_post_ref": "old",
+  "expect_resolver": "old_slug",
+  "setup": {}
+ },
+ {
+  "name": "Redirection-style redirect (filter fake)",
+  "url": "https://example.test/moved-redirection/",
+  "expect_status": "redirect",
+  "expect_post_ref": "target",
+  "expect_resolver": "redirect_plugin",
+  "setup": {
+   "redirect": {
+    "from": "https://example.test/moved-redirection/",
+    "to": "{permalink:target}"
+   }
+  }
+ },
+ {
+  "name": "Rank Math / Yoast redirect (filter fake)",
+  "url": "https://example.test/moved-rankmath/",
+  "expect_status": "redirect",
+  "expect_post_ref": "target",
+  "expect_resolver": "redirect_plugin",
+  "setup": {
+   "redirect": {
+    "from": "https://example.test/moved-rankmath/",
+    "to": "https://example.test/moved-redirection/"
+   }
+  }
+ },
+ {
+  "name": "front page",
+  "url": "https://example.test/",
+  "expect_status": "mapped",
+  "expect_post_ref": "front",
+  "expect_resolver": "front_page",
+  "setup": {}
+ },
+ {
+  "name": "posts page",
+  "url": "https://example.test/blog/",
+  "expect_status": "archive",
+  "expect_post_ref": null,
+  "expect_resolver": "front_page",
+  "setup": {}
+ },
+ {
+  "name": "category",
+  "url": "https://example.test/category/news/",
+  "expect_status": "archive",
+  "expect_post_ref": null,
+  "expect_resolver": "",
+  "setup": {}
+ },
+ {
+  "name": "tag",
+  "url": "https://example.test/tag/widgets/",
+  "expect_status": "archive",
+  "expect_post_ref": null,
+  "expect_resolver": "",
+  "setup": {}
+ },
+ {
+  "name": "author",
+  "url": "https://example.test/author/editor/",
+  "expect_status": "archive",
+  "expect_post_ref": null,
+  "expect_resolver": "",
+  "setup": {}
+ },
+ {
+  "name": "date archive",
+  "url": "https://example.test/2026/12/",
+  "expect_status": "archive",
+  "expect_post_ref": null,
+  "expect_resolver": "",
+  "setup": {}
+ },
+ {
+  "name": "search URL",
+  "url": "https://example.test/search/widget/",
+  "expect_status": "archive",
+  "expect_post_ref": null,
+  "expect_resolver": "",
+  "setup": {}
+ },
+ {
+  "name": "attachment",
+  "url": "https://example.test/?attachment_id={id:attach}",
+  "expect_status": "unmapped",
+  "expect_post_ref": null,
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "paginated single post",
+  "url": "https://example.test/long-read/2/",
+  "expect_status": "mapped",
+  "expect_post_ref": "paged",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "amp suffix",
+  "url": "https://example.test/widget-guide/amp/",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "feed suffix",
+  "url": "https://example.test/widget-guide/feed/",
+  "expect_status": "mapped",
+  "expect_post_ref": "post_a",
+  "expect_resolver": "url_to_postid",
+  "setup": {}
+ },
+ {
+  "name": "deleted post",
+  "url": "https://example.test/deleted-post/",
+  "expect_status": "gone",
+  "expect_post_ref": null,
+  "expect_resolver": "cache",
+  "setup": {
+   "delete_after_map": "deleted"
+  }
+ },
+ {
+  "name": "two posts sharing a path",
+  "url": "https://example.test/dup-slug/",
+  "expect_status": "ambiguous",
+  "expect_post_ref": null,
+  "expect_resolver": "path",
+  "setup": {}
+ },
+ {
+  "name": "external canonical (SEO meta fake)",
+  "url": "https://example.test/canon-ext/",
+  "expect_status": "external_canonical",
+  "expect_post_ref": "canon_ext",
+  "expect_resolver": "canonical",
+  "setup": {}
+ },
+ {
+  "name": "language in URL (pll stub)",
+  "url": "https://example.test/de/widget-anleitung/",
+  "expect_status": "mapped",
+  "expect_post_ref": "de_post",
+  "expect_resolver": "url_to_postid",
+  "setup": {
+   "pll": true
+  }
+ },
+ {
+  "name": "non-existent path",
+  "url": "https://example.test/does-not-exist/",
+  "expect_status": "unmapped",
+  "expect_post_ref": null,
+  "expect_resolver": "",
+  "setup": {}
+ }
+]
