@@ -1,0 +1,35 @@
+{
+ "_note": "Five 429s: four backoff waits, then retry_later.",
+ "responses": [
+  {
+   "type": "error",
+   "code": "google_rate_limit",
+   "status": 429,
+   "raw_code": "rateLimitExceeded"
+  },
+  {
+   "type": "error",
+   "code": "google_rate_limit",
+   "status": 429,
+   "raw_code": "rateLimitExceeded"
+  },
+  {
+   "type": "error",
+   "code": "google_rate_limit",
+   "status": 429,
+   "raw_code": "rateLimitExceeded"
+  },
+  {
+   "type": "error",
+   "code": "google_rate_limit",
+   "status": 429,
+   "raw_code": "rateLimitExceeded"
+  },
+  {
+   "type": "error",
+   "code": "google_rate_limit",
+   "status": 429,
+   "raw_code": "rateLimitExceeded"
+  }
+ ]
+}

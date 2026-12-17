@@ -1,0 +1,28 @@
+{
+ "_note": "GA4 report with propertyQuota.tokensPerHour.remaining 1500 (< 2000).",
+ "responses": [
+  {
+   "type": "rows",
+   "rows": [
+    {
+     "page_url": "/widget-guide/",
+     "extra": {
+      "screenPageViews": 40,
+      "engagedSessions": 12,
+      "userEngagementDuration": 300,
+      "sessions": 20
+     }
+    }
+   ],
+   "meta": {
+    "property_quota": {
+     "tokensPerHour": {
+      "consumed": 38500,
+      "remaining": 1500
+     }
+    },
+    "subject_to_thresholding": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "_note": "Property returned zero rows for the week.",
+ "responses": [
+  {
+   "type": "error",
+   "code": "no_data",
+   "status": 200,
+   "raw_code": "empty"
+  }
+ ]
+}

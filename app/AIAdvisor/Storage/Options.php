@@ -48,11 +48,13 @@ final class Options {
 	public const GOOGLE_FALLBACK    = 'dpwap_ai_google_fallback'; // csv|internal, GOO-016 (WP-09).
 	public const LOG_SEARCHES       = 'dpwap_ai_log_searches'; // { search: bool, not_found: bool }, default off (04 7.2, WP-09).
 	public const BUDGET_WARNED      = 'dpwap_ai_budget_warned'; // { "<cap>_<period>": true } warn dedupe (AIP-111 rule 4), WP-06.
+	public const FETCH_STATE        = 'dpwap_ai_fetch_state'; // { weeks, last_fetch_gmt, cursor, attempts, requeues, wait_until, ga4_paused_until } (A-10-4), WP-10.
 
 	// Option name prefixes.
 	public const LOCK_PREFIX    = 'dpwap_ai_lock_';
 	public const CIRCUIT_PREFIX = 'dpwap_ai_circuit_';
 	public const VOICE_PREFIX   = 'dpwap_ai_voice_';
+	public const LOCK_FETCH     = 'dpwap_ai_lock_fetch'; // One Google fetch per site (GOO-084), WP-10.
 
 	// Transient prefix: last connection-test result per provider, 600 s (AIP-081, WP-07).
 	public const CONN_TEST_PREFIX = 'dpwap_ai_conn_test_';
@@ -80,6 +82,7 @@ final class Options {
 	public const TRANSIENT_SCHEMA_CHECKED       = 'dpwap_ai_schema_checked';
 	public const TRANSIENT_LOG_FAILURES         = 'dpwap_ai_log_failures'; // 1 day (LOG-021).
 	public const TRANSIENT_HEALTH               = 'dpwap_ai_health'; // 5 min (LOG-080).
+	public const TRANSIENT_SNAPSHOT_WARNED      = 'dpwap_ai_snapshot_warned'; // 1 day, DAT-024 row-cap warning marker (WP-10).
 	public const TRANSIENT_CIRCUIT_TTL          = 1800; // Seconds a provider circuit stays open (AIP-061); transient name CIRCUIT_PREFIX . provider.
 
 	// Network (site) option written by a time-boxed multisite uninstall (A-03-9).

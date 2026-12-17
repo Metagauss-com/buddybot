@@ -1,0 +1,11 @@
+{
+ "_note": "Mid-fetch google_auth (non-transient): the chain falls back.",
+ "responses": [
+  {
+   "type": "error",
+   "code": "google_auth",
+   "status": 401,
+   "raw_code": "invalid_grant"
+  }
+ ]
+}
