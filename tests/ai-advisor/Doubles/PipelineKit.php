@@ -101,6 +101,17 @@ class PipelineKit {
 	}
 
 	/**
+	 * Removes every post (real-table tests do not roll back after DDL).
+	 */
+	public static function wipe_posts() {
+		global $wpdb;
+		$wpdb->query( "DELETE FROM {$wpdb->posts}" );
+		$wpdb->query( "DELETE FROM {$wpdb->postmeta}" );
+		$wpdb->query( "DELETE FROM {$wpdb->term_relationships}" );
+		wp_cache_flush();
+	}
+
+	/**
 	 * Creates a published post.
 	 *
 	 * @param string $content Content.

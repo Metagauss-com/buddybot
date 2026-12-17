@@ -118,4 +118,53 @@ final class DigestRepository extends BaseRepository {
 	public function delete( int $post_id ): void {
 		$this->delete_ids( array( $post_id ) );
 	}
+
+	/**
+	 * Whether the post has a fresh digest for this content key (06 PIP-040; DAT-030..032).
+	 *
+	 * @param int    $post_id        Post id.
+	 * @param string $content_hash   Content hash.
+	 * @param string $digest_version Digest version.
+	 * @return bool
+	 */
+	public function fresh_for_key( int $post_id, string $content_hash, string $digest_version ): bool {
+		$table = $this->table();
+		return null !== $this->value( "SELECT post_id FROM {$table} WHERE post_id = %d AND content_hash = %s AND digest_version = %s AND status = 'fresh'", array( $post_id, $content_hash, $digest_version ) );
+	}
+
+	/**
+	 * Voice sample candidates: fresh digests of published posts older than the cutoff with enough
+	 * words (06 PIP-050). The language lives in digest_json, so the caller filters it in PHP.
+	 *
+	 * @param string $lang          Language ('' or 'default' = all; filtered by the caller).
+	 * @param string $older_than_gmt Cutoff (post_date_gmt).
+	 * @param int    $min_words     Minimum word count.
+	 * @param int    $limit         Max rows (1..200).
+	 * @return array[] Rows with post_id, word_count, content_hash, digest_json.
+	 */
+	public function sample_candidates( string $lang, string $older_than_gmt, int $min_words, int $limit ): array {
+		unset( $lang );
+		$table = $this->table();
+		$posts = $this->db->posts;
+		return $this->rows( "SELECT d.post_id, d.word_count, d.content_hash, d.digest_json FROM {$table} d INNER JOIN {$posts} p ON p.ID = d.post_id WHERE d.status = 'fresh' AND d.word_count >= %d AND p.post_status = 'publish' AND p.post_date_gmt <= %s ORDER BY d.post_id ASC LIMIT %d", array( $min_words, $older_than_gmt, self::limit( $limit ) ) );
+	}
+
+	/**
+	 * Published post ids of the given types after an id, in id order (collect paging, 06 PIP-030).
+	 *
+	 * @param string[] $types    Post types.
+	 * @param int      $after_id Exclusive lower bound.
+	 * @param int      $limit    Max ids (1..200).
+	 * @return int[]
+	 */
+	public function post_ids_after( array $types, int $after_id, int $limit ): array {
+		$types = array_values( array_filter( array_map( 'strval', $types ) ) );
+		if ( array() === $types ) {
+			return array();
+		}
+		$posts = $this->db->posts;
+		$sql   = "SELECT ID AS post_id FROM {$posts} WHERE post_status = 'publish' AND ID > %d AND post_type IN (" . $this->placeholders( $types, '%s' ) . ') ORDER BY ID ASC LIMIT %d';
+		$rows  = $this->rows( $sql, array_merge( array( $after_id ), $types, array( self::limit( $limit ) ) ) );
+		return array_map( 'intval', array_column( $rows, 'post_id' ) );
+	}
 }

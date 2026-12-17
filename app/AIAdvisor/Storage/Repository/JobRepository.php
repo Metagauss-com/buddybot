@@ -519,4 +519,55 @@ final class JobRepository extends BaseRepository {
 	public function delete_by_ids( array $ids ): int {
 		return $this->delete_ids( $ids );
 	}
+
+	/**
+	 * Newest succeeded job of a stage with this input hash, any run (06 PIP-002; WP-13a).
+	 * Note: jobs.input_hash has no index yet (hardening item; WP-13a report).
+	 *
+	 * @param string $stage      Stage.
+	 * @param string $input_hash Input hash.
+	 * @return array|null
+	 */
+	public function find_succeeded_by_hash( string $stage, string $input_hash ): ?array {
+		if ( '' === $input_hash ) {
+			return null;
+		}
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT * FROM {$table} WHERE stage = %s AND input_hash = %s AND status = 'succeeded' ORDER BY id DESC LIMIT 1", array( self::must_be( $stage, self::STAGES ), $input_hash ) );
+		return $rows ? $rows[0] : null;
+	}
+
+	/**
+	 * Stores the pending action and the latest raw output on a leased job (06 PIP-024; A-13a-5).
+	 *
+	 * @param int    $id           Job id.
+	 * @param string $lease_token  Lease token.
+	 * @param array  $output       output_json.
+	 * @param string $raw_response Raw model text of the latest attempt.
+	 * @return bool
+	 */
+	public function stash_attempt( int $id, string $lease_token, array $output, string $raw_response ): bool {
+		return $this->cas_update(
+			$id,
+			'leased',
+			array(
+				'output_json'  => $output,
+				'raw_response' => substr( $raw_response, 0, 65535 ),
+			),
+			array( 'lease_token' => $lease_token )
+		);
+	}
+
+	/**
+	 * Sets the provider of the open jobs of a stage (batch routing and circuit exclusion; WP-13a).
+	 *
+	 * @param int    $run_id   Run id.
+	 * @param string $stage    Stage.
+	 * @param string $provider Provider id.
+	 * @return int Rows changed.
+	 */
+	public function set_provider_for_stage( int $run_id, string $stage, string $provider ): int {
+		$table = $this->table();
+		return $this->write( "UPDATE {$table} SET provider = %s WHERE run_id = %d AND stage = %s AND status IN ('pending','retry_wait') AND provider = ''", array( substr( $provider, 0, 20 ), $run_id, self::must_be( $stage, self::STAGES ) ) );
+	}
 }
