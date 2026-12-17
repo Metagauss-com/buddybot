@@ -119,6 +119,13 @@ final class Bootstrap {
 		self::$container->set( 'detectors', fn( $c ) => Pipeline\Detectors\Registry::defaults( $c->get( 'logger' ) ) );
 		self::$container->set( 'signals', fn( $c ) => new Signals\Engine( $c->get( 'detectors' ), null, $c->get( 'logger' ) ) );
 		self::$container->set( 'estimator', fn( $c ) => new Providers\Estimator( $c->get( 'catalogue.models' ), $c->get( 'budget' ), $c->get( 'repo.runs' ) ) );
+		// Plans and entitlements (WP-11): lazy; no remote call; the licence client arrives with the SDK (WP-20).
+		self::$container->set( 'plans', fn( $c ) => new Licensing\LimitConfig( null, $c->get( 'logger' ) ) );
+		self::$container->set( 'plan.snapshot', fn() => new Licensing\SnapshotStore() );
+		self::$container->set( 'usage', fn( $c ) => new Licensing\UsageRepository( $c->get( 'repo.suggestions' ), $c->get( 'repo.runs' ) ) );
+		self::$container->set( 'capabilities.registry', fn() => new Licensing\Capability_Registry() );
+		self::$container->set( 'license.client', fn() => null );
+		self::$container->set( 'entitlements', fn( $c ) => new Licensing\Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'usage' ), $c->get( 'capabilities.registry' ), array( new Licensing\FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
@@ -169,6 +176,11 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai map', array( Cli\Commands::class, 'map' ) );
 					\WP_CLI::add_command( 'dpwap-ai prune', array( Cli\Commands::class, 'prune' ) );
 					\WP_CLI::add_command( 'dpwap-ai signals run', array( Cli\Commands::class, 'signals_run' ) );
+					\WP_CLI::add_command( 'dpwap-ai plan', array( Cli\Commands::class, 'plan' ) );
+					\WP_CLI::add_command( 'dpwap-ai plan limits', array( Cli\Commands::class, 'plan_limits' ) );
+					\WP_CLI::add_command( 'dpwap-ai plan usage', array( Cli\Commands::class, 'plan_usage' ) );
+					\WP_CLI::add_command( 'dpwap-ai plan reserve', array( Cli\Commands::class, 'plan_reserve' ) );
+					\WP_CLI::add_command( 'dpwap-ai plan refresh', array( Cli\Commands::class, 'plan_refresh' ) );
 				}
 				break;
 			case 'front':

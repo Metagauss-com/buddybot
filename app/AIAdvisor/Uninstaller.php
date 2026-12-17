@@ -21,7 +21,7 @@ final class Uninstaller {
 
 	const TABLES         = array( 'page_map', 'snapshots', 'digests', 'suggestions', 'discards', 'runs', 'jobs', 'ledger', 'notices', 'log' );
 	const SECRET_OPTIONS = array( 'dpwap_ai_provider_keys', 'dpwap_ai_google_sa', 'dpwap_ai_google_relay', 'dpwap_ai_consent' );
-	const STATE_OPTIONS  = array( 'dpwap_ai_fetch_state', 'dpwap_ai_prune_cursor' );
+	const STATE_OPTIONS  = array( 'dpwap_ai_fetch_state', 'dpwap_ai_prune_cursor', 'dpwap_ai_plan_snapshot' ); // Plan snapshot is a cache: purged always (D-088).
 	const CRON_HOOKS     = array( 'dpwap_ai_daily', 'dpwap_ai_tick', 'dpwap_ai_process_dirty', 'dpwap_ai_notify_digest' );
 	const DELETE_DATA    = 'dpwap_ai_delete_data_on_uninstall';
 	const INCOMPLETE     = 'dpwap_ai_uninstall_incomplete';

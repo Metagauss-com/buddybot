@@ -41,10 +41,12 @@ the `buddybot` option prefix collides with 1.x options, so use a new prefix such
 After 2.0.0 ships, option and table names are frozen.
 
 ## Freemius (WP-20)
-No SDK, no `fs_*` call and no key in this tree. `Contracts/Entitlement.php` stays the only seam. WP-20
-integrates a NEW Freemius product "BuddyBot" (owner creates product and plans; the four "AI Content
-Automator" plans on the Download Plugin product are superseded, D-076). Premium files keep the
-`__premium_only` suffix. No build work package reads `ops/access/`.
+No SDK, no `fs_*` call and no key in this tree. WP-20 adds the SDK adapter implementing
+`Licensing\LicenseClient`. Model (SLUGS-AND-NAMES section 3, D-081): ONE Freemius product (existing id
+48886, renamed BuddyBot, slug = the wp.org slug), plans BuddyBot Free / Plus / Pro / Agency. ONE free zip on
+wordpress.org (no paid-only code) and ONE premium zip from Freemius (same plugin plus `__premium_only`
+files). Plans are not add-on plugins: the licence unlocks the premium zip and sets numeric limits through
+`Entitlements`. Plans are matched by slug, no plan IDs in code (D-088). No build work package reads `ops/access/`.
 
 ## Kill switch (evaluated in `Loader::register()`, first match wins)
 1. Constant `define( 'DPWAP_AI_DISABLE', true );` in `wp-config.php`.
@@ -170,3 +172,33 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - Settings keys (inside `dpwap_ai_settings`): `dpwap_ai_snapshot_top_n`, `dpwap_ai_min_impressions`, `dpwap_ai_retention_snapshots_days`, `snapshot_max_rows`, `dpwap_ai_signals_enabled`.
 - CLI: `wp dpwap-ai fetch plan|step [--budget]|reset`, `wp dpwap-ai map <url>|recheck [--limit]`, `wp dpwap-ai prune [--budget]`, `wp dpwap-ai signals run [--dry-run]` (ids and counts only).
 - Later: WP-12 schedules fetch/prune on `dpwap_ai_daily`/`dpwap_ai_tick`; WP-13 wraps `Signal` into `Candidate` and passes the Fingerprinter discard matcher; WP-20 adds premium detectors (content decay, cannibalisation) through `dpwap_ai_detectors`.
+
+## Plans and entitlements (WP-11)
+- Flow: `Licensing/plans.php` (data) -> `LimitConfig` (filter `dpwap_ai_plan_config`, validate, clamp to
+  `bounds`; a filter may lower bounds, never raise them) -> `Entitlements` (the only plan/limit/throttle
+  decider, `Contracts\Entitlement`). Resolution: `DPWAP_AI_FORCE_PLAN` (only `local`/`development` env or
+  `DPWAP_AI_TESTING`; else ignored with one warning) > highest valid source (`FreemiusSource`, reads the
+  snapshot only) > `free`. Never summed; cached per request; filter `dpwap_ai_effective_plan`.
+- Snapshot: option `dpwap_ai_plan_snapshot` (autoload no; licence hash only; TTL 12 h -> `refresh_due`,
+  grace 7 days, then `free`). Removed on every uninstall, also with delete-data off (D-088).
+- `refresh()` asks `FreemiusSource::refresh()` (the only `LicenseClient` caller); failures keep the last
+  snapshot (warning `AI-LIC-002`); fires `dpwap_ai_plan_changed( $old, $new )` on change. Until WP-20 the
+  container's `license.client` is null, so every site resolves `free` (or forced).
+- Throttle: `reserve()` for `suggestions` (per run, ISO week pace, calendar month in the site timezone,
+  interval since the last `refresh`/`post` run; new posts trimmed first) and `runs` (interval only).
+  `deferred_until_gmt` is the boundary that clears the binding limit; `AI-LIC-001` when deferred,
+  `AI-RUN-012` when only a per-run cap trimmed. Context `run_started_gmt` excludes the asking run.
+  Reservations live in memory for one request; `consume()` is idempotent and writes nothing.
+- Usage is counted from rows (`SuggestionRepository::count_quota_bearing`, `RunRepository::last_started_gmt`):
+  every later writer of suggestions MUST set `type`, `status`, `created_gmt` (and `ready_gmt` once queued;
+  a `superseded` row counts only with `ready_gmt`). Rows dated after the window still count (clock safety).
+- `can()`: flag AND (ships in free build, i.e. flagged on `free`, OR registered in `Capability_Registry`
+  via action `dpwap_ai_register_capabilities`). Nothing registers in the free build.
+- Names: option `dpwap_ai_plan_snapshot`; filters `dpwap_ai_plan_config`, `dpwap_ai_effective_plan`; actions
+  `dpwap_ai_plan_changed`, `dpwap_ai_register_capabilities`; constant `DPWAP_AI_FORCE_PLAN`; container ids
+  `plans`, `plan.snapshot`, `usage`, `capabilities.registry`, `license.client`, `entitlements`; CLI
+  `plan`, `plan limits`, `plan usage`, `plan reserve --dry-run`, `plan refresh`.
+- Dropped (D-051, D-076, D-088): LegacyPro/EventPrime bridges, `Filter_Source`,
+  `dpwap_ai_entitlement_sources`, `dpwap_ai_enable_filter_sources`, Freemius plan IDs in code.
+- Later: wiring into runs and deferral (WP-12/13), notices (WP-17), Plans screen (WP-17/18), SDK and
+  `__premium_only` files (WP-20), retention pruning by `history_retention_days`.

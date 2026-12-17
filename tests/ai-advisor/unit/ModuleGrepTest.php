@@ -217,4 +217,41 @@ class ModuleGrepTest extends TestCase {
 			$this->assertStringNotContainsString( '__premium_only', $rel, $rel );
 		}
 	}
+
+	/**
+	 * WP-11: licensing stays offline, SDK-free and standalone; plan checks only in Licensing/ (LIC-004).
+	 *
+	 * @covers-req LIC-004
+	 * @covers-req LIC-039
+	 * @covers-req LIC-051
+	 */
+	public function test_wp11_licensing_rules() {
+		$files = $this->files();
+		$n     = 0;
+		foreach ( $files as $rel => $src ) {
+			if ( 0 !== strpos( $rel, 'app/AIAdvisor/Licensing/' ) ) {
+				continue;
+			}
+			++$n;
+			$this->assertDoesNotMatchRegularExpression( '/wp_remote_|curl_|fs_dynamic_init|freemius\/start\.php|dpwap_ai_fs\(|is_plan\(|dpwap_is_pro_active|dpwap_pro_license|CoreBridge|eventprime|\$wpdb|download.plugin/i', $src, $rel );
+			if ( ! in_array( $rel, array( 'app/AIAdvisor/Licensing/FreemiusSource.php', 'app/AIAdvisor/Licensing/LicenseClient.php', 'app/AIAdvisor/Licensing/plans.php' ), true ) ) {
+				$this->assertStringNotContainsString( 'Freemius', $src, $rel );
+			}
+			$this->assertStringNotContainsString( 'Filter_Source', $src, $rel );
+			$this->assertStringNotContainsString( 'dpwap_ai_entitlement_sources', $src, $rel );
+		}
+		$this->assertGreaterThanOrEqual( 12, $n );
+		$plans = $files['app/AIAdvisor/Licensing/plans.php'];
+		$this->assertStringContainsString( 'return array(', $plans );
+		$this->assertDoesNotMatchRegularExpression( '/\bfunction\b|\bclass\b|\bnew\s|add_(action|filter)|apply_filters|update_option/', $plans );
+		$root = dirname( __DIR__, 3 );
+		$this->assertFalse( is_dir( $root . '/app/AIAdvisor/Licensing/Bridges' ), 'no bridges (D-088)' );
+		foreach ( $files as $rel => $src ) {
+			$this->assertStringNotContainsString( '__premium_only', $rel, $rel );
+			if ( preg_match( '#^app/AIAdvisor/(Licensing|Contracts)/#', $rel ) ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/[=!]==?\s*[\'"](plus|pro|agency)[\'"]|[\'"](plus|pro|agency)[\'"]\s*[=!]==?|plan_key\(\)\s*[=!]==?/', $src, $rel . ' compares plan keys outside Entitlements' );
+		}
+	}
 }
