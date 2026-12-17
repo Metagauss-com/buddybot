@@ -1,0 +1,45 @@
+{
+ "request": {
+  "run_id": 22,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 404,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_TEST0002"
+  },
+  "body": "{\"error\": {\"message\": \"The model does not exist or you do not have access to it.\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"model_not_found\"}}"
+ },
+ "expect": {
+  "error_code": "dpwap_ai_model_unavailable",
+  "raw_code": "model_not_found"
+ }
+}

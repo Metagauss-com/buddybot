@@ -42,6 +42,12 @@ class ProviderContractTest extends ProviderTestCase {
 					return ( new AdapterKit( 'anthropic', $queue, $options ) )->provider;
 				},
 			),
+			'openai'    => array(
+				'openai',
+				function ( array $queue, array $options = array() ) {
+					return ( new AdapterKit( 'openai', $queue, $options ) )->provider;
+				},
+			),
 		);
 	}
 

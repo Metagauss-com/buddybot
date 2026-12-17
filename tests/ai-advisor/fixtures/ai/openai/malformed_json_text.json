@@ -1,0 +1,91 @@
+{
+ "request": {
+  "run_id": 22,
+  "job_id": 0,
+  "stage": "digest",
+  "tier": "triage",
+  "system": "Reply with the JSON object requested.",
+  "user_blocks": [
+   {
+    "label": "POST_TITLE",
+    "text": "Return ok true."
+   }
+  ],
+  "json_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "note"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "schema_name": "dpwap_conn_test_v1",
+  "max_output_tokens": 400
+ },
+ "http": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_TEST0002"
+  },
+  "body": {
+   "id": "resp_TEST0001",
+   "object": "response",
+   "created_at": 1765900000,
+   "status": "completed",
+   "incomplete_details": null,
+   "model": "gpt-6-luna",
+   "output": [
+    {
+     "id": "rs_TEST0001",
+     "type": "reasoning",
+     "summary": []
+    },
+    {
+     "id": "msg_TEST0001",
+     "type": "message",
+     "status": "completed",
+     "role": "assistant",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"ok\": tru",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "store": false,
+   "usage": {
+    "input_tokens": 50,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 10,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 60
+   }
+  }
+ },
+ "expect": {
+  "result": {
+   "finish_reason": "complete",
+   "text": "{\"ok\": tru",
+   "usage_input": 50,
+   "usage_output": 10,
+   "request_id": "req_TEST0002",
+   "model": "gpt-6-luna",
+   "json": null
+  }
+ }
+}
