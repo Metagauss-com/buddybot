@@ -1,25 +1,25 @@
 <?php
 /**
- * Per-run budget lock (AIP-112, JOB-131; A-06-14).
+ * Per-run budget lock (AIP-112, JOB-131; A-06-14 closed by WP-12).
  *
  * @package DPWAP\AIAdvisor
  */
 
 namespace DPWAP\AIAdvisor\Providers;
 
+use DPWAP\AIAdvisor\Jobs\Lock;
+use DPWAP\AIAdvisor\Jobs\Lock_Handle;
 use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Clock;
+use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Lock built on add_option around budget check + reserve. add_option is an INSERT on a unique
- * option_name, so only one process wins. Known gap (A-06-14): the takeover of an expired lock and
- * the owner-checked release are read-then-delete through the options API, not a true
- * compare-and-delete (`DELETE ... WHERE option_value = %s` needs $wpdb); WP-12's lock helper
- * replaces the internals behind the same method names.
+ * Lock around budget check + reserve. Public API frozen since WP-06; the internals delegate to
+ * Jobs\Lock (true compare-and-delete), name `budget_<run>`. The stored value is the JOB-130 JSON
+ * string; an old WP-06 array value counts as expired and is removed by compare-and-delete.
  */
 final class Budget_Lock {
 
@@ -30,28 +30,28 @@ final class Budget_Lock {
 	private const PREFIX = 'budget_';
 
 	/**
-	 * Sleeper: receives microseconds.
+	 * Lock helper.
 	 *
-	 * @var callable
+	 * @var Lock
 	 */
-	private $sleeper;
+	private Lock $lock;
 
 	/**
-	 * Clock.
+	 * Handles held by this object: owner => handle.
 	 *
-	 * @var callable
+	 * @var array<string,Lock_Handle>
 	 */
-	private $now;
+	private array $held = array();
 
 	/**
 	 * Constructor.
 	 *
 	 * @param callable|null $sleeper Receives microseconds; default usleep.
 	 * @param callable|null $now     Unix time; default Clock::now().
+	 * @param Lock|null     $lock    Lock helper (default built over a new LockRepository).
 	 */
-	public function __construct( ?callable $sleeper = null, ?callable $now = null ) {
-		$this->sleeper = null === $sleeper ? 'usleep' : $sleeper;
-		$this->now     = null === $now ? array( Clock::class, 'now' ) : $now;
+	public function __construct( ?callable $sleeper = null, ?callable $now = null, ?Lock $lock = null ) {
+		$this->lock = null === $lock ? new Lock( new LockRepository(), $now, $sleeper ) : $lock;
 	}
 
 	/**
@@ -71,16 +71,7 @@ final class Budget_Lock {
 	 * @return string|null Owner token, or null when still held by another process.
 	 */
 	public function acquire( int $run_id ): ?string {
-		$waited = 0;
-		do {
-			$owner = $this->try_acquire( $run_id );
-			if ( null !== $owner ) {
-				return $owner;
-			}
-			call_user_func( $this->sleeper, self::STEP_MS * 1000 );
-			$waited += self::STEP_MS;
-		} while ( $waited < self::WAIT_MS );
-		return null;
+		return $this->keep( $this->lock->acquire( self::PREFIX . max( 0, $run_id ), self::TTL, self::WAIT_MS, self::STEP_MS ) );
 	}
 
 	/**
@@ -90,40 +81,42 @@ final class Budget_Lock {
 	 * @return string|null
 	 */
 	public function try_acquire( int $run_id ): ?string {
-		$name  = self::name( $run_id );
-		$owner = bin2hex( random_bytes( 8 ) );
-		$now   = (int) call_user_func( $this->now );
-		$value = array(
-			'owner'   => $owner,
-			'expires' => $now + self::TTL,
-		);
-		if ( add_option( $name, $value, '', 'no' ) ) {
-			return $owner;
-		}
-		wp_cache_delete( $name, 'options' );
-		$cur = get_option( $name, null );
-		if ( ! is_array( $cur ) || (int) ( $cur['expires'] ?? 0 ) < $now - self::GRACE ) {
-			delete_option( $name );
-			if ( add_option( $name, $value, '', 'no' ) ) {
-				return $owner;
-			}
-		}
-		return null;
+		return $this->keep( $this->lock->try_acquire( self::PREFIX . max( 0, $run_id ), self::TTL ) );
 	}
 
 	/**
-	 * Releases the lock when still owned.
+	 * Releases the lock when still owned (compare-and-delete on the exact value).
 	 *
 	 * @param int    $run_id Run id.
 	 * @param string $owner  Owner token.
 	 * @return void
 	 */
 	public function release( int $run_id, string $owner ): void {
-		$name = self::name( $run_id );
-		wp_cache_delete( $name, 'options' );
-		$cur = get_option( $name, null );
-		if ( is_array( $cur ) && hash_equals( (string) ( $cur['owner'] ?? '' ), $owner ) ) {
-			delete_option( $name );
+		$name = self::PREFIX . max( 0, $run_id );
+		if ( isset( $this->held[ $owner ] ) && $this->held[ $owner ]->name() === $name ) {
+			$this->lock->release( $this->held[ $owner ] );
+			unset( $this->held[ $owner ] );
+			return;
 		}
+		// Handle made by another object: rebuild it from the stored value when the owner matches.
+		$repo = new LockRepository();
+		$raw  = $repo->read_fresh( self::name( $run_id ) );
+		if ( null !== $raw && '' !== $owner && hash_equals( Lock::owner_of( $raw ), $owner ) ) {
+			$repo->compare_and_delete( self::name( $run_id ), $raw );
+		}
+	}
+
+	/**
+	 * Remembers a handle and returns its owner.
+	 *
+	 * @param Lock_Handle|null $h Handle.
+	 * @return string|null
+	 */
+	private function keep( ?Lock_Handle $h ): ?string {
+		if ( null === $h ) {
+			return null;
+		}
+		$this->held[ $h->owner() ] = $h;
+		return $h->owner();
 	}
 }
