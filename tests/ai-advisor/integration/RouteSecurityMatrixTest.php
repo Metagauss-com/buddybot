@@ -24,7 +24,9 @@ class RouteSecurityMatrixTest extends \WP_UnitTestCase {
 				$this->assertArrayHasKey( 'permission_callback', $h, $route );
 				$this->assertNotSame( '__return_true', $h['permission_callback'], $route );
 				foreach ( array_keys( $h['methods'] ) as $method ) {
-					$res = rest_do_request( new \WP_REST_Request( $method, $route ) );
+					// Regex routes (WP-07 /connections/ai/{provider}): request a concrete path.
+					$path = preg_replace( '/\(\?P<[a-z_]+>([a-z0-9_]+)[^)]*\)/', '$1', $route );
+					$res  = rest_do_request( new \WP_REST_Request( $method, $path ) );
 					$this->assertContains( $res->get_status(), array( 401, 403 ), "$method $route" );
 				}
 			}

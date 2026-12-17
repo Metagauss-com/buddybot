@@ -87,7 +87,10 @@ final class Bootstrap {
 		self::$container->set( 'ledger.writer', fn( $c ) => new Providers\Ledger_Writer( $c->get( 'repo.ledger' ), $c->get( 'catalogue.models' ) ) );
 		self::$container->set( 'circuit', fn() => new Providers\Circuit_Breaker() );
 		self::$container->set( 'transport', fn( $c ) => new Providers\Transport( $c->get( 'http' ) ) );
-		self::$container->set( 'providers', fn( $c ) => new Providers\Provider_Registry( $c->get( 'catalogue.models' ), fn( $class_name ) => new $class_name( $c->get( 'catalogue.models' ), $c->get( 'transport' ), $c->get( 'budget' ), $c->get( 'ledger.writer' ), $c->get( 'logger' ), $c->get( 'circuit' ) ) ) );
+		// Adapters (WP-07) take the optional lock, secret store and renderer after the six base arguments (A-07-1).
+		self::$container->set( 'renderer', fn() => new Providers\Prompt_Renderer() );
+		self::$container->set( 'providers', fn( $c ) => new Providers\Provider_Registry( $c->get( 'catalogue.models' ), fn( $class_name ) => new $class_name( $c->get( 'catalogue.models' ), $c->get( 'transport' ), $c->get( 'budget' ), $c->get( 'ledger.writer' ), $c->get( 'logger' ), $c->get( 'circuit' ), null, $c->get( 'secrets' ), $c->get( 'renderer' ) ) ) );
+		self::$container->set( 'conn.tester', fn( $c ) => new Providers\Connection_Tester( $c->get( 'providers' ), $c->get( 'secrets' ), $c->get( 'transport' ), $c->get( 'catalogue.models' ) ) );
 		self::$container->set( 'router', fn( $c ) => Providers\Single_Provider_Router::resolve( $c->get( 'providers' ) ) );
 		self::$container->set( 'estimator', fn( $c ) => new Providers\Estimator( $c->get( 'catalogue.models' ), $c->get( 'budget' ), $c->get( 'repo.runs' ) ) );
 
@@ -96,6 +99,8 @@ final class Bootstrap {
 		Logging\EventListener::register();
 		add_filter( 'dpwap_ai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
+		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
+		add_filter( 'dpwap_ai_providers', array( self::class, 'register_providers' ) );
 
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.
 		switch ( $context ) {
@@ -128,6 +133,23 @@ final class Bootstrap {
 			default:
 				break;
 		}
+	}
+
+	/**
+	 * Registers the WP-07 adapters (lazy class strings; nothing is constructed here).
+	 *
+	 * @param mixed $providers id => class.
+	 * @return mixed
+	 */
+	public static function register_providers( $providers ) {
+		if ( ! is_array( $providers ) ) {
+			return $providers;
+		}
+		$providers += array(
+			Providers\Provider_Ids::ANTHROPIC => Providers\Anthropic_Provider::class,
+			Providers\Provider_Ids::OPENAI    => Providers\OpenAI_Provider::class,
+		);
+		return $providers;
 	}
 
 	/**

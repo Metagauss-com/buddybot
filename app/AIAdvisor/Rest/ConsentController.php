@@ -220,17 +220,31 @@ final class ConsentController {
 	 * @return \WP_REST_Response|null Error response, or null when allowed.
 	 */
 	private static function rate_limit( int $user_id ) {
-		$key    = 'dpwap_ai_rl_consent_' . $user_id;
-		$now    = Clock::now();
-		$window = get_transient( $key );
-		if ( ! is_array( $window ) || ! isset( $window['start'], $window['count'] ) || $now - (int) $window['start'] >= self::RATE_WINDOW ) {
-			$window = array(
+		return self::limit( 'consent', $user_id, self::RATE_LIMIT, self::RATE_WINDOW );
+	}
+
+	/**
+	 * Shared fixed-window limiter for the module's REST routes (transient dpwap_ai_rl_<bucket>_<user>).
+	 * Counted only after the permission callback passed, so refused requests never use another user's budget.
+	 *
+	 * @param string $bucket  Bucket name (a-z, _).
+	 * @param int    $user_id User id.
+	 * @param int    $max     Requests per window.
+	 * @param int    $window  Window seconds.
+	 * @return \WP_REST_Response|null Error response, or null when allowed.
+	 */
+	public static function limit( string $bucket, int $user_id, int $max, int $window ) {
+		$key   = 'dpwap_ai_rl_' . $bucket . '_' . $user_id;
+		$now   = Clock::now();
+		$state = get_transient( $key );
+		if ( ! is_array( $state ) || ! isset( $state['start'], $state['count'] ) || $now - (int) $state['start'] >= $window ) {
+			$state = array(
 				'start' => $now,
 				'count' => 0,
 			);
 		}
-		if ( (int) $window['count'] >= self::RATE_LIMIT ) {
-			$retry    = max( 1, (int) $window['start'] + self::RATE_WINDOW - $now );
+		if ( (int) $state['count'] >= $max ) {
+			$retry    = max( 1, (int) $state['start'] + $window - $now );
 			$response = new \WP_REST_Response(
 				array(
 					'code'    => 'dpwap_ai_rate_limited',
@@ -245,8 +259,8 @@ final class ConsentController {
 			$response->header( 'Retry-After', (string) $retry );
 			return $response;
 		}
-		++$window['count'];
-		set_transient( $key, $window, self::RATE_WINDOW );
+		++$state['count'];
+		set_transient( $key, $state, $window );
 		return null;
 	}
 }
