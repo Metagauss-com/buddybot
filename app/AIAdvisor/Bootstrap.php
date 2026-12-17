@@ -125,6 +125,8 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai estimate', array( Cli\Commands::class, 'estimate' ) );
 					\WP_CLI::add_command( 'dpwap-ai ledger void-stale', array( Cli\Commands::class, 'ledger_void_stale' ) );
 					\WP_CLI::add_command( 'dpwap-ai ledger rollup', array( Cli\Commands::class, 'ledger_rollup' ) );
+					\WP_CLI::add_command( 'dpwap-ai provider status', array( Cli\Commands::class, 'provider_status' ) );
+					\WP_CLI::add_command( 'dpwap-ai provider test', array( Cli\Commands::class, 'provider_test' ) );
 				}
 				break;
 			case 'rest':
@@ -153,7 +155,7 @@ final class Bootstrap {
 	}
 
 	/**
-	 * Adds the WP-06 health checks (budget, catalogue) through `dpwap_ai_health_checks`.
+	 * Adds the WP-06 health checks (budget, catalogue) and the WP-07 passive `ai_key` check through `dpwap_ai_health_checks`.
 	 *
 	 * @param mixed $checks Checks.
 	 * @return mixed
@@ -164,6 +166,7 @@ final class Bootstrap {
 		}
 		$checks[] = new Providers\Health\Budget_Check();
 		$checks[] = new Providers\Health\Catalogue_Check();
+		$checks[] = new Providers\Health\Ai_Key_Check();
 		return $checks;
 	}
 

@@ -12,12 +12,15 @@ use DPWAP\AIAdvisor\Health\HealthCheck;
 use DPWAP\AIAdvisor\Logging\LogPruner;
 use DPWAP\AIAdvisor\Providers\Budget_Guard;
 use DPWAP\AIAdvisor\Providers\Catalogue;
+use DPWAP\AIAdvisor\Providers\Connection_Check;
+use DPWAP\AIAdvisor\Providers\Connection_Tester;
 use DPWAP\AIAdvisor\Providers\Estimator;
 use DPWAP\AIAdvisor\Providers\Ledger_Writer;
 use DPWAP\AIAdvisor\Providers\Run_Plan;
 use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
 use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
 use DPWAP\AIAdvisor\Loader;
+use DPWAP\AIAdvisor\Rest\AiConnectionsController;
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
 use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
@@ -429,6 +432,99 @@ final class Commands {
 	 */
 	private static function writer(): Ledger_Writer {
 		return new Ledger_Writer( new LedgerRepository(), new Catalogue() );
+	}
+
+	/**
+	 * Per provider: configured, source, last4, active, cached test result. No secret is printed.
+	 *
+	 * @return void
+	 */
+	public static function provider_status(): void {
+		\WP_CLI\Utils\format_items( 'table', self::provider_status_data(), array( 'provider', 'configured', 'source', 'last4', 'active', 'last_test' ) );
+	}
+
+	/**
+	 * Provider status rows (testable without WP-CLI).
+	 *
+	 * @return array[]
+	 */
+	public static function provider_status_data(): array {
+		$c        = Bootstrap::container();
+		$registry = $c->get( 'providers' );
+		$tester   = $c->get( 'conn.tester' );
+		$out      = array();
+		foreach ( $registry->ids() as $id ) {
+			if ( ! in_array( $id, Secret_Store::PROVIDERS, true ) ) {
+				continue;
+			}
+			$conn   = AiConnectionsController::connection( $id );
+			$cached = $tester->cached( $id );
+			$last   = '-';
+			if ( null !== $cached ) {
+				$checks = array();
+				foreach ( $cached['checks'] as $chk ) {
+					$checks[] = Connection_Check::from_array( $chk );
+				}
+				$sum  = Connection_Tester::summary( $checks );
+				$last = ( $sum['ok'] ? 'ok' : 'fail ' . $sum['code'] ) . ' @ ' . $cached['checked_gmt'];
+			}
+			$out[] = array(
+				'provider'   => $id,
+				'configured' => $conn['configured'] ? 'yes' : 'no',
+				'source'     => $conn['source'],
+				'last4'      => '' === $conn['last4'] ? '-' : $conn['last4'],
+				'active'     => $conn['active'] ? 'yes' : 'no',
+				'last_test'  => $last,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Runs the connection test (real calls on a real site; owner-run only).
+	 *
+	 * ## OPTIONS
+	 *
+	 * <provider>
+	 * : anthropic or openai.
+	 *
+	 * [--generate]
+	 * : Also run the tiny paid generation check (ledgered as `test`).
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function provider_test( array $args, array $assoc_args ): void {
+		$rows = self::provider_test_data( (string) ( $args[0] ?? '' ), ! empty( $assoc_args['generate'] ) );
+		if ( null === $rows ) {
+			\WP_CLI::error( __( 'Unknown AI provider.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+			return;
+		}
+		\WP_CLI\Utils\format_items( 'table', $rows, array( 'check', 'status', 'code' ) );
+	}
+
+	/**
+	 * Check rows (ids, statuses, codes only) or null for an unknown provider.
+	 *
+	 * @param string $provider Provider id.
+	 * @param bool   $generate Generate check.
+	 * @return array[]|null
+	 */
+	public static function provider_test_data( string $provider, bool $generate ): ?array {
+		$c = Bootstrap::container();
+		if ( null === $c->get( 'providers' )->get( $provider ) ) {
+			return null;
+		}
+		$out = array();
+		foreach ( $c->get( 'conn.tester' )->run( $provider, $generate ) as $chk ) {
+			$out[] = array(
+				'check'  => $chk->id,
+				'status' => $chk->status,
+				'code'   => '' === $chk->code ? '-' : $chk->code,
+			);
+		}
+		return $out;
 	}
 
 	/**

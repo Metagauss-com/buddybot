@@ -63,6 +63,16 @@ final class Connection_Check {
 	}
 
 	/**
+	 * From the cached array form.
+	 *
+	 * @param array $a Array.
+	 * @return self
+	 */
+	public static function from_array( array $a ): self {
+		return new self( (string) ( $a['id'] ?? '' ), (string) ( $a['status'] ?? '' ), (string) ( $a['code'] ?? '' ), is_array( $a['data'] ?? null ) ? $a['data'] : array() );
+	}
+
+	/**
 	 * Array form.
 	 *
 	 * @return array

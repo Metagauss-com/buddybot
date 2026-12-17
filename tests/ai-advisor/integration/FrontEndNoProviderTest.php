@@ -18,7 +18,7 @@ class FrontEndNoProviderTest extends \WP_UnitTestCase {
 	}
 
 	public function test_front_boot_constructs_no_provider_service() {
-		$ids   = array( 'catalogue.models', 'cost', 'budget', 'ledger.writer', 'circuit', 'transport', 'providers', 'router', 'estimator' );
+		$ids   = array( 'catalogue.models', 'cost', 'budget', 'ledger.writer', 'circuit', 'transport', 'providers', 'router', 'estimator', 'renderer', 'conn.tester' ); // WP-07 adds renderer and conn.tester.
 		$built = array();
 		Bootstrap::reset_for_tests();
 		add_filter( 'query', array( $this, 'capture' ) );

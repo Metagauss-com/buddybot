@@ -239,6 +239,23 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 	}
 
 	/**
+	 * CLI data helpers (the commands themselves are owner-run on a real site).
+	 */
+	public function test_cli_provider_status_and_test_data() {
+		$this->replay( 'anthropic', array( ConnectionTesterTest::models( array( 'claude-haiku-5-5', 'claude-sonnet-5-5' ) ) ), true );
+		$this->assertNull( \DPWAP\AIAdvisor\Cli\Commands::provider_test_data( 'nope', false ) );
+		$rows = \DPWAP\AIAdvisor\Cli\Commands::provider_test_data( 'anthropic', false );
+		$this->assertSame( array( 'key_present', 'auth', 'models_available', 'generate', 'region_hint' ), array_column( $rows, 'check' ) );
+		$this->assertSame( 'pass', $rows[1]['status'] );
+		$status = \DPWAP\AIAdvisor\Cli\Commands::provider_status_data();
+		$by     = array_column( $status, null, 'provider' );
+		$this->assertSame( 'yes', $by['anthropic']['configured'] );
+		$this->assertStringStartsWith( 'ok @ ', $by['anthropic']['last_test'] );
+		$this->assertSame( 'no', $by['openai']['configured'] );
+		$this->assertStringNotContainsString( AdapterKit::KEYS['anthropic'], wp_json_encode( array( $rows, $status ) ) );
+	}
+
+	/**
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 */

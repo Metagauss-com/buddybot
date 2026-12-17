@@ -88,4 +88,33 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/new\s+[A-Za-z_\\\\]*_Provider\s*\(/', $src, $rel . ' constructs a provider outside the registry' );
 		}
 	}
+
+	/**
+	 * WP-07: adapters and the AI connection controller.
+	 *
+	 * @covers-req AIP-003
+	 * @covers-req AIP-004
+	 * @covers-req AIP-160
+	 * @covers-req NFR-026
+	 * @covers-req TST-024
+	 */
+	public function test_adapter_and_connection_rules() {
+		$files    = $this->files();
+		$adapters = array( 'app/AIAdvisor/Providers/Anthropic_Provider.php', 'app/AIAdvisor/Providers/OpenAI_Provider.php', 'app/AIAdvisor/Providers/Http_Adapter.php' );
+		foreach ( array_merge( $adapters, array( 'app/AIAdvisor/Rest/AiConnectionsController.php' ) ) as $rel ) {
+			$this->assertArrayHasKey( $rel, $files );
+			$this->assertDoesNotMatchRegularExpression( '/\bwp_remote_|\bcurl_|\bfsockopen|\berror_log\(|\bvendor\/|CoreBridge|DPWAP\\\\Main\b|Anthropic\\\\|OpenAI\\\\/', $files[ $rel ], $rel );
+		}
+		foreach ( $adapters as $rel ) {
+			$this->assertDoesNotMatchRegularExpression( '/[\'"](tools|tool_choice|previous_response_id|stream|conversation|background|citations|temperature_)[\'"]/', $files[ $rel ], $rel );
+		}
+		// The key is read (Secret_Store::get) only by the adapter base (and Secret_Store itself).
+		foreach ( $files as $rel => $src ) {
+			if ( in_array( $rel, array( 'app/AIAdvisor/Providers/Http_Adapter.php', 'app/AIAdvisor/Support/Secret_Store.php' ), true ) ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/secrets->get\(|Secret_Store\(\s*\)\)?->get\(|->get\(\s*[\'"]provider:/', $src, $rel );
+		}
+		$this->assertMatchesRegularExpression( '/secrets->get\(\s*\'provider:\'/', $files['app/AIAdvisor/Providers/Http_Adapter.php'] );
+	}
 }
