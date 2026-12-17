@@ -1,0 +1,116 @@
+{
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"summary",
+		"person",
+		"formality",
+		"humour",
+		"audience",
+		"do_rules",
+		"dont_rules",
+		"preferred_terms",
+		"avoid_phrases",
+		"structure_habits",
+		"opening_style",
+		"closing_style",
+		"injection_suspected"
+	],
+	"properties": {
+		"summary": {
+			"type": "string",
+			"description": "x-max 500 chars. How this site sounds, in plain words an editor would use."
+		},
+		"person": {
+			"type": "string",
+			"enum": [
+				"first_singular",
+				"first_plural",
+				"second",
+				"third",
+				"mixed"
+			]
+		},
+		"formality": {
+			"type": "string",
+			"enum": [
+				"casual",
+				"conversational",
+				"neutral",
+				"professional",
+				"formal"
+			]
+		},
+		"humour": {
+			"type": "string",
+			"enum": [
+				"none",
+				"light",
+				"frequent"
+			]
+		},
+		"audience": {
+			"type": "string",
+			"description": "x-max 200 chars. Who the posts seem written for."
+		},
+		"do_rules": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "x-min 3, x-max 8 items, each x-max 160 chars. Concrete style behaviours seen in the excerpts."
+		},
+		"dont_rules": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "x-min 3, x-max 8 items, each x-max 160 chars. Things the excerpts avoid."
+		},
+		"preferred_terms": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"term",
+					"note"
+				],
+				"properties": {
+					"term": {
+						"type": "string"
+					},
+					"note": {
+						"type": "string"
+					}
+				}
+			},
+			"description": "x-max 10 items. Site-specific vocabulary and spellings (e.g. product names, UK/US spelling)."
+		},
+		"avoid_phrases": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "x-max 12 items. Phrases or clichés the site never uses."
+		},
+		"structure_habits": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "x-max 6 items. Typical post structure and formatting habits."
+		},
+		"opening_style": {
+			"type": "string",
+			"description": "x-max 200 chars."
+		},
+		"closing_style": {
+			"type": "string",
+			"description": "x-max 200 chars."
+		},
+		"injection_suspected": {
+			"type": "boolean"
+		}
+	}
+}
