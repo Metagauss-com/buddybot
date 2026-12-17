@@ -131,4 +131,61 @@ class PipelineKit {
 			)
 		);
 	}
+
+	/**
+	 * Voice sample post body: FIRSTPARA, 6 middle paragraphs (sentences of $len words), LASTPARA.
+	 */
+	public static function voice_body( $len = 12, $seed = 'widget' ) {
+		$p   = function ( $text ) {
+			return "<!-- wp:paragraph -->\n<p>" . $text . "</p>\n<!-- /wp:paragraph -->\n\n";
+		};
+		$out = $p( 'FIRSTPARA opening words. ' . self::sentences( 60, $len, $seed ) );
+		$out .= "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">A heading</h2>\n<!-- /wp:heading -->\n\n";
+		for ( $i = 0; $i < 6; $i++ ) {
+			$out .= $p( self::sentences( 70, $len, $seed ) );
+		}
+		$out .= "<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li><a href=\"https://example.test/x/\">LINKLIST</a></li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n";
+		return $out . $p( 'LASTPARA closing words. ' . self::sentences( 60, $len, $seed ) );
+	}
+
+	/**
+	 * About $n words in sentences of $len words.
+	 */
+	public static function sentences( $n, $len, $seed = 'widget' ) {
+		$words = explode( ' ', str_replace( '.', '', self::words( $n, $seed ) ) );
+		$out   = array();
+		foreach ( array_chunk( $words, max( 1, $len ) ) as $chunk ) {
+			$out[] = ucfirst( implode( ' ', $chunk ) ) . '.';
+		}
+		return implode( ' ', $out );
+	}
+
+	/**
+	 * Aged published post with a fresh digest row (voice sample candidate).
+	 */
+	public static function voice_post( $len = 12, array $args = array(), $digests = null ) {
+		$id = self::post(
+			self::voice_body( $len ),
+			array_merge(
+				array(
+					'post_date'     => '2026-06-01 10:00:00',
+					'post_date_gmt' => '2026-06-01 10:00:00',
+				),
+				$args
+			)
+		);
+		$p  = get_post( $id );
+		( null === $digests ? new \DPWAP\AIAdvisor\Storage\Repository\DigestRepository() : $digests )->save(
+			$id,
+			array(
+				'status'            => 'fresh',
+				'content_hash'      => \DPWAP\AIAdvisor\Support\Hasher::content_hash( (string) $p->post_title, (string) $p->post_content ),
+				'digest_version'    => '1.1',
+				'digest_json'       => array( 'language' => 'en' ),
+				'word_count'        => 560,
+				'post_modified_gmt' => (string) $p->post_modified_gmt,
+			)
+		);
+		return $id;
+	}
 }

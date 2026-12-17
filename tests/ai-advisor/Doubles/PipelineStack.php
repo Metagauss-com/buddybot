@@ -53,7 +53,7 @@ class PipelineStack {
 				$this->digest = new Digest_Stage( $this->digests, $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, $router );
 				$out          = array( $this->digest );
 				if ( $with_voice && class_exists( '\DPWAP\AIAdvisor\Pipeline\Stages\Voice_Stage' ) ) {
-					$this->voice = new \DPWAP\AIAdvisor\Pipeline\Stages\Voice_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, new \DPWAP\AIAdvisor\Pipeline\Voice_Profile( $this->digests ), new \DPWAP\AIAdvisor\Pipeline\Voice_Sampler( $this->digests ), $router );
+					$this->voice = new \DPWAP\AIAdvisor\Pipeline\Stages\Voice_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, new \DPWAP\AIAdvisor\Pipeline\Voice_Profile( $this->digests ), new \DPWAP\AIAdvisor\Pipeline\Voice_Sampler( $this->digests, new \DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository() ), $router );
 					$out[]       = $this->voice;
 				}
 				return $out;

@@ -73,6 +73,7 @@ final class Options {
 	public const POST_META_OPEN_INPUTS  = '_dpwap_ai_open_inputs';
 	public const POST_META_IMAGE_BRIEFS = '_dpwap_ai_image_briefs';
 	public const POST_META_BUILDER      = '_dpwap_ai_builder';
+	public const POST_META_GUEST        = '_dpwap_ai_guest';
 
 	// Transients.
 	public const TRANSIENT_SA_TOKEN             = 'dpwap_ai_sa_token';
