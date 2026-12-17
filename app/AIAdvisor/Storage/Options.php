@@ -49,12 +49,14 @@ final class Options {
 	public const LOG_SEARCHES       = 'dpwap_ai_log_searches'; // { search: bool, not_found: bool }, default off (04 7.2, WP-09).
 	public const BUDGET_WARNED      = 'dpwap_ai_budget_warned'; // { "<cap>_<period>": true } warn dedupe (AIP-111 rule 4), WP-06.
 	public const FETCH_STATE        = 'dpwap_ai_fetch_state'; // { weeks, last_fetch_gmt, cursor, attempts, requeues, wait_until, ga4_paused_until } (A-10-4), WP-10.
+	public const RUNNER_STATE       = 'dpwap_ai_runner_state'; // { last_tick_gmt, last_daily_gmt, last_piggyback_gmt, last_trigger, ticks, last_slice_ms, deferred_until_gmt, deferred_reason, missing_seen }, WP-12.
 
 	// Option name prefixes.
 	public const LOCK_PREFIX    = 'dpwap_ai_lock_';
 	public const CIRCUIT_PREFIX = 'dpwap_ai_circuit_';
 	public const VOICE_PREFIX   = 'dpwap_ai_voice_';
 	public const LOCK_FETCH     = 'dpwap_ai_lock_fetch'; // One Google fetch per site (GOO-084), WP-10.
+	public const LOCK_NAMES     = array( 'runner', 'migrate', 'prune', 'google_refresh' ); // Plus budget_<run> (JOB-130), WP-12.
 
 	// Transient prefix: last connection-test result per provider, 600 s (AIP-081, WP-07).
 	public const CONN_TEST_PREFIX = 'dpwap_ai_conn_test_';
