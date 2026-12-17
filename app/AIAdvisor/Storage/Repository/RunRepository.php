@@ -150,6 +150,29 @@ final class RunRepository extends BaseRepository {
 	}
 
 	/**
+	 * Latest `started_gmt` of runs in the given modes (SRS 11 LIC-062 interval rule, WP-11).
+	 *
+	 * @param string[]    $modes      Run modes (unknown ones ignored).
+	 * @param string|null $before_gmt Only runs started strictly before this time (excludes the asking run).
+	 * @return string|null
+	 */
+	public function last_started_gmt( array $modes, ?string $before_gmt = null ): ?string {
+		$modes = array_values( array_intersect( $modes, self::MODES ) );
+		if ( array() === $modes ) {
+			return null;
+		}
+		$table = $this->table();
+		$sql   = "SELECT MAX(started_gmt) FROM {$table} WHERE started_gmt IS NOT NULL AND mode IN (" . $this->placeholders( $modes, '%s' ) . ')';
+		$args  = $modes;
+		if ( null !== $before_gmt ) {
+			$sql   .= ' AND started_gmt < %s';
+			$args[] = $before_gmt;
+		}
+		$v = $this->value( $sql, $args );
+		return null === $v || '' === $v ? null : (string) $v;
+	}
+
+	/**
 	 * Rows referencing a user (privacy exporter, WP-04).
 	 *
 	 * @param int $user_id User id.

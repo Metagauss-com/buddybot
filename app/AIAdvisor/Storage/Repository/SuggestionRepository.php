@@ -160,6 +160,27 @@ final class SuggestionRepository extends BaseRepository {
 	}
 
 	/**
+	 * Quota-bearing suggestions created in [from, to) (SRS 11 LIC-063..065, WP-11): every type except
+	 * `manual_task`, not `failed`, and `superseded` only when it reached the queue (`ready_gmt` set).
+	 * Regenerations are rows of their own and count 1 each.
+	 *
+	 * @param string      $from_gmt Window start (inclusive).
+	 * @param string      $to_gmt   Window end (exclusive).
+	 * @param string|null $type     Only this type (e.g. new_post).
+	 * @return int
+	 */
+	public function count_quota_bearing( string $from_gmt, string $to_gmt, ?string $type = null ): int {
+		$table = $this->table();
+		$sql   = "SELECT COUNT(*) FROM {$table} WHERE created_gmt >= %s AND created_gmt < %s AND type <> %s AND status <> %s AND (status <> %s OR ready_gmt IS NOT NULL)";
+		$args  = array( $from_gmt, $to_gmt, 'manual_task', 'failed', 'superseded' );
+		if ( null !== $type ) {
+			$sql   .= ' AND type = %s';
+			$args[] = self::must_be( $type, self::TYPES );
+		}
+		return (int) $this->value( $sql, $args );
+	}
+
+	/**
 	 * Rows referencing a user (privacy exporter, WP-04).
 	 *
 	 * @param int $user_id User id.
