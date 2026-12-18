@@ -279,7 +279,8 @@ final class SuggestionsController {
 		if ( 'stale' === (string) $out['status'] ) {
 			return BaseController::error( 'stale_suggestion', array( 'id' => (int) $row['id'] ) );
 		}
-		$out['diff'] = '';
+		$out['diff']     = '';
+		$out['can_edit'] = Permissions::edit_target( $row ); // D-132.
 		if ( 'html' === (string) $request['format'] && '' !== (string) $out['after_content'] && (int) $row['post_id'] > 0 ) {
 			$post        = get_post( (int) $row['post_id'] );
 			$out['diff'] = $post instanceof \WP_Post ? (string) wp_text_diff( (string) $post->post_content, (string) $out['after_content'] ) : '';
@@ -628,6 +629,7 @@ final class SuggestionsController {
 
 	/**
 	 * Full shape. Input values only for users who can edit the target (reviewer entry, SUG-178);
+	 * `can_edit` tells the UI which case a null `input_values` is (D-132);
 	 * never provider, prompt, cost or undo snapshot data.
 	 *
 	 * @param array $row Row.
@@ -666,6 +668,7 @@ final class SuggestionsController {
 			'applied_revision_id' => (int) ( $row['applied_revision_id'] ?? 0 ),
 			'created_post_id'     => (int) ( $row['created_post_id'] ?? 0 ),
 			'can_undo'            => $can,
+			'can_edit'            => $edit,
 		);
 	}
 

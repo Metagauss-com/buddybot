@@ -124,6 +124,7 @@ final class Schema {
 						'code' => $str,
 					),
 				),
+				'can_edit'            => array( 'type' => 'boolean' ),
 			),
 			'SuggestionPreview' => array(
 				'id'              => $int,
@@ -133,6 +134,7 @@ final class Schema {
 				'accept_blockers' => array( 'type' => 'array' ),
 				'rate_note'       => $strnull,
 				'diff'            => $str,
+				'can_edit'        => array( 'type' => 'boolean' ),
 			),
 			'ApplyRequest'      => array(
 				'base_hash'            => array(

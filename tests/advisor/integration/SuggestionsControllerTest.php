@@ -288,6 +288,38 @@ class SuggestionsControllerTest extends RestTestCase {
 		$this->assertSame( 'bbai_not_available', $this->code( $res ) );
 	}
 
+	/**
+	 * D-132: `can_edit` separates "cannot edit" from "nothing saved" (input_values null in both).
+	 */
+	public function test_can_edit_per_role() {
+		list( , $id ) = $this->simple();
+		$admin        = get_current_user_id();
+		$item         = $this->req( 'GET', '/suggestions/' . $id, null, false )->get_data();
+		$this->assertTrue( $item['can_edit'], 'admin' );
+		$this->assertNull( $item['input_values'] );
+		$this->assertTrue( $this->req( 'GET', '/suggestions/' . $id . '/preview', null, false )->get_data()['can_edit'] );
+		$cap = static function ( $v, $ctx ) {
+			return 'review' === $ctx ? 'read' : $v;
+		};
+		add_filter( 'bbai_capability', $cap, 10, 2 );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$res = $this->req( 'GET', '/suggestions/' . $id, null, false );
+		$this->assertSame( 200, $res->get_status(), 'reviewer reads' );
+		$this->assertFalse( $res->get_data()['can_edit'], 'reviewer without edit rights' );
+		$this->assertNull( $res->get_data()['input_values'] );
+		$this->assertSame( 403, $this->req( 'GET', '/suggestions/' . $id . '/preview', null, false )->get_status() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$res = $this->req( 'GET', '/suggestions/' . $id, null, false );
+		$this->assertTrue( $res->get_data()['can_edit'], 'editor' );
+		$this->assertTrue( $this->req( 'GET', '/suggestions/' . $id . '/preview', null, false )->get_data()['can_edit'] );
+		wp_set_current_user( 0 );
+		$res = $this->req( 'GET', '/suggestions/' . $id, null, false );
+		$this->assertContains( $res->get_status(), array( 401, 403 ), 'anonymous' );
+		$this->assertArrayNotHasKey( 'can_edit', (array) $res->get_data() );
+		remove_filter( 'bbai_capability', $cap, 10 );
+		wp_set_current_user( $admin );
+	}
+
 	public function test_task_done() {
 		$id = ApplyKit::plain(
 			'manual_task',
