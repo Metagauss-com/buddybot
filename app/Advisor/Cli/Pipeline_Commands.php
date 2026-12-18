@@ -33,7 +33,8 @@ final class Pipeline_Commands {
 	public static function candidates_run( array $args, array $assoc_args ): void {
 		unset( $args );
 		$out = self::candidates_data( (int) ( $assoc_args['post'] ?? 0 ) );
-		if ( isset( $assoc_args['json'] ) ) {
+		// WP-CLI turns `--json` into `--format=json`.
+		if ( isset( $assoc_args['json'] ) || 'json' === ( $assoc_args['format'] ?? '' ) ) {
 			\WP_CLI::log( (string) wp_json_encode( $out ) );
 			return;
 		}
