@@ -20,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - opensslcbc: payload = iv(16) || hmac-sha256(32) || ciphertext (AES-256-CBC, encrypt-then-MAC over iv||ciphertext).
  *
  * Key material = wp_salt( 'auth' ) . wp_salt( 'secure_auth' ) . pepper, where pepper is the
- * DPWAP_AI_SECRET_KEY constant (non-empty string) or 'dpwap_ai_v1' (AIP-071). Every key is bound to a
+ * BBAI_SECRET_KEY constant (non-empty string) or 'dpwap_ai_v1' (AIP-071). Every key is bound to a
  * per-secret context string `dpwap_ai:v1:<context>` (NFR-013), so an envelope copied into another
- * option does not decrypt. DPWAP_AI_SECRET_KEY_PREVIOUS (A-04-3, D-067) is tried only when the
+ * option does not decrypt. BBAI_SECRET_KEY_PREVIOUS (A-04-3, D-067) is tried only when the
  * current key fails.
  */
 final class Encryption {
@@ -272,8 +272,8 @@ final class Encryption {
 	 * @return string
 	 */
 	private static function pepper(): string {
-		if ( defined( 'DPWAP_AI_SECRET_KEY' ) && is_string( DPWAP_AI_SECRET_KEY ) && '' !== DPWAP_AI_SECRET_KEY ) {
-			return DPWAP_AI_SECRET_KEY;
+		if ( defined( 'BBAI_SECRET_KEY' ) && is_string( BBAI_SECRET_KEY ) && '' !== BBAI_SECRET_KEY ) {
+			return BBAI_SECRET_KEY;
 		}
 		return self::DEFAULT_PEPPER;
 	}
@@ -284,8 +284,8 @@ final class Encryption {
 	 * @return string|null
 	 */
 	private static function previous_pepper(): ?string {
-		if ( defined( 'DPWAP_AI_SECRET_KEY_PREVIOUS' ) && is_string( DPWAP_AI_SECRET_KEY_PREVIOUS ) && '' !== DPWAP_AI_SECRET_KEY_PREVIOUS ) {
-			return DPWAP_AI_SECRET_KEY_PREVIOUS;
+		if ( defined( 'BBAI_SECRET_KEY_PREVIOUS' ) && is_string( BBAI_SECRET_KEY_PREVIOUS ) && '' !== BBAI_SECRET_KEY_PREVIOUS ) {
+			return BBAI_SECRET_KEY_PREVIOUS;
 		}
 		return null;
 	}

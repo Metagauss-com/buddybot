@@ -28,6 +28,6 @@ echo json_encode(
 	array(
 		'hooks'              => $hooks,
 		'loader_registered'  => $loader,
-		'main_file_loaded'   => defined( 'DPWAP_AI_PLUGIN_FILE' ),
+		'main_file_loaded'   => defined( 'BBAI_PLUGIN_FILE' ),
 	)
 ), "\n";

@@ -88,7 +88,7 @@ class KillSwitchMatrixTest extends TestCase {
 	}
 
 	public function test_filter_off_zero_module_hooks() {
-		list( $json, $stderr ) = $this->run_case( array( 'DPWAP_TEST_PRESET' => json_encode( array( 'filter_returns' => array( 'dpwap_ai_enabled' => false ) ) ) ) );
+		list( $json, $stderr ) = $this->run_case( array( 'DPWAP_TEST_PRESET' => json_encode( array( 'filter_returns' => array( 'bbai_enabled' => false ) ) ) ) );
 		$this->assert_module_off( $json, $stderr );
 	}
 

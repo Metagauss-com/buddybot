@@ -15,9 +15,9 @@ class StandaloneWithoutDownloadPluginTest extends LoggerIntegrationTestCase {
 	public function test_module_boots_without_download_plugin() {
 		$this->assertFalse( defined( 'DPWAP_VERSION' ), 'Download Plugin must not be loaded by this suite' );
 		$this->assertFalse( function_exists( 'dpwap_is_pro_active' ) );
-		$this->assertTrue( defined( 'DPWAP_AI_PLUGIN_FILE' ) );
-		$this->assertSame( 'buddybot.php', basename( DPWAP_AI_PLUGIN_FILE ) );
-		$this->assertTrue( defined( 'DPWAP_AI_LOADED' ) || defined( 'DPWAP_AI_VERSION' ) );
+		$this->assertTrue( defined( 'BBAI_PLUGIN_FILE' ) );
+		$this->assertSame( 'buddybot.php', basename( BBAI_PLUGIN_FILE ) );
+		$this->assertTrue( defined( 'BBAI_LOADED' ) || defined( 'BBAI_VERSION' ) );
 		$this->assertSame( '', Loader::gate_reason() );
 
 		$this->assertFalse( CoreBridge::core_present() );

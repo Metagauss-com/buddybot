@@ -14,7 +14,7 @@ class UninstallTest extends RealTablesTestCase {
 	private $user_id;
 
 	public function tear_down() {
-		remove_all_filters( 'dpwap_ai_enabled' );
+		remove_all_filters( 'bbai_enabled' );
 		if ( $this->post_id ) {
 			wp_delete_post( $this->post_id, true );
 		}
@@ -164,7 +164,7 @@ class UninstallTest extends RealTablesTestCase {
 	 */
 	public function test_kill_switch_does_not_stop_purge() {
 		$this->seed( '1' );
-		add_filter( 'dpwap_ai_enabled', '__return_false' );
+		add_filter( 'bbai_enabled', '__return_false' );
 		update_option( Options::MODULE_ENABLED, '0', true );
 		Uninstaller::run();
 		wp_cache_flush();

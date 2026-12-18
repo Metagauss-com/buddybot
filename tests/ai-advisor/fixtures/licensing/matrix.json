@@ -1,5 +1,5 @@
 {
- "_comment": "AC-11-A re-scoped (D-088): Freemius snapshot x DPWAP_AI_FORCE_PLAN. No filter source, no bridges.",
+ "_comment": "AC-11-A re-scoped (D-088): Freemius snapshot x BBAI_FORCE_PLAN. No filter source, no bridges.",
  "cases": [
   {
    "freemius": "none",

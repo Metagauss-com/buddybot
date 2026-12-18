@@ -178,14 +178,14 @@ final class BundleBuilder {
 		return array(
 			'bundle_version'  => self::VERSION,
 			'generated_gmt'   => Clock::now_gmt(),
-			'module_version'  => defined( 'DPWAP_AI_VERSION' ) ? (string) DPWAP_AI_VERSION : '',
+			'module_version'  => defined( 'BBAI_VERSION' ) ? (string) BBAI_VERSION : '',
 			'download_plugin' => array(
 				'present' => CoreBridge::core_present(),
 				'version' => CoreBridge::core_version(),
 			),
 			'db_version'      => Migrator::installed_version(),
 			'kill_switch'     => array(
-				'constant' => defined( 'DPWAP_AI_DISABLE' ) && DPWAP_AI_DISABLE,
+				'constant' => defined( 'BBAI_DISABLE' ) && BBAI_DISABLE,
 				'enabled'  => (bool) Loader::is_enabled(),
 			),
 			'site_url_host'   => (string) wp_parse_url( home_url(), PHP_URL_HOST ),

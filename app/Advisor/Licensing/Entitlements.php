@@ -125,7 +125,7 @@ final class Entitlements implements Entitlement {
 	 * @param Source[]            $sources Sources in evaluation order.
 	 * @param Logger|null         $logger  Logger.
 	 * @param callable|null       $now     Returns unix time.
-	 * @param callable|null       $force   Returns array( ?string value, bool allowed ) for DPWAP_AI_FORCE_PLAN.
+	 * @param callable|null       $force   Returns array( ?string value, bool allowed ) for BBAI_FORCE_PLAN.
 	 */
 	public function __construct( SnapshotStore $store, LimitConfig $config, UsageRepository $usage, Capability_Registry $caps, array $sources, ?Logger $logger = null, ?callable $now = null, ?callable $force = null ) {
 		$this->store  = $store;
@@ -423,7 +423,7 @@ final class Entitlements implements Entitlement {
 		if ( null !== $forced ) {
 			$best['plan']   = $forced;
 			$best['type']   = 'forced';
-			$best['detail'] = 'DPWAP_AI_FORCE_PLAN';
+			$best['detail'] = 'BBAI_FORCE_PLAN';
 			$results[]      = array(
 				'source' => 'forced',
 				'plan'   => $forced,
@@ -603,7 +603,7 @@ final class Entitlements implements Entitlement {
 	}
 
 	/**
-	 * Forced plan when DPWAP_AI_FORCE_PLAN is set and allowed (LIC-053); otherwise null.
+	 * Forced plan when BBAI_FORCE_PLAN is set and allowed (LIC-053); otherwise null.
 	 *
 	 * @return string|null
 	 */
@@ -615,7 +615,7 @@ final class Entitlements implements Entitlement {
 		if ( ! $allowed ) {
 			if ( ! $this->force_warned ) {
 				$this->force_warned = true;
-				$this->warn( 'DPWAP_AI_FORCE_PLAN ignored outside local, development or tests.', array() );
+				$this->warn( 'BBAI_FORCE_PLAN ignored outside local, development or tests.', array() );
 			}
 			return null;
 		}
@@ -623,7 +623,7 @@ final class Entitlements implements Entitlement {
 		if ( $this->config->rank( $value ) < 0 ) {
 			if ( ! $this->force_warned ) {
 				$this->force_warned = true;
-				$this->warn( 'DPWAP_AI_FORCE_PLAN names an unknown plan; ignored.', array() );
+				$this->warn( 'BBAI_FORCE_PLAN names an unknown plan; ignored.', array() );
 			}
 			return null;
 		}
@@ -631,16 +631,16 @@ final class Entitlements implements Entitlement {
 	}
 
 	/**
-	 * Reads DPWAP_AI_FORCE_PLAN and whether it may apply.
+	 * Reads BBAI_FORCE_PLAN and whether it may apply.
 	 *
 	 * @return array{0:?string,1:bool}
 	 */
 	private static function force_from_environment(): array {
-		if ( ! defined( 'DPWAP_AI_FORCE_PLAN' ) ) {
+		if ( ! defined( 'BBAI_FORCE_PLAN' ) ) {
 			return array( null, false );
 		}
 		$env = function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production';
-		return array( (string) constant( 'DPWAP_AI_FORCE_PLAN' ), in_array( $env, array( 'local', 'development' ), true ) || defined( 'DPWAP_AI_TESTING' ) );
+		return array( (string) constant( 'BBAI_FORCE_PLAN' ), in_array( $env, array( 'local', 'development' ), true ) || defined( 'BBAI_TESTING' ) );
 	}
 
 	/**

@@ -18,6 +18,6 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-defined( 'DPWAP_AI_PLUGIN_FILE' ) || define( 'DPWAP_AI_PLUGIN_FILE', __FILE__ );
+defined( 'BBAI_PLUGIN_FILE' ) || define( 'BBAI_PLUGIN_FILE', __FILE__ );
 require_once __DIR__ . '/app/Advisor/Loader.php';
 \BuddyBot\Advisor\Loader::register();

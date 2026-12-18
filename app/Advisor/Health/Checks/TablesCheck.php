@@ -47,9 +47,9 @@ final class TablesCheck implements Check {
 		$data    = array(
 			'missing'    => $missing,
 			'db_version' => $version,
-			'expected'   => (int) DPWAP_AI_SCHEMA_VERSION,
+			'expected'   => (int) BBAI_SCHEMA_VERSION,
 		);
-		if ( array() !== $missing || (int) DPWAP_AI_SCHEMA_VERSION !== $version ) {
+		if ( array() !== $missing || (int) BBAI_SCHEMA_VERSION !== $version ) {
 			return new Result( 'tables', 'fail', 'AI-SYS-003', $data );
 		}
 		return new Result( 'tables', 'ok', '', $data );

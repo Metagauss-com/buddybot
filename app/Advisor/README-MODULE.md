@@ -3,14 +3,14 @@
 The whole of BuddyBot 2.0.0 (wordpress.org slug and text domain
 `buddybot-ai-custom-ai-assistant-and-chat-agent`, decision D-076). Extracted from Download Plugin on
 2026-12-16 (WP-05b, see `SOURCE.md`). Internal identifiers stay: namespace `BuddyBot\Advisor`, prefix
-`dpwap_ai_` / `DPWAP_AI_`, REST `dpwap-ai/v1`, CLI `wp dpwap-ai` (D-077(5)). Spec: SRS 02 (architecture),
+`dpwap_ai_` / `BBAI_`, REST `dpwap-ai/v1`, CLI `wp dpwap-ai` (D-077(5)). Spec: SRS 02 (architecture),
 03 sect. 13 (uninstall). Optional Download Plugin integration: `CORE-CONTRACT.md`. This file and
 `CORE-CONTRACT.md` are excluded from the wordpress.org build via `.distignore`.
 
 ## How it loads
 - Main file `buddybot.php` (the name must never change: WordPress stores active plugins as
   `folder/file.php`, a rename would deactivate BuddyBot on every site at upgrade). PHP 5.6-safe, four
-  statements: `ABSPATH` guard, `DPWAP_AI_PLUGIN_FILE` define, `require_once app/Advisor/Loader.php`,
+  statements: `ABSPATH` guard, `BBAI_PLUGIN_FILE` define, `require_once app/Advisor/Loader.php`,
   `\BuddyBot\Advisor\Loader::register()`. No Composer autoloader; `Loader::boot()` registers the module
   `Autoloader`.
 - No activation hook (the module installs lazily), no `register_uninstall_hook`.
@@ -49,8 +49,8 @@ files). Plans are not add-on plugins: the licence unlocks the premium zip and se
 `Entitlements`. Plans are matched by slug, no plan IDs in code (D-088). No build work package reads `ops/access/`.
 
 ## Kill switch (evaluated in `Loader::register()`, first match wins)
-1. Constant `define( 'DPWAP_AI_DISABLE', true );` in `wp-config.php`.
-2. Filter `dpwap_ai_enabled` returning false. At plugin-file load only mu-plugins and plugins loaded
+1. Constant `define( 'BBAI_DISABLE', true );` in `wp-config.php`.
+2. Filter `bbai_enabled` returning false. At plugin-file load only mu-plugins and plugins loaded
    before BuddyBot can hook it.
 3. Option `dpwap_ai_module_enabled` = `'0'` (read through `wp_load_alloptions()`, no extra query).
 4. Code level: comment out the `Loader::register()` line in `buddybot.php`.
@@ -60,7 +60,7 @@ still runs.
 
 ## Runtime gate (`Loader::gate_reason()`, on `plugins_loaded` priority 20)
 Codes, first failure wins: `php_version` (< 7.4), `wp_version` (< 6.6), `ext_json`,
-`ext_openssl_or_sodium`, `utf8mb4_db`, `not_standalone_dup` (`DPWAP_AI_LOADED` already defined).
+`ext_openssl_or_sodium`, `utf8mb4_db`, `not_standalone_dup` (`BBAI_LOADED` already defined).
 A failure stores the code in transient `dpwap_ai_gate_reason` (12 h) and shows one admin notice on the
 Plugins screen and BuddyBot screens (ids containing `buddybot` or `dpwap-ai`). The module's own files are never included.
 
@@ -98,9 +98,9 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 
 ## Security core (WP-04)
 
-- Secrets: `Support\Secret_Store` is the only reader/writer of `dpwap_ai_provider_keys`, `dpwap_ai_google_sa`, `dpwap_ai_google_relay` (autoload no). Envelope `dpwap1:<sodium|openssl|opensslcbc>:<base64>`; key = salts + `DPWAP_AI_SECRET_KEY` pepper, bound to the secret id (A-04-1).
-- wp-config overrides, both spellings (A-04-2): `DPWAP_AI_<P>_KEY` then `DPWAP_AI_KEY_<P>` (P = ANTHROPIC, OPENAI, GEMINI, COMPAT); Google SA: `DPWAP_AI_GOOGLE_SA_JSON`, `DPWAP_AI_GOOGLE_SA_FILE`, `DPWAP_AI_GOOGLE_SERVICE_ACCOUNT_FILE` (file <= 16 KB).
-- Key rotation (A-04-3): changed salts/pepper make secrets `unreadable` (kept, never sent). Planned rotation: new `DPWAP_AI_SECRET_KEY` + old value in `DPWAP_AI_SECRET_KEY_PREVIOUS`; reads re-encrypt lazily, or run `wp dpwap-ai secrets rotate --yes`; then remove the previous constant. `rotate()` also upgrades openssl envelopes to sodium.
+- Secrets: `Support\Secret_Store` is the only reader/writer of `dpwap_ai_provider_keys`, `dpwap_ai_google_sa`, `dpwap_ai_google_relay` (autoload no). Envelope `dpwap1:<sodium|openssl|opensslcbc>:<base64>`; key = salts + `BBAI_SECRET_KEY` pepper, bound to the secret id (A-04-1).
+- wp-config overrides, both spellings (A-04-2): `BBAI_<P>_KEY` then `BBAI_KEY_<P>` (P = ANTHROPIC, OPENAI, GEMINI, COMPAT); Google SA: `BBAI_GOOGLE_SA_JSON`, `BBAI_GOOGLE_SA_FILE`, `BBAI_GOOGLE_SERVICE_ACCOUNT_FILE` (file <= 16 KB).
+- Key rotation (A-04-3): changed salts/pepper make secrets `unreadable` (kept, never sent). Planned rotation: new `BBAI_SECRET_KEY` + old value in `BBAI_SECRET_KEY_PREVIOUS`; reads re-encrypt lazily, or run `wp dpwap-ai secrets rotate --yes`; then remove the previous constant. `rotate()` also upgrades openssl envelopes to sodium.
 - Outbound HTTP: `Http\Client::request()` is the only `wp_remote_request` call site; it calls `Http\ConsentGate::assert()` first (also refuses when the kill switch is on, A-04-8) and blocks top-level tool/browse/fetch keys in AI bodies.
 - Capabilities: `dpwap_ai_manage`, `dpwap_ai_review` (filter `dpwap_ai_capability`), `dpwap_ai_secrets` (always `manage_options`, not filterable); no role writes.
 - Consent route `POST /dpwap-ai/v1/consent`: cap `dpwap_ai_secrets`, cookie + `X-WP-Nonce` (Application Passwords refused unless `dpwap_ai_allow_external_clients`), 12/hour per user, optional `providers`/`scopes` (A-04-11); first grant runs `Migrator::ensure()`.
@@ -145,8 +145,8 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - Fixtures: `tests/ai-advisor/fixtures/ai/anthropic/*.json`, `tests/ai-advisor/fixtures/ai/openai/*.json` (recorded-shape, hand-written, dummy values).
 
 ## Remaining providers, batch, hosted seam (WP-08)
-- Adapters (registered through `dpwap_ai_providers` in `Bootstrap::register_providers()`): `Providers\Gemini_Provider` (`gemini`; `POST /v1beta/models/{model}:generateContent`, key only in `x-goog-api-key`, schema under the catalogue row's `schema_field`, default `responseJsonSchema`; thought parts never reach `raw_text`, thought tokens count as output), `Providers\OpenAI_Compatible_Provider` (`compat`; `{base_url}/chat/completions`), `Providers\WP_Client_Provider` (`wp_client`; only when core has `wp_ai_client_prompt()`), `Providers\Hosted_Provider` (`hosted`; only when wp-config defines `DPWAP_AI_HOSTED_ENABLED` true; inert, returns `not_supported`, no network).
-- Settings inside `dpwap_ai_provider_settings`: `compat` = `{ base_url, local_server, schema_mode (json_schema|json_object|prompt_only), label, terms_url, extra_headers (max 3, non-secret names only), max_tokens_param, prices? {in,out} }`; `wp_client` = `{ enabled }`. wp-config constants `DPWAP_AI_HOSTED_ENABLED`, `DPWAP_AI_HOSTED_URL` (read only). Filter `dpwap_ai_wp_client_builder` (builder factory, default `'wp_ai_client_prompt'`; test seam).
+- Adapters (registered through `dpwap_ai_providers` in `Bootstrap::register_providers()`): `Providers\Gemini_Provider` (`gemini`; `POST /v1beta/models/{model}:generateContent`, key only in `x-goog-api-key`, schema under the catalogue row's `schema_field`, default `responseJsonSchema`; thought parts never reach `raw_text`, thought tokens count as output), `Providers\OpenAI_Compatible_Provider` (`compat`; `{base_url}/chat/completions`), `Providers\WP_Client_Provider` (`wp_client`; only when core has `wp_ai_client_prompt()`), `Providers\Hosted_Provider` (`hosted`; only when wp-config defines `BBAI_HOSTED_ENABLED` true; inert, returns `not_supported`, no network).
+- Settings inside `dpwap_ai_provider_settings`: `compat` = `{ base_url, local_server, schema_mode (json_schema|json_object|prompt_only), label, terms_url, extra_headers (max 3, non-secret names only), max_tokens_param, prices? {in,out} }`; `wp_client` = `{ enabled }`. wp-config constants `BBAI_HOSTED_ENABLED`, `BBAI_HOSTED_URL` (read only). Filter `dpwap_ai_wp_client_builder` (builder factory, default `'wp_ai_client_prompt'`; test seam).
 - Compat base URL: https required, except `localhost`/`127.0.0.1`/`::1` over http when `local_server` is on (no `*.local`); IP literals in `169.254.0.0/16`, `0.0.0.0/8`, `fd00::/8`, `fe80::/10` and `::` are refused always; no userinfo, query or fragment. A 400 that names `response_format`/`json_schema` steps the schema mode down once per call, saves it and retries once. Missing usage -> `Result::$usage` null and `meta.usage_missing` (WP-06 settle estimates). Admin prices become catalogue rows via `dpwap_ai_model_catalogue`.
 - WP client: consent asserted in the adapter (core does the HTTP), builder calls only `using_system_instruction`, `using_max_tokens`, `using_temperature`, `using_model_preference` (catalogue tier models of every provider), `as_json_response`, `generate_text_result`; timeout filter added and removed around the call; `prompt_prevented` -> `dpwap_ai_blocked`; an answering model outside the tier's catalogue models -> `dpwap_ai_model_not_allowed` with usage (ledger row `failed`).
 - Anthropic batches: `Anthropic_Provider::submit_batch|poll_batch|fetch_batch_results` over `Providers\Batch\Anthropic_Batch` (digest stage only, 1..100 requests, `custom_id` `^[A-Za-z0-9_-]{1,64}$`, one budget check on the summed batch estimate, one `is_batch=1` reservation per request before the POST, voided when the POST fails; poll <= 10 s, older than 48 h -> `expired`; results only from `https://api.anthropic.com`, JSONL per line: succeeded settled at batch prices, errored/canceled/expired voided, missing ids kept for `void_stale`). `Batch_Handle::$custom_ids` maps custom_id => [reservation id, model id]. `Anthropic_Provider::build_params()` is the sync body builder shared with batches. No cron: WP-12 drives poll/fetch. OpenAI and Gemini batch stay `not_supported`.
@@ -165,7 +165,7 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 
 ## Fetch, mapping and signals (WP-10)
 - Flow: `Google\Fetch_Job` (container `fetch_job`) plans finalised ISO weeks (Pacific Time, `today - 3` days; W90 13 weeks + the 4 WY weeks inside 16 months) per shape (`gsc_page`, `gsc_query`, `ga4` when GA4 is active), walks the source chain, maps each URL through `Google\Page_Mapper` (`page_mapper`, resolver `Analytics\PageResolver`) and writes through `Analytics\SnapshotWriter` (`snapshot_writer`: `Google\Query_Filter` first, min impressions, top N + clicked up to N+10, one `other` row, window-atomic replace by `extra.fetch_id`).
-- Step/budget model: `step( $budget )` holds the `dpwap_ai_lock_fetch` lock (TTL budget x 3), persists `dpwap_ai_fetch_state` after every unit and never sleeps: transient errors return `wait_until` (2/4/8/16 s + jitter or `Retry-After`), then `retry_later` (15 min, 6 re-queues) and the week is listed as `missing`. GA4 pauses for an hour when `tokensPerHour.remaining` < 2,000. Row cap `DPWAP_AI_GSC_MAX_ROWS` / `dpwap_ai_gsc_max_rows` (100,000) marks a week `partial`.
+- Step/budget model: `step( $budget )` holds the `dpwap_ai_lock_fetch` lock (TTL budget x 3), persists `dpwap_ai_fetch_state` after every unit and never sleeps: transient errors return `wait_until` (2/4/8/16 s + jitter or `Retry-After`), then `retry_later` (15 min, 6 re-queues) and the week is listed as `missing`. GA4 pauses for an hour when `tokensPerHour.remaining` < 2,000. Row cap `BBAI_GSC_MAX_ROWS` / `dpwap_ai_gsc_max_rows` (100,000) marks a week `partial`.
 - Mapping: cache, `url_to_postid`, `get_page_by_path`, filter `dpwap_ai_resolve_url`, front/posts page, `_wp_old_slug`, filter `dpwap_ai_resolve_redirect` (max 3 hops), canonical, language (Polylang/WPML), else `unmapped`. Suffixes via `dpwap_ai_mapping_strip_suffixes`. Redirect adapters (Redirection, Rank Math, Yoast Premium) ship disabled until their schemas are verified. Invalidation hooks register on `init` in admin, cron and CLI requests and on `rest_api_init`, never on a plain front request.
 - `Storage\Pruner` (`pruner`): merge week rows older than 8 weeks into month rows (top 10 + `other`), retention `dpwap_ai_retention_snapshots_days` (180, max 485, `dpwap_ai_retention`), row cap `snapshot_max_rows` (400,000; zero-click query rows first, then oldest months; warning once a day via `dpwap_ai_snapshot_warned`), then stale `page_map` rows; batches of 1,000; cursor `dpwap_ai_prune_cursor`.
 - Signals: `Signals\Window_Aggregator` (SQL-level sums over week + month rows, month rows pro-rated by days, `gsc` preferred over `csv` per week), `Pipeline\Detectors\{Detector, Detector_Context, Registry}` (`detectors`; filter `dpwap_ai_detectors`), seven free detectors in `Signals\Detectors\` (`striking_distance`, `ctr_gap`, `zero_click`, `new_query_cluster`, `orphan_thin`, `search_gap`, `download_demand` = always `skipped:no_item_counts`), `Signals\Scorer` (`dpwap_ai_signal_weights`), `Signals\Engine` (`signals`; discard matcher applied before scoring). Thresholds `dpwap_ai_signal_thresholds`, curve `dpwap_ai_ctr_curve`, enable list `dpwap_ai_signals_enabled`.
@@ -176,8 +176,8 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 ## Plans and entitlements (WP-11)
 - Flow: `Licensing/plans.php` (data) -> `LimitConfig` (filter `dpwap_ai_plan_config`, validate, clamp to
   `bounds`; a filter may lower bounds, never raise them) -> `Entitlements` (the only plan/limit/throttle
-  decider, `Contracts\Entitlement`). Resolution: `DPWAP_AI_FORCE_PLAN` (only `local`/`development` env or
-  `DPWAP_AI_TESTING`; else ignored with one warning) > highest valid source (`FreemiusSource`, reads the
+  decider, `Contracts\Entitlement`). Resolution: `BBAI_FORCE_PLAN` (only `local`/`development` env or
+  `BBAI_TESTING`; else ignored with one warning) > highest valid source (`FreemiusSource`, reads the
   snapshot only) > `free`. Never summed; cached per request; filter `dpwap_ai_effective_plan`.
 - Snapshot: option `dpwap_ai_plan_snapshot` (autoload no; licence hash only; TTL 12 h -> `refresh_due`,
   grace 7 days, then `free`). Removed on every uninstall, also with delete-data off (D-088).
@@ -195,7 +195,7 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - `can()`: flag AND (ships in free build, i.e. flagged on `free`, OR registered in `Capability_Registry`
   via action `dpwap_ai_register_capabilities`). Nothing registers in the free build.
 - Names: option `dpwap_ai_plan_snapshot`; filters `dpwap_ai_plan_config`, `dpwap_ai_effective_plan`; actions
-  `dpwap_ai_plan_changed`, `dpwap_ai_register_capabilities`; constant `DPWAP_AI_FORCE_PLAN`; container ids
+  `dpwap_ai_plan_changed`, `dpwap_ai_register_capabilities`; constant `BBAI_FORCE_PLAN`; container ids
   `plans`, `plan.snapshot`, `usage`, `capabilities.registry`, `license.client`, `entitlements`; CLI
   `plan`, `plan limits`, `plan usage`, `plan reserve --dry-run`, `plan refresh`.
 - Dropped (D-051, D-076, D-088): LegacyPro/EventPrime bridges, `Filter_Source`,

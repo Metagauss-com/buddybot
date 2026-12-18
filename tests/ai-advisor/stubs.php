@@ -129,8 +129,8 @@ if ( getenv( 'DPWAP_TEST_PRESET' ) ) {
 	if ( isset( $dpwap_preset['filter_returns'] ) ) {
 		$GLOBALS['dpwap_test_filter_returns'] = $dpwap_preset['filter_returns'];
 	}
-	if ( ! empty( $dpwap_preset['disable_constant'] ) && ! defined( 'DPWAP_AI_DISABLE' ) ) {
-		define( 'DPWAP_AI_DISABLE', true );
+	if ( ! empty( $dpwap_preset['disable_constant'] ) && ! defined( 'BBAI_DISABLE' ) ) {
+		define( 'BBAI_DISABLE', true );
 	}
 }
 

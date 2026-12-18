@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registered only when wp-config defines DPWAP_AI_HOSTED_ENABLED true. Makes no network call in v1:
+ * Registered only when wp-config defines BBAI_HOSTED_ENABLED true. Makes no network call in v1:
  * do_complete() always returns not_supported. Future contract (AIP-151, not built): POST /auth/token,
  * POST /complete, POST /estimate, GET /models, GET /usage, POST /batch, GET /batch/{id}; extra error
  * code dpwap_ai_credits_exhausted; ledger unit credit_micros (AIP-152); own consent entry (AIP-153).
@@ -43,10 +43,10 @@ final class Hosted_Provider extends Provider_Base {
 	 * @return bool
 	 */
 	public function is_configured(): bool {
-		if ( ! defined( 'DPWAP_AI_HOSTED_ENABLED' ) || true !== constant( 'DPWAP_AI_HOSTED_ENABLED' ) || ! defined( 'DPWAP_AI_HOSTED_URL' ) ) {
+		if ( ! defined( 'BBAI_HOSTED_ENABLED' ) || true !== constant( 'BBAI_HOSTED_ENABLED' ) || ! defined( 'BBAI_HOSTED_URL' ) ) {
 			return false;
 		}
-		$url = constant( 'DPWAP_AI_HOSTED_URL' );
+		$url = constant( 'BBAI_HOSTED_URL' );
 		return is_string( $url ) && 0 === strpos( $url, 'https://' ) && false !== wp_parse_url( $url );
 	}
 

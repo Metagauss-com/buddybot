@@ -116,7 +116,7 @@ class EncryptionTest extends TestCase {
 	 */
 	public function test_pepper_change_breaks_decrypt_without_previous() {
 		$env = Encryption::encrypt( 'value-12345678', 'provider:anthropic' );
-		define( 'DPWAP_AI_SECRET_KEY', 'new-pepper' );
+		define( 'BBAI_SECRET_KEY', 'new-pepper' );
 		$this->assertNull( Encryption::decrypt( $env, 'provider:anthropic' ) );
 	}
 
@@ -128,8 +128,8 @@ class EncryptionTest extends TestCase {
 	public function test_previous_pepper_fallback() {
 		// Encrypted under the default pepper, then the admin sets a new key and keeps the old one as previous.
 		$env = Encryption::encrypt( 'value-12345678', 'provider:anthropic', Encryption::METHOD_OPENSSL );
-		define( 'DPWAP_AI_SECRET_KEY', 'new-pepper' );
-		define( 'DPWAP_AI_SECRET_KEY_PREVIOUS', Encryption::DEFAULT_PEPPER );
+		define( 'BBAI_SECRET_KEY', 'new-pepper' );
+		define( 'BBAI_SECRET_KEY_PREVIOUS', Encryption::DEFAULT_PEPPER );
 		$info = Encryption::decrypt_with_info( $env, 'provider:anthropic' );
 		$this->assertSame( 'value-12345678', $info['plain'] );
 		$this->assertTrue( $info['previous'] );

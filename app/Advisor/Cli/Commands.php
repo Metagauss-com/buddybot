@@ -216,7 +216,7 @@ final class Commands {
 		}
 		return array(
 			'module'           => Loader::state(),
-			'schema_target'    => defined( 'DPWAP_AI_SCHEMA_VERSION' ) ? (int) DPWAP_AI_SCHEMA_VERSION : Schema::VERSION,
+			'schema_target'    => defined( 'BBAI_SCHEMA_VERSION' ) ? (int) BBAI_SCHEMA_VERSION : Schema::VERSION,
 			'schema_installed' => Migrator::installed_version(),
 			'installed'        => Migrator::is_installed() ? 'yes' : 'no',
 			'safe_mode'        => Migrator::is_safe_mode() ? 'yes' : 'no',

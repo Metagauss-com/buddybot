@@ -57,7 +57,7 @@ final class Loader {
 		}
 		self::$registered = true;
 
-		defined( 'DPWAP_AI_LOADER_SEEN' ) || define( 'DPWAP_AI_LOADER_SEEN', true );
+		defined( 'BBAI_LOADER_SEEN' ) || define( 'BBAI_LOADER_SEEN', true );
 
 		// Registered before the kill switch check so purge works when the module is off (ARC-143, ARC-175).
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {
@@ -77,12 +77,12 @@ final class Loader {
 	 * @return bool
 	 */
 	public static function is_enabled() {
-		if ( defined( 'DPWAP_AI_DISABLE' ) && DPWAP_AI_DISABLE ) {
+		if ( defined( 'BBAI_DISABLE' ) && BBAI_DISABLE ) {
 			self::$switch = 'constant';
 			return false;
 		}
 
-		if ( false === (bool) apply_filters( 'dpwap_ai_enabled', true ) ) {
+		if ( false === (bool) apply_filters( 'bbai_enabled', true ) ) {
 			self::$switch = 'filter';
 			return false;
 		}
@@ -178,7 +178,7 @@ final class Loader {
 			'json'    => function_exists( 'json_encode' ),
 			'crypto'  => function_exists( 'sodium_crypto_secretbox' ) || extension_loaded( 'openssl' ),
 			'utf8mb4' => $utf8mb4,
-			'dup'     => defined( 'DPWAP_AI_LOADED' ),
+			'dup'     => defined( 'BBAI_LOADED' ),
 		);
 	}
 
@@ -245,7 +245,7 @@ final class Loader {
 			'enabled' => '' === self::$switch && self::$registered,
 			'switch'  => self::$switch,
 			'gate'    => self::$gate,
-			'version' => defined( 'DPWAP_AI_VERSION' ) ? DPWAP_AI_VERSION : '',
+			'version' => defined( 'BBAI_VERSION' ) ? BBAI_VERSION : '',
 		);
 	}
 

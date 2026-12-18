@@ -261,7 +261,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_constant_in_force_refuses_save() {
-		define( 'DPWAP_AI_KEY_OPENAI', 'sk-TEST-from-wp-config-000000000000' );
+		define( 'BBAI_KEY_OPENAI', 'sk-TEST-from-wp-config-000000000000' );
 		wp_set_current_user( $this->admin );
 		$res = $this->req( 'POST', 'openai', array( 'api_key' => AdapterKit::KEYS['openai'] ) );
 		$this->assertSame( 400, $res->get_status() );

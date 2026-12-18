@@ -28,7 +28,7 @@ class NonAdminLoadTest extends TestCase {
 	}
 
 	public function test_standalone_constants() {
-		$this->assertTrue( defined( 'DPWAP_AI_PLUGIN_FILE' ) );
+		$this->assertTrue( defined( 'BBAI_PLUGIN_FILE' ) );
 		$this->assertFalse( defined( 'DPWAP_VERSION' ) );
 		$this->assertFalse( class_exists( 'DPWAP\Main', false ) );
 	}

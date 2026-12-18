@@ -52,7 +52,7 @@ class ConsentGateTest extends TestCase {
 		$GLOBALS['dpwap_test_options'][ Options::CONSENT ]['version'] = 0;
 		$this->assertSame( 'stale_version', $this->reason( 'anthropic' ) );
 		$GLOBALS['dpwap_test_options'][ Options::CONSENT ]['version'] = 1;
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_enabled']    = false;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_enabled']    = false;
 		$this->assertSame( 'module_disabled', $this->reason( 'anthropic' ) );
 		$events = array_values( array_filter( $GLOBALS['dpwap_test_actions'], function ( $a ) {
 			return 'dpwap_ai_security_event' === $a[0];

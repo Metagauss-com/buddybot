@@ -156,8 +156,8 @@ class SecretStoreTest extends TestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_constant_override_aip_spelling() {
-		define( 'DPWAP_AI_ANTHROPIC_KEY', 'sk-ant-TEST-from-constant-0001' );
-		define( 'DPWAP_AI_KEY_ANTHROPIC', 'sk-ant-TEST-second-spelling-0002' );
+		define( 'BBAI_ANTHROPIC_KEY', 'sk-ant-TEST-from-constant-0001' );
+		define( 'BBAI_KEY_ANTHROPIC', 'sk-ant-TEST-second-spelling-0002' );
 		$store = new Secret_Store();
 		$this->assertSame( 'constant', $store->status( 'provider:anthropic' ) );
 		$this->assertSame( 'sk-ant-TEST-from-constant-0001', $store->get( 'provider:anthropic' ) );
@@ -172,10 +172,10 @@ class SecretStoreTest extends TestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_constant_override_nfr_spelling_and_google_constants() {
-		define( 'DPWAP_AI_KEY_OPENAI', 'sk-TEST-nfr-spelling-0000001' );
+		define( 'BBAI_KEY_OPENAI', 'sk-TEST-nfr-spelling-0000001' );
 		$file = sys_get_temp_dir() . '/dpwap-sa-test-' . getmypid() . '.json';
 		file_put_contents( $file, '{"type":"service_account"}' );
-		define( 'DPWAP_AI_GOOGLE_SERVICE_ACCOUNT_FILE', $file );
+		define( 'BBAI_GOOGLE_SERVICE_ACCOUNT_FILE', $file );
 		$store = new Secret_Store();
 		$this->assertSame( 'constant', $store->status( 'provider:openai' ) );
 		$this->assertSame( 'sk-TEST-nfr-spelling-0000001', $store->get( 'provider:openai' ) );
@@ -191,8 +191,8 @@ class SecretStoreTest extends TestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_google_sa_json_constant_wins() {
-		define( 'DPWAP_AI_GOOGLE_SA_JSON', '{"from":"json-constant"}' );
-		define( 'DPWAP_AI_GOOGLE_SA_FILE', '/nonexistent/file.json' );
+		define( 'BBAI_GOOGLE_SA_JSON', '{"from":"json-constant"}' );
+		define( 'BBAI_GOOGLE_SA_FILE', '/nonexistent/file.json' );
 		$this->assertSame( '{"from":"json-constant"}', ( new Secret_Store() )->get( 'google:sa' ) );
 	}
 
@@ -205,8 +205,8 @@ class SecretStoreTest extends TestCase {
 		$store = new Secret_Store();
 		$store->set( 'provider:anthropic', self::KEY );
 		$before = $GLOBALS['dpwap_test_options'][ Options::PROVIDER_KEYS ]['anthropic'];
-		define( 'DPWAP_AI_SECRET_KEY', 'new-pepper-value' );
-		define( 'DPWAP_AI_SECRET_KEY_PREVIOUS', Encryption::DEFAULT_PEPPER );
+		define( 'BBAI_SECRET_KEY', 'new-pepper-value' );
+		define( 'BBAI_SECRET_KEY_PREVIOUS', Encryption::DEFAULT_PEPPER );
 		$this->assertSame( self::KEY, $store->get( 'provider:anthropic' ) );
 		$after = $GLOBALS['dpwap_test_options'][ Options::PROVIDER_KEYS ]['anthropic'];
 		$this->assertNotSame( $before, $after );

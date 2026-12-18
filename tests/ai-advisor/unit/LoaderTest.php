@@ -55,7 +55,7 @@ class LoaderTest extends TestCase {
 
 	public function test_register_defines_loader_seen_constant() {
 		Loader::register();
-		$this->assertTrue( defined( 'DPWAP_AI_LOADER_SEEN' ) );
+		$this->assertTrue( defined( 'BBAI_LOADER_SEEN' ) );
 	}
 
 	public function test_register_makes_no_option_writes_and_no_includes() {
@@ -66,7 +66,7 @@ class LoaderTest extends TestCase {
 	}
 
 	public function test_filter_false_disables_module() {
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_enabled'] = false;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_enabled'] = false;
 		Loader::register();
 		$this->assertCount( 0, $this->boot_hooks() );
 		$state = Loader::state();
@@ -91,7 +91,7 @@ class LoaderTest extends TestCase {
 	}
 
 	public function test_filter_beats_option() {
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_enabled'] = false;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_enabled'] = false;
 		$GLOBALS['dpwap_test_options']['dpwap_ai_module_enabled'] = '0';
 		Loader::register();
 		$state = Loader::state();
@@ -103,7 +103,7 @@ class LoaderTest extends TestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_constant_disables_module() {
-		define( 'DPWAP_AI_DISABLE', true );
+		define( 'BBAI_DISABLE', true );
 		Loader::register();
 		$this->assertCount( 0, $this->boot_hooks() );
 		$state = Loader::state();
@@ -115,8 +115,8 @@ class LoaderTest extends TestCase {
 	 * @preserveGlobalState disabled
 	 */
 	public function test_constant_beats_filter() {
-		define( 'DPWAP_AI_DISABLE', true );
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_enabled'] = false;
+		define( 'BBAI_DISABLE', true );
+		$GLOBALS['dpwap_test_filter_returns']['bbai_enabled'] = false;
 		Loader::register();
 		$state = Loader::state();
 		$this->assertSame( 'constant', $state['switch'] );
@@ -159,7 +159,7 @@ class LoaderTest extends TestCase {
 		Loader::boot();
 		$this->assertSame( 'wp_version', get_transient( Loader::GATE_TRANSIENT ) );
 		$this->assertFalse( class_exists( Bootstrap::class, false ) );
-		$this->assertFalse( defined( 'DPWAP_AI_LOADED' ) );
+		$this->assertFalse( defined( 'BBAI_LOADED' ) );
 		$notice = false;
 		foreach ( $GLOBALS['dpwap_test_hooks'] as $h ) {
 			if ( 'admin_notices' === $h[1] && array( Loader::class, 'render_gate_notice' ) === $h[2] ) {
@@ -176,8 +176,8 @@ class LoaderTest extends TestCase {
 	public function test_gate_pass_boots_with_context() {
 		$GLOBALS['dpwap_test_transients'][ Loader::GATE_TRANSIENT ] = 'php_version';
 		Loader::boot();
-		$this->assertTrue( defined( 'DPWAP_AI_LOADED' ) );
-		$this->assertSame( '2.0.0', DPWAP_AI_VERSION );
+		$this->assertTrue( defined( 'BBAI_LOADED' ) );
+		$this->assertSame( '2.0.0', BBAI_VERSION );
 		$this->assertSame( 'admin', Bootstrap::context() );
 		$this->assertInstanceOf( 'BuddyBot\Advisor\Container', Bootstrap::container() );
 		$this->assertFalse( get_transient( Loader::GATE_TRANSIENT ) );

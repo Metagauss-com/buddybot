@@ -23,7 +23,7 @@ use BuddyBot\Advisor\Tests\Doubles\Fake_Hosted_Provider;
 class HostedSeamTest extends ProviderTestCase {
 
 	public function test_stub_not_registered_without_the_constant() {
-		$this->assertFalse( defined( 'DPWAP_AI_HOSTED_ENABLED' ) );
+		$this->assertFalse( defined( 'BBAI_HOSTED_ENABLED' ) );
 		$this->assertArrayNotHasKey( 'hosted', Bootstrap::register_providers( array() ) );
 	}
 

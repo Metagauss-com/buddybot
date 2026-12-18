@@ -21,17 +21,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (Options::GOOGLE_RELAY). Every option is written autoload no (NFR-012, DAT-074).
  *
  * Constant overrides (A-04-2; both spellings honoured, AIP-074 first):
- * - provider:<p>: DPWAP_AI_<P>_KEY, then DPWAP_AI_KEY_<P> (e.g. DPWAP_AI_ANTHROPIC_KEY, DPWAP_AI_KEY_ANTHROPIC).
- * - google:sa: DPWAP_AI_GOOGLE_SA_JSON (JSON string), then the file constants DPWAP_AI_GOOGLE_SA_FILE and
- *   DPWAP_AI_GOOGLE_SERVICE_ACCOUNT_FILE (read only when readable and at most 16 KB).
+ * - provider:<p>: BBAI_<P>_KEY, then BBAI_KEY_<P> (e.g. BBAI_ANTHROPIC_KEY, BBAI_KEY_ANTHROPIC).
+ * - google:sa: BBAI_GOOGLE_SA_JSON (JSON string), then the file constants BBAI_GOOGLE_SA_FILE and
+ *   BBAI_GOOGLE_SERVICE_ACCOUNT_FILE (read only when readable and at most 16 KB).
  * - google:relay: none.
  *
  * Key rotation (A-04-3, D-067):
- * 1. Salts or DPWAP_AI_SECRET_KEY changed with no help: stored secrets become 'unreadable' (AIP-075);
+ * 1. Salts or BBAI_SECRET_KEY changed with no help: stored secrets become 'unreadable' (AIP-075);
  *    the admin re-enters them; nothing is sent, nothing deleted, no fatal.
- * 2. Planned pepper rotation: set the new DPWAP_AI_SECRET_KEY, keep the old one as
- *    DPWAP_AI_SECRET_KEY_PREVIOUS; get() re-encrypts on a successful fallback read (lazy), or run
- *    `wp dpwap-ai secrets rotate --yes`; then remove DPWAP_AI_SECRET_KEY_PREVIOUS.
+ * 2. Planned pepper rotation: set the new BBAI_SECRET_KEY, keep the old one as
+ *    BBAI_SECRET_KEY_PREVIOUS; get() re-encrypts on a successful fallback read (lazy), or run
+ *    `wp dpwap-ai secrets rotate --yes`; then remove BBAI_SECRET_KEY_PREVIOUS.
  * 3. WordPress salt rotation has no previous mechanism: case 1.
  * 4. Host gains sodium: rotate() re-encrypts openssl envelopes with sodium.
  */
@@ -265,14 +265,14 @@ final class Secret_Store {
 		if ( 0 === strpos( $id, 'provider:' ) && in_array( substr( $id, 9 ), self::PROVIDERS, true ) ) {
 			$p = strtoupper( substr( $id, 9 ) );
 			return array(
-				'value' => array( 'DPWAP_AI_' . $p . '_KEY', 'DPWAP_AI_KEY_' . $p ),
+				'value' => array( 'BBAI_' . $p . '_KEY', 'BBAI_KEY_' . $p ),
 				'file'  => array(),
 			);
 		}
 		if ( 'google:sa' === $id ) {
 			return array(
-				'value' => array( 'DPWAP_AI_GOOGLE_SA_JSON' ),
-				'file'  => array( 'DPWAP_AI_GOOGLE_SA_FILE', 'DPWAP_AI_GOOGLE_SERVICE_ACCOUNT_FILE' ),
+				'value' => array( 'BBAI_GOOGLE_SA_JSON' ),
+				'file'  => array( 'BBAI_GOOGLE_SA_FILE', 'BBAI_GOOGLE_SERVICE_ACCOUNT_FILE' ),
 			);
 		}
 		return array(

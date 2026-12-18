@@ -12,7 +12,7 @@ use BuddyBot\Advisor\Tests\Doubles\NullLogger;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
- * Resolver matrix (AC-11-A re-scoped by D-088: Freemius snapshot x DPWAP_AI_FORCE_PLAN), force plan
+ * Resolver matrix (AC-11-A re-scoped by D-088: Freemius snapshot x BBAI_FORCE_PLAN), force plan
  * (LIC-053) and the capability registry seam (LIC-036).
  *
  * @covers-req LIC-050
@@ -185,7 +185,7 @@ class EntitlementsResolverTest extends TestCase {
 		$log = new NullLogger();
 		$e   = $this->ent( null, fn() => array( 'agency', true ), $log );
 		$this->assertSame( 'agency', $e->plan_key() );
-		$this->assertSame( array( 'type' => 'forced', 'detail' => 'DPWAP_AI_FORCE_PLAN' ), $e->source() );
+		$this->assertSame( array( 'type' => 'forced', 'detail' => 'BBAI_FORCE_PLAN' ), $e->source() );
 		$this->assertSame( array(), $log->lines );
 
 		$e = $this->ent( null, fn() => array( 'agency', false ), $log );

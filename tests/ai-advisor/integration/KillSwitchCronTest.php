@@ -21,7 +21,7 @@ class KillSwitchCronTest extends RunnerTestCase {
 	}
 
 	public function tear_down() {
-		remove_all_filters( 'dpwap_ai_enabled' );
+		remove_all_filters( 'bbai_enabled' );
 		_set_cron_array( array() );
 		parent::tear_down();
 	}
@@ -32,13 +32,13 @@ class KillSwitchCronTest extends RunnerTestCase {
 		$q   = new CronQueue( $kit->clock->now_fn() );
 		$q->ensure_daily();
 		$q->schedule_tick( (int) $run['id'], 1 );
-		add_filter( 'dpwap_ai_enabled', '__return_false' );
+		add_filter( 'bbai_enabled', '__return_false' );
 		$t = $kit->runner->tick( 'cron' );
 		$this->assertSame( 'disabled', $t->status() );
 		$this->assertSame( 'queued', $kit->runs->find( $run['id'] )['status'] );
 		$this->assertCount( 1, CronQueue::events( CronQueue::DAILY ) );
 		$this->assertCount( 1, CronQueue::events( CronQueue::TICK ) );
-		remove_all_filters( 'dpwap_ai_enabled' );
+		remove_all_filters( 'bbai_enabled' );
 		// Back on: exactly one daily, the in-flight run is continued.
 		wp_schedule_event( $kit->clock->now() + 99, 'daily', CronQueue::DAILY );
 		$q->ensure_daily();

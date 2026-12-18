@@ -56,11 +56,11 @@ final class Bootstrap {
 			return;
 		}
 
-		defined( 'DPWAP_AI_LOADED' ) || define( 'DPWAP_AI_LOADED', true );
-		defined( 'DPWAP_AI_VERSION' ) || define( 'DPWAP_AI_VERSION', self::VERSION );
-		defined( 'DPWAP_AI_DIR' ) || define( 'DPWAP_AI_DIR', __DIR__ );
+		defined( 'BBAI_LOADED' ) || define( 'BBAI_LOADED', true );
+		defined( 'BBAI_VERSION' ) || define( 'BBAI_VERSION', self::VERSION );
+		defined( 'BBAI_DIR' ) || define( 'BBAI_DIR', __DIR__ );
 
-		defined( 'DPWAP_AI_SCHEMA_VERSION' ) || define( 'DPWAP_AI_SCHEMA_VERSION', Storage\Schema::VERSION );
+		defined( 'BBAI_SCHEMA_VERSION' ) || define( 'BBAI_SCHEMA_VERSION', Storage\Schema::VERSION );
 
 		self::$context   = $context;
 		self::$container = new Container();
@@ -285,7 +285,7 @@ final class Bootstrap {
 			$providers += array( Providers\Provider_Ids::WP_CLIENT => Providers\WP_Client_Provider::class );
 		}
 		// WP-08: the hosted seam only when wp-config enables it (AIP-150).
-		if ( defined( 'DPWAP_AI_HOSTED_ENABLED' ) && true === constant( 'DPWAP_AI_HOSTED_ENABLED' ) ) {
+		if ( defined( 'BBAI_HOSTED_ENABLED' ) && true === constant( 'BBAI_HOSTED_ENABLED' ) ) {
 			$providers += array( Providers\Provider_Ids::HOSTED => Providers\Hosted_Provider::class );
 		}
 		return $providers;
