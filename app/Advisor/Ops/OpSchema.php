@@ -90,11 +90,14 @@ final class OpSchema {
 	 * Whether v1 (or a registered executor) can run an op.
 	 *
 	 * @param array $op  Op.
-	 * @param array $ctx Context (reserved: post type, builder flag).
+	 * @param array $ctx Context: `post` (WP_Post) applies PostTypeRules (WP-16d).
 	 * @return string ok|unsupported
 	 */
 	public static function support( array $op, array $ctx = array() ): string {
-		unset( $ctx );
+		$post = $ctx['post'] ?? null;
+		if ( $post instanceof \WP_Post && ! PostTypeRules::allows( $post, $op ) ) {
+			return 'unsupported';
+		}
 		$key = self::key( $op );
 		if ( in_array( $key, self::SUPPORTED, true ) ) {
 			return 'ok';

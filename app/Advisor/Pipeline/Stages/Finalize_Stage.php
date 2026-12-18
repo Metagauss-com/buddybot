@@ -11,6 +11,7 @@ use BuddyBot\Advisor\Contracts\StepHandler;
 use BuddyBot\Advisor\Jobs\Step_Context;
 use BuddyBot\Advisor\Jobs\Step_Result;
 use BuddyBot\Advisor\Jobs\Throttle_Gate;
+use BuddyBot\Advisor\Ops\PostTypeRules;
 use BuddyBot\Advisor\Pipeline\Discard_Matcher;
 use BuddyBot\Advisor\Pipeline\Fingerprinter;
 use BuddyBot\Advisor\Pipeline\Generation_Inputs;
@@ -227,7 +228,14 @@ final class Finalize_Stage implements StepHandler {
 			$title   = (string) ( $item['working_title'] ?? '' );
 			$base    = $post instanceof \WP_Post ? hash( 'sha256', (string) $post->post_content ) : '';
 			$mod     = $post instanceof \WP_Post ? (string) $post->post_modified_gmt : null;
-			$ops_n   = count( $payload['ops'] );
+			if ( $post instanceof \WP_Post ) { // WP-16d: post type / product rules at generation (SUG-173/174).
+				$payload = PostTypeRules::filter_payload( $post, $payload + array( 'claims_to_verify' => $claims ) );
+				$claims  = (array) $payload['claims_to_verify'];
+				if ( array() === $payload['ops'] && ! empty( $payload['dropped_ops'] ) ) {
+					return 'op_not_allowed';
+				}
+			}
+			$ops_n = count( $payload['ops'] );
 		}
 		foreach ( (array) ( $extra['unsupported_numbers'] ?? array() ) as $n ) {
 			$claims[] = array(

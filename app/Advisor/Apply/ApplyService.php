@@ -16,6 +16,7 @@ use BuddyBot\Advisor\Jobs\Lock;
 use BuddyBot\Advisor\Ops\BlockLocator;
 use BuddyBot\Advisor\Ops\OpExecutor;
 use BuddyBot\Advisor\Ops\OpSchema;
+use BuddyBot\Advisor\Ops\PostTypeRules;
 use BuddyBot\Advisor\Pipeline\Block_Index;
 use BuddyBot\Advisor\Pipeline\Builder_Detector;
 use BuddyBot\Advisor\Pipeline\Eligibility;
@@ -172,7 +173,7 @@ final class ApplyService {
 			$usable   = array();
 			foreach ( $ops as $i => $op ) {
 				$oid    = OpSchema::id( $op, $i );
-				$status = self::runnable( $op ) ? 'ok' : 'unsupported';
+				$status = self::runnable( $op, $post ) ? 'ok' : 'unsupported';
 				$path   = (string) ( $op['path'] ?? '' );
 				if ( 'ok' === $status && ! OpExecutors::is_extra( $op ) ) { // WP-16b: title/SEO/alt ops have no block.
 					$loc    = $post instanceof \WP_Post ? BlockLocator::locate( $leaves, $op ) : array(
@@ -361,6 +362,7 @@ final class ApplyService {
 		}
 		$post = self::fresh( $post_id );
 		$bad  = self::post_problem( $post );
+		$bad  = '' === $bad && $post instanceof \WP_Post ? self::op_problem( $post, $picked['ops'] ) : $bad;
 		if ( '' !== $bad ) {
 			return SuggestionStateMachine::error(
 				'post_unavailable',
@@ -799,11 +801,12 @@ final class ApplyService {
 	/**
 	 * Whether an op can run: a v1 op, or a WP-16b title/SEO/alt op with a registered executor.
 	 *
-	 * @param array $op Op.
+	 * @param array         $op   Op.
+	 * @param \WP_Post|null $post Post (PostTypeRules, WP-16d), or null.
 	 * @return bool
 	 */
-	private static function runnable( array $op ): bool {
-		if ( 'ok' !== OpSchema::support( $op ) ) {
+	private static function runnable( array $op, $post = null ): bool {
+		if ( 'ok' !== OpSchema::support( $op, array( 'post' => $post ) ) ) {
 			return false;
 		}
 		return in_array( OpSchema::key( $op ), OpSchema::SUPPORTED, true ) || OpExecutors::is_extra( $op );
@@ -825,7 +828,23 @@ final class ApplyService {
 		if ( ! in_array( $post->post_type, Eligibility::post_types(), true ) ) {
 			return 'post_type';
 		}
-		return '' !== Builder_Detector::detect( $post ) ? 'builder_managed' : '';
+		return '';
+	}
+
+	/**
+	 * Precondition 6 (SUG-173/174, WP-16d): first picked op the post type rules refuse ('' = none).
+	 *
+	 * @param \WP_Post $post Post.
+	 * @param array    $ops  Picked ops.
+	 * @return string builder_managed | op_not_allowed | ''
+	 */
+	private static function op_problem( \WP_Post $post, array $ops ): string {
+		foreach ( $ops as $op ) {
+			if ( is_array( $op ) && ! PostTypeRules::allows( $post, $op ) ) {
+				return '' !== Builder_Detector::detect( $post ) ? 'builder_managed' : 'op_not_allowed';
+			}
+		}
+		return '';
 	}
 
 	/**
