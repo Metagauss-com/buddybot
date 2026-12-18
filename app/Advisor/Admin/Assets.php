@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Assets {
 
 	public const SCREENS  = array( 'setup', 'overview', 'settings', 'logs', 'review' );
-	public const FEATURES = array( 'multi_provider', 'webhook_notifications', 'refine_panel', 'image_generation', 'white_label', 'client_reports' );
+	public const FEATURES = array( 'detector.content_decay', 'detector.cannibalisation', 'multi_provider', 'webhook_notifications', 'refine_panel', 'image_generation', 'white_label', 'client_reports' );
 
 	/**
 	 * Handle for a screen.

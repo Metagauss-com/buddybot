@@ -189,6 +189,32 @@ describe( 'overview', () => {
 		).toBeTruthy();
 	} );
 
+	it( 'Plus plan (D-127 boot keys): decay rows, competing stays gated', async () => {
+		routes();
+		renderWith( Overview, {
+			...BOOT,
+			plan: { key: 'plus', label: 'plus' },
+			features: {
+				'detector.content_decay': true,
+				'detector.cannibalisation': false,
+			},
+		} );
+		await screen.findByText(
+			'Competing-page checks are part of the Pro plan.'
+		);
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Losing traffic' } )
+		);
+		expect(
+			await screen.findByText( '1 clicks, down from 9' )
+		).toBeTruthy();
+		expect(
+			screen.queryByText(
+				'Checks for pages losing traffic are part of the Plus plan.'
+			)
+		).toBeNull();
+	} );
+
 	it( 'sparkline has a text summary', async () => {
 		routes();
 		renderWith( Overview, BOOT );
