@@ -110,7 +110,7 @@ class FakeStepHandler implements StepHandler {
 						'note' => array( 'type' => 'string' ),
 					),
 				),
-				'schema_name'       => 'dpwap_conn_test_v1',
+				'schema_name'       => 'bbai_conn_test_v1',
 				'max_output_tokens' => 400,
 			)
 		);

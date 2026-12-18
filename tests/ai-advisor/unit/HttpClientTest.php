@@ -81,7 +81,7 @@ class HttpClientTest extends TestCase {
 		$this->assertSame( 0, $args['redirection'] );
 		$this->assertTrue( $args['reject_unsafe_urls'] );
 		$this->assertSame( 4194304, $args['limit_response_size'] );
-		$this->assertStringStartsWith( 'DownloadPlugin-AI/', $args['user-agent'] );
+		$this->assertStringStartsWith( 'BuddyBot/', $args['user-agent'] );
 		$this->assertTrue( $args['sslverify'] );
 		$this->assertSame( 120, $args['timeout'] );
 		$this->assertSame( 'POST', $args['method'] );

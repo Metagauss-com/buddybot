@@ -56,7 +56,7 @@ class CompatRequestBodyTest extends ProviderTestCase {
 			'response_format' => array(
 				'type'        => 'json_schema',
 				'json_schema' => array(
-					'name'   => 'dpwap_digest_v1',
+					'name'   => 'bbai_digest_v1',
 					'schema' => array(
 						'type'                 => 'object',
 						'additionalProperties' => false,

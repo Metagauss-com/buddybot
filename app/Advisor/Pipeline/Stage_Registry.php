@@ -26,14 +26,14 @@ final class Stage_Registry {
 
 	public const STAGES = array(
 		'digest'  => array(
-			'schema'         => 'dpwap_digest_v1',
+			'schema'         => 'bbai_digest_v1',
 			'schema_version' => 1,
 			'prompt_id'      => 'digest.v1',
 			'prompt_version' => 1,
 			'request_stage'  => 'digest',
 		),
 		'profile' => array(
-			'schema'         => 'dpwap_voice_v1',
+			'schema'         => 'bbai_voice_v1',
 			'schema_version' => 1,
 			'prompt_id'      => 'voice.v1',
 			'prompt_version' => 1,

@@ -20,7 +20,7 @@ class PromptStoreTest extends TestCase {
 			$this->assertIsArray( $p, $id );
 			$this->assertSame( array( $id, '1.0.0', $stage ), array( $p['id'], $p['semver'], $p['stage'] ), $id );
 		}
-		$this->assertSame( 'dpwap_digest_v1', $s->get( 'digest.v1' )['schema_id'] );
+		$this->assertSame( 'bbai_digest_v1', $s->get( 'digest.v1' )['schema_id'] );
 		$this->assertSame( Stage_Registry::STAGES['profile']['prompt_id'], $s->get( 'voice.v1' )['id'] );
 		$this->assertStringStartsWith( 'TASK: DIGEST', $s->get( 'digest.v1' )['system'] );
 		$this->assertSame( 'Return the JSON object for this post.', $s->user_instruction( 'digest.v1' ) );

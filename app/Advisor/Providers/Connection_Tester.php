@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Connection_Tester {
 
 	public const CACHE_TTL      = 600;
-	public const SCHEMA_NAME    = 'dpwap_conn_test_v1';
+	public const SCHEMA_NAME    = 'bbai_conn_test_v1';
 	public const GENERATE_MAX   = 32;
 	public const GENERATE_SYS   = 'Reply with the JSON object requested.';
 	public const GENERATE_USER  = 'Return ok true.';

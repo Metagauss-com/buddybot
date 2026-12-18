@@ -24,7 +24,7 @@ class SchemaCompilerTest extends TestCase {
 	}
 
 	public function test_conforming_fixtures_pass() {
-		foreach ( array( 'dpwap_digest_v1', 'dpwap_conn_test_v1' ) as $name ) {
+		foreach ( array( 'bbai_digest_v1', 'bbai_conn_test_v1' ) as $name ) {
 			$s = $this->fixture( $name );
 			$this->assertSame( array(), Schema_Compiler::check_subset( $s ), $name );
 			$this->assertSame( $s, Schema_Compiler::for_provider( $s, 'anthropic' ), $name );
@@ -128,7 +128,7 @@ class SchemaCompilerTest extends TestCase {
 	}
 
 	public function test_deterministic_and_unknown_provider_same_subset() {
-		$s = $this->fixture( 'dpwap_digest_v1' );
+		$s = $this->fixture( 'bbai_digest_v1' );
 		$a = wp_json_encode( Schema_Compiler::for_provider( $s, 'anthropic' ) );
 		$b = wp_json_encode( Schema_Compiler::for_provider( $s, 'anthropic' ) );
 		$this->assertSame( $a, $b );

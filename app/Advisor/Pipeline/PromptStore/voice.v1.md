@@ -2,7 +2,7 @@
 id: voice.v1
 semver: 1.0.0
 stage: voice
-schema_id: dpwap_voice_v1
+schema_id: bbai_voice_v1
 ---
 
 ## system

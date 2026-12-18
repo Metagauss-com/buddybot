@@ -27,7 +27,7 @@
     }
    }
   },
-  "schema_name": "dpwap_conn_test_v1",
+  "schema_name": "bbai_conn_test_v1",
   "max_output_tokens": 400
  },
  "throw": "cURL error 7: Failed to connect to 8.8.8.8 port 443",

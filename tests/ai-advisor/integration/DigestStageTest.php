@@ -48,7 +48,7 @@ class DigestStageTest extends PipelineTestCase {
 			$this->assertSame( $id, $b['post_id'] );
 		}
 		$this->assertFalse( $r->user_blocks[3]['untrusted'] );
-		$this->assertSame( array( 'triage', 'digest', 'dpwap_digest_v1', 700 ), array( $r->tier, $r->stage, $r->schema_name, $r->max_output_tokens ) );
+		$this->assertSame( array( 'triage', 'digest', 'bbai_digest_v1', 700 ), array( $r->tier, $r->stage, $r->schema_name, $r->max_output_tokens ) );
 		$this->assertStringStartsWith( 'You are a careful SEO content analyst', $r->system );
 		$row = $st->digests->find( $id );
 		$this->assertSame( array( 'fresh', '1.1' ), array( $row['status'], $row['digest_version'] ) );

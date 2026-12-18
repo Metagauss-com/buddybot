@@ -131,7 +131,7 @@ final class Client {
 	 * @return string
 	 */
 	public static function user_agent(): string {
-		return 'DownloadPlugin-AI/' . ( defined( 'BBAI_VERSION' ) ? BBAI_VERSION : '0' );
+		return 'BuddyBot/' . ( defined( 'BBAI_VERSION' ) ? BBAI_VERSION : '0' );
 	}
 
 	/**

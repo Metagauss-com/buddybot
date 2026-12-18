@@ -52,7 +52,7 @@ class VoiceStageTest extends PipelineTestCase {
 		$calls = $st->provider->calls();
 		$this->assertCount( 1, $calls );
 		$r = $calls[0];
-		$this->assertSame( array( 'analysis', 'voice', 'dpwap_voice_v1', 1800 ), array( $r->tier, $r->stage, $r->schema_name, $r->max_output_tokens ) );
+		$this->assertSame( array( 'analysis', 'voice', 'bbai_voice_v1', 1800 ), array( $r->tier, $r->stage, $r->schema_name, $r->max_output_tokens ) );
 		$labels = $this->labels( $r );
 		$this->assertSame( array( 'EXCERPTS', 'EXCERPTS', 'EXCERPTS', 'EXCERPTS', 'METRICS', 'INSTRUCTION' ), $labels );
 		$this->assertGreaterThan( 0, $r->user_blocks[0]['post_id'] );

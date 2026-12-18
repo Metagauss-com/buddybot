@@ -281,7 +281,7 @@ final class Voice_Stage implements StepHandler {
 			'untrusted' => false,
 		);
 		$r->json_schema       = Stage_Registry::schema( Stage_Registry::PROFILE );
-		$r->schema_name       = 'dpwap_voice_v1';
+		$r->schema_name       = 'bbai_voice_v1';
 		$r->max_output_tokens = (int) ( Stage_Registry::budget( 'voice' )['max_output_tokens'] ?? 1800 );
 		$r->run_id            = $ctx->run_id();
 		$r->job_id            = (int) ( $job['id'] ?? 0 );

@@ -497,7 +497,7 @@ final class Digest_Stage implements StepHandler {
 			'untrusted' => false,
 		);
 		$r->json_schema       = Stage_Registry::schema( 'digest' );
-		$r->schema_name       = 'dpwap_digest_v1';
+		$r->schema_name       = 'bbai_digest_v1';
 		$r->max_output_tokens = $trunc ? Stage_Registry::DIGEST_TRUNCATION_TOKENS : (int) ( Stage_Registry::budget( 'digest' )['max_output_tokens'] ?? self::MAX_TOKENS );
 		$r->run_id            = $ctx->run_id();
 		$r->job_id            = (int) ( $job['id'] ?? 0 );

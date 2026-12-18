@@ -58,7 +58,7 @@ class AnthropicRequestBodyTest extends ProviderTestCase {
 						),
 					),
 				),
-				'schema_name'       => 'dpwap_digest_v1',
+				'schema_name'       => 'bbai_digest_v1',
 				'max_output_tokens' => 700,
 				'temperature'       => 0.2,
 				'cache_prefix'      => $cache,

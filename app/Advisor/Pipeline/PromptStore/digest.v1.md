@@ -2,7 +2,7 @@
 id: digest.v1
 semver: 1.0.0
 stage: digest
-schema_id: dpwap_digest_v1
+schema_id: bbai_digest_v1
 ---
 
 ## system
