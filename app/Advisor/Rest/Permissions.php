@@ -79,7 +79,7 @@ final class Permissions {
 	 * @return \WP_Error|null 403 bbai_cookie_required, or null when allowed.
 	 */
 	public static function cookie( $request, bool $allow_external ): ?\WP_Error {
-		if ( $allow_external && (bool) apply_filters( 'bbai_allow_external_clients', false ) ) {
+		if ( $allow_external && (bool) apply_filters( 'bbai_allow_external_clients', true === \BuddyBot\Advisor\Support\Settings::get( 'allow_external_clients', false ) ) ) { // Setting (WP-17b), filter wins.
 			return null;
 		}
 		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
