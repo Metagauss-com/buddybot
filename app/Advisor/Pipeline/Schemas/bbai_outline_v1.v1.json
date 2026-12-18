@@ -1,0 +1,267 @@
+{
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"title",
+		"seo_title",
+		"meta_description",
+		"slug",
+		"search_intent",
+		"angle",
+		"differentiation",
+		"audience_question",
+		"sections",
+		"faq",
+		"needs_user_input",
+		"image_brief",
+		"internal_link_plan",
+		"reasoning",
+		"injection_suspected"
+	],
+	"properties": {
+		"title": {
+			"type": "string",
+			"description": "x-max 110 chars. Human title, not keyword-stuffed."
+		},
+		"seo_title": {
+			"type": "string",
+			"description": "30-65 chars."
+		},
+		"meta_description": {
+			"type": "string",
+			"description": "70-160 chars."
+		},
+		"slug": {
+			"type": "string",
+			"description": "x-max 70 chars, lowercase words separated by hyphens, no stop-word padding."
+		},
+		"search_intent": {
+			"type": "string",
+			"enum": [
+				"informational",
+				"commercial",
+				"transactional",
+				"navigational",
+				"mixed"
+			]
+		},
+		"angle": {
+			"type": "string",
+			"description": "x-max 250 chars. The specific viewpoint or promise of this piece."
+		},
+		"differentiation": {
+			"type": "string",
+			"description": "x-min 60 x-max 400 chars. What this post gives that the RELATED_POSTS do not, and what a generic article on this topic would miss."
+		},
+		"audience_question": {
+			"type": "string",
+			"description": "x-max 200 chars. The question the reader arrives with."
+		},
+		"sections": {
+			"type": "array",
+			"description": "x-min 3, x-max 9 items; first item is the introduction (heading may be empty string).",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"id",
+					"heading",
+					"level",
+					"purpose",
+					"key_points",
+					"target_words",
+					"queries_covered",
+					"needs_first_hand_input"
+				],
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "s1, s2, ..."
+					},
+					"heading": {
+						"type": "string",
+						"description": "x-max 90 chars. Specific, not generic (no 'Conclusion', 'Introduction', 'Final thoughts' unless the voice profile uses them)."
+					},
+					"level": {
+						"type": "string",
+						"enum": [
+							"h2",
+							"h3"
+						]
+					},
+					"purpose": {
+						"type": "string",
+						"description": "x-max 160 chars."
+					},
+					"key_points": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "x-min 1, x-max 6 items, each x-max 160 chars."
+					},
+					"target_words": {
+						"type": "integer",
+						"description": "x-min 60, x-max 450."
+					},
+					"queries_covered": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "x-max 4, from the opportunity queries only."
+					},
+					"needs_first_hand_input": {
+						"type": "boolean"
+					}
+				}
+			}
+		},
+		"faq": {
+			"type": "array",
+			"description": "x-max 5 items; only questions people ask in the queries or that the sections do not answer.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"question",
+					"answer_basis"
+				],
+				"properties": {
+					"question": {
+						"type": "string"
+					},
+					"answer_basis": {
+						"type": "string",
+						"description": "x-max 160 chars: where the answer will come from (site content, owner input)."
+					}
+				}
+			}
+		},
+		"needs_user_input": {
+			"type": "array",
+			"description": "x-min 1, x-max 5 items. At least one is mandatory for every new post.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"id",
+					"kind",
+					"prompt",
+					"why",
+					"section_id"
+				],
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"first_hand_experience",
+							"original_data",
+							"example",
+							"quote",
+							"photo",
+							"source",
+							"local_fact",
+							"other"
+						]
+					},
+					"prompt": {
+						"type": "string"
+					},
+					"why": {
+						"type": "string"
+					},
+					"section_id": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		"image_brief": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"alt_text",
+				"description",
+				"section_id"
+			],
+			"properties": {
+				"alt_text": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"section_id": {
+					"type": "string"
+				}
+			}
+		},
+		"internal_link_plan": {
+			"type": "array",
+			"description": "x-max 5 items.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"link_id",
+					"section_id",
+					"anchor_hint",
+					"reason"
+				],
+				"properties": {
+					"link_id": {
+						"type": "string"
+					},
+					"section_id": {
+						"type": "string"
+					},
+					"anchor_hint": {
+						"type": "string"
+					},
+					"reason": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		"reasoning": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"why_this_post",
+				"what_it_adds",
+				"expected_benefit",
+				"evidence_refs",
+				"risks"
+			],
+			"properties": {
+				"why_this_post": {
+					"type": "string",
+					"description": "x-min 60 x-max 400, cites [E#]"
+				},
+				"what_it_adds": {
+					"type": "string"
+				},
+				"expected_benefit": {
+					"type": "string"
+				},
+				"evidence_refs": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"risks": {
+					"type": "string"
+				}
+			}
+		},
+		"injection_suspected": {
+			"type": "boolean"
+		}
+	}
+}

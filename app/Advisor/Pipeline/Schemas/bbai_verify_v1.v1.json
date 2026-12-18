@@ -1,0 +1,174 @@
+{
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"verdict",
+		"tone_match",
+		"tone_notes",
+		"duplicate_risk",
+		"duplicate_with_post_ids",
+		"cannibalisation_risk",
+		"fact_flags",
+		"unsupported_numbers",
+		"generic_passages",
+		"eeat_gaps",
+		"scaled_content_risk",
+		"reasoning_quality",
+		"revision_instructions",
+		"injection_suspected"
+	],
+	"properties": {
+		"verdict": {
+			"type": "string",
+			"enum": [
+				"pass",
+				"pass_with_flags",
+				"revise",
+				"reject"
+			]
+		},
+		"tone_match": {
+			"type": "string",
+			"enum": [
+				"matches",
+				"minor_drift",
+				"mismatch"
+			]
+		},
+		"tone_notes": {
+			"type": "string",
+			"description": "x-max 300 chars."
+		},
+		"duplicate_risk": {
+			"type": "string",
+			"enum": [
+				"none",
+				"partial_overlap",
+				"high_overlap"
+			]
+		},
+		"duplicate_with_post_ids": {
+			"type": "array",
+			"items": {
+				"type": "integer"
+			}
+		},
+		"cannibalisation_risk": {
+			"type": "string",
+			"enum": [
+				"none",
+				"possible",
+				"likely"
+			]
+		},
+		"fact_flags": {
+			"type": "array",
+			"description": "x-max 10 items.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"text",
+					"reason",
+					"severity",
+					"suggested_fix"
+				],
+				"properties": {
+					"text": {
+						"type": "string"
+					},
+					"reason": {
+						"type": "string"
+					},
+					"severity": {
+						"type": "string",
+						"enum": [
+							"low",
+							"medium",
+							"high"
+						]
+					},
+					"suggested_fix": {
+						"type": "string",
+						"enum": [
+							"remove",
+							"soften",
+							"needs_owner_source",
+							"keep_flagged"
+						]
+					}
+				}
+			}
+		},
+		"unsupported_numbers": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "x-max 8."
+		},
+		"generic_passages": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "x-max 6 short quotes (x-max 120 chars) of generic, filler or cliche text."
+		},
+		"eeat_gaps": {
+			"type": "array",
+			"description": "x-max 4 items: first-hand details the owner could add; each becomes a needs-your-input field.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"prompt",
+					"why",
+					"kind"
+				],
+				"properties": {
+					"prompt": {
+						"type": "string"
+					},
+					"why": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"first_hand_experience",
+							"original_data",
+							"example",
+							"quote",
+							"photo",
+							"source",
+							"local_fact",
+							"other"
+						]
+					}
+				}
+			}
+		},
+		"scaled_content_risk": {
+			"type": "string",
+			"enum": [
+				"low",
+				"medium",
+				"high"
+			]
+		},
+		"reasoning_quality": {
+			"type": "string",
+			"enum": [
+				"clear",
+				"weak"
+			]
+		},
+		"revision_instructions": {
+			"type": "string",
+			"description": "x-max 600 chars. Concrete fixes if verdict is revise; else empty string."
+		},
+		"injection_suspected": {
+			"type": "boolean"
+		}
+	}
+}

@@ -305,6 +305,18 @@ final class JobRepository extends BaseRepository {
 	}
 
 	/**
+	 * Jobs of a run stage, id order (WP-14: verify reads drafts, finalize reads verdicts).
+	 *
+	 * @param int    $run_id Run id.
+	 * @param string $stage  Stage.
+	 * @return array[]
+	 */
+	public function in_stage( int $run_id, string $stage ): array {
+		$table = $this->table();
+		return $this->rows( "SELECT * FROM {$table} WHERE run_id = %d AND stage = %s ORDER BY id ASC LIMIT %d", array( $run_id, $stage, self::MAX_BATCH ) );
+	}
+
+	/**
 	 * Open jobs of a stage (pending|leased|retry_wait|awaiting_batch): the advancer barrier.
 	 *
 	 * @param int    $run_id Run id.

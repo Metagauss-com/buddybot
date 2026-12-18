@@ -35,8 +35,11 @@ class PipelineStack {
 	public $candidates;
 	public $plan;
 	public $ent;
+	public $gen;
+	public $edit;
+	public $execute;
 
-	public function __construct( RunnerKit $kit, $provider, $with_voice = true, $part2 = false, $registry_factory = null ) {
+	public function __construct( RunnerKit $kit, $provider, $with_voice = true, $part2 = false, $registry_factory = null, $part3 = false ) {
 		$this->kit       = $kit;
 		$this->provider  = $provider;
 		$this->logger    = $kit->logger;
@@ -52,7 +55,7 @@ class PipelineStack {
 			new Collector( $this->digests, $kit->runs ),
 			$kit->runs,
 			$kit->logger,
-			function ( $o ) use ( $router, $with_voice, $part2, $registry_factory ) {
+			function ( $o ) use ( $router, $with_voice, $part2, $registry_factory, $part3 ) {
 				$this->digest = new Digest_Stage( $this->digests, $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, $router );
 				$out          = array( $this->digest );
 				if ( $with_voice && class_exists( '\BuddyBot\Advisor\Pipeline\Stages\Voice_Stage' ) ) {
@@ -78,6 +81,12 @@ class PipelineStack {
 					$this->plan       = new \BuddyBot\Advisor\Pipeline\Stages\Plan_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, new \BuddyBot\Advisor\Pipeline\Voice_Profile( $this->digests ), $this->kit->runs, new \BuddyBot\Advisor\Storage\Repository\DiscardRepository(), new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), $this->digests, $router );
 					$out[]            = $this->candidates;
 					$out[]            = $this->plan;
+				}
+				if ( $part3 ) {
+					$this->gen     = new \BuddyBot\Advisor\Pipeline\Generation_Inputs( $this->kit->runs, $this->digests, new \BuddyBot\Advisor\Pipeline\Voice_Profile( $this->digests ) );
+					$this->edit    = new \BuddyBot\Advisor\Pipeline\Stages\Edit_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, $this->gen, $router );
+					$this->execute = new \BuddyBot\Advisor\Pipeline\Stages\Execute_Stage( $this->kit->jobs, $this->gen, $this->edit, $router, $this->kit->throttle );
+					$out[]         = $this->execute;
 				}
 				return $out;
 			}

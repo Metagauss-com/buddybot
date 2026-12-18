@@ -24,28 +24,68 @@ final class Stage_Registry {
 	public const DIGEST  = 'digest';
 	public const PROFILE = 'profile';
 	public const PLAN    = 'plan';
+	public const EDIT    = 'generate';
+	public const OUTLINE = 'outline';
+	public const SECTION = 'section';
+	public const VERIFY  = 'verify';
 
 	public const STAGES = array(
-		'digest'  => array(
+		'digest'   => array(
 			'schema'         => 'bbai_digest_v1',
 			'schema_version' => 1,
 			'prompt_id'      => 'digest.v1',
 			'prompt_version' => 1,
 			'request_stage'  => 'digest',
 		),
-		'profile' => array(
+		'profile'  => array(
 			'schema'         => 'bbai_voice_v1',
 			'schema_version' => 1,
 			'prompt_id'      => 'voice.v1',
 			'prompt_version' => 1,
 			'request_stage'  => 'voice',
 		),
-		'plan'    => array(
+		'plan'     => array(
 			'schema'         => 'bbai_plan_v1',
 			'schema_version' => 1,
 			'prompt_id'      => 'plan.v1',
 			'prompt_version' => 1,
 			'request_stage'  => 'plan',
+		),
+		'generate' => array(
+			'schema'         => 'bbai_edit_v1',
+			'schema_version' => 1,
+			'prompt_id'      => 'edit.v1',
+			'prompt_version' => 1,
+			'request_stage'  => 'generate',
+			'budget'         => 'edit',
+			'temperature'    => 0.2,
+		),
+		'outline'  => array(
+			'schema'         => 'bbai_outline_v1',
+			'schema_version' => 1,
+			'prompt_id'      => 'outline.v1',
+			'prompt_version' => 1,
+			'request_stage'  => 'outline',
+			'budget'         => 'outline',
+			'temperature'    => 0.5,
+		),
+		'section'  => array(
+			'schema'         => 'bbai_section_v1',
+			'schema_version' => 1,
+			'prompt_id'      => 'section.v1',
+			'prompt_version' => 1,
+			'request_stage'  => 'section',
+			'budget'         => 'section',
+			'temperature'    => 0.6,
+		),
+		'verify'   => array(
+			'schema'         => 'bbai_verify_v1',
+			'schema_version' => 1,
+			'prompt_id'      => 'verify.v1',
+			'prompt_version' => 1,
+			'request_stage'  => 'verify',
+			'budget'         => 'verify',
+			'temperature'    => 0.2,
 		),
 	);
 
@@ -74,25 +114,25 @@ final class Stage_Registry {
 		'edit'    => array(
 			'input_target'      => 4500,
 			'input_cap'         => 14000,
-			'max_output_tokens' => 5000,
+			'max_output_tokens' => 4000,
 			'truncation'        => 'reduce_ops',
 		),
 		'outline' => array(
 			'input_target'      => 3000,
 			'input_cap'         => 7000,
-			'max_output_tokens' => 2800,
+			'max_output_tokens' => 3000,
 			'truncation'        => 'cap_sections',
 		),
 		'section' => array(
 			'input_target'      => 3500,
 			'input_cap'         => 8000,
-			'max_output_tokens' => 2200,
+			'max_output_tokens' => 2500,
 			'truncation'        => 'halve_words',
 		),
 		'verify'  => array(
 			'input_target'      => 6000,
 			'input_cap'         => 14000,
-			'max_output_tokens' => 1400,
+			'max_output_tokens' => 1500,
 			'truncation'        => 'drop_detail',
 		),
 	);
@@ -195,6 +235,16 @@ final class Stage_Registry {
 	}
 
 	/**
+	 * Budget key of a registry stage (`generate` uses the `edit` row).
+	 *
+	 * @param string $stage Registry stage.
+	 * @return string
+	 */
+	public static function budget_key( string $stage ): string {
+		return (string) ( self::STAGES[ $stage ]['budget'] ?? self::STAGES[ $stage ]['request_stage'] ?? $stage );
+	}
+
+	/**
 	 * JSON schema of a job stage (Schemas/<name>.v<N>.json).
 	 *
 	 * @param string $stage Job stage.
@@ -225,7 +275,7 @@ final class Stage_Registry {
 	 * @return int
 	 */
 	public function expected_seconds( string $stage, int $input_tokens, string $provider = '', string $model = '' ): int {
-		$b   = self::budget( (string) ( self::STAGES[ $stage ]['request_stage'] ?? $stage ) );
+		$b   = self::budget( self::budget_key( $stage ) );
 		$out = (int) ( $b['max_output_tokens'] ?? 1000 );
 		$s   = null === $this->exec ? (int) ceil( 3 + $out / 60 ) : $this->exec->expected_seconds( $provider, $model, $out );
 		$s   = max( 1, $s + intdiv( max( 0, $input_tokens ), 4000 ) );

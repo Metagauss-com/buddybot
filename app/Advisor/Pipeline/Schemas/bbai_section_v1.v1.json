@@ -1,0 +1,107 @@
+{
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"section_id",
+		"html",
+		"summary_for_next",
+		"word_count",
+		"needs_user_input",
+		"claims_to_verify",
+		"links_used",
+		"injection_suspected"
+	],
+	"properties": {
+		"section_id": {
+			"type": "string"
+		},
+		"html": {
+			"type": "string",
+			"description": "x-max 4500 chars. Limited HTML (p, h3, h4, ul, ol, li, strong, em, blockquote, table family, a[data-link]). Do NOT include this section's own h2 heading (PHP adds it); h3/h4 sub-headings allowed."
+		},
+		"summary_for_next": {
+			"type": "string",
+			"description": "x-max 300 chars. What this section established, so the next section does not repeat it."
+		},
+		"word_count": {
+			"type": "integer"
+		},
+		"needs_user_input": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"id",
+					"kind",
+					"prompt",
+					"why"
+				],
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"first_hand_experience",
+							"original_data",
+							"example",
+							"quote",
+							"photo",
+							"source",
+							"local_fact",
+							"other"
+						]
+					},
+					"prompt": {
+						"type": "string"
+					},
+					"why": {
+						"type": "string"
+					}
+				}
+			},
+			"description": "x-max 3. Only ids that exist in the outline's needs_user_input or new ids prefixed with this section id."
+		},
+		"claims_to_verify": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"text",
+					"kind"
+				],
+				"properties": {
+					"text": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"statistic",
+							"date",
+							"name",
+							"quote",
+							"product_fact",
+							"legal_medical_financial",
+							"other"
+						]
+					}
+				}
+			},
+			"description": "x-max 6."
+		},
+		"links_used": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "link ids used in html, x-max 2."
+		},
+		"injection_suspected": {
+			"type": "boolean"
+		}
+	}
+}
