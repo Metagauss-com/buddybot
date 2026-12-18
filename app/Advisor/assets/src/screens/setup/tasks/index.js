@@ -1,19 +1,22 @@
 /**
- * Task panels by server id. Later commits replace the placeholders.
+ * Task panels by server id.
  */
-import Placeholder from './Placeholder';
 import TaskConsent from './TaskConsent';
 import TaskGoogle from './TaskGoogle';
 import TaskAi from './TaskAi';
+import TaskVoice from './TaskVoice';
+import TaskBudget from './TaskBudget';
+import TaskEstimate from './TaskEstimate';
+import TaskFinish from './TaskFinish';
 
 const PANELS = {
 	consent: TaskConsent,
 	google: TaskGoogle,
 	ai: TaskAi,
-	voice: Placeholder,
-	budget: Placeholder,
-	estimate: Placeholder,
-	finish: Placeholder,
+	voice: TaskVoice,
+	budget: TaskBudget,
+	estimate: TaskEstimate,
+	finish: TaskFinish,
 };
 
 export default PANELS;
