@@ -653,4 +653,36 @@ class ModuleGrepTest extends TestCase {
 		}
 		$this->assertGreaterThan( 10, $n );
 	}
+
+	public function test_wp18b_setup_rules() {
+		$root  = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src/';
+		$read  = static function ( string $rel ) use ( $root ): string {
+			return (string) file_get_contents( $root . $rel );
+		};
+		$tasks = array( 'TaskConsent', 'TaskGoogle', 'TaskAi', 'TaskVoice', 'TaskBudget', 'TaskEstimate', 'TaskFinish' );
+		foreach ( $tasks as $t ) {
+			$this->assertFileExists( $root . 'screens/setup/tasks/' . $t . '.js', $t );
+		}
+		// Secrets stay in component state: the store never names a key or service-account field.
+		$this->assertDoesNotMatchRegularExpression( '/api_key|private_key|\bjson\b/', $read( 'store/index.js' ) );
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . 'screens/setup', \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $f ) {
+			if ( 'js' !== $f->getExtension() || false !== strpos( $f->getPathname(), '/test/' ) ) {
+				continue;
+			}
+			$src = (string) file_get_contents( $f->getPathname() );
+			if ( 'TaskAi.js' !== $f->getFilename() ) {
+				$this->assertStringNotContainsString( 'api_key', $src, $f->getPathname() );
+			}
+			$this->assertDoesNotMatchRegularExpression( '/console\.|dangerouslySetInnerHTML/', $src, $f->getPathname() );
+		}
+		$ai = $read( 'screens/setup/tasks/TaskAi.js' );
+		$this->assertStringContainsString( 'type="password"', $ai );
+		$this->assertStringContainsString( "setKey( '' );", $ai );
+		$list = $read( 'screens/setup/Checklist.js' );
+		foreach ( array( 'aria-expanded', 'aria-controls', 'aria-describedby', 'role="region"', 'aria-live="polite"' ) as $needle ) {
+			$this->assertStringContainsString( $needle, $list, $needle );
+		}
+		$this->assertStringContainsString( "BANNER_SCREENS = [ 'review', 'settings', 'logs' ]", $read( 'shell/Shell.js' ) );
+	}
 }
