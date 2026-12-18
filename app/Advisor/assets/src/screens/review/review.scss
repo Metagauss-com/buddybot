@@ -448,3 +448,62 @@
 		background: #f6f7f7;
 	}
 }
+
+// Results and history (WP-19d): nav, caution, verdicts, tables.
+.bbai-review-nav {
+	margin-block-end: 16px;
+}
+
+.bbai-results__caution {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	padding: 8px 12px;
+	border-inline-start: 4px solid #72aee6;
+	background: #fff;
+}
+
+.bbai-results__summary {
+	margin-inline-start: 1.5em;
+	list-style: disc;
+}
+
+.bbai-verdict {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.bbai-report__export {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.bbai-report .bbai-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+	margin-block: 12px;
+}
+
+@media (max-width: 782px) {
+
+	.bbai-report__table {
+
+		thead {
+			display: none;
+		}
+
+		tr,
+		td,
+		th {
+			display: block;
+		}
+
+		td::before {
+			content: attr(data-label) ": ";
+			font-weight: 600;
+		}
+	}
+}

@@ -55,6 +55,10 @@ const DEFAULT_STATE = {
 	// and the per-screen review state (current id, list selection).
 	suggestions: EMPTY,
 	review: { current: 0, selected: [], failed: {} },
+	// Results and history (WP-19d): { items, total, query } (+ summary for outcomes). CSV
+	// export bodies never enter the store.
+	outcomes: EMPTY,
+	history: EMPTY,
 	// Suggestion detail (WP-19b): entries keyed by id (current, previous and next only).
 	detail: {},
 	// Reserved for the AI refine tab (D-038): stays empty in v1.
@@ -282,6 +286,25 @@ export const actions = {
 			query,
 		} ) ),
 	setReview: ( patch ) => ( { type: 'SET_REVIEW', patch } ),
+	// Results and history (WP-19d).
+	fetchOutcomes: ( query = {} ) =>
+		load( 'outcomes', async () => {
+			const { body, header } = await getWithHeaders( '/outcomes', query );
+			const items = body && Array.isArray( body.rows ) ? body.rows : [];
+			const total = Number( header( 'X-WP-Total' ) );
+			return {
+				items,
+				summary:
+					body && Array.isArray( body.summary ) ? body.summary : [],
+				total: Number.isFinite( total ) ? total : items.length,
+				query,
+			};
+		} ),
+	fetchHistory: ( query = {} ) =>
+		load( 'history', async () => ( {
+			...( await pagedGet( '/history', query ) ),
+			query,
+		} ) ),
 	...detailActions,
 	runControl:
 		( id, op, data = {} ) =>
@@ -440,6 +463,8 @@ export const selectors = {
 	getLedger: ( state ) => state.ledger,
 	getSuggestions: ( state ) => state.suggestions,
 	getReview: ( state ) => state.review,
+	getOutcomes: ( state ) => state.outcomes,
+	getHistory: ( state ) => state.history,
 	...detailSelectors,
 	getUnread: ( state ) => ( state.unread === null ? 0 : state.unread ),
 	hasUnread: ( state ) => state.unread !== null,

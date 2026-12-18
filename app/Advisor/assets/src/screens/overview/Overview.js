@@ -246,7 +246,7 @@ export default function Overview() {
 							timeAgo( ins.generated_gmt )
 						) }
 					</p>
-					<Kpis kpis={ ins.kpis } />
+					<Kpis kpis={ ins.kpis } adminUrl={ boot.adminUrl } />
 					<div className="bbai-row bbai-row--main">
 						<Opportunities lists={ ins.lists } boot={ boot } />
 						<div className="bbai-side">

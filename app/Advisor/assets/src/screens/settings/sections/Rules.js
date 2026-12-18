@@ -94,7 +94,15 @@ function Discards( { rows } ) {
 				{ rows.map( ( d ) => (
 					<li key={ d.id }>
 						<span>
-							<strong>{ d.title || `#${ d.id }` }</strong>{ ' ' }
+							<strong>
+								{ d.edit_link ? (
+									<a href={ d.edit_link }>
+										{ d.title || `#${ d.id }` }
+									</a>
+								) : (
+									d.title || `#${ d.id }`
+								) }
+							</strong>{ ' ' }
 							<span>
 								{ sprintf(
 									/* translators: %s: date. */

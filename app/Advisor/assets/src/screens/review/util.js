@@ -6,7 +6,7 @@ import { __ } from '@wordpress/i18n';
 
 export const PER_PAGE = 50;
 export const MAX_BULK = 50;
-export const VIEWS = [ 'workspace', 'list' ];
+export const VIEWS = [ 'workspace', 'list', 'results', 'history' ];
 // "Least effort" has no backing field in the list rows (gap, WP-19a).
 export const SORTS = [ 'impact', 'new' ];
 

@@ -12,6 +12,10 @@ import { STORE_NAME } from '../../store';
 import { useUrlState } from '../../shell';
 import Workspace from './Workspace';
 import ListView from './ListView';
+import ReviewNav from './ReviewNav';
+import Results from './Results';
+import History from './History';
+import ExportButton from './ExportButton';
 import ShortcutDialog from './ShortcutDialog';
 import useShortcuts, { useShortcut } from './useShortcuts';
 import { SORTS, VIEWS, readArgs, setArgs } from './util';
@@ -21,6 +25,8 @@ export default function Screen() {
 	const { fetchStatus, fetchUiState, saveUiState, setReview } =
 		useDispatch( STORE_NAME );
 	const ui = useSelect( ( select ) => select( STORE_NAME ).getUiState(), [] );
+	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
+	const canManage = !! ( boot && boot.caps && boot.caps.manage );
 	const [ args ] = useState( () => readArgs( window.location.search ) );
 	const [ view, setView ] = useUrlState( 'view', VIEWS, 'workspace' );
 	const [ sort, setSortUrl ] = useUrlState( 'sort', SORTS, 'impact' );
@@ -82,23 +88,23 @@ export default function Screen() {
 
 	return (
 		<div className="bbai-review-screen">
-			{ view === 'list' ? (
+			<ReviewNav
+				view={ view }
+				onChange={ ( v ) => {
+					if ( v !== 'list' ) {
+						setArgs( { status: '', type: '', s: '' } );
+					}
+					setView( v );
+				} }
+			/>
+			{ view === 'list' && (
 				<>
-					<p>
-						<a
-							href="?page=bbai-review"
-							onClick={ ( e ) => {
-								e.preventDefault();
-								setArgs( { status: '', type: '', s: '' } );
-								setView( 'workspace' );
-							} }
-						>
-							{ __(
-								'Back to the review workspace',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</a>
-					</p>
+					<div className="bbai-report__export">
+						<ExportButton
+							kind="suggestions"
+							canManage={ canManage }
+						/>
+					</div>
 					<ListView
 						args={ readArgs( window.location.search ) }
 						sort={ sort }
@@ -106,7 +112,10 @@ export default function Screen() {
 						onOpen={ open }
 					/>
 				</>
-			) : (
+			) }
+			{ view === 'results' && <Results canManage={ canManage } /> }
+			{ view === 'history' && <History canManage={ canManage } /> }
+			{ view === 'workspace' && (
 				<Workspace
 					sort={ sort }
 					listOpen={ listOpen }

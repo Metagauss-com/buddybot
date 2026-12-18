@@ -9,8 +9,9 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import Sparkline from '../../shell/Sparkline';
+import PostLink, { postText } from '../../shell/PostLink';
 import NoticeItem from '../notices/NoticeItem';
-import { deltaText } from './util';
+import { adminPage, deltaText } from './util';
 
 /**
  * Whether boot says the plan includes a feature (missing = no).
@@ -47,7 +48,7 @@ function Kpi( { title, now, before, unit } ) {
 	);
 }
 
-export function Kpis( { kpis } ) {
+export function Kpis( { kpis, adminUrl } ) {
 	const k = kpis || {};
 	return (
 		<div className="bbai-row bbai-row--kpis">
@@ -85,27 +86,55 @@ export function Kpis( { kpis } ) {
 				<p className="bbai-card__big">
 					{ ( Number( k.applied_30d ) || 0 ).toLocaleString() }
 				</p>
+				<p>
+					<a
+						className="bbai-quiet"
+						href={ adminPage( adminUrl, {
+							page: 'bbai-review',
+							view: 'results',
+						} ) }
+					>
+						{ __(
+							'See results',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</a>
+				</p>
 			</div>
 		</div>
 	);
 }
 
-function PostCell( { id, adminUrl } ) {
-	const label = sprintf(
-		/* translators: %d: post ID. */
-		__( 'Post #%d', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
-		Number( id )
-	);
+function PostCell( { row } ) {
 	return (
-		<a
-			href={ `${ adminUrl || '' }post.php?post=${ Number( id ) }&action=edit` }
-		>
-			{ label }
-		</a>
+		<PostLink
+			title={ row.post_title }
+			link={ row.edit_link }
+			id={ row.post_id }
+		/>
 	);
 }
 
-function OppTable( { name, rows, adminUrl } ) {
+/**
+ * Title (or fallback) of the n-th post of a competing-pages row (H-21).
+ *
+ * @param {Object} r  Row.
+ * @param {number} id Post id.
+ * @param {number} n  Index.
+ * @return {string} Text.
+ */
+function competingText( r, id, n ) {
+	if ( n === 0 ) {
+		return postText( r.post_title, r.edit_link, id );
+	}
+	if ( n === 1 ) {
+		return postText( r.related_post_title, r.related_edit_link, id );
+	}
+	// The route names only the first two posts (H-21); others keep their id.
+	return '#' + Number( id );
+}
+
+function OppTable( { name, rows } ) {
 	if ( ! rows.length ) {
 		return (
 			<p>
@@ -173,7 +202,7 @@ function OppTable( { name, rows, adminUrl } ) {
 				{ rows.slice( 0, 10 ).map( ( r, i ) => (
 					<tr key={ `${ r.post_id }-${ i }` }>
 						<td>
-							<PostCell id={ r.post_id } adminUrl={ adminUrl } />
+							<PostCell row={ r } />
 						</td>
 						{ strike ? (
 							<>
@@ -249,7 +278,6 @@ export function Opportunities( { lists, boot } ) {
 									? l.close_to_page_one
 									: l.losing_traffic ) || []
 							}
-							adminUrl={ boot.adminUrl }
 						/>
 					);
 				} }
@@ -311,14 +339,16 @@ export function Competing( { rows, boot } ) {
 						{ list.map( ( r, i ) => (
 							<li key={ i }>
 								{ sprintf(
-									/* translators: 1: search phrase, 2: post IDs. */
+									/* translators: 1: search phrase, 2: post titles. */
 									__(
 										'"%1$s": posts %2$s',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									),
 									String( r.query || '' ),
 									( r.post_ids || [] )
-										.map( ( id ) => '#' + Number( id ) )
+										.map( ( id, n ) =>
+											competingText( r, id, n )
+										)
 										.join( ', ' )
 								) }
 							</li>

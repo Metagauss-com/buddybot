@@ -50,13 +50,24 @@ const INSIGHTS = {
 		close_to_page_one: [
 			{
 				post_id: 5,
+				post_title: 'Blue widget guide',
+				edit_link: '/wp-admin/post.php?post=5&action=edit',
 				query: 'blue widgets',
 				position: 12.3,
 				impressions: 90,
 			},
 		],
 		losing_traffic: [ { post_id: 6, clicks_w0: 1, clicks_w1: 9 } ],
-		competing_pages: [ { query: 'secret phrase', post_ids: [ 5, 6 ] } ],
+		competing_pages: [
+			{
+				query: 'secret phrase',
+				post_ids: [ 5, 6 ],
+				post_title: 'Blue widget guide',
+				edit_link: null,
+				related_post_title: '',
+				related_edit_link: null,
+			},
+		],
 	},
 	generated_gmt: '2026-12-18 10:00:00',
 };
@@ -189,12 +200,32 @@ describe( 'overview', () => {
 			},
 		} );
 		await screen.findByText( /secret phrase/ );
+		// H-21: titles linked to edit links, never "Post #id" when a title exists.
+		expect(
+			screen
+				.getByRole( 'link', { name: 'Blue widget guide' } )
+				.getAttribute( 'href' )
+		).toBe( '/wp-admin/post.php?post=5&action=edit' );
+		expect( screen.queryByText( 'Post #5' ) ).toBeNull();
+		expect(
+			screen.getByText(
+				'"secret phrase": posts Blue widget guide, A post you cannot view'
+			)
+		).toBeTruthy();
+		expect(
+			screen
+				.getByRole( 'link', { name: 'See results' } )
+				.getAttribute( 'href' )
+		).toBe(
+			'https://example.test/wp-admin/admin.php?page=bbai-review&view=results'
+		);
 		fireEvent.click(
 			screen.getByRole( 'tab', { name: 'Losing traffic' } )
 		);
 		expect(
 			await screen.findByText( '1 clicks, down from 9' )
 		).toBeTruthy();
+		expect( screen.getByText( 'A post you cannot view' ) ).toBeTruthy();
 	} );
 
 	it( 'Plus plan (D-127 boot keys): decay rows, competing stays gated', async () => {

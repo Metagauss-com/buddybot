@@ -95,6 +95,8 @@ function routes( extra = {} ) {
 			{
 				id: 5,
 				title: 'Old idea',
+				post_id: 9,
+				edit_link: '/wp-admin/post.php?post=9&action=edit',
 				created_gmt: '2026-12-01 10:00:00',
 			},
 		],
@@ -406,6 +408,11 @@ describe( 'authorship, voice and rules', () => {
 			).checked
 		).toBe( false );
 		expect( screen.queryByLabelText( 'Media' ) ).toBeNull();
+		expect(
+			screen
+				.getByRole( 'link', { name: 'Old idea' } )
+				.getAttribute( 'href' )
+		).toBe( '/wp-admin/post.php?post=9&action=edit' );
 		fireEvent.click(
 			screen.getByRole( 'button', { name: 'Restore Old idea' } )
 		);
