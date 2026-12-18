@@ -12,7 +12,9 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 class I18nGuardTest extends TestCase {
 
 	public function test_module_has_no_violations() {
-		$this->assertSame( array(), I18nGuard::scan( dirname( __DIR__, 3 ) . '/app/Advisor' ) );
+		// Dev-only npm packages under assets/node_modules are not shipped (WP-18a, .distignore).
+		$found = array_filter( I18nGuard::scan( dirname( __DIR__, 3 ) . '/app/Advisor' ), fn( $row ) => false === strpos( (string) $row['file'], '/node_modules/' ) );
+		$this->assertSame( array(), array_values( $found ) );
 	}
 
 	public function test_fixture_violations_detected() {

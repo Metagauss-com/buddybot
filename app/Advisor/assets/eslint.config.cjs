@@ -8,7 +8,12 @@ const base = require( '@wordpress/scripts/config/eslint.config.cjs' );
 module.exports = [
 	...base,
 	{
-		files: [ 'bin/**/*.js', 'webpack.config.js', 'eslint.config.cjs' ],
+		files: [
+			'bin/**/*.js',
+			'webpack.config.js',
+			'eslint.config.cjs',
+			'jest.config.js',
+		],
 		languageOptions: { globals: { ...globals.node } },
 		rules: { 'no-console': 'off' },
 	},
