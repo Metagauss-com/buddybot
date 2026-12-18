@@ -22,5 +22,14 @@ class AdminMenuBadgeTest extends ApplyTestCase {
 		$this->assertSame( StatusController::pending_review_count(), $n );
 		$this->assertGreaterThanOrEqual( $before + 1, $n );
 		$this->assertStringContainsString( 'count-' . $n, Menu::badge( $n ) );
+		// The badge sits on the top item without changing the submenu hook prefix.
+		global $menu, $submenu;
+		$menu    = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		$submenu = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		Menu::reset_for_tests();
+		Menu::add();
+		$this->assertSame( 'buddybot_page_bbai-settings', Menu::hooks()['bbai-settings'] );
+		$top = array_values( array_filter( $menu, fn( $i ) => 'bbai' === $i[2] ) )[0];
+		$this->assertStringContainsString( 'awaiting-mod count-' . $n, $top[0] );
 	}
 }

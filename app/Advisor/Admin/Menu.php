@@ -59,10 +59,13 @@ final class Menu {
 		$count  = self::pending_count();
 		$badge  = self::badge( $count );
 		$render = array( PageFrame::class, 'render' );
-		$top    = add_menu_page( __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) . $badge, Capabilities::REVIEW, self::SLUG, $render, self::ICON, self::POSITION );
+		$top    = add_menu_page( __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), Capabilities::REVIEW, self::SLUG, $render, self::ICON, self::POSITION );
 		if ( false === $top ) {
 			return;
 		}
+		// Badge appended after registration: the submenu hook prefix comes from the sanitized
+		// top-level title, so a count inside that title would change the hook names.
+		self::append_badge( $badge );
 		$pages = array(
 			self::SLUG          => array( __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Overview', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), Capabilities::REVIEW ),
 			self::SLUG_REVIEW   => array( __( 'Review suggestions', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Review', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) . $badge, Capabilities::REVIEW ),
@@ -77,6 +80,24 @@ final class Menu {
 		}
 		if ( isset( self::$hooks[ self::SLUG ] ) ) {
 			add_action( 'load-' . self::$hooks[ self::SLUG ], array( Redirects::class, 'maybe_redirect' ) );
+		}
+	}
+
+	/**
+	 * Appends the badge to the top-level menu entry.
+	 *
+	 * @param string $badge Badge markup ('' for none).
+	 * @return void
+	 */
+	private static function append_badge( string $badge ): void {
+		global $menu;
+		if ( '' === $badge || ! is_array( $menu ) ) {
+			return;
+		}
+		foreach ( $menu as $pos => $item ) {
+			if ( isset( $item[2] ) && self::SLUG === $item[2] ) {
+				$menu[ $pos ][0] .= $badge; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- core pattern for menu count bubbles.
+			}
 		}
 	}
 

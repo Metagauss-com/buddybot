@@ -21,6 +21,9 @@ class AdminMenuTest extends AdminTestCase {
 		// Real suffixes as WordPress returned them (recorded in build-state).
 		$this->assertSame( 'toplevel_page_bbai', $hooks['bbai'] );
 		$this->assertSame( get_plugin_page_hookname( 'bbai-settings', 'bbai' ), $hooks['bbai-settings'] );
+		$this->assertSame( 'buddybot_page_bbai-settings', $hooks['bbai-settings'] );
+		$this->assertSame( 'buddybot_page_bbai-logs', $hooks['bbai-logs'] );
+		$this->assertSame( 'buddybot_page_bbai-review', $hooks['bbai-review'] );
 	}
 
 	public function test_top_level_menu_entry() {
