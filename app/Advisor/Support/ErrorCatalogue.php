@@ -260,6 +260,7 @@ final class ErrorCatalogue {
 			'apply_locked'              => 'AI-APL-005', // WP-15b: apply lock held.
 			'depends_missing'           => 'AI-APL-007', // WP-15b: depends_on not accepted.
 			'rollback_failed'           => 'AI-APL-012', // WP-15b: rollback after a failed write failed.
+			'insert_failed'             => 'AI-APL-021', // WP-16a: wp_insert_post failed, nothing created.
 			// Core REST code used by module routes.
 			'rest_forbidden'            => 'AI-SYS-014',
 			// WP-05 internal codes (08 section 5.4 "Internal codes").

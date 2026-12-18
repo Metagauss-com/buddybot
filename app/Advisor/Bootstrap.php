@@ -196,8 +196,11 @@ final class Bootstrap {
 		self::$container->set( 'ops.executor', fn() => new Ops\OpExecutor() );
 		self::$container->set( 'discards', fn( $c ) => new Discards\DiscardService( $c->get( 'repo.suggestions' ), $c->get( 'repo.discards' ), $c->get( 'suggestions.machine' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'suggestions.upkeep', fn( $c ) => new Suggestions\Upkeep_Tasks( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'logger' ) ) );
-		// WP-15b: approval-only apply, undo and admin regenerate (lazy; apply.newpost is reserved for WP-16, not registered).
+		// WP-15b: approval-only apply, undo and admin regenerate (lazy). WP-16a: apply.newpost (drafts only), authoring.*.
 		self::$container->set( 'apply', fn( $c ) => new Apply\ApplyService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'ops.executor' ), $c->get( 'lock' ), $c->get( 'logger' ), fn() => $c->has( 'apply.newpost' ) ? $c->get( 'apply.newpost' ) : null ) );
+		self::$container->set( 'authoring.resolver', fn( $c ) => new Authoring\AuthorResolver( $c->get( 'logger' ) ) );
+		self::$container->set( 'authoring.disclosure', fn() => Authoring\DisclosureMeta::class );
+		self::$container->set( 'apply.newpost', fn( $c ) => new Apply\NewPostCreator( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ), $c->get( 'authoring.resolver' ) ) );
 		self::$container->set( 'undo', fn( $c ) => new Apply\UndoService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ) ) );
 		self::$container->set(
 			'regenerate',

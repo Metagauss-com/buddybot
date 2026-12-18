@@ -90,7 +90,31 @@ class ApprovalOnlyTest extends ApplyTestCase {
 		$this->assertSame( 'proposed', $this->repo->find( $id )['status'] );
 		$this->assertSame( $count, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" ) );
 		$this->assertSame( array( 'draft' ), ApplyService::ALLOWED_NEW_STATUSES );
-		$this->assertFalse( Bootstrap::container()->has( 'apply.newpost' ) );
+		$this->assertTrue( Bootstrap::container()->has( 'apply.newpost' ) );
+	}
+
+	public function test_runner_and_daily_create_no_post_and_cron_newpost_refused() {
+		global $wpdb;
+		$id    = ApplyKit::plain( 'new_post' );
+		$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" );
+		$c     = Bootstrap::container();
+		try {
+			$c->get( 'daily' )->run();
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
+		try {
+			$c->get( 'runner' )->tick( 'cron', 2.0 );
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
+		$this->assertSame( $count, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" ) );
+		add_filter( 'wp_doing_cron', '__return_true' );
+		$res = $c->get( 'apply.newpost' )->create( $this->repo->find( $id ), array(), $this->admin );
+		remove_filter( 'wp_doing_cron', '__return_true' );
+		$this->assertSame( 'AI-APL-001', $res->get_error_data()['catalogue'] );
+		$this->assertSame( 'proposed', $this->repo->find( $id )['status'] );
+		$this->assertSame( $count, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" ) );
 	}
 
 	public function test_invalid_reasoning_never_applied() {

@@ -104,7 +104,7 @@ final class ApplyService {
 	 * @param OpExecutor             $exec    Executor.
 	 * @param Lock                   $lock    CAS lock.
 	 * @param Logger                 $logger  Logger.
-	 * @param callable|null          $newpost fn(): ?object with create( array $row, int $user_id ).
+	 * @param callable|null          $newpost fn(): ?object with create( array $row, array $inputs, int $user_id ).
 	 */
 	public function __construct( SuggestionRepository $repo, SuggestionStateMachine $machine, OpExecutor $exec, Lock $lock, Logger $logger, ?callable $newpost = null ) {
 		$this->repo    = $repo;
@@ -321,7 +321,7 @@ final class ApplyService {
 			return $this->complete_task( $id, $user_id );
 		}
 		if ( 'new_post' === $s->type() ) {
-			return $this->new_post( $row, $user_id );
+			return $this->new_post( $row, $inputs, $user_id );
 		}
 		if ( 'needs_input' === $s->status() || ( 'proposed' === $s->status() && array() !== $inputs ) ) {
 			$saved = $this->machine->save_inputs( $id, $inputs, $user_id );
@@ -790,18 +790,19 @@ final class ApplyService {
 	}
 
 	/**
-	 * New post: delegated to WP-16 (container apply.newpost); not available before.
+	 * New post: delegated to WP-16a NewPostCreator (container apply.newpost).
 	 *
 	 * @param array $row     Row.
+	 * @param array $inputs  Needs-input values from the same call.
 	 * @param int   $user_id User.
 	 * @return array|\WP_Error
 	 */
-	private function new_post( array $row, int $user_id ) {
+	private function new_post( array $row, array $inputs, int $user_id ) {
 		$creator = null === $this->newpost ? null : call_user_func( $this->newpost );
 		if ( ! is_object( $creator ) || ! method_exists( $creator, 'create' ) ) {
 			return SuggestionStateMachine::error( 'not_available', array( 'id' => (int) $row['id'] ) );
 		}
-		return $creator->create( $row, $user_id );
+		return $creator->create( $row, $inputs, $user_id );
 	}
 
 	/**
