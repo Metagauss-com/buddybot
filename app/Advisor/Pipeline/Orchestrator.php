@@ -28,8 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Orchestrator {
 
 	public const ORDER = array(
-		'analysis' => array( 'collect', 'digest', 'profile', 'candidates', 'plan' ),
-		'post'     => array( 'collect', 'digest', 'candidates', 'plan' ),
+		'analysis' => array( 'collect', 'digest', 'profile', 'candidates', 'plan', 'execute', 'verify', 'finalize' ),
+		'post'     => array( 'collect', 'digest', 'candidates', 'plan', 'execute', 'verify', 'finalize' ),
 		'refresh'  => array( 'collect', 'digest' ),
 		'dry_run'  => array( 'collect' ),
 	);

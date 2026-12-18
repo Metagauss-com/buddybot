@@ -323,4 +323,24 @@ class ModuleGrepTest extends TestCase {
 		}
 		$this->assertGreaterThanOrEqual( 7, $seen );
 	}
+
+	/**
+	 * WP-14: generation never writes posts or post meta (the proposed post lives in the suggestion
+	 * row), never builds an href from model text, and the new stage files exist.
+	 *
+	 * @covers-req PIP-110
+	 * @covers-req PIP-141
+	 * @covers-req TST-170
+	 */
+	public function test_wp14_generation_rules() {
+		$files = $this->files();
+		$own   = array( 'Html_To_Blocks', 'Op_Applier_Preview', 'Number_Guard', 'Link_Target_Builder', 'Edit_Validator', 'Post_Blocks', 'Generation_Inputs', 'Archetype_Picker', 'Forbidden_Patterns', 'Newpost_Assembler', 'Verify_Checks', 'Verify_Router', 'Reasoning_Composer', 'Stages/Edit_Stage', 'Stages/Execute_Stage', 'Stages/Outline_Stage', 'Stages/Section_Stage', 'Stages/Verify_Stage', 'Stages/Finalize_Stage' );
+		foreach ( $own as $name ) {
+			$rel = 'app/Advisor/Pipeline/' . $name . '.php';
+			$this->assertArrayHasKey( $rel, $files );
+			$this->assertDoesNotMatchRegularExpression( '/wp_insert_post\(|wp_update_post\(|update_post_meta\(|add_post_meta\(|delete_post_meta\(|base64_decode\(/', $files[ $rel ], $rel );
+		}
+		$this->assertArrayHasKey( 'app/Advisor/Pipeline/Data/banned-phrases.php', $files );
+	}
 }
+

@@ -167,7 +167,7 @@ final class Bootstrap {
 		self::$container->set( 'pipeline.prompts', fn() => new Pipeline\Prompt_Store() );
 		self::$container->set( 'pipeline.factory', fn( $c ) => new Pipeline\Job_Factory( $c->get( 'repo.jobs' ) ) );
 		self::$container->set( 'pipeline.collector', fn( $c ) => new Pipeline\Collector( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ) ) );
-		self::$container->set( 'pipeline.orchestrator', fn( $c ) => new Pipeline\Orchestrator( $c->get( 'pipeline.collector' ), $c->get( 'repo.runs' ), $c->get( 'logger' ), fn() => array( $c->get( 'pipeline.digest' ), $c->get( 'pipeline.voice_stage' ), $c->get( 'pipeline.candidates_stage' ), $c->get( 'pipeline.plan' ) ) ) );
+		self::$container->set( 'pipeline.orchestrator', fn( $c ) => new Pipeline\Orchestrator( $c->get( 'pipeline.collector' ), $c->get( 'repo.runs' ), $c->get( 'logger' ), fn() => array( $c->get( 'pipeline.digest' ), $c->get( 'pipeline.voice_stage' ), $c->get( 'pipeline.candidates_stage' ), $c->get( 'pipeline.plan' ), $c->get( 'pipeline.execute' ), $c->get( 'pipeline.verify' ), $c->get( 'pipeline.finalize' ) ) ) );
 		self::$container->set( 'pipeline.router', fn( $c ) => fn( string $tier ) => $c->get( 'router' )->for_tier( $tier ) );
 		self::$container->set( 'pipeline.digest', fn( $c ) => new Pipeline\Stages\Digest_Stage( $c->get( 'repo.digests' ), $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.router' ) ) );
 		self::$container->set( 'pipeline.voice', fn( $c ) => new Pipeline\Voice_Profile( $c->get( 'repo.digests' ) ) );
@@ -180,6 +180,17 @@ final class Bootstrap {
 		self::$container->set( 'pipeline.candidates', fn( $c ) => new Pipeline\Candidate_Builder( $c->get( 'detectors' ), $c->get( 'repo.digests' ), $c->get( 'repo.suggestions' ), $c->get( 'repo.discards' ), $c->get( 'entitlements' ) ) );
 		self::$container->set( 'pipeline.candidates_stage', fn( $c ) => new Pipeline\Stages\Candidates_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), fn() => $c->get( 'pipeline.candidates' ) ) );
 		self::$container->set( 'pipeline.plan', fn( $c ) => new Pipeline\Stages\Plan_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.voice' ), $c->get( 'repo.runs' ), $c->get( 'repo.discards' ), $c->get( 'repo.suggestions' ), $c->get( 'repo.digests' ), $c->get( 'pipeline.router' ) ) );
+		// WP-14: generation (edit, outline-first new posts), verify and suggestion rows.
+		self::$container->set( 'pipeline.gen', fn( $c ) => new Pipeline\Generation_Inputs( $c->get( 'repo.runs' ), $c->get( 'repo.digests' ), $c->get( 'pipeline.voice' ) ) );
+		self::$container->set( 'pipeline.links', fn( $c ) => new Pipeline\Link_Target_Builder( $c->get( 'repo.digests' ) ) );
+		self::$container->set( 'pipeline.reasoning', fn() => Pipeline\Reasoning_Composer::class );
+		self::$container->set( 'pipeline.edit', fn( $c ) => new Pipeline\Stages\Edit_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.router' ) ) );
+		self::$container->set( 'pipeline.newpost', fn( $c ) => new Pipeline\Stages\Outline_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.gen' ), $c->get( 'repo.suggestions' ), $c->get( 'pipeline.router' ) ) );
+		self::$container->set( 'pipeline.section', fn( $c ) => new Pipeline\Stages\Section_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.router' ) ) );
+		self::$container->set( 'pipeline.execute', fn( $c ) => self::execute_stage( $c ) );
+		self::$container->set( 'pipeline.verify', fn( $c ) => new Pipeline\Stages\Verify_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.execute' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.newpost' ), $c->get( 'repo.suggestions' ), $c->get( 'pipeline.router' ) ) );
+		self::$container->set( 'pipeline.finalize', fn( $c ) => new Pipeline\Stages\Finalize_Stage( $c->get( 'repo.jobs' ), $c->get( 'repo.suggestions' ), $c->get( 'pipeline.discards' ), $c->get( 'pipeline.gen' ), $c->get( 'jobs.throttle' ) ) );
+		add_action( 'bbai_run_completed', array( self::class, 'on_run_completed' ) );
 		self::$container->set( 'pipeline.dirty', fn( $c ) => new Pipeline\Dirty_Processor( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ), $c->get( 'pipeline.digest' ), fn() => $c->get( 'runs.factory' ), $c->get( 'logger' ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
@@ -283,6 +294,9 @@ final class Bootstrap {
 		\WP_CLI::add_command( 'bbai candidates run', array( Cli\Pipeline_Commands::class, 'candidates_run' ) );
 		\WP_CLI::add_command( 'bbai candidates instant', array( Cli\Pipeline_Commands::class, 'candidates_instant' ) );
 		\WP_CLI::add_command( 'bbai fingerprint', array( Cli\Pipeline_Commands::class, 'fingerprint' ) );
+		\WP_CLI::add_command( 'bbai generate show', array( Cli\Pipeline_Commands::class, 'generate_show' ) );
+		\WP_CLI::add_command( 'bbai verify checks', array( Cli\Pipeline_Commands::class, 'verify_checks' ) );
+		\WP_CLI::add_command( 'bbai blocks', array( Cli\Pipeline_Commands::class, 'blocks' ) );
 		\WP_CLI::add_command( 'bbai voice show', array( Cli\Commands::class, 'voice_show' ) );
 		\WP_CLI::add_command( 'bbai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
 	}
@@ -420,5 +434,31 @@ final class Bootstrap {
 	public static function reset_for_tests(): void {
 		self::$container = null;
 		self::$context   = '';
+	}
+
+	/**
+	 * Execute dispatcher with the edit, outline and section workers (WP-14, A-14-1).
+	 *
+	 * @param Container $c Container.
+	 * @return Pipeline\Stages\Execute_Stage
+	 */
+	public static function execute_stage( Container $c ): Pipeline\Stages\Execute_Stage {
+		$x       = new Pipeline\Stages\Execute_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.router' ), $c->get( 'jobs.throttle' ) );
+		$outline = $c->get( 'pipeline.newpost' );
+		$x->add_worker( Pipeline\Stages\Section_Stage::ITEM, $c->get( 'pipeline.section' ) );
+		$x->add_worker( Pipeline\Stages\Outline_Stage::ITEM, $outline, array( $outline, 'item' ) );
+		return $x;
+	}
+
+	/**
+	 * Run end for generation runs (WP-14): release the unused allowance, record dropped items.
+	 *
+	 * @param mixed $run Run row.
+	 * @return void
+	 */
+	public static function on_run_completed( $run ): void {
+		if ( is_array( $run ) && in_array( (string) ( $run['mode'] ?? '' ), array( 'analysis', 'post' ), true ) && null !== self::$container ) {
+			self::$container->get( 'pipeline.finalize' )->on_run_completed( $run );
+		}
 	}
 }
