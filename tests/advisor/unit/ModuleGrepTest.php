@@ -297,4 +297,30 @@ class ModuleGrepTest extends TestCase {
 		$this->assertGreaterThanOrEqual( 25, $n );
 		$this->assertSame( 1, substr_count( $all, 'wp_remote_request(' ) );
 	}
+
+	/**
+	 * WP-13b: the voice controller and pipeline CLI follow the Pipeline/ rules; the candidate
+	 * builder never names a detector class (it only talks to the registry).
+	 *
+	 * @covers-req PIP-060
+	 * @covers-req TST-170
+	 */
+	public function test_wp13b_rules() {
+		$files = $this->files();
+		foreach ( array( 'app/Advisor/Rest/VoiceController.php', 'app/Advisor/Cli/Pipeline_Commands.php' ) as $rel ) {
+			$this->assertArrayHasKey( $rel, $files );
+			$this->assertDoesNotMatchRegularExpression( '/render_block\(|do_shortcode\(|[\'"]the_content[\'"]|wp_remote_|curl_|\$wpdb|error_log\(|\bsleep\(|[\'"](free|plus|pro|agency)[\'"]\s*[=!]==/', $files[ $rel ], $rel );
+		}
+		$builder = $files['app/Advisor/Pipeline/Candidate_Builder.php'];
+		$seen    = 0;
+		foreach ( glob( dirname( __DIR__, 3 ) . '/app/Advisor/Signals/Detectors/*.php' ) as $file ) {
+			$class = basename( $file, '.php' );
+			if ( in_array( $class, array( 'Registry', 'Detector', 'Detector_Context' ), true ) ) {
+				continue;
+			}
+			++$seen;
+			$this->assertStringNotContainsString( $class, $builder, 'Candidate_Builder names ' . $class );
+		}
+		$this->assertGreaterThanOrEqual( 7, $seen );
+	}
 }

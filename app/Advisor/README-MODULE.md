@@ -296,3 +296,37 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
   `voice sample [<lang>]`.
 - 13b adds candidates, related finder, evidence, fingerprints, the plan stage, guards and the Voice REST
   routes; notices for quarantine and voice refresh are log rows until WP-17.
+
+## Pipeline part 2 (WP-13b)
+
+- Stage order: `analysis` = collect, digest, profile, candidates, plan; `post` = collect, digest,
+  candidates, plan. A run may narrow its stages with `scope_json.stages` (used by tests and voice
+  re-detect). `Stages\Candidates_Stage` runs one job `candidates:all`; `Stages\Plan_Stage` plans in
+  shards of 10 candidates when the estimated input passes the plan input cap (`bbai_stage_budgets`).
+- Candidates (`Candidate_Builder`): eligible posts with a usable digest -> detector registry (gated by
+  `detector.<id>` capabilities, never by plan name; the builder names no detector class) -> filters
+  (not eligible, open suggestion, recent edit; content decay is the exception) -> merge per post or
+  query cluster -> discard memory check -> related posts (`Related_Finder`, BM25 over digest keywords)
+  -> cannibalisation pre-check -> caps (`bbai_max_candidates` default 25, hard 30; new posts
+  min(setting, plan `new_posts_per_run`, weekly room); 20 % reserve; 3 per cluster). Evidence lines
+  (`Evidence`) carry keys `E1..` and the number whitelist the plan rationale must respect.
+- Plan: prompt `plan.v1` / schema `bbai_plan_v1`; voice profile (untrusted block) and site facts go in
+  the cached prefix, candidates and up to 20 recent discards (title and reason code only) in the user
+  part. Semantic checks: known candidate ids, target and merge posts among the candidate's posts,
+  known queries and evidence keys, numbers only from evidence, unique priorities. Post-processing:
+  caps from the plan (`suggestions_per_run`, `new_posts_per_run`), guards
+  (`Guards\Scaled_Content_Guard`, `Guards\Cannibalisation_Guard`, `Guards\Protected_Page_Guard`),
+  fingerprints (`Fingerprinter`: `fp_exact`, `fp_topic`, tokens, SimHash) and a second discard check
+  (`Discard_Matcher`, Jaccard `bbai_discard_similarity_threshold` 0.6, SimHash
+  `bbai_discard_simhash_distance` 3). Items live in the run's `stats_json.plan` (`Plan_Items`); action
+  `bbai_plan_ready( $run_id, $count )` fires when every shard is in.
+- Voice REST: `GET|PUT /bbai/v1/voice`, `POST /bbai/v1/voice/redetect` (`Rest\VoiceController`; manage
+  capability, nonce on writes, rate limited, 1 MB body cap). Re-detect queues a profile-only run.
+- Settings: `bbai_max_candidates`, `max_new_posts_per_run`, `bbai_min_days_since_edit`; post meta
+  `_bbai_allow_body` lets a protected page get body edits.
+- Names: container ids `pipeline.candidates`, `pipeline.candidates_stage`, `pipeline.related`,
+  `pipeline.fingerprinter`, `pipeline.discards`, `pipeline.plan`; filters `bbai_max_candidates`,
+  `bbai_new_post_weekly_ceiling`, `bbai_min_days_since_edit`, `bbai_discard_similarity_threshold`,
+  `bbai_discard_simhash_distance`; CLI (`Cli\Pipeline_Commands`, read-only) `candidates run [--post=<id>]
+  [--json]`, `candidates instant [--limit=<n>]`, `pipeline plan <run_id>`,
+  `fingerprint <post_id> --type=<action> --query=<q> [--title] [--change-kind] [--lang]`.

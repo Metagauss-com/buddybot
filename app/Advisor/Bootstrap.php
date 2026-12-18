@@ -167,12 +167,19 @@ final class Bootstrap {
 		self::$container->set( 'pipeline.prompts', fn() => new Pipeline\Prompt_Store() );
 		self::$container->set( 'pipeline.factory', fn( $c ) => new Pipeline\Job_Factory( $c->get( 'repo.jobs' ) ) );
 		self::$container->set( 'pipeline.collector', fn( $c ) => new Pipeline\Collector( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ) ) );
-		self::$container->set( 'pipeline.orchestrator', fn( $c ) => new Pipeline\Orchestrator( $c->get( 'pipeline.collector' ), $c->get( 'repo.runs' ), $c->get( 'logger' ), fn() => array( $c->get( 'pipeline.digest' ), $c->get( 'pipeline.voice_stage' ) ) ) );
+		self::$container->set( 'pipeline.orchestrator', fn( $c ) => new Pipeline\Orchestrator( $c->get( 'pipeline.collector' ), $c->get( 'repo.runs' ), $c->get( 'logger' ), fn() => array( $c->get( 'pipeline.digest' ), $c->get( 'pipeline.voice_stage' ), $c->get( 'pipeline.candidates_stage' ), $c->get( 'pipeline.plan' ) ) ) );
 		self::$container->set( 'pipeline.router', fn( $c ) => fn( string $tier ) => $c->get( 'router' )->for_tier( $tier ) );
 		self::$container->set( 'pipeline.digest', fn( $c ) => new Pipeline\Stages\Digest_Stage( $c->get( 'repo.digests' ), $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.router' ) ) );
 		self::$container->set( 'pipeline.voice', fn( $c ) => new Pipeline\Voice_Profile( $c->get( 'repo.digests' ) ) );
 		self::$container->set( 'pipeline.sampler', fn( $c ) => new Pipeline\Voice_Sampler( $c->get( 'repo.digests' ), $c->get( 'repo.snapshots' ) ) );
 		self::$container->set( 'pipeline.voice_stage', fn( $c ) => new Pipeline\Stages\Voice_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.voice' ), $c->get( 'pipeline.sampler' ), $c->get( 'pipeline.router' ) ) );
+		// WP-13b: candidates, related posts, fingerprints, discard memory and the plan stage.
+		self::$container->set( 'pipeline.fingerprinter', fn() => Pipeline\Fingerprinter::class );
+		self::$container->set( 'pipeline.related', fn( $c ) => new Pipeline\Related_Finder( $c->get( 'repo.digests' ) ) );
+		self::$container->set( 'pipeline.discards', fn( $c ) => new Pipeline\Discard_Matcher( $c->get( 'repo.discards' ) ) );
+		self::$container->set( 'pipeline.candidates', fn( $c ) => new Pipeline\Candidate_Builder( $c->get( 'detectors' ), $c->get( 'repo.digests' ), $c->get( 'repo.suggestions' ), $c->get( 'repo.discards' ), $c->get( 'entitlements' ) ) );
+		self::$container->set( 'pipeline.candidates_stage', fn( $c ) => new Pipeline\Stages\Candidates_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), fn() => $c->get( 'pipeline.candidates' ) ) );
+		self::$container->set( 'pipeline.plan', fn( $c ) => new Pipeline\Stages\Plan_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.voice' ), $c->get( 'repo.runs' ), $c->get( 'repo.discards' ), $c->get( 'repo.suggestions' ), $c->get( 'repo.digests' ), $c->get( 'pipeline.router' ) ) );
 		self::$container->set( 'pipeline.dirty', fn( $c ) => new Pipeline\Dirty_Processor( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ), $c->get( 'pipeline.digest' ), fn() => $c->get( 'runs.factory' ), $c->get( 'logger' ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
@@ -272,6 +279,10 @@ final class Bootstrap {
 		\WP_CLI::add_command( 'bbai circuit status', array( Cli\Runner_Commands::class, 'circuit_status' ) );
 		\WP_CLI::add_command( 'bbai circuit reset', array( Cli\Runner_Commands::class, 'circuit_reset' ) );
 		\WP_CLI::add_command( 'bbai pipeline digest', array( Cli\Commands::class, 'pipeline_digest' ) );
+		\WP_CLI::add_command( 'bbai pipeline plan', array( Cli\Pipeline_Commands::class, 'plan' ) );
+		\WP_CLI::add_command( 'bbai candidates run', array( Cli\Pipeline_Commands::class, 'candidates_run' ) );
+		\WP_CLI::add_command( 'bbai candidates instant', array( Cli\Pipeline_Commands::class, 'candidates_instant' ) );
+		\WP_CLI::add_command( 'bbai fingerprint', array( Cli\Pipeline_Commands::class, 'fingerprint' ) );
 		\WP_CLI::add_command( 'bbai voice show', array( Cli\Commands::class, 'voice_show' ) );
 		\WP_CLI::add_command( 'bbai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
 	}
