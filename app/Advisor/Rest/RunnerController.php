@@ -38,7 +38,7 @@ final class RunnerController {
 	 */
 	public static function register_routes(): void {
 		register_rest_route(
-			ConsentController::NAMESPACE_V1,
+			BaseController::NAMESPACE_V1,
 			'/runs/(?P<id>\d+)/step',
 			array(
 				'methods'             => 'POST',
@@ -74,11 +74,8 @@ final class RunnerController {
 		if ( ! Capabilities::can( Capabilities::MANAGE ) ) {
 			return false;
 		}
-		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
-		if ( ConsentController::app_password_used() || '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'bbai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
-		}
-		return true;
+		$cookie = Permissions::cookie( $request, false ); // Unchanged: this route never honoured bbai_allow_external_clients.
+		return null === $cookie ? true : $cookie;
 	}
 
 	/**
@@ -88,7 +85,7 @@ final class RunnerController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function step( $request ) {
-		$limited = ConsentController::limit( 'step', get_current_user_id(), self::RATE_LIMIT, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'step', get_current_user_id(), self::RATE_LIMIT, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}

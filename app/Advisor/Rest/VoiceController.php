@@ -42,7 +42,7 @@ final class VoiceController {
 			'validate_callback' => array( self::class, 'valid_lang' ),
 		);
 		register_rest_route(
-			ConsentController::NAMESPACE_V1,
+			BaseController::NAMESPACE_V1,
 			'/voice',
 			array(
 				array(
@@ -74,7 +74,7 @@ final class VoiceController {
 			)
 		);
 		register_rest_route(
-			ConsentController::NAMESPACE_V1,
+			BaseController::NAMESPACE_V1,
 			'/voice/redetect',
 			array(
 				array(
@@ -117,14 +117,8 @@ final class VoiceController {
 		if ( ! Capabilities::can( Capabilities::MANAGE ) ) {
 			return false;
 		}
-		if ( (bool) apply_filters( 'bbai_allow_external_clients', false ) ) {
-			return true;
-		}
-		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
-		if ( ConsentController::app_password_used() || '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'bbai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
-		}
-		return true;
+		$cookie = Permissions::cookie( $request, true );
+		return null === $cookie ? true : $cookie;
 	}
 
 	/**
@@ -134,7 +128,7 @@ final class VoiceController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function get( $request ) {
-		$limited = self::limit( 'voice_get' );
+		$limited = self::voice_limit( 'voice_get' );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -152,7 +146,7 @@ final class VoiceController {
 		if ( strlen( (string) $request->get_body() ) > self::MAX_BODY ) {
 			return new \WP_Error( 'bbai_invalid_param', __( 'The request is too large.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 413 ) );
 		}
-		$limited = self::limit( 'voice_put' );
+		$limited = self::voice_limit( 'voice_put' );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -189,7 +183,7 @@ final class VoiceController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function redetect( $request ) {
-		$limited = self::limit( 'voice_redetect' );
+		$limited = self::voice_limit( 'voice_redetect' );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -242,8 +236,8 @@ final class VoiceController {
 	 * @param string $bucket Bucket.
 	 * @return mixed
 	 */
-	private static function limit( string $bucket ) {
-		return ConsentController::limit( $bucket, get_current_user_id(), self::LIMITS[ $bucket ][0], self::LIMITS[ $bucket ][1] );
+	private static function voice_limit( string $bucket ) {
+		return BaseController::limit( $bucket, get_current_user_id(), self::LIMITS[ $bucket ][0], self::LIMITS[ $bucket ][1] );
 	}
 
 	/**

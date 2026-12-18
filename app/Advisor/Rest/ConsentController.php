@@ -11,19 +11,18 @@ use BuddyBot\Advisor\Http\ConsentGate;
 use BuddyBot\Advisor\Storage\Migrator;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Support\Capabilities;
-use BuddyBot\Advisor\Support\Clock;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Minimal consent route with its own cookie/nonce check and rate limit until WP-17's
- * BaseController absorbs them (A-04-10). Never makes an outbound call (TST-052).
+ * Consent route; cookie/nonce check through Permissions and the shared limiter in
+ * BaseController (WP-17a, A-04-10). Never makes an outbound call (TST-052).
  */
 final class ConsentController {
 
-	public const NAMESPACE_V1 = 'bbai/v1';
+	public const NAMESPACE_V1 = BaseController::NAMESPACE_V1;
 	public const RATE_LIMIT   = 12;
 	public const RATE_WINDOW  = 3600;
 	public const ARGS         = array( 'version', 'granted', 'payload_level', 'providers', 'scopes' );
@@ -55,15 +54,8 @@ final class ConsentController {
 		if ( ! Capabilities::can( Capabilities::SECRETS ) ) {
 			return false;
 		}
-		$external = (bool) apply_filters( 'bbai_allow_external_clients', false );
-		if ( $external ) {
-			return true;
-		}
-		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
-		if ( self::app_password_used() || '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'bbai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
-		}
-		return true;
+		$cookie = Permissions::cookie( $request, true );
+		return null === $cookie ? true : $cookie;
 	}
 
 	/**
@@ -123,22 +115,6 @@ final class ConsentController {
 			$scopes[] = 'bodies';
 		}
 		return $scopes;
-	}
-
-	/**
-	 * Whether the request was authenticated with an Application Password.
-	 *
-	 * Verified on WP 7.2 (wp-includes/rest-api.php, default-filters.php): on success core fires
-	 * application_password_did_authenticate and rest_application_password_collect_status() stores the
-	 * WP_User in $GLOBALS['wp_rest_application_password_status'] (a WP_Error on failure). Either signal counts.
-	 *
-	 * @return bool
-	 */
-	public static function app_password_used(): bool {
-		if ( isset( $GLOBALS['wp_rest_application_password_status'] ) && $GLOBALS['wp_rest_application_password_status'] instanceof \WP_User ) {
-			return true;
-		}
-		return function_exists( 'did_action' ) && did_action( 'application_password_did_authenticate' ) > 0;
 	}
 
 	/**
@@ -220,47 +196,6 @@ final class ConsentController {
 	 * @return \WP_REST_Response|null Error response, or null when allowed.
 	 */
 	private static function rate_limit( int $user_id ) {
-		return self::limit( 'consent', $user_id, self::RATE_LIMIT, self::RATE_WINDOW );
-	}
-
-	/**
-	 * Shared fixed-window limiter for the module's REST routes (transient bbai_rl_<bucket>_<user>).
-	 * Counted only after the permission callback passed, so refused requests never use another user's budget.
-	 *
-	 * @param string $bucket  Bucket name (a-z, _).
-	 * @param int    $user_id User id.
-	 * @param int    $max     Requests per window.
-	 * @param int    $window  Window seconds.
-	 * @return \WP_REST_Response|null Error response, or null when allowed.
-	 */
-	public static function limit( string $bucket, int $user_id, int $max, int $window ) {
-		$key   = 'bbai_rl_' . $bucket . '_' . $user_id;
-		$now   = Clock::now();
-		$state = get_transient( $key );
-		if ( ! is_array( $state ) || ! isset( $state['start'], $state['count'] ) || $now - (int) $state['start'] >= $window ) {
-			$state = array(
-				'start' => $now,
-				'count' => 0,
-			);
-		}
-		if ( (int) $state['count'] >= $max ) {
-			$retry    = max( 1, (int) $state['start'] + $window - $now );
-			$response = new \WP_REST_Response(
-				array(
-					'code'    => 'bbai_rate_limited',
-					'message' => __( 'Too many requests. Please wait and try again.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
-					'data'    => array(
-						'status'      => 429,
-						'retry_after' => $retry,
-					),
-				),
-				429
-			);
-			$response->header( 'Retry-After', (string) $retry );
-			return $response;
-		}
-		++$state['count'];
-		set_transient( $key, $state, $window );
-		return null;
+		return BaseController::limit( 'consent', $user_id, self::RATE_LIMIT, self::RATE_WINDOW );
 	}
 }

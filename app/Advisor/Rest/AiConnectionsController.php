@@ -48,7 +48,7 @@ final class AiConnectionsController {
 	public static function register_routes(): void {
 		$base = '/connections/ai/' . self::PROVIDER_REGEX;
 		register_rest_route(
-			ConsentController::NAMESPACE_V1,
+			BaseController::NAMESPACE_V1,
 			$base,
 			array(
 				array(
@@ -64,7 +64,7 @@ final class AiConnectionsController {
 			)
 		);
 		register_rest_route(
-			ConsentController::NAMESPACE_V1,
+			BaseController::NAMESPACE_V1,
 			$base . '/test',
 			array(
 				'methods'             => 'POST',
@@ -81,7 +81,7 @@ final class AiConnectionsController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function save( $request ) {
-		$limited = ConsentController::limit( 'ai_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'ai_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -182,7 +182,7 @@ final class AiConnectionsController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function delete( $request ) {
-		$limited = ConsentController::limit( 'ai_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'ai_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -223,7 +223,7 @@ final class AiConnectionsController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function test( $request ) {
-		$limited = ConsentController::limit( 'ai_conn_test', get_current_user_id(), self::RATE_TEST, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'ai_conn_test', get_current_user_id(), self::RATE_TEST, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}

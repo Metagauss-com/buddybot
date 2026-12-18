@@ -244,6 +244,7 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\GoogleConnectionsController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\RunnerController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\VoiceController::class, 'register_routes' ) );
+		add_filter( 'rest_request_before_callbacks', array( Rest\BaseController::class, 'permission_first' ), 10, 3 ); // WP-17a: 401/403 before 400 on bbai/v1.
 		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.
 		Jobs\Cron::register_handlers();
 		Triggers\PostHooks::register();

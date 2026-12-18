@@ -42,7 +42,7 @@ final class GoogleConnectionsController {
 	 * @return void
 	 */
 	public static function register_routes(): void {
-		$ns     = ConsentController::NAMESPACE_V1;
+		$ns     = BaseController::NAMESPACE_V1;
 		$manage = array( __CLASS__, 'permission_manage' );
 		$secret = array( ConsentController::class, 'permission' );
 		$routes = array(
@@ -76,14 +76,8 @@ final class GoogleConnectionsController {
 		if ( ! Capabilities::can( Capabilities::MANAGE ) ) {
 			return false;
 		}
-		if ( (bool) apply_filters( 'bbai_allow_external_clients', false ) ) {
-			return true;
-		}
-		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
-		if ( ConsentController::app_password_used() || '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'bbai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
-		}
-		return true;
+		$cookie = Permissions::cookie( $request, true );
+		return null === $cookie ? true : $cookie;
 	}
 
 	/**
@@ -94,7 +88,7 @@ final class GoogleConnectionsController {
 	 */
 	public static function detect( $request ) {
 		unset( $request );
-		$limited = ConsentController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -121,7 +115,7 @@ final class GoogleConnectionsController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function service_account( $request ) {
-		$limited = ConsentController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -160,7 +154,7 @@ final class GoogleConnectionsController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function csv( $request ) {
-		$limited = ConsentController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -212,7 +206,7 @@ final class GoogleConnectionsController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function test( $request ) {
-		$limited = ConsentController::limit( 'google_test', get_current_user_id(), self::RATE_TEST, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'google_test', get_current_user_id(), self::RATE_TEST, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -284,7 +278,7 @@ final class GoogleConnectionsController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function property( $request ) {
-		$limited = ConsentController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}
@@ -346,7 +340,7 @@ final class GoogleConnectionsController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function delete( $request ) {
-		$limited = ConsentController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
+		$limited = BaseController::limit( 'google_conn', get_current_user_id(), self::RATE_SAVE, self::RATE_WINDOW );
 		if ( null !== $limited ) {
 			return $limited;
 		}
