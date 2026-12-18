@@ -12,6 +12,7 @@ use BuddyBot\Advisor\Jobs\Step_Context;
 use BuddyBot\Advisor\Jobs\Step_Result;
 use BuddyBot\Advisor\Jobs\Throttle_Gate;
 use BuddyBot\Advisor\Ops\PostTypeRules;
+use BuddyBot\Advisor\Pipeline\Builder_Task_Converter;
 use BuddyBot\Advisor\Pipeline\Discard_Matcher;
 use BuddyBot\Advisor\Pipeline\Fingerprinter;
 use BuddyBot\Advisor\Pipeline\Generation_Inputs;
@@ -150,17 +151,21 @@ final class Finalize_Stage implements StepHandler {
 			}
 			return Step_Result::skipped( $row );
 		}
-		$id = $this->s['suggestions']->insert( $row );
-		if ( $id <= 0 ) {
-			return Step_Result::failed( 'internal', 'The suggestion could not be stored.' );
+		$first = 0;
+		foreach ( Builder_Task_Converter::split( $row ) as $one ) { // WP-16d: builder content edits -> copy task.
+			$id = $this->s['suggestions']->insert( $one );
+			if ( $id <= 0 ) {
+				return Step_Result::failed( 'internal', 'The suggestion could not be stored.' );
+			}
+			$first = 0 === $first ? $id : $first;
+			if ( null !== $this->s['gate'] && 'manual_task' !== $one['type'] ) {
+				$this->s['gate']->consume( $run_id, $id );
+			}
+			$gen->record( $run_id, 'created' );
+			$stored = $this->s['suggestions']->find( $id );
+			do_action( 'bbai_suggestion_ready', is_array( $stored ) ? $stored : $one + array( 'id' => $id ) );
 		}
-		if ( null !== $this->s['gate'] && 'manual_task' !== $row['type'] ) {
-			$this->s['gate']->consume( $run_id, $id );
-		}
-		$gen->record( $run_id, 'created' );
-		$stored = $this->s['suggestions']->find( $id );
-		do_action( 'bbai_suggestion_ready', is_array( $stored ) ? $stored : $row + array( 'id' => $id ) );
-		return Step_Result::succeeded( array( 'suggestion_id' => $id ) );
+		return Step_Result::succeeded( array( 'suggestion_id' => $first ) );
 	}
 
 	/**

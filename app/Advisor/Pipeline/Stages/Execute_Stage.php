@@ -12,7 +12,6 @@ use BuddyBot\Advisor\Jobs\Step_Context;
 use BuddyBot\Advisor\Jobs\Step_Result;
 use BuddyBot\Advisor\Jobs\Throttle_Gate;
 use BuddyBot\Advisor\Pipeline\Attempts;
-use BuddyBot\Advisor\Pipeline\Builder_Detector;
 use BuddyBot\Advisor\Pipeline\Generation_Inputs;
 use BuddyBot\Advisor\Pipeline\Plan_Items;
 use BuddyBot\Advisor\Providers\Request;
@@ -27,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Handlers are keyed by job stage, so one handler owns `execute` and dispatches by item_type
  * (A-14-1). next_items() asks the throttle gate once per run for the suggestion allowance
  * (Throttle_Gate::grant, context new_posts) and builds at most that many items, plan order.
- * Items for builder-managed posts are not sent to the model (manual only, AI-SUG-012).
+ * Items for builder-managed posts are generated; Finalize_Stage turns their content ops into a copy task (WP-16d).
  */
 final class Execute_Stage implements StepHandler {
 
@@ -192,11 +191,6 @@ final class Execute_Stage implements StepHandler {
 			}
 			if ( $pid <= 0 ) {
 				$this->gen->record( $id, 'dropped', 'no_target', $cid );
-				continue;
-			}
-			$post = get_post( $pid );
-			if ( $post instanceof \WP_Post && '' !== Builder_Detector::detect( $post ) ) {
-				$this->gen->record( $id, 'dropped', 'builder_managed', $cid );
 				continue;
 			}
 			$items[] = $this->edit->item( $it );

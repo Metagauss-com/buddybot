@@ -371,7 +371,7 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/(suggestions|repo|s\[\'suggestions\'\])\s*(\)|->)?\s*->\s*transition\s*\(/', $src, $rel );
 			$this->assertDoesNotMatchRegularExpression( '/->set_fields\s*\([^;]*[\'"]status[\'"]/', $src, $rel );
 		}
-		$this->assertStringContainsString( "->insert( \$row )", $files['app/Advisor/Pipeline/Stages/Finalize_Stage.php'] );
+		$this->assertMatchesRegularExpression( '/->insert\( \$(row|one) \)/', $files['app/Advisor/Pipeline/Stages/Finalize_Stage.php'] ); // WP-16d: one or two rows per item.
 		$this->assertMatchesRegularExpression( '/\$this->repo->transition\(/', $files['app/Advisor/Suggestions/SuggestionStateMachine.php'] );
 	}
 
