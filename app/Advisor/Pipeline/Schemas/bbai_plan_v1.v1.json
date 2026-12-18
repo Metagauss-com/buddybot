@@ -1,0 +1,193 @@
+{
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"opportunities",
+		"cannibalisation_findings",
+		"admin_summary",
+		"injection_suspected"
+	],
+	"properties": {
+		"opportunities": {
+			"type": "array",
+			"description": "x-min 0, x-max 30 items. Exactly one entry per input candidate_id.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"candidate_id",
+					"action",
+					"target_post_id",
+					"working_title",
+					"primary_query",
+					"secondary_queries",
+					"search_intent",
+					"rationale",
+					"evidence_refs",
+					"expected_impact",
+					"priority",
+					"overlap_post_ids",
+					"merge_into_post_id",
+					"needs_user_input_hints",
+					"skip_reason",
+					"change_kind",
+					"unique_angle"
+				],
+				"properties": {
+					"candidate_id": {
+						"type": "string"
+					},
+					"action": {
+						"type": "string",
+						"enum": [
+							"edit",
+							"new_post",
+							"merge",
+							"meta_only",
+							"ignore"
+						]
+					},
+					"target_post_id": {
+						"type": "integer",
+						"description": "Post id to edit, or 0 for new_post."
+					},
+					"working_title": {
+						"type": "string",
+						"description": "x-max 120 chars. Title of the post to edit or the proposed new post."
+					},
+					"primary_query": {
+						"type": "string",
+						"description": "x-max 100 chars. Must be one of the candidate's queries."
+					},
+					"secondary_queries": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "x-max 6 items, from the candidate's queries only."
+					},
+					"search_intent": {
+						"type": "string",
+						"enum": [
+							"informational",
+							"commercial",
+							"transactional",
+							"navigational",
+							"mixed"
+						]
+					},
+					"rationale": {
+						"type": "string",
+						"description": "x-min 80 chars, x-max 500 chars. Why this action, citing evidence keys like [E2]."
+					},
+					"evidence_refs": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "x-min 1 unless action is ignore; keys from the candidate's evidence only."
+					},
+					"expected_impact": {
+						"type": "string",
+						"enum": [
+							"low",
+							"medium",
+							"high"
+						]
+					},
+					"priority": {
+						"type": "integer",
+						"description": "1 = do first. Unique among non-ignore items."
+					},
+					"overlap_post_ids": {
+						"type": "array",
+						"items": {
+							"type": "integer"
+						},
+						"description": "Existing post ids that already cover part of this topic."
+					},
+					"merge_into_post_id": {
+						"type": "integer",
+						"description": "For action merge: the post to keep; else 0."
+					},
+					"needs_user_input_hints": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "x-max 4 items. First-hand facts only the site owner can supply."
+					},
+					"skip_reason": {
+						"type": "string",
+						"description": "For action ignore: why. Else empty string."
+					},
+					"change_kind": {
+						"type": "string",
+						"enum": [
+							"title_meta",
+							"add_section",
+							"rewrite_intro",
+							"add_faq",
+							"internal_links",
+							"refresh_stats",
+							"merge_into",
+							"new_article",
+							"expand",
+							"other"
+						],
+						"description": "The main kind of change."
+					},
+					"unique_angle": {
+						"type": "string",
+						"description": "x-max 200 chars. For new_post: what site-owned evidence or experience makes the piece original. Else empty string."
+					}
+				}
+			}
+		},
+		"cannibalisation_findings": {
+			"type": "array",
+			"description": "x-max 10 items.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"query",
+					"post_ids",
+					"verdict",
+					"note"
+				],
+				"properties": {
+					"query": {
+						"type": "string"
+					},
+					"post_ids": {
+						"type": "array",
+						"items": {
+							"type": "integer"
+						}
+					},
+					"verdict": {
+						"type": "string",
+						"enum": [
+							"differentiate",
+							"merge",
+							"same_intent_keep_one",
+							"false_positive"
+						]
+					},
+					"note": {
+						"type": "string",
+						"description": "x-max 300 chars."
+					}
+				}
+			}
+		},
+		"admin_summary": {
+			"type": "string",
+			"description": "x-max 600 chars. Two or three sentences for the dashboard: what was found and what to do first."
+		},
+		"injection_suspected": {
+			"type": "boolean"
+		}
+	}
+}

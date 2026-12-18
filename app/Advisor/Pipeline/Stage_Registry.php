@@ -23,6 +23,7 @@ final class Stage_Registry {
 
 	public const DIGEST  = 'digest';
 	public const PROFILE = 'profile';
+	public const PLAN    = 'plan';
 
 	public const STAGES = array(
 		'digest'  => array(
@@ -38,6 +39,13 @@ final class Stage_Registry {
 			'prompt_id'      => 'voice.v1',
 			'prompt_version' => 1,
 			'request_stage'  => 'voice',
+		),
+		'plan'    => array(
+			'schema'         => 'bbai_plan_v1',
+			'schema_version' => 1,
+			'prompt_id'      => 'plan.v1',
+			'prompt_version' => 1,
+			'request_stage'  => 'plan',
 		),
 	);
 

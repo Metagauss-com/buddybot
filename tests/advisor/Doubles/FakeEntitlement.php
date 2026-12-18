@@ -31,8 +31,9 @@ class FakeEntitlement implements Entitlement {
 	public function trial_ends_gmt(): ?string {
 		return null;
 	}
+	public $limits = array();
 	public function limit( string $key ) {
-		return -1;
+		return $this->limits[ $key ] ?? -1;
 	}
 	public function can( string $feature ): bool {
 		return true;

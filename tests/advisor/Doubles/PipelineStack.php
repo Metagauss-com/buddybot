@@ -32,8 +32,11 @@ class PipelineStack {
 	public $voice;
 	public $dirty;
 	public $logger;
+	public $candidates;
+	public $plan;
+	public $ent;
 
-	public function __construct( RunnerKit $kit, $provider, $with_voice = true ) {
+	public function __construct( RunnerKit $kit, $provider, $with_voice = true, $part2 = false, $registry_factory = null ) {
 		$this->kit       = $kit;
 		$this->provider  = $provider;
 		$this->logger    = $kit->logger;
@@ -49,12 +52,32 @@ class PipelineStack {
 			new Collector( $this->digests, $kit->runs ),
 			$kit->runs,
 			$kit->logger,
-			function ( $o ) use ( $router, $with_voice ) {
+			function ( $o ) use ( $router, $with_voice, $part2, $registry_factory ) {
 				$this->digest = new Digest_Stage( $this->digests, $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, $router );
 				$out          = array( $this->digest );
 				if ( $with_voice && class_exists( '\BuddyBot\Advisor\Pipeline\Stages\Voice_Stage' ) ) {
 					$this->voice = new \BuddyBot\Advisor\Pipeline\Stages\Voice_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, new \BuddyBot\Advisor\Pipeline\Voice_Profile( $this->digests ), new \BuddyBot\Advisor\Pipeline\Voice_Sampler( $this->digests, new \BuddyBot\Advisor\Storage\Repository\SnapshotRepository() ), $router );
 					$out[]       = $this->voice;
+				}
+				if ( $part2 ) {
+					$self             = $this;
+					$this->candidates = new \BuddyBot\Advisor\Pipeline\Stages\Candidates_Stage(
+						$this->kit->jobs,
+						$this->factory,
+						$o,
+						function () use ( $self, $registry_factory ) {
+							return new \BuddyBot\Advisor\Pipeline\Candidate_Builder(
+								null === $registry_factory ? \BuddyBot\Advisor\Pipeline\Detectors\Registry::defaults() : call_user_func( $registry_factory ),
+								$self->digests,
+								new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(),
+								new \BuddyBot\Advisor\Storage\Repository\DiscardRepository(),
+								$self->ent
+							);
+						}
+					);
+					$this->plan       = new \BuddyBot\Advisor\Pipeline\Stages\Plan_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, new \BuddyBot\Advisor\Pipeline\Voice_Profile( $this->digests ), $this->kit->runs, new \BuddyBot\Advisor\Storage\Repository\DiscardRepository(), new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), $this->digests, $router );
+					$out[]            = $this->candidates;
+					$out[]            = $this->plan;
 				}
 				return $out;
 			}
