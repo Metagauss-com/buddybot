@@ -207,6 +207,9 @@ final class Bootstrap {
 		self::$container->set( 'outcomes.measurer', fn( $c ) => new Outcomes\OutcomeMeasurer( $c->get( 'repo.suggestions' ), $c->get( 'repo.snapshots' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'outcomes.summary', fn( $c ) => new Outcomes\OutcomeSummary( $c->get( 'repo.suggestions' ) ) );
 		self::$container->set( 'cache.purger', fn( $c ) => new Cache\CachePurger( $c->get( 'logger' ) ) );
+		self::$container->set( 'ops.post_type_rules', fn() => Ops\PostTypeRules::class ); // WP-16d: static rule source.
+		self::$container->set( 'suggestions.sensitive', fn() => Suggestions\SensitiveTopicRules::class );
+		self::$container->set( 'apply.rate_note', fn( $c ) => new Apply\ApplyRateNote( $c->get( 'repo.suggestions' ) ) );
 		self::$container->set( 'history', fn( $c ) => new Suggestions\HistoryQuery( $c->get( 'repo.suggestions' ), fn() => (int) $c->get( 'entitlements' )->limit( 'history_retention_days' ) ) );
 		self::$container->set( 'undo', fn( $c ) => new Apply\UndoService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ) ) );
 		self::$container->set(

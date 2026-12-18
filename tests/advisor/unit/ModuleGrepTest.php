@@ -484,4 +484,27 @@ class ModuleGrepTest extends TestCase {
 			}
 		}
 	}
+
+	public function test_wp16d_builder_woo_sensitive_rules() {
+		$files = $this->files();
+		foreach ( array( 'Ops/PostTypeRules', 'Suggestions/SensitiveTopicRules', 'Apply/ApplyRateNote', 'Pipeline/Builder_Task_Converter' ) as $name ) {
+			$this->assertArrayHasKey( 'app/Advisor/' . $name . '.php', $files );
+		}
+		$lists = 0;
+		foreach ( $files as $rel => $src ) {
+			// Builder layout meta and WooCommerce product meta are never written (SUG-173/174).
+			$this->assertDoesNotMatchRegularExpression( "/(update_post_meta|add_post_meta|delete_post_meta)\\s*\\([^;]*(_elementor_|_et_pb_|_fl_builder_|_bricks_|ct_builder_|'_price'|'_regular_price'|'_sale_price'|'_sku'|'_stock'|_product_attributes)/", $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( "/post_type'\\s*=>\\s*'product'/", $src, $rel ); // No product is created.
+			$lists += preg_match_all( "/array\\( 'replace_block', 'insert_after', 'delete_block', 'add_internal_link' \\)/", $src );
+			if ( 1 === preg_match( '#^app/Advisor/(Ops/PostTypeRules|Suggestions/SensitiveTopicRules|Apply/ApplyRateNote)\\.php$#', $rel ) ) {
+				$this->assertDoesNotMatchRegularExpression( "/'(free|plus|pro|agency)'|dpwap|DPWAP|wp_update_post|wp_insert_post|update_post_meta|\\\$wpdb|wp_remote_/", $src, $rel );
+			}
+		}
+		$this->assertSame( 1, $lists, 'The content op list lives in PostTypeRules only.' );
+		$this->assertStringContainsString( 'PostTypeRules::allows', $files['app/Advisor/Ops/OpSchema.php'] );
+		$this->assertStringContainsString( 'PostTypeRules::allows', $files['app/Advisor/Apply/ApplyService.php'] );
+		$this->assertStringContainsString( 'PostTypeRules::filter_payload', $files['app/Advisor/Pipeline/Stages/Finalize_Stage.php'] );
+		$this->assertStringContainsString( 'SensitiveTopicRules::new_post_allowed', $files['app/Advisor/Apply/NewPostCreator.php'] );
+		$this->assertStringContainsString( 'SensitiveTopicRules::new_post_allowed', $files['app/Advisor/Pipeline/Stages/Plan_Stage.php'] );
+	}
 }
