@@ -166,10 +166,6 @@ final class BundleBuilder {
 			'Last log entry: ' . ( array() === $last ? 'none' : ( $last['created_gmt'] ?? '' ) . ' ' . ( $last['code'] ?? '' ) ),
 			'Secrets are redacted. No keys, tokens, emails or post content are included.',
 		);
-		if ( ! empty( $m['download_plugin']['present'] ) ) {
-			// Interop line only when Download Plugin is installed (D-102); BuddyBot is standalone otherwise.
-			array_splice( $lines, 3, 0, array( 'Download Plugin: ' . (string) ( $m['download_plugin']['version'] ?? '' ) ) );
-		}
 		return implode( "\n", $lines );
 	}
 

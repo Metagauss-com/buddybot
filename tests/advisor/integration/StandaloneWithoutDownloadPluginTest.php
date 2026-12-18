@@ -31,13 +31,13 @@ class StandaloneWithoutDownloadPluginTest extends LoggerIntegrationTestCase {
 		$this->assertSame( array( 'present' => false, 'version' => '' ), $bundle['meta']['download_plugin'] );
 		$this->assertArrayNotHasKey( 'plugin_version', $bundle['meta'] );
 		$summary = Bootstrap::container()->get( 'bundle' )->summary( $bundle );
-		$this->assertStringNotContainsString( 'Download Plugin', $summary, 'D-102: no Download Plugin line when it is absent.' );
+		$this->assertStringNotContainsString( 'Download Plugin', $summary, 'D-103: no Download Plugin line.' );
 
 		$bundle['meta']['download_plugin'] = array(
 			'present' => true,
 			'version' => '2.1.0',
 		);
-		$this->assertStringContainsString( "\nDownload Plugin: 2.1.0\n", Bootstrap::container()->get( 'bundle' )->summary( $bundle ) );
+		$this->assertStringNotContainsString( 'Download Plugin', Bootstrap::container()->get( 'bundle' )->summary( $bundle ), 'D-103: the line is gone even when Download Plugin is present.' );
 	}
 
 	public function test_dpwap_after_download_without_listener_is_harmless() {
