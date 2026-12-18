@@ -85,6 +85,13 @@ final class Options {
 	public const SET_MAX_NEW_POSTS       = 'max_new_posts_per_run'; // 5, clamp 0..10; same key Run_Factory reads (WP-12).
 	public const SET_MIN_DAYS_SINCE_EDIT = 'bbai_min_days_since_edit'; // 14.
 
+	// WP-16a settings keys inside bbai_settings (no new option; A-16a-2).
+	public const SET_AUTHORSHIP         = 'authorship'; // Mode, user ids, category map, fallback user id and round-robin cursor (SUG-121).
+	public const SET_ALLOW_NEW_TAGS     = 'allow_new_tags'; // Off by default.
+	public const SET_DISCLOSURE_ENABLED = 'disclosure_enabled'; // Off by default.
+	public const SET_DISCLOSURE_TEXT    = 'disclosure_text'; // Note text (SUG-131).
+	public const SET_DISCLOSURE_SCOPE   = 'disclosure_scope'; // Values new_only (default) or new_and_edited.
+
 	// Transients.
 	public const TRANSIENT_SA_TOKEN             = 'bbai_sa_token';
 	public const TRANSIENT_SITEKIT_INCOMPATIBLE = 'bbai_sitekit_incompatible'; // { version, code, gmt } 24 h (GOO-013).
