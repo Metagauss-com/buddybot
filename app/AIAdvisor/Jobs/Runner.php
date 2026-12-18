@@ -385,6 +385,12 @@ final class Runner {
 			$job['expected_seconds'] = $expected;
 		}
 		$mode = $this->s['exec']->choose( $job, $trigger, $this->provider_batch( $pid ), in_array( $trigger, array( 'cron', 'cli' ), true ) );
+		// D-101: a sync step longer than the whole host slice never starts; it splits (or the run
+		// pauses host_time_limit, AI-RUN-006). Longer than the rest of this slice only: next tick below.
+		$too_long = Exec_Mode::SYNC === $mode && $expected > $this->s['host']->time_budget();
+		if ( $too_long ) {
+			$mode = Exec_Mode::SPLIT;
+		}
 		if ( Exec_Mode::BATCH === $mode ) {
 			$batched[] = $job;
 			return 1;
@@ -398,7 +404,11 @@ final class Runner {
 			$items = $handler->split( $job, $ctx );
 			if ( array() !== $items ) {
 				$this->s['jobs']->enqueue_many( $id, (string) $job['stage'], $items );
-				$this->s['jobs']->complete( (int) $job['id'], (string) $job['lease_token'], array( 'output_json' => array( 'split' => count( $items ) ) ) );
+				$out = array( 'split' => count( $items ) );
+				if ( $too_long ) {
+					$out['reason'] = Exec_Mode::HOST_LIMIT;
+				}
+				$this->s['jobs']->complete( (int) $job['id'], (string) $job['lease_token'], array( 'output_json' => $out ) );
 				return 1;
 			}
 			$this->s['jobs']->unclaim( (int) $job['id'], (string) $job['lease_token'] );

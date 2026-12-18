@@ -80,4 +80,61 @@ class HostLimitTest extends RunnerTestCase {
 		$this->assertSame( array( 'e1', 'e1a', 'e1b' ), $keys );
 		$this->assertSame( 'completed', $kit->runs->find( $run['id'] )['status'] );
 	}
+
+	/**
+	 * D-101 (a): expected above the whole slice (20 s) splits with reason host_time_limit; no call, no attempt.
+	 */
+	public function test_expected_above_whole_slice_splits_without_call_or_attempt() {
+		$kit = $this->kit( array( 'execute' => $this->items( 'e', 1 ) ) );
+		$h   = $kit->handlers->get( 'execute' );
+		$h->expected = 30;
+		$run = $kit->run( 'analysis' );
+		$kit->runner->tick( 'cron' );
+		$this->assertSame( array(), $h->calls, 'no provider call' );
+		$row = $kit->job_rows( $run['id'] )[0];
+		$this->assertSame( array( 'pending', 0 ), array( $row['status'], (int) $row['attempts'] ) );
+		$this->assertSame( array( 'paused', 'host_time_limit' ), array( $kit->runs->find( $run['id'] )['status'], $kit->runs->find( $run['id'] )['pause_reason'] ) );
+
+		$kit2 = $this->kit( array( 'execute' => $this->items( 'e', 1 ) ) );
+		$h2   = $kit2->handlers->get( 'execute' );
+		$h2->expected = 30;
+		$h2->split    = array( array( 'item_key' => 'e1a', 'expected_seconds' => 5 ), array( 'item_key' => 'e1b', 'expected_seconds' => 5 ) );
+		$run2 = $kit2->run( 'analysis' );
+		$kit2->runner->tick( 'cron' );
+		$rows = $kit2->job_rows( $run2['id'] );
+		$this->assertSame( array( 'e1', 'e1a', 'e1b' ), array_column( $rows, 'item_key' ) );
+		$this->assertSame( 'host_time_limit', json_decode( $rows[0]['output_json'], true )['reason'] );
+		$this->assertNotContains( 'e1', $h2->calls, 'the long step itself never ran' );
+	}
+
+	/**
+	 * D-101 (b): expected above the remaining slice but within the whole slice waits for the next tick.
+	 */
+	public function test_expected_above_remaining_slice_defers_to_next_tick() {
+		$kit = $this->kit( array( 'execute' => $this->items( 'e', 2 ) ) );
+		$h   = $kit->handlers->get( 'execute' );
+		$h->expected = 15;
+		$h->script   = array( 'e1' => array( array( 'latency', 10 ) ) );
+		$run = $kit->run( 'analysis' );
+		$kit->runner->tick( 'cron' );
+		$this->assertSame( array( 'e1' ), $h->calls );
+		$rows = $kit->job_rows( $run['id'] );
+		$this->assertSame( array( 'pending', 0 ), array( $rows[1]['status'], (int) $rows[1]['attempts'] ) );
+		$this->assertSame( 'running', $kit->runs->find( $run['id'] )['status'] );
+		$kit->runner->tick( 'cron' );
+		$this->assertSame( array( 'e1', 'e2' ), $h->calls );
+	}
+
+	/**
+	 * D-101 (c): expected within the remaining slice runs as before.
+	 */
+	public function test_expected_within_remaining_slice_runs() {
+		$kit = $this->kit( array( 'execute' => $this->items( 'e', 1 ) ) );
+		$h   = $kit->handlers->get( 'execute' );
+		$h->expected = 15;
+		$run = $kit->run( 'analysis' );
+		$kit->runner->tick( 'cron' );
+		$this->assertSame( array( 'e1' ), $h->calls );
+		$this->assertSame( 'completed', $kit->runs->find( $run['id'] )['status'] );
+	}
 }
