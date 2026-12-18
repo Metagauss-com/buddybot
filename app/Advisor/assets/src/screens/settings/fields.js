@@ -119,7 +119,6 @@ export function Toggle( { k, label, help, warning } ) {
 		<div className="bbai-field">
 			<ToggleControl
 				__nextHasNoMarginBottom
-				id={ fieldId( k ) }
 				label={ label }
 				help={ help }
 				checked={ !! value( k ) }

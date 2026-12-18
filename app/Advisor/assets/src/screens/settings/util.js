@@ -10,6 +10,15 @@ import { post, put } from '../../api/client';
 export const QUALITY_STEPS = [ 'economy', 'balanced', 'premium' ];
 
 /**
+ * `ui.*` draft keys -> /ui-state group, key and default. Quality has no server setting
+ * (A-18b-4); single-key shortcuts are read by the Review screen (WP-19).
+ */
+export const UI_KEYS = {
+	quality: [ 'settings', 'setup_quality', 'balanced' ],
+	shortcuts: [ 'review', 'shortcuts', true ],
+};
+
+/**
  * Deep equality for JSON-like values.
  *
  * @param {*} a Value.
@@ -39,11 +48,13 @@ export function baseValue( ctx, key ) {
 		}
 		return model[ k ] === undefined ? '' : model[ k ];
 	}
-	if ( key === 'ui.quality' ) {
-		const s = ( ctx.uiState && ctx.uiState.settings ) || {};
-		return QUALITY_STEPS.includes( s.setup_quality )
-			? s.setup_quality
-			: 'balanced';
+	if ( key.startsWith( 'ui.' ) && UI_KEYS[ key.slice( 3 ) ] ) {
+		const [ group, k, fallback ] = UI_KEYS[ key.slice( 3 ) ];
+		const v = ( ( ctx.uiState && ctx.uiState[ group ] ) || {} )[ k ];
+		if ( key === 'ui.quality' ) {
+			return QUALITY_STEPS.includes( v ) ? v : fallback;
+		}
+		return v === undefined || v === null ? fallback : v;
 	}
 	return ( ctx.settings || {} )[ key ];
 }
@@ -139,10 +150,15 @@ export async function saveChanges( ctx, draft, keys ) {
 			throw keyed( e, 'voice.' );
 		}
 	}
-	if ( body.ui.quality ) {
-		out.ui = await put( '/ui-state', {
-			settings: { setup_quality: body.ui.quality },
+	if ( Object.keys( body.ui ).length ) {
+		const patch = {};
+		Object.keys( body.ui ).forEach( ( k ) => {
+			if ( UI_KEYS[ k ] ) {
+				const [ group, key ] = UI_KEYS[ k ];
+				patch[ group ] = { ...patch[ group ], [ key ]: body.ui[ k ] };
+			}
 		} );
+		out.ui = await put( '/ui-state', patch );
 	}
 	return out;
 }

@@ -10,6 +10,7 @@ import { Skeleton } from '../../shell';
 import useUrlState from '../../shell/useUrlState';
 import SetupScreen from '../setup/Screen';
 import NoticeList from '../notices/NoticeList';
+import MyEmails from '../settings/MyEmails';
 import Overview from './Overview';
 import { adminPage } from './util';
 import './overview.scss';
@@ -41,6 +42,7 @@ export default function OverviewScreen() {
 
 export function Tabs() {
 	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
+	const manage = !! ( boot && boot.caps && boot.caps.manage );
 	const [ tab, setTab ] = useUrlState( 'tab', TABS, 'overview' );
 	const { unread, known } = useSelect(
 		( select ) => ( {
@@ -104,6 +106,7 @@ export function Tabs() {
 				) }
 			</nav>
 			{ tab === 'notifications' ? <NoticeList /> : <Overview /> }
+			{ tab === 'notifications' && ! manage && <MyEmails /> }
 		</>
 	);
 }
