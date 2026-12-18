@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Recipients = setting `email_recipients` (user ids), else the user who granted consent; never
- * `admin_email`. Every id must hold `bbai_review` (also after the `bbai_email_recipients` filter).
+ * the site admin address. Every id must hold `bbai_review` (also after the `bbai_email_recipients` filter).
  * Prefs in user meta `bbai_email_prefs` `{digest: off|daily|weekly, critical: bool, hour: 0..23}`;
  * site default weekly. The plan limit `email_digest_min_interval_days` clamps daily to weekly
  * (Free = 7, D-007). Send history in user meta `bbai_email_state`.

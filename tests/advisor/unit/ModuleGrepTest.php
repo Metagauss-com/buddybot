@@ -609,4 +609,22 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( "array( Rest\\NoticesController::class, 'register_routes' )", $files['app/Advisor/Bootstrap.php'] );
 		$this->assertStringContainsString( 'Notifications\\Center::register();', $files['app/Advisor/Bootstrap.php'] );
 	}
+
+	public function test_wp17f_email_rules() {
+		$files = $this->files();
+		$new   = array( 'app/Advisor/Notifications/Mailer.php', 'app/Advisor/Notifications/Email/Recipients.php', 'app/Advisor/Notifications/Email/DigestBuilder.php', 'app/Advisor/Notifications/Email/CriticalMailer.php', 'app/Advisor/Notifications/Email/Scheduler.php', 'app/Advisor/Rest/NotificationPrefsController.php', 'app/Advisor/Templates/digest.txt.php', 'app/Advisor/Templates/critical.txt.php', 'app/Advisor/Templates/test.txt.php' );
+		foreach ( $new as $rel ) {
+			$this->assertArrayHasKey( $rel, $files, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/\$wpdb|wp_remote_|wp_safe_remote_|post_content|reasoning|wp_update_post|wp_insert_post|__return_true|admin_email|<img|http:\/\/|dpwap|DPWAP|AIAdvisor|AI Content Automator/', $files[ $rel ], $rel );
+		}
+		foreach ( $files as $rel => $src ) {
+			if ( 'app/Advisor/Notifications/Mailer.php' !== $rel ) {
+				$this->assertDoesNotMatchRegularExpression( '/\bwp_mail\s*\(/', $src, $rel . ': only Mailer calls wp_mail' );
+			}
+		}
+		$this->assertStringContainsString( "remove_filter( 'wp_mail_content_type'", $files['app/Advisor/Notifications/Mailer.php'] );
+		$this->assertStringContainsString( "'bbai_email_enabled'", $files['app/Advisor/Notifications/Mailer.php'] );
+		$this->assertStringContainsString( 'Notifications\\Email\\Scheduler::register();', $files['app/Advisor/Bootstrap.php'] );
+		$this->assertStringContainsString( "array( Rest\\NotificationPrefsController::class, 'register_routes' )", $files['app/Advisor/Bootstrap.php'] );
+	}
 }
