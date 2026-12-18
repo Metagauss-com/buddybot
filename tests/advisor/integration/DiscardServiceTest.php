@@ -133,6 +133,22 @@ class DiscardServiceTest extends SuggestionsTestCase {
 		$this->assertWPError( $this->svc->restore( $res['discard_id'], 1 ) );
 	}
 
+	/**
+	 * D-109 (c): the undo token works only for the discarding user.
+	 *
+	 * @covers-req SUG-152
+	 */
+	public function test_undo_bound_to_discarding_user() {
+		$id  = $this->row();
+		$res = $this->svc->discard( $id, 'idea', array( 'code' => 'other' ), 1 );
+		$no  = $this->svc->undo( $id, $res['undo_token'], 2 );
+		$this->assertWPError( $no );
+		$this->assertSame( 'bbai_forbidden', $no->get_error_code() );
+		$this->assertSame( 'discarded_idea', $this->repo->find( $id )['status'] );
+		$this->assertIsArray( $this->svc->undo( $id, $res['undo_token'], 1 ) );
+		$this->assertSame( 'AI-SUG-013', \BuddyBot\Advisor\Support\ErrorCatalogue::for_code( 'unsupported_op' ) );
+	}
+
 	public function test_regenerate_undo_reverts_to_previous_status() {
 		$id  = $this->row( array( 'needs' => array( array( 'id' => 'ex', 'kind' => 'text', 'prompt' => 'p', 'why' => 'w' ) ) ) );
 		$this->assertSame( 'needs_input', $this->repo->find( $id )['status'] );

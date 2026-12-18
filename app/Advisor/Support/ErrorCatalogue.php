@@ -106,6 +106,7 @@ final class ErrorCatalogue {
 			'AI-SUG-010' => self::e( __( 'You have used all retries for this suggestion.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'regen_count >= 2.', __( 'Discard and wait for new ideas', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			'AI-SUG-011' => self::e( __( 'A new-article idea was dropped because it was too close to an existing post.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Differentiation gate `duplicate_topic` (06b PIP-131).', $none, 'info' ),
 			'AI-SUG-012' => self::e( __( 'This page is built with a page builder, so the automator gives copy-ready text instead of editing the layout.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), '`builder_managed` (06 PIP-200).', $none, 'info' ),
+			'AI-SUG-013' => self::e( __( 'This kind of change cannot be applied yet.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Op without an executor (`unsupported_op`, D-109).', __( 'Apply it by hand or discard it', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			'AI-APL-001' => self::e( __( 'You do not have permission to change this post.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), '`edit_post` denied.', __( 'Ask an editor or administrator', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
 			'AI-APL-002' => self::e( __( 'This suggestion was already handled.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'State not accept-able.', __( 'Refresh the list', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			'AI-APL-003' => self::e( __( 'The post was deleted or moved to trash.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Post missing/trash.', __( 'Discard the suggestion', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
@@ -252,7 +253,13 @@ final class ErrorCatalogue {
 			'builder_managed'           => 'AI-SUG-012', // WP-14: page-builder post gets a manual task (PIP-200).
 			'reasoning_invalid'         => 'AI-SUG-001', // WP-15a: reasoning gate (SUG-005).
 			'conflict'                  => 'AI-APL-009', // WP-15a: op hash conflict, all-or-nothing (SUG-052).
-			'unsupported_op'            => 'AI-SUG-002', // WP-15a: op without an executor in v1 (A-15-5).
+			'unsupported_op'            => 'AI-SUG-013', // WP-15a/D-109: op without an executor in v1 (A-15-5).
+			'apply_forbidden'           => 'AI-APL-001', // WP-15b: approval-only checks (user, bbai_review, edit_post, not cron/CLI).
+			'already_applied'           => 'AI-APL-002', // WP-15b: double accept (SUG-063).
+			'post_unavailable'          => 'AI-APL-003', // WP-15b: post missing, trashed, unsupported type or builder-managed.
+			'apply_locked'              => 'AI-APL-005', // WP-15b: apply lock held.
+			'depends_missing'           => 'AI-APL-007', // WP-15b: depends_on not accepted.
+			'rollback_failed'           => 'AI-APL-012', // WP-15b: rollback after a failed write failed.
 			// Core REST code used by module routes.
 			'rest_forbidden'            => 'AI-SYS-014',
 			// WP-05 internal codes (08 section 5.4 "Internal codes").

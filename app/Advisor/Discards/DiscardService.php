@@ -200,6 +200,9 @@ final class DiscardService {
 		if ( ! is_array( $state ) || '' === $token || ! hash_equals( (string) ( $state['hash'] ?? '' ), wp_hash( $token ) ) ) {
 			return SuggestionStateMachine::error( 'undo_expired', array( 'id' => $id ) );
 		}
+		if ( (int) ( $state['user'] ?? 0 ) !== $user_id ) {
+			return SuggestionStateMachine::error( 'forbidden', array( 'id' => $id ) ); // D-109 (c): only the discarding user.
+		}
 		$at = (int) ( $state['at'] ?? 0 );
 		if ( Clock::now() - $at > self::UNDO_SECONDS ) {
 			delete_transient( $key );
