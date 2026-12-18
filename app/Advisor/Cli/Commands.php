@@ -18,6 +18,7 @@ use BuddyBot\Advisor\Providers\Connection_Tester;
 use BuddyBot\Advisor\Providers\Estimator;
 use BuddyBot\Advisor\Providers\Ledger_Writer;
 use BuddyBot\Advisor\Providers\Provider_Ids;
+use BuddyBot\Advisor\Providers\Run_Estimate;
 use BuddyBot\Advisor\Providers\Run_Plan;
 use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
 use BuddyBot\Advisor\Storage\Repository\RunRepository;
@@ -389,15 +390,7 @@ final class Commands {
 	 * @return array
 	 */
 	public static function estimate_data( int $posts, string $provider, string $profile ): array {
-		$plan             = new Run_Plan();
-		$plan->provider   = $provider;
-		$plan->profile    = $profile;
-		$plan->n_digest   = max( 0, $posts );
-		$plan->candidates = (int) ceil( max( 0, $posts ) / 10 );
-		$plan->edits      = (int) ceil( $plan->candidates / 2 );
-		$cat              = new Catalogue();
-		$runs             = Migrator::is_installed() && array() === Schema::missing_tables() ? new RunRepository() : null;
-		$e                = ( new Estimator( $cat, new Budget_Guard( new LedgerRepository(), $cat ), $runs ) )->run( $plan );
+		$e = self::estimate_run( $posts, $provider, $profile );
 		return array(
 			'low'         => self::dollars( $e->low_micros ),
 			'expected'    => self::dollars( $e->expected_micros ),
@@ -407,6 +400,27 @@ final class Commands {
 			'price_known' => $e->price_known ? 'yes' : 'no',
 			'banner'      => $e->banner,
 		);
+	}
+
+	/**
+	 * Estimate for the simple plan of `wp bbai estimate` (shared with REST /estimate and dry runs, WP-17b):
+	 * digest every post, plan 10 % as candidates, half of them edits. PHP only, no AI call.
+	 *
+	 * @param int    $posts    Posts.
+	 * @param string $provider Provider id ('' = active).
+	 * @param string $profile  Profile.
+	 * @return Run_Estimate
+	 */
+	public static function estimate_run( int $posts, string $provider, string $profile ): Run_Estimate {
+		$plan             = new Run_Plan();
+		$plan->provider   = $provider;
+		$plan->profile    = $profile;
+		$plan->n_digest   = max( 0, $posts );
+		$plan->candidates = (int) ceil( max( 0, $posts ) / 10 );
+		$plan->edits      = (int) ceil( $plan->candidates / 2 );
+		$cat              = new Catalogue();
+		$runs             = Migrator::is_installed() && array() === Schema::missing_tables() ? new RunRepository() : null;
+		return ( new Estimator( $cat, new Budget_Guard( new LedgerRepository(), $cat ), $runs ) )->run( $plan );
 	}
 
 	/**

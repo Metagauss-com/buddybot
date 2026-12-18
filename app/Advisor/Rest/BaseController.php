@@ -63,12 +63,23 @@ abstract class BaseController {
 		'safe_mode'                => array( 'safe_mode', 409 ),
 		'module_disabled'          => array( 'module_disabled', 503 ),
 		'cookie_required'          => array( 'cookie_required', 403 ),
+		// WP-17b: run and setup routes (SRS 08 5.4).
+		'consent_required'         => array( 'consent_required', 412 ),
+		'no_provider'              => array( 'no_provider', 412 ),
+		'no_data_source'           => array( 'no_data_source', 412 ),
+		'entitlement_required'     => array( 'entitlement_required', 403 ),
+		'throttled'                => array( 'throttled', 429 ),
+		'run_active'               => array( 'run_active', 409 ),
+		'run_not_active'           => array( 'run_not_active', 409 ),
+		'budget_exceeded'          => array( 'budget_exceeded', 409 ),
+		'circuit_open'             => array( 'circuit_open', 503 ),
+		'locked'                   => array( 'locked', 423 ),
 	);
 
 	/**
 	 * Data keys a REST error may carry from a service WP_Error (ids and codes only).
 	 */
-	public const ERROR_DATA_KEYS = array( 'id', 'op_ids', 'reason', 'field', 'result', 'compare_url', 'holder' );
+	public const ERROR_DATA_KEYS = array( 'id', 'op_ids', 'reason', 'field', 'result', 'compare_url', 'holder', 'run_id', 'scope', 'resets_gmt', 'upgrade_url' );
 
 	/**
 	 * Permission guard (SRS 08 JOB-305, JOB-410): module gate, login, capability, cookie + nonce,

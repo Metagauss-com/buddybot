@@ -198,6 +198,135 @@ final class Schema {
 				'run_id'        => $int,
 				'status'        => $str,
 			),
+		) + self::wp17b();
+	}
+
+	/**
+	 * Schemas added by WP-17b (runs, settings, status and setup routes).
+	 *
+	 * @return array<string,array>
+	 */
+	private static function wp17b(): array {
+		$int     = array( 'type' => 'integer' );
+		$str     = array( 'type' => 'string' );
+		$strnull = array( 'type' => array( 'string', 'null' ) );
+		$obj     = array( 'type' => array( 'object', 'array', 'null' ) );
+		$bool    = array( 'type' => 'boolean' );
+		$arr     = array( 'type' => 'array' );
+		$state   = array(
+			'type' => 'string',
+			'enum' => array_merge( array( '' ), \BuddyBot\Advisor\Storage\Repository\RunRepository::STATUSES ),
+		);
+		return array(
+			'Run'            => array(
+				'id'                => $int,
+				'trigger_type'      => $str,
+				'mode'              => $str,
+				'status'            => $state,
+				'stage'             => $str,
+				'pause_reason'      => $strnull,
+				'jobs_total'        => $int,
+				'jobs_done'         => $int,
+				'jobs_failed'       => $int,
+				'spent_micros'      => $int,
+				'budget_cap_micros' => $int,
+				'error_code'        => $strnull,
+				'created_by'        => $int,
+				'created_gmt'       => $strnull,
+				'started_gmt'       => $strnull,
+				'finished_gmt'      => $strnull,
+				'scope'             => $obj,
+				'counts'            => $obj,
+				'stage_counts'      => $obj,
+			),
+			'RunCreate'      => array(
+				'mode'              => array(
+					'type' => 'string',
+					'enum' => array( 'dry_run', 'analysis' ),
+				),
+				'scope'             => $obj,
+				'estimate_id'       => $strnull,
+				'budget_cap_micros' => $int,
+				'quality'           => $str,
+			),
+			'RunStatus'      => array(
+				'id'                 => $int,
+				'status'             => $state,
+				'stage'              => $str,
+				'pause_reason'       => $str,
+				'jobs_total'         => $int,
+				'jobs_done'          => $int,
+				'jobs_failed'        => $int,
+				'spent_micros'       => $int,
+				'budget_cap_micros'  => $int,
+				'cron_stale'         => $bool,
+				'lock_held'          => $bool,
+				'next_scheduled_gmt' => $strnull,
+				'message_key'        => $str,
+			),
+			'Estimate'       => array(
+				'posts'               => $int,
+				'levels'              => $obj,
+				'price_table_version' => $str,
+				'ai_calls'            => $int,
+			),
+			'Settings'       => array(
+				'settings' => $obj,
+			),
+			'SettingsSchema' => array(
+				'keys' => $arr,
+			),
+			'Status'         => array(
+				'plan'           => $obj,
+				'usage'          => $obj,
+				'active_run'     => $obj,
+				'unread_count'   => $int,
+				'pending_review' => $int,
+				'setup'          => $obj,
+			),
+			'Budget'         => array(
+				'caps'                => $obj,
+				'spent_day'           => $int,
+				'spent_month'         => $int,
+				'spent_run'           => $int,
+				'by_provider'         => $arr,
+				'price_table_version' => $str,
+			),
+			'Entitlements'   => array(
+				'plan'        => $str,
+				'label'       => $str,
+				'limits'      => $obj,
+				'usage'       => $obj,
+				'upgrade_url' => $str,
+			),
+			'Onboarding'     => array(
+				'tasks'          => $arr,
+				'done'           => $int,
+				'total'          => $int,
+				'setup_complete' => $bool,
+			),
+			'ConsentPreview' => array(
+				'sample'  => $bool,
+				'post_id' => $int,
+				'payload' => $obj,
+			),
+			'Insights'       => array(
+				'lists'         => $obj,
+				'kpis'          => $obj,
+				'generated_gmt' => $str,
+			),
+			'Dashboard'      => array(
+				'kpis'          => $obj,
+				'opportunities' => $obj,
+				'status'        => $obj,
+			),
+			'Connections'    => array(
+				'ai'     => $arr,
+				'google' => $arr,
+			),
+			'UiState'        => array(
+				'state' => $obj,
+			),
 		);
 	}
 }

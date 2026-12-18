@@ -353,4 +353,74 @@ final class RunRepository extends BaseRepository {
 		$table = $this->table();
 		return $this->rows( "SELECT id, stats_json FROM {$table} WHERE finished_gmt IS NOT NULL AND finished_gmt >= %s ORDER BY id DESC LIMIT %d", array( $since_gmt, max( 1, min( 100, $limit ) ) ) );
 	}
+
+	/**
+	 * Orderable columns of the REST list (WP-17b; first = default).
+	 */
+	public const ORDERBY = array( 'id', 'created_gmt', 'finished_gmt' );
+
+	/**
+	 * REST list page (WP-17b): filters mode[], status[]; full rows (callers pick the fields).
+	 *
+	 * @param array  $filters Filters mode, status (string or string[]).
+	 * @param string $orderby One of ORDERBY.
+	 * @param string $order   ASC|DESC.
+	 * @param int    $limit   Page size.
+	 * @param int    $offset  Offset.
+	 * @return array[]
+	 */
+	public function search( array $filters, string $orderby, string $order, int $limit, int $offset ): array {
+		$where = $this->search_where( $filters );
+		if ( null === $where ) {
+			return array();
+		}
+		$table  = $this->table();
+		$col    = self::orderby( $orderby, self::ORDERBY, 'id' );
+		$dir    = self::order( $order );
+		$args   = $where[1];
+		$args[] = self::limit( $limit );
+		$args[] = max( 0, $offset );
+		return $this->rows( "SELECT * FROM {$table} WHERE {$where[0]} ORDER BY {$col} {$dir}, id {$dir} LIMIT %d OFFSET %d", $args );
+	}
+
+	/**
+	 * Row count for search() filters.
+	 *
+	 * @param array $filters Filters.
+	 * @return int
+	 */
+	public function search_count( array $filters ): int {
+		$where = $this->search_where( $filters );
+		if ( null === $where ) {
+			return 0;
+		}
+		$table = $this->table();
+		return (int) $this->value( "SELECT COUNT(*) FROM {$table} WHERE {$where[0]}", $where[1] );
+	}
+
+	/**
+	 * WHERE clause and values for search(); null when a filter can match nothing.
+	 *
+	 * @param array $filters Filters.
+	 * @return array{0:string,1:array}|null
+	 */
+	private function search_where( array $filters ): ?array {
+		$where = array( '1=1' );
+		$args  = array();
+		foreach ( array(
+			'status' => self::STATUSES,
+			'mode'   => self::MODES,
+		) as $col => $allowed ) {
+			if ( empty( $filters[ $col ] ) ) {
+				continue;
+			}
+			$values = array_values( array_intersect( (array) $filters[ $col ], $allowed ) );
+			if ( array() === $values ) {
+				return null;
+			}
+			$where[] = "{$col} IN (" . $this->placeholders( $values, '%s' ) . ')';
+			$args    = array_merge( $args, $values );
+		}
+		return array( implode( ' AND ', $where ), $args );
+	}
 }

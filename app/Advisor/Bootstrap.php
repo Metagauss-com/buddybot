@@ -140,6 +140,32 @@ final class Bootstrap {
 		self::$container->set( 'runner', array( self::class, 'make_runner' ) );
 		self::$container->set( 'runs.factory', fn( $c ) => new Jobs\Run_Factory( $c->get( 'repo.runs' ), $c->get( 'jobs.throttle' ), $c->get( 'jobs.queue' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'cron', fn() => Jobs\Cron::class );
+		self::$container->set(
+			'runs.control',
+			fn( $c ) => new Jobs\Run_Control(
+				$c->get( 'repo.runs' ),
+				$c->get( 'repo.jobs' ),
+				$c->get( 'jobs.queue' ),
+				$c->get( 'logger' ),
+				Jobs\Run_Control::default_resume_check( $c->get( 'budget' ), $c->get( 'circuit' ) ),
+				static function ( int $run_id ) use ( $c ): int {
+					$n = 0;
+					foreach ( $c->get( 'repo.suggestions' )->search(
+						array(
+							'run_id' => $run_id,
+							'status' => array( 'proposed', 'needs_input' ),
+						),
+						'id',
+						'ASC',
+						500,
+						0
+					) as $row ) {
+						$n += is_wp_error( $c->get( 'suggestions.machine' )->transition( (int) $row['id'], 'expire', array( 'user_id' => get_current_user_id() ) ) ) ? 0 : 1;
+					}
+					return $n;
+				}
+			)
+		); // WP-17b.
 		self::$container->set( 'cron.health', fn( $c ) => new Jobs\Cron_Health( $c->get( 'repo.runs' ) ) );
 		self::$container->set(
 			'daily',
@@ -245,6 +271,7 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\RunnerController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\VoiceController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\SuggestionsController::class, 'register_routes' ) ); // WP-17a.
+		add_action( 'rest_api_init', array( Rest\RunsController::class, 'register_routes' ) ); // WP-17b.
 		add_filter( 'rest_request_before_callbacks', array( Rest\BaseController::class, 'permission_first' ), 10, 3 ); // WP-17a: 401/403 before 400 on bbai/v1.
 		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.
 		Jobs\Cron::register_handlers();
