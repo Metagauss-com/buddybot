@@ -113,6 +113,8 @@ describe( 'logs screen', () => {
 		setUrl( '?page=bbai-logs' );
 		window.URL.createObjectURL = jest.fn( () => 'blob:x' );
 		window.URL.revokeObjectURL = jest.fn();
+		// jsdom has no scrollTo (snackbar list); as the 18c overview test.
+		window.scrollTo = jest.fn();
 	} );
 	afterEach( () => jest.useRealTimers() );
 
