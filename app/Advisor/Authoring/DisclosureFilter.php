@@ -27,7 +27,7 @@ final class DisclosureFilter {
 	 */
 	public static function settings(): array {
 		$all = wp_load_alloptions();
-		$set = is_array( $all ) && isset( $all[ Options::SETTINGS ] ) ? maybe_unserialize( $all[ Options::SETTINGS ] ) : array();
+		$set = is_array( $all ) && isset( $all[ Options::SETTINGS ] ) ? get_option( Options::SETTINGS, array() ) : array(); // Cached: no query.
 		$set = is_array( $set ) ? $set : array();
 		$txt = sanitize_text_field( (string) ( $set[ Options::SET_DISCLOSURE_TEXT ] ?? '' ) );
 		return array(
@@ -52,7 +52,9 @@ final class DisclosureFilter {
 	 * @return bool Whether added.
 	 */
 	public static function register(): bool {
-		if ( ! self::settings()['enabled'] ) {
+		$all = wp_load_alloptions();
+		$set = is_array( $all ) && isset( $all[ Options::SETTINGS ] ) ? get_option( Options::SETTINGS, array() ) : array(); // Cached: no query.
+		if ( ! is_array( $set ) || empty( $set[ Options::SET_DISCLOSURE_ENABLED ] ) ) {
 			return false;
 		}
 		add_filter( 'the_content', array( self::class, 'filter' ), self::PRIORITY );
