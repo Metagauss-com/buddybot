@@ -50,6 +50,7 @@ final class Options {
 	public const BUDGET_WARNED      = 'bbai_budget_warned'; // { "<cap>_<period>": true } warn dedupe (AIP-111 rule 4), WP-06.
 	public const FETCH_STATE        = 'bbai_fetch_state'; // { weeks, last_fetch_gmt, cursor, attempts, requeues, wait_until, ga4_paused_until } (A-10-4), WP-10.
 	public const RUNNER_STATE       = 'bbai_runner_state'; // { last_tick_gmt, last_daily_gmt, last_piggyback_gmt, last_trigger, ticks, last_slice_ms, deferred_until_gmt, deferred_reason, missing_seen }, WP-12.
+	public const BANNED_PHRASES     = 'bbai_banned_phrases'; // { lang: { add: [], remove: [] } }, autoload no, read only in WP-14 (PIP-176).
 
 	// Option name prefixes.
 	public const LOCK_PREFIX    = 'bbai_lock_';

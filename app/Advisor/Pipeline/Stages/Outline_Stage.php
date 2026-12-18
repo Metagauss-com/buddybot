@@ -173,7 +173,7 @@ final class Outline_Stage {
 				$sections = array_values( (array) ( $data['sections'] ?? array() ) );
 				$this->s['jobs']->enqueue_many(
 					$run_id,
-					Execute_Stage::STAGE,
+					(string) ( $job['stage'] ?? Execute_Stage::STAGE ),
 					array( Section_Stage::job_item( $cid, $sections[0], 0, (int) ( $job['id'] ?? 0 ), 0, (int) ( $in['round'] ?? 1 ), $this->s['edit']->seconds( Stage_Registry::SECTION, 3500 ), array_values( (array) ( $in['feedback'] ?? array() ) ) ) )
 				);
 				return Step_Result::succeeded(

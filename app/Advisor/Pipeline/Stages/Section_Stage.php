@@ -191,7 +191,7 @@ final class Section_Stage {
 					'usage_sum' => Edit_Stage::usage( $res ),
 				);
 				if ( isset( $secs[ $idx + 1 ] ) ) {
-					$this->s['jobs']->enqueue_many( $run_id, Execute_Stage::STAGE, array( self::job_item( $cid, $secs[ $idx + 1 ], $idx + 1, (int) $ojob['id'], (int) ( $job['id'] ?? 0 ), (int) ( $in['round'] ?? 1 ), (int) ( $job['expected_seconds'] ?? 20 ), array_values( (array) ( $in['feedback'] ?? array() ) ) ) ) );
+					$this->s['jobs']->enqueue_many( $run_id, (string) ( $job['stage'] ?? Execute_Stage::STAGE ), array( self::job_item( $cid, $secs[ $idx + 1 ], $idx + 1, (int) $ojob['id'], (int) ( $job['id'] ?? 0 ), (int) ( $in['round'] ?? 1 ), (int) ( $job['expected_seconds'] ?? 20 ), array_values( (array) ( $in['feedback'] ?? array() ) ) ) ) );
 				} else {
 					$output['assembled'] = Newpost_Assembler::assemble( $outln, $done, $links );
 					$output['outline']   = $outln;
