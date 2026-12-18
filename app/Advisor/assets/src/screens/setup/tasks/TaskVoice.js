@@ -19,7 +19,7 @@ import TaskError from '../TaskError';
 
 export const GUIDELINES_MAX = 500;
 
-function formalities() {
+export function formalities() {
 	return [
 		{
 			value: 'casual',
@@ -59,7 +59,7 @@ function formalities() {
 	];
 }
 
-function humours() {
+export function humours() {
 	return [
 		{
 			value: 'none',

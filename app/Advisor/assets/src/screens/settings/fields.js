@@ -53,7 +53,7 @@ export function Text( { k, label, help, toValue, fromValue, ...rest } ) {
 	const { value, set, errors } = useDraft();
 	const raw = value( k );
 	return (
-		<div className="bbai-field">
+		<div className="bbai-field" data-bbai-key={ k }>
 			<TextControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
@@ -73,10 +73,9 @@ export function Text( { k, label, help, toValue, fromValue, ...rest } ) {
 export function TextArea( { k, label, help, ...rest } ) {
 	const { value, set, errors } = useDraft();
 	return (
-		<div className="bbai-field">
+		<div className="bbai-field" data-bbai-key={ k }>
 			<TextareaControl
 				__nextHasNoMarginBottom
-				id={ fieldId( k ) }
 				label={ label }
 				help={ help }
 				value={ value( k ) ?? '' }
@@ -93,7 +92,7 @@ export function Select( { k, label, help, options, toValue, ...rest } ) {
 	const { value, set, errors } = useDraft();
 	const v = value( k );
 	return (
-		<div className="bbai-field">
+		<div className="bbai-field" data-bbai-key={ k }>
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
@@ -116,7 +115,7 @@ export function Select( { k, label, help, options, toValue, ...rest } ) {
 export function Toggle( { k, label, help, warning } ) {
 	const { value, set } = useDraft();
 	return (
-		<div className="bbai-field">
+		<div className="bbai-field" data-bbai-key={ k }>
 			<ToggleControl
 				__nextHasNoMarginBottom
 				label={ label }

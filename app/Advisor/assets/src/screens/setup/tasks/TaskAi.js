@@ -103,7 +103,15 @@ export function aboutBill( level ) {
 	);
 }
 
-export default function TaskAi( { onSaved } ) {
+/**
+ * @param {Object}   props
+ * @param {Function} props.onSaved    After a save.
+ * @param {boolean}  props.inSettings Settings > Connections (WP-18d): no quality cards and no
+ *                                    dry run (Token budget owns them); switching provider
+ *                                    focuses the cleared key field (UIX-064).
+ * @return {Element} Panel.
+ */
+export default function TaskAi( { onSaved, inSettings = false } ) {
 	const { connections, uiState } = useSelect( ( select ) => {
 		const s = select( STORE_NAME );
 		return {
@@ -130,6 +138,9 @@ export default function TaskAi( { onSaved } ) {
 		let live = true;
 		fetchConnections();
 		fetchUiState();
+		if ( inSettings ) {
+			return undefined;
+		}
 		post( '/runs', { mode: 'dry_run' } ).then(
 			( res ) => live && setDry( res ),
 			() => live && setDry( null )
@@ -137,7 +148,18 @@ export default function TaskAi( { onSaved } ) {
 		return () => {
 			live = false;
 		};
-	}, [ fetchConnections, fetchUiState ] );
+	}, [ fetchConnections, fetchUiState, inSettings ] );
+
+	const [ switched, setSwitched ] = useState( 0 );
+	useEffect( () => {
+		if ( ! switched ) {
+			return;
+		}
+		const el = document.getElementById( 'bbai-ai-key' );
+		if ( el ) {
+			el.focus();
+		}
+	}, [ switched ] );
 
 	const chosen =
 		provider ||
@@ -224,6 +246,9 @@ export default function TaskAi( { onSaved } ) {
 								setKey( '' );
 								setTest( '' );
 								setReplacing( false );
+								if ( inSettings ) {
+									setSwitched( ( n ) => n + 1 );
+								}
 							} }
 						/>{ ' ' }
 						<strong>{ providerName( p.provider ) }</strong>
@@ -253,6 +278,7 @@ export default function TaskAi( { onSaved } ) {
 				<TextControl
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
+					id="bbai-ai-key"
 					type="password"
 					autoComplete="new-password"
 					label={ __(
@@ -329,51 +355,55 @@ export default function TaskAi( { onSaved } ) {
 					</Button>
 				) }
 			</div>
-			<fieldset className="bbai-cards">
-				<legend>
-					<strong>
+			{ ! inSettings && (
+				<>
+					<fieldset className="bbai-cards">
+						<legend>
+							<strong>
+								{ __(
+									'Quality level',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</strong>
+						</legend>
+						{ QUALITIES.map( ( q ) => (
+							<label
+								key={ q }
+								htmlFor={ `bbai-q-${ q }` }
+								className={ `bbai-card${
+									quality === q ? ' is-selected' : ''
+								}` }
+							>
+								<input
+									id={ `bbai-q-${ q }` }
+									type="radio"
+									name="bbai-quality"
+									value={ q }
+									checked={ quality === q }
+									onChange={ () =>
+										saveUiState( {
+											settings: { setup_quality: q },
+										} )
+									}
+								/>{ ' ' }
+								<strong>{ qualityName( q ) }</strong>
+								<span className="bbai-card__desc">
+									{ qualityDesc( q ) }
+								</span>
+								<span className="bbai-card__desc">
+									{ aboutBill( levels[ q ] ) }
+								</span>
+							</label>
+						) ) }
+					</fieldset>
+					<p className="description">
 						{ __(
-							'Quality level',
+							'A quality level picks the AI engine for you. You can change it later.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
-					</strong>
-				</legend>
-				{ QUALITIES.map( ( q ) => (
-					<label
-						key={ q }
-						htmlFor={ `bbai-q-${ q }` }
-						className={ `bbai-card${
-							quality === q ? ' is-selected' : ''
-						}` }
-					>
-						<input
-							id={ `bbai-q-${ q }` }
-							type="radio"
-							name="bbai-quality"
-							value={ q }
-							checked={ quality === q }
-							onChange={ () =>
-								saveUiState( {
-									settings: { setup_quality: q },
-								} )
-							}
-						/>{ ' ' }
-						<strong>{ qualityName( q ) }</strong>
-						<span className="bbai-card__desc">
-							{ qualityDesc( q ) }
-						</span>
-						<span className="bbai-card__desc">
-							{ aboutBill( levels[ q ] ) }
-						</span>
-					</label>
-				) ) }
-			</fieldset>
-			<p className="description">
-				{ __(
-					'A quality level picks the AI engine for you. You can change it later.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
+					</p>
+				</>
+			) }
 		</div>
 	);
 }

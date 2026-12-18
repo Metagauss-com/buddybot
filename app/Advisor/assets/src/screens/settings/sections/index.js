@@ -1,13 +1,186 @@
 /**
  * Section registry (record ids, SRS 09 UIX-060 with D-123): conn, budget, trig, auth, voice,
  * rules, notifications, plan, tours. Each entry: id, title, intro, labels (filter), status(ctx),
- * Component, admin (needs manage_options too).
+ * Component, admin (needs manage_options too, UIX-062).
  */
 import { __ } from '@wordpress/i18n';
+import Connections, { connectionsStatus } from './Connections';
+import Budget, { budgetStatus } from './Budget';
+import Triggers, { triggersStatus } from './Triggers';
+import Authorship, { authorshipStatus } from './Authorship';
+import Voice, { voiceStatus } from './Voice';
+import Rules, { rulesStatus } from './Rules';
 import Notifications, { notificationsStatus } from './Notifications';
+import Plan, { planStatus } from './Plan';
 import Tours, { toursStatus } from './Tours';
 
 const SECTIONS = [
+	{
+		id: 'conn',
+		title: __(
+			'Connections',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		intro: __(
+			'The Google data sources and the AI service that writes suggestions.',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		labels: [
+			__( 'Google', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__(
+				'AI service',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__( 'API key', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__(
+				'Service address',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'How much to log',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Allow outside tools to use BuddyBot',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+		],
+		status: connectionsStatus,
+		Component: Connections,
+	},
+	{
+		id: 'budget',
+		title: __(
+			'Token budget',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		intro: __(
+			'Spending limits, quality levels and a cost estimate before anything runs.',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		labels: [
+			__(
+				'Spending limits',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Per run (tokens)',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Overall balance',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Dry-run estimate',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+		],
+		status: budgetStatus,
+		Component: Budget,
+	},
+	{
+		id: 'trig',
+		title: __(
+			'Triggers',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		intro: __(
+			'When BuddyBot looks for new ideas.',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		labels: [
+			__(
+				'Scheduled run',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Earliest time',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+		],
+		status: triggersStatus,
+		Component: Triggers,
+	},
+	{
+		id: 'auth',
+		title: __(
+			'Authorship',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		intro: __(
+			'Who is credited on approved posts, and whether to show an AI note.',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		labels: [
+			__(
+				'Assignment',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Credited authors',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Show an AI-assisted note',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+		],
+		status: authorshipStatus,
+		Component: Authorship,
+	},
+	{
+		id: 'voice',
+		title: __(
+			'Voice and tone',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		intro: __(
+			'Guidelines that every draft must follow.',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		labels: [
+			__(
+				'Guidelines',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__( 'Tone', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__( 'Humour', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+		],
+		status: voiceStatus,
+		Component: Voice,
+	},
+	{
+		id: 'rules',
+		title: __(
+			'Content rules',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		intro: __(
+			'What BuddyBot must leave alone and what it must never suggest again.',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		labels: [
+			__(
+				'Content types to analyse',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'New posts per run',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Never regenerate',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			__(
+				'Allow new articles on health, money, legal or safety topics',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+		],
+		status: rulesStatus,
+		Component: Rules,
+	},
 	{
 		id: 'notifications',
 		title: __(
@@ -38,6 +211,23 @@ const SECTIONS = [
 		],
 		status: notificationsStatus,
 		Component: Notifications,
+	},
+	{
+		id: 'plan',
+		title: __(
+			'Plan and licence',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		intro: __(
+			'Your plan and what it includes.',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		labels: [
+			__( 'Your plan', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+		],
+		admin: true,
+		status: planStatus,
+		Component: Plan,
 	},
 	{
 		id: 'tours',

@@ -224,7 +224,11 @@ export default function Settings( { sections: all } ) {
 			if ( key ) {
 				setErrors( { [ key ]: error } );
 				window.setTimeout( () => {
-					const el = document.getElementById( fieldId( key ) );
+					const el =
+						document.getElementById( fieldId( key ) ) ||
+						document.querySelector(
+							`[data-bbai-key="${ key }"] input, [data-bbai-key="${ key }"] textarea, [data-bbai-key="${ key }"] select`
+						);
 					if ( el ) {
 						el.focus();
 					}
