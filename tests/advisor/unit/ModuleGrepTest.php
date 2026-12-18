@@ -14,6 +14,9 @@ class ModuleGrepTest extends TestCase {
 		$it   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/app/Advisor', \FilesystemIterator::SKIP_DOTS ) );
 		$out  = array();
 		foreach ( $it as $f ) {
+			if ( false !== strpos( $f->getPathname(), '/node_modules/' ) ) {
+				continue; // Dev-only npm packages (WP-18a); not shipped.
+			}
 			if ( 'php' === $f->getExtension() ) {
 				$out[ substr( $f->getPathname(), strlen( $root ) + 1 ) ] = file_get_contents( $f->getPathname() );
 			}
@@ -626,5 +629,28 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( "'bbai_email_enabled'", $files['app/Advisor/Notifications/Mailer.php'] );
 		$this->assertStringContainsString( 'Notifications\\Email\\Scheduler::register();', $files['app/Advisor/Bootstrap.php'] );
 		$this->assertStringContainsString( "array( Rest\\NotificationPrefsController::class, 'register_routes' )", $files['app/Advisor/Bootstrap.php'] );
+	}
+
+	public function test_wp18a_admin_rules() {
+		$files = $this->files();
+		$root  = dirname( __DIR__, 3 );
+		foreach ( array( 'Menu', 'Assets', 'PageFrame', 'AdminBar', 'Redirects' ) as $name ) {
+			$rel = 'app/Advisor/Admin/' . $name . '.php';
+			$this->assertArrayHasKey( $rel, $files, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/\$wpdb|wp_remote_|wp_safe_remote_|wp_create_nonce|admin_notices|localStorage|fonts\.googleapis|cdn\.|unpkg|jsdelivr|dpwap|DPWAP|AIAdvisor|AI Automator|AI Content Automator/', $files[ $rel ], $rel );
+		}
+		$this->assertStringContainsString( 'Admin\\Menu::register();', $files['app/Advisor/Bootstrap.php'] );
+		$this->assertStringContainsString( "'rtl', 'replace'", $files['app/Advisor/Admin/Assets.php'] );
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/app/Advisor/assets/src', \FilesystemIterator::SKIP_DOTS ) );
+		$n  = 0;
+		foreach ( $it as $f ) {
+			if ( 'js' !== $f->getExtension() || false !== strpos( $f->getPathname(), '/test/' ) ) {
+				continue;
+			}
+			++$n;
+			$src = (string) file_get_contents( $f->getPathname() );
+			$this->assertDoesNotMatchRegularExpression( '/localStorage|sessionStorage|\bfetch\s*\(|XMLHttpRequest|https?:\/\/|dpwap|DPWAP|AIAdvisor|AI Automator|AI Content Automator/', $src, $f->getPathname() );
+		}
+		$this->assertGreaterThan( 10, $n );
 	}
 }

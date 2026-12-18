@@ -1,6 +1,6 @@
 /**
  * URL state for tab/section/view: unknown values fall back to the default; changes use
- * history.replaceState (no reload, no localStorage).
+ * history.replaceState (no reload, no browser storage).
  */
 import { useCallback, useEffect, useState } from '@wordpress/element';
 
