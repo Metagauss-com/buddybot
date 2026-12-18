@@ -1,0 +1,388 @@
+{
+    "docs": [
+        {
+            "post_id": 1,
+            "title": "Widget Sizes",
+            "keywords": "widget size chart widget sizes",
+            "headings": "Overview widget",
+            "summary": "This post explains widget size chart for readers.",
+            "entities": "Acme",
+            "search_intent": "informational",
+            "inbound_links": 0,
+            "clicks_w0": 0
+        },
+        {
+            "post_id": 2,
+            "title": "Blue Widget",
+            "keywords": "blue widget colours blue widget",
+            "headings": "Overview blue",
+            "summary": "This post explains blue widget colours for readers.",
+            "entities": "Acme",
+            "search_intent": "commercial",
+            "inbound_links": 1,
+            "clicks_w0": 3
+        },
+        {
+            "post_id": 3,
+            "title": "Widget Repair",
+            "keywords": "fix broken widget widget repair",
+            "headings": "Overview widget",
+            "summary": "This post explains fix broken widget for readers.",
+            "entities": "Acme",
+            "search_intent": "informational",
+            "inbound_links": 2,
+            "clicks_w0": 6
+        },
+        {
+            "post_id": 4,
+            "title": "Buy Widgets",
+            "keywords": "widget shop prices buy widgets",
+            "headings": "Overview buy",
+            "summary": "This post explains widget shop prices for readers.",
+            "entities": "Acme",
+            "search_intent": "transactional",
+            "inbound_links": 3,
+            "clicks_w0": 9
+        },
+        {
+            "post_id": 5,
+            "title": "Garden Hose",
+            "keywords": "hose length guide garden hose",
+            "headings": "Overview garden",
+            "summary": "This post explains hose length guide for readers.",
+            "entities": "Acme",
+            "search_intent": "informational",
+            "inbound_links": 0,
+            "clicks_w0": 12
+        },
+        {
+            "post_id": 6,
+            "title": "Garden Tools",
+            "keywords": "best garden tools garden tools",
+            "headings": "Overview garden",
+            "summary": "This post explains best garden tools for readers.",
+            "entities": "Acme",
+            "search_intent": "commercial",
+            "inbound_links": 1,
+            "clicks_w0": 15
+        },
+        {
+            "post_id": 7,
+            "title": "Solar Panel",
+            "keywords": "solar panel install solar panel",
+            "headings": "Overview solar",
+            "summary": "This post explains solar panel install for readers.",
+            "entities": "Acme",
+            "search_intent": "informational",
+            "inbound_links": 2,
+            "clicks_w0": 18
+        },
+        {
+            "post_id": 8,
+            "title": "Solar Battery",
+            "keywords": "home solar battery solar battery",
+            "headings": "Overview solar",
+            "summary": "This post explains home solar battery for readers.",
+            "entities": "Acme",
+            "search_intent": "commercial",
+            "inbound_links": 3,
+            "clicks_w0": 21
+        },
+        {
+            "post_id": 9,
+            "title": "Coffee Grinder",
+            "keywords": "burr coffee grinder coffee grinder",
+            "headings": "Overview coffee",
+            "summary": "This post explains burr coffee grinder for readers.",
+            "entities": "Acme",
+            "search_intent": "commercial",
+            "inbound_links": 0,
+            "clicks_w0": 24
+        },
+        {
+            "post_id": 10,
+            "title": "Espresso",
+            "keywords": "espresso ratio espresso",
+            "headings": "Overview espresso",
+            "summary": "This post explains espresso ratio for readers.",
+            "entities": "Acme",
+            "search_intent": "informational",
+            "inbound_links": 1,
+            "clicks_w0": 27
+        },
+        {
+            "post_id": 11,
+            "title": "Guide: Widget Sizes",
+            "keywords": "widget size chart",
+            "headings": "Overview widget",
+            "summary": "This post explains widget size chart for readers.",
+            "entities": "Globex",
+            "search_intent": "informational",
+            "inbound_links": 2,
+            "clicks_w0": 30
+        },
+        {
+            "post_id": 12,
+            "title": "Guide: Blue Widget",
+            "keywords": "blue widget colours",
+            "headings": "Overview blue",
+            "summary": "This post explains blue widget colours for readers.",
+            "entities": "Globex",
+            "search_intent": "commercial",
+            "inbound_links": 3,
+            "clicks_w0": 33
+        },
+        {
+            "post_id": 13,
+            "title": "Guide: Widget Repair",
+            "keywords": "fix broken widget",
+            "headings": "Overview widget",
+            "summary": "This post explains fix broken widget for readers.",
+            "entities": "Globex",
+            "search_intent": "informational",
+            "inbound_links": 0,
+            "clicks_w0": 36
+        },
+        {
+            "post_id": 14,
+            "title": "Guide: Buy Widgets",
+            "keywords": "widget shop prices",
+            "headings": "Overview buy",
+            "summary": "This post explains widget shop prices for readers.",
+            "entities": "Globex",
+            "search_intent": "transactional",
+            "inbound_links": 1,
+            "clicks_w0": 39
+        },
+        {
+            "post_id": 15,
+            "title": "Guide: Garden Hose",
+            "keywords": "hose length guide",
+            "headings": "Overview garden",
+            "summary": "This post explains hose length guide for readers.",
+            "entities": "Globex",
+            "search_intent": "informational",
+            "inbound_links": 2,
+            "clicks_w0": 42
+        },
+        {
+            "post_id": 16,
+            "title": "Guide: Garden Tools",
+            "keywords": "best garden tools",
+            "headings": "Overview garden",
+            "summary": "This post explains best garden tools for readers.",
+            "entities": "Globex",
+            "search_intent": "commercial",
+            "inbound_links": 3,
+            "clicks_w0": 45
+        },
+        {
+            "post_id": 17,
+            "title": "Guide: Solar Panel",
+            "keywords": "solar panel install",
+            "headings": "Overview solar",
+            "summary": "This post explains solar panel install for readers.",
+            "entities": "Globex",
+            "search_intent": "informational",
+            "inbound_links": 0,
+            "clicks_w0": 48
+        },
+        {
+            "post_id": 18,
+            "title": "Guide: Solar Battery",
+            "keywords": "home solar battery",
+            "headings": "Overview solar",
+            "summary": "This post explains home solar battery for readers.",
+            "entities": "Globex",
+            "search_intent": "commercial",
+            "inbound_links": 1,
+            "clicks_w0": 51
+        },
+        {
+            "post_id": 19,
+            "title": "Guide: Coffee Grinder",
+            "keywords": "burr coffee grinder",
+            "headings": "Overview coffee",
+            "summary": "This post explains burr coffee grinder for readers.",
+            "entities": "Globex",
+            "search_intent": "commercial",
+            "inbound_links": 2,
+            "clicks_w0": 54
+        },
+        {
+            "post_id": 20,
+            "title": "Guide: Espresso",
+            "keywords": "espresso ratio",
+            "headings": "Overview espresso",
+            "summary": "This post explains espresso ratio for readers.",
+            "entities": "Globex",
+            "search_intent": "informational",
+            "inbound_links": 3,
+            "clicks_w0": 57
+        },
+        {
+            "post_id": 21,
+            "title": "Notes on Widget Sizes",
+            "keywords": "widget size chart",
+            "headings": "Overview widget",
+            "summary": "This post explains widget size chart for readers.",
+            "entities": "Initech",
+            "search_intent": "informational",
+            "inbound_links": 0,
+            "clicks_w0": 60
+        },
+        {
+            "post_id": 22,
+            "title": "Notes on Blue Widget",
+            "keywords": "blue widget colours",
+            "headings": "Overview blue",
+            "summary": "This post explains blue widget colours for readers.",
+            "entities": "Initech",
+            "search_intent": "commercial",
+            "inbound_links": 1,
+            "clicks_w0": 63
+        },
+        {
+            "post_id": 23,
+            "title": "Notes on Widget Repair",
+            "keywords": "fix broken widget",
+            "headings": "Overview widget",
+            "summary": "This post explains fix broken widget for readers.",
+            "entities": "Initech",
+            "search_intent": "informational",
+            "inbound_links": 2,
+            "clicks_w0": 66
+        },
+        {
+            "post_id": 24,
+            "title": "Notes on Buy Widgets",
+            "keywords": "widget shop prices",
+            "headings": "Overview buy",
+            "summary": "This post explains widget shop prices for readers.",
+            "entities": "Initech",
+            "search_intent": "transactional",
+            "inbound_links": 3,
+            "clicks_w0": 69
+        },
+        {
+            "post_id": 25,
+            "title": "Notes on Garden Hose",
+            "keywords": "hose length guide",
+            "headings": "Overview garden",
+            "summary": "This post explains hose length guide for readers.",
+            "entities": "Initech",
+            "search_intent": "informational",
+            "inbound_links": 0,
+            "clicks_w0": 72
+        },
+        {
+            "post_id": 26,
+            "title": "Notes on Garden Tools",
+            "keywords": "best garden tools",
+            "headings": "Overview garden",
+            "summary": "This post explains best garden tools for readers.",
+            "entities": "Initech",
+            "search_intent": "commercial",
+            "inbound_links": 1,
+            "clicks_w0": 75
+        },
+        {
+            "post_id": 27,
+            "title": "Notes on Solar Panel",
+            "keywords": "solar panel install",
+            "headings": "Overview solar",
+            "summary": "This post explains solar panel install for readers.",
+            "entities": "Initech",
+            "search_intent": "informational",
+            "inbound_links": 2,
+            "clicks_w0": 78
+        },
+        {
+            "post_id": 28,
+            "title": "Notes on Solar Battery",
+            "keywords": "home solar battery",
+            "headings": "Overview solar",
+            "summary": "This post explains home solar battery for readers.",
+            "entities": "Initech",
+            "search_intent": "commercial",
+            "inbound_links": 3,
+            "clicks_w0": 81
+        },
+        {
+            "post_id": 29,
+            "title": "Notes on Coffee Grinder",
+            "keywords": "burr coffee grinder",
+            "headings": "Overview coffee",
+            "summary": "This post explains burr coffee grinder for readers.",
+            "entities": "Initech",
+            "search_intent": "commercial",
+            "inbound_links": 0,
+            "clicks_w0": 84
+        },
+        {
+            "post_id": 30,
+            "title": "Notes on Espresso",
+            "keywords": "espresso ratio",
+            "headings": "Overview espresso",
+            "summary": "This post explains espresso ratio for readers.",
+            "entities": "Initech",
+            "search_intent": "informational",
+            "inbound_links": 1,
+            "clicks_w0": 87
+        }
+    ],
+    "expected": [
+        {
+            "query": "widget sizes",
+            "post_id": 0,
+            "kind": "new_post",
+            "neighbours": [
+                1,
+                11,
+                21,
+                3,
+                13,
+                23,
+                2,
+                4
+            ]
+        },
+        {
+            "query": "solar battery storage",
+            "post_id": 0,
+            "kind": "new_post",
+            "neighbours": [
+                8,
+                18,
+                28,
+                7,
+                17,
+                27
+            ]
+        },
+        {
+            "query": "coffee grinder",
+            "post_id": 9,
+            "kind": "edit",
+            "neighbours": [
+                19,
+                29
+            ]
+        },
+        {
+            "query": "garden hose length",
+            "post_id": 5,
+            "kind": "edit",
+            "neighbours": [
+                15,
+                25,
+                16,
+                6,
+                26,
+                20,
+                11,
+                12
+            ]
+        }
+    ]
+}

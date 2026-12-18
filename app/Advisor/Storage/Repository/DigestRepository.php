@@ -167,4 +167,34 @@ final class DigestRepository extends BaseRepository {
 		$rows  = $this->rows( $sql, array_merge( array( $after_id ), $types, array( self::limit( $limit ) ) ) );
 		return array_map( 'intval', array_column( $rows, 'post_id' ) );
 	}
+
+	/**
+	 * Digest rows of published posts with a usable digest (fresh/stale), for BM25 (WP-13b PIP-063).
+	 *
+	 * @param int[] $post_ids Post ids (at most 200 per call).
+	 * @return array[] Rows with post_id, post_title, status, digest_json, keywords_text, word_count, links_out.
+	 */
+	public function corpus_rows( array $post_ids ): array {
+		$ids = array_slice( array_values( array_filter( array_map( 'intval', $post_ids ) ) ), 0, 200 );
+		if ( array() === $ids ) {
+			return array();
+		}
+		$table = $this->table();
+		$posts = $this->db->posts;
+		$sql   = "SELECT d.post_id, p.post_title, d.status, d.digest_json, d.keywords_text, d.word_count, d.links_out FROM {$table} d INNER JOIN {$posts} p ON p.ID = d.post_id WHERE d.status IN ('fresh', 'stale') AND p.post_status = 'publish' AND d.post_id IN (" . $this->placeholders( $ids, '%d' ) . ') ORDER BY d.post_id ASC';
+		return $this->rows( $sql, $ids );
+	}
+
+	/**
+	 * Post ids with a usable digest (fresh/stale), paged by id (candidate eligibility join, 06 6.2 rule 1).
+	 *
+	 * @param int $after_id Exclusive lower bound.
+	 * @param int $limit    Max ids (1..200).
+	 * @return array[] Rows with post_id, status, word_count.
+	 */
+	public function usable_after( int $after_id, int $limit ): array {
+		$table = $this->table();
+		$posts = $this->db->posts;
+		return $this->rows( "SELECT d.post_id, d.status, d.word_count FROM {$table} d INNER JOIN {$posts} p ON p.ID = d.post_id WHERE d.status IN ('fresh', 'stale') AND p.post_status = 'publish' AND d.post_id > %d ORDER BY d.post_id ASC LIMIT %d", array( $after_id, self::limit( $limit ) ) );
+	}
 }

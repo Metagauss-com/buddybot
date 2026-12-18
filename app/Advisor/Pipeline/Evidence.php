@@ -1,0 +1,212 @@
+<?php
+/**
+ * Evidence records and the number whitelist (SRS 06 6.1, PIP-066, PIP-072; A-13b-5).
+ *
+ * @package BuddyBot\Advisor
+ */
+
+namespace BuddyBot\Advisor\Pipeline;
+
+use BuddyBot\Advisor\Signals\Signal;
+use BuddyBot\Advisor\Support\PiiFilter;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Builds `{key, type, text, numbers[]}` from snapshot numbers only (never post body text).
+ */
+final class Evidence {
+
+	public const PRECHECK_TYPE = 'existing_post';
+
+	/**
+	 * Rendered numbers of the record being built.
+	 *
+	 * @var array
+	 */
+	private static array $nums = array();
+
+	/**
+	 * Evidence record for a signal.
+	 *
+	 * @param Signal $s Signal.
+	 * @param int    $n 1-based key number within the candidate.
+	 * @return array{key: string, type: string, text: string, numbers: array}
+	 */
+	public static function from_signal( Signal $s, int $n ): array {
+		self::$nums = array();
+		$text       = self::text_for( $s );
+		return array(
+			'key'     => 'E' . max( 1, $n ),
+			'type'    => $s->type,
+			'text'    => $text,
+			'numbers' => self::$nums,
+		);
+	}
+
+	/**
+	 * PIP-065 evidence line (no numbers).
+	 *
+	 * @param int $n Key number.
+	 * @return array
+	 */
+	public static function precheck( int $n ): array {
+		return array(
+			'key'     => 'E' . max( 1, $n ),
+			'type'    => self::PRECHECK_TYPE,
+			'text'    => __( 'An existing post already covers this intent.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			'numbers' => array(),
+		);
+	}
+
+	/**
+	 * Admin-facing text for a signal (translatable templates, i18n numbers).
+	 *
+	 * @param Signal $s Signal.
+	 * @return string
+	 */
+	public static function text_for( Signal $s ): string {
+		$m = $s->metrics;
+		$q = self::query( $s->query );
+		switch ( $s->type ) {
+			case 'striking_distance':
+				/* translators: 1: search query, 2: average position, 3: impressions, 4: click-through rate in percent. */
+				return sprintf( __( 'Query "%1$s": position %2$s, %3$s impressions, %4$s%% CTR in the last 90 days.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $q, self::num( $m['position'] ?? 0, 1 ), self::num( $m['impressions'] ?? 0, 0 ), self::num( 100 * (float) ( $m['ctr'] ?? 0 ), 1 ) );
+			case 'ctr_gap':
+				/* translators: 1: search query, 2: click-through rate in percent, 3: expected click-through rate in percent, 4: average position, 5: impressions. */
+				return sprintf( __( 'Query "%1$s": %2$s%% CTR where about %3$s%% is typical at position %4$s, %5$s impressions in the last 90 days.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $q, self::num( 100 * (float) ( $m['ctr'] ?? 0 ), 1 ), self::num( 100 * (float) ( $m['expected_ctr'] ?? 0 ), 1 ), self::num( $m['position'] ?? 0, 1 ), self::num( $m['impressions'] ?? 0, 0 ) );
+			case 'zero_click':
+				/* translators: 1: search query, 2: impressions, 3: average position. */
+				return sprintf( __( 'Query "%1$s": %2$s impressions and no clicks at position %3$s in the last 90 days.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $q, self::num( $m['impressions'] ?? 0, 0 ), self::num( $m['position'] ?? 0, 1 ) );
+			case 'new_query_cluster':
+				/* translators: 1: number of related queries, 2: example search query, 3: impressions. */
+				return sprintf( __( '%1$s related queries such as "%2$s" got %3$s impressions in the last 90 days, and no post matches them.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::num( $m['queries'] ?? 1, 0 ), $q, self::num( $m['impressions'] ?? 0, 0 ) );
+			case 'search_gap':
+				/* translators: 1: search term, 2: number of searches. */
+				return sprintf( __( 'Visitors searched this site for "%1$s" %2$s times in the last 28 days without a good match.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $q, self::num( $m['searches'] ?? ( $m['impressions'] ?? 0 ), 0 ) );
+			case 'orphan_thin':
+				/* translators: 1: word count, 2: number of internal links pointing to the post. */
+				return sprintf( __( 'This post has %1$s words and %2$s internal links pointing to it.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::num( $m['words'] ?? 0, 0 ), self::num( $m['inbound_links'] ?? 0, 0 ) );
+			default:
+				/* translators: 1: signal id, 2: impressions. */
+				return sprintf( __( 'Signal %1$s: %2$s impressions in the last 90 days.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $s->type, self::num( $m['impressions'] ?? 0, 0 ) );
+		}
+	}
+
+	/**
+	 * Number whitelist for a candidate (PIP-066).
+	 *
+	 * @param Candidate $c        Candidate (unused beyond the evidence passed in the digest arg).
+	 * @param array     $digest   Digest row of the target post (word_count) and `evidence` list.
+	 * @return float[]
+	 */
+	public static function allowed_numbers( Candidate $c, array $digest ): array {
+		unset( $c );
+		$out = range( 0, 10 );
+		foreach ( (array) ( $digest['evidence'] ?? array() ) as $e ) {
+			foreach ( (array) ( $e['numbers'] ?? array() ) as $n ) {
+				$out[] = (float) ( is_array( $n ) ? ( $n['value'] ?? 0 ) : $n );
+			}
+		}
+		if ( isset( $digest['word_count'] ) ) {
+			$out[] = (float) $digest['word_count'];
+		}
+		$out = array_map( 'floatval', $out );
+		return array_values( array_unique( $out, SORT_REGULAR ) );
+	}
+
+	/**
+	 * Numbers in free text that are not whitelisted (PIP-072). Evidence refs like [E2] are ignored.
+	 *
+	 * @param string     $text    Model text.
+	 * @param float[]    $allowed Whitelist.
+	 * @param array|null $seps    [thousands, decimal]; defaults to the site locale.
+	 * @return string[] Offending tokens as written.
+	 */
+	public static function unknown_numbers( string $text, array $allowed, ?array $seps = null ): array {
+		$text = (string) preg_replace( '/\[E\d+\]/', ' ', $text );
+		$seps = null === $seps ? self::separators() : $seps;
+		$bad  = array();
+		if ( ! preg_match_all( '/\d+(?:[.,\x{00A0}\x{202F}\' ]\d+)*/u', $text, $m ) ) {
+			return array();
+		}
+		foreach ( $m[0] as $tok ) {
+			$v = self::parse_number( $tok, $seps );
+			if ( null === $v ) {
+				continue;
+			}
+			$ok = false;
+			foreach ( $allowed as $a ) {
+				if ( abs( (float) $a - $v ) < 0.0001 ) {
+					$ok = true;
+					break;
+				}
+			}
+			if ( ! $ok ) {
+				$bad[] = $tok;
+			}
+		}
+		return array_values( array_unique( $bad ) );
+	}
+
+	/**
+	 * Parses a number token with locale separators.
+	 *
+	 * @param string $tok  Token.
+	 * @param array  $seps [thousands, decimal].
+	 * @return float|null
+	 */
+	public static function parse_number( string $tok, array $seps ): ?float {
+		$th  = (string) ( $seps[0] ?? ',' );
+		$dec = (string) ( $seps[1] ?? '.' );
+		$tok = str_replace( array( "\xC2\xA0", "\xE2\x80\xAF", ' ' ), $th, $tok );
+		$tok = '' === $th ? $tok : str_replace( $th, '', $tok );
+		$tok = str_replace( $dec, '.', $tok );
+		return is_numeric( $tok ) ? (float) $tok : null;
+	}
+
+	/**
+	 * Site locale separators [thousands, decimal].
+	 *
+	 * @return string[]
+	 */
+	public static function separators(): array {
+		global $wp_locale;
+		if ( isset( $wp_locale->number_format['thousands_sep'], $wp_locale->number_format['decimal_point'] ) ) {
+			return array( (string) $wp_locale->number_format['thousands_sep'], (string) $wp_locale->number_format['decimal_point'] );
+		}
+		return array( ',', '.' );
+	}
+
+	/**
+	 * Renders a number and records it.
+	 *
+	 * @param mixed $v        Value.
+	 * @param int   $decimals Decimals.
+	 * @return string
+	 */
+	private static function num( $v, int $decimals ): string {
+		$f            = round( (float) $v, $decimals );
+		$s            = function_exists( 'number_format_i18n' ) ? number_format_i18n( $f, $decimals ) : number_format( $f, $decimals );
+		self::$nums[] = array(
+			'text'  => $s,
+			'value' => $f,
+		);
+		return $s;
+	}
+
+	/**
+	 * Query text safe to show (PiiFilter re-check).
+	 *
+	 * @param string $q Query.
+	 * @return string
+	 */
+	private static function query( string $q ): string {
+		if ( '' === $q ) {
+			return __( '(no single query)', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+		}
+		return '' === PiiFilter::reason( $q ) ? $q : __( '(hidden query)', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+	}
+}
