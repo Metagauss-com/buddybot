@@ -109,6 +109,8 @@ describe( 'overview', () => {
 		const { container } = renderWith( Overview, BOOT );
 		await screen.findByText( 'Review 3 suggestions' );
 		await screen.findByText( 'blue widgets' );
+		// Flush late TabPanel (ariakit) state updates; timing dependent under load (WP-18d).
+		await act( async () => {} );
 		expect( primaries( container ).length ).toBe( 1 );
 		expect(
 			screen
@@ -116,7 +118,11 @@ describe( 'overview', () => {
 				.closest( 'a' )
 				.getAttribute( 'href' )
 		).toContain( 'page=bbai-review' );
-		expect( await axe( container ) ).toHaveNoViolations();
+		let res;
+		await act( async () => {
+			res = await axe( container );
+		} );
+		expect( res ).toHaveNoViolations();
 	} );
 
 	it( 'zero pending: Run BuddyBot now is the one primary and runs after a dry-run confirm', async () => {
@@ -138,6 +144,8 @@ describe( 'overview', () => {
 			name: 'Run BuddyBot now',
 		} );
 		await screen.findByText( 'blue widgets' );
+		// Flush late TabPanel (ariakit) state updates; timing dependent under load (WP-18d).
+		await act( async () => {} );
 		expect( primaries( container ).length ).toBe( 1 );
 		fireEvent.click( run );
 		fireEvent.click(
