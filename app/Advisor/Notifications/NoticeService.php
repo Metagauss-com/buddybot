@@ -10,6 +10,7 @@ namespace BuddyBot\Advisor\Notifications;
 use BuddyBot\Advisor\Jobs\Lock;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\NoticeRepository;
+use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Support\Clock;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -61,16 +62,25 @@ final class NoticeService {
 	private $apply;
 
 	/**
+	 * Suggestion row lookup by id (D-122 step-text gate); null = SuggestionRepository::find().
+	 *
+	 * @var callable|null
+	 */
+	private $suggestion;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param NoticeRepository $repo  Notices.
-	 * @param Lock             $lock  Lock.
-	 * @param callable|null    $apply Returns the ApplyService (or null).
+	 * @param NoticeRepository $repo       Notices.
+	 * @param Lock             $lock       Lock.
+	 * @param callable|null    $apply      Returns the ApplyService (or null).
+	 * @param callable|null    $suggestion Returns the stored suggestion row for an id (or null).
 	 */
-	public function __construct( NoticeRepository $repo, Lock $lock, ?callable $apply = null ) {
-		$this->repo  = $repo;
-		$this->lock  = $lock;
-		$this->apply = $apply;
+	public function __construct( NoticeRepository $repo, Lock $lock, ?callable $apply = null, ?callable $suggestion = null ) {
+		$this->repo       = $repo;
+		$this->lock       = $lock;
+		$this->apply      = $apply;
+		$this->suggestion = $suggestion;
 	}
 
 	/**
@@ -293,7 +303,7 @@ final class NoticeService {
 			}
 		}
 		$this->mark_done( $id, $user_id );
-		return $this->item( (array) $this->repo->find( $id ), $this->state( $user_id ) );
+		return $this->item( (array) $this->repo->find( $id ), $this->state( $user_id ), $user_id );
 	}
 
 	/**
@@ -374,7 +384,7 @@ final class NoticeService {
 		$rows     = $this->repo->list_visible( $user_id, $f + array( 'before_id' => $before ), $per_page, $offset );
 		$items    = array();
 		foreach ( $rows as $r ) {
-			$items[] = $this->item( $r, $state );
+			$items[] = $this->item( $r, $state, $user_id );
 		}
 		return array(
 			'items' => $items,
@@ -391,7 +401,7 @@ final class NoticeService {
 	 */
 	public function get( int $id, int $user_id ): ?array {
 		$row = $this->visible( $id, $user_id );
-		return null === $row ? null : $this->item( $row, $this->state( $user_id ) );
+		return null === $row ? null : $this->item( $row, $this->state( $user_id ), $user_id );
 	}
 
 	/**
@@ -505,17 +515,20 @@ final class NoticeService {
 	}
 
 	/**
-	 * Shaped notice for REST (per-user read flag; payload only for manual tasks).
+	 * Shaped notice for REST (per-user read flag; payload only for manual tasks). Step text and
+	 * `why` of a post-bound manual task only for users who can edit_post the target (D-122).
 	 *
-	 * @param array $r     Row.
-	 * @param array $state User state.
+	 * @param array    $r       Row.
+	 * @param array    $state   User state.
+	 * @param int|null $user_id Viewer (null = current user).
 	 * @return array
 	 */
-	public function item( array $r, array $state ): array {
+	public function item( array $r, array $state, ?int $user_id = null ): array {
 		$id      = (int) ( $r['id'] ?? 0 );
 		$bcast   = 0 === (int) ( $r['user_id'] ?? 0 );
 		$payload = is_array( $r['payload'] ?? null ) ? $r['payload'] : array();
 		$type    = (string) ( $r['type'] ?? '' );
+		$steps   = 'manual_task' === $type && $this->may_see_steps( $r, null === $user_id ? get_current_user_id() : $user_id );
 		return array(
 			'id'            => $id,
 			'type'          => $type,
@@ -527,8 +540,8 @@ final class NoticeService {
 			'actions'       => array_values( array_intersect( (array) ( $r['actions'] ?? array() ), Types::actions( $type ) ) ),
 			'occurrences'   => (int) ( $r['occurrences'] ?? 1 ),
 			'count'         => (int) ( $payload['count'] ?? 0 ),
-			'steps'         => 'manual_task' === $type ? array_values( (array) ( $payload['steps'] ?? array() ) ) : array(),
-			'why'           => 'manual_task' === $type ? (string) ( $payload['why'] ?? '' ) : '',
+			'steps'         => $steps ? array_values( (array) ( $payload['steps'] ?? array() ) ) : array(),
+			'why'           => $steps ? (string) ( $payload['why'] ?? '' ) : '',
 			'suggestion_id' => (int) ( $r['suggestion_id'] ?? 0 ),
 			'run_id'        => (int) ( $r['run_id'] ?? 0 ),
 			'read'          => $bcast ? in_array( $id, $state['read'], true ) : null !== ( $r['read_gmt'] ?? null ),
@@ -537,6 +550,29 @@ final class NoticeService {
 			'created_gmt'   => (string) ( $r['created_gmt'] ?? '' ),
 			'updated_gmt'   => (string) ( $r['updated_gmt'] ?? '' ),
 		);
+	}
+
+	/**
+	 * D-122: steps of a task bound to a post need edit_post on that post; fails closed when the
+	 * suggestion row is gone. Site-level tasks (no post) show steps to every reviewer.
+	 *
+	 * @param array $r       Notice row.
+	 * @param int   $user_id Viewer.
+	 * @return bool
+	 */
+	private function may_see_steps( array $r, int $user_id ): bool {
+		$sid = (int) ( $r['suggestion_id'] ?? 0 );
+		if ( $sid <= 0 ) {
+			return true;
+		}
+		$row = null === $this->suggestion
+			? ( new SuggestionRepository() )->find( $sid )
+			: call_user_func( $this->suggestion, $sid );
+		if ( ! is_array( $row ) ) {
+			return false;
+		}
+		$pid = (int) ( $row['post_id'] ?? 0 );
+		return $pid <= 0 || ( $user_id > 0 && user_can( $user_id, 'edit_post', $pid ) );
 	}
 
 	/**

@@ -90,4 +90,38 @@ class NoticesControllerTest extends NoticesTestCase {
 		$this->svc->raise( 'review_ready', 'review_ready:8' );
 		$this->assertSame( 1, $this->req( 'GET', '/status', null, false )->get_data()['unread_count'] );
 	}
+
+	/**
+	 * D-122: step text of a post-bound manual task only for users who can edit_post the target.
+	 */
+	public function test_manual_task_steps_need_edit_post_on_target() {
+		$pid  = self::factory()->post->create();
+		$sid  = ApplyKit::plain( 'manual_task', array( 'post_id' => $pid ) );
+		$site = ApplyKit::plain( 'manual_task' );
+		$task = $this->svc->raise( 'manual_task', 'manual_task:' . $sid, array( 'suggestion_id' => $sid, 'steps' => array( 'Open the block editor.' ), 'why' => 'Needs a person.' ) );
+		$open = $this->svc->raise( 'manual_task', 'manual_task:' . $site, array( 'suggestion_id' => $site, 'steps' => array( 'Check the menu.' ), 'why' => 'Site wide.' ) );
+		$gone = $this->svc->raise( 'manual_task', 'manual_task:999999', array( 'suggestion_id' => 999999, 'steps' => array( 'Orphan.' ), 'why' => 'Gone.' ) );
+
+		$mine = array_column( $this->req( 'GET', '/notices', null, false )->get_data(), null, 'id' )[ $task ];
+		$this->assertSame( array( 'Open the block editor.' ), $mine['steps'] );
+		$this->assertSame( 'Needs a person.', $mine['why'] );
+
+		$other = $this->second_admin();
+		$deny  = static function ( $caps, $cap, $uid, $args ) use ( $other, $pid ) {
+			return ( 'edit_post' === $cap && $uid === $other && (int) ( $args[0] ?? 0 ) === $pid ) ? array( 'do_not_allow' ) : $caps;
+		};
+		add_filter( 'map_meta_cap', $deny, 10, 4 );
+		wp_set_current_user( $other );
+		$res   = $this->req( 'GET', '/notices', null, false );
+		$this->assertSame( 200, $res->get_status() );
+		$by_id = array_column( $res->get_data(), null, 'id' );
+		$this->assertArrayHasKey( $task, $by_id, 'notice itself stays visible' );
+		$read = $this->req( 'POST', '/notices/' . $task . '/read' )->get_data();
+		$this->assertSame( array(), $read['steps'] ?? array() );
+		$this->assertSame( array(), $by_id[ $task ]['steps'] );
+		$this->assertSame( '', $by_id[ $task ]['why'] );
+		$this->assertSame( array( 'Check the menu.' ), $by_id[ $open ]['steps'], 'site-level task keeps steps' );
+		$this->assertSame( array(), $by_id[ $gone ]['steps'], 'missing suggestion fails closed' );
+		remove_filter( 'map_meta_cap', $deny, 10 );
+	}
 }
