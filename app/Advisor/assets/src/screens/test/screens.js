@@ -6,7 +6,6 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import { store } from '../../store';
 import Shell from '../../shell/Shell';
 import Overview from '../overview/Screen';
-import Logs from '../logs/Screen';
 import Review from '../review/Screen';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
@@ -28,10 +27,7 @@ function renderScreen( name, Screen, registry = createRegistry() ) {
 }
 
 describe( 'screens', () => {
-	it.each( [
-		[ 'logs', Logs, /Logs and health checks/ ],
-		[ 'review', Review, /review workspace arrives/ ],
-	] )(
+	it.each( [ [ 'review', Review, /review workspace arrives/ ] ] )(
 		'%s renders an accessible empty state',
 		async ( name, Screen, text ) => {
 			const { container } = renderScreen( name, Screen );

@@ -18,6 +18,7 @@
 		"@babel/parser": "7.29.20",
 		"@testing-library/dom": "10.4.2",
 		"@testing-library/react": "16.3.0",
+		"@wordpress/a11y": "5.4.1",
 		"@wordpress/api-fetch": "8.4.1",
 		"@wordpress/components": "45.2.1",
 		"@wordpress/data": "11.4.1",

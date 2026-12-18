@@ -45,6 +45,11 @@ const DEFAULT_STATE = {
 	prefs: EMPTY,
 	budget: EMPTY,
 	discards: EMPTY,
+	// Logs and health (WP-18e). Log rows are redacted server-side; bundle/CSV bodies never
+	// enter the store.
+	logs: EMPTY,
+	runList: EMPTY,
+	ledger: EMPTY,
 	// WP-18c: one unread value for bell, tab and admin bar (UIX-042).
 	unread: null,
 	notices: {
@@ -192,6 +197,22 @@ const load =
 		}
 	};
 
+/**
+ * GET a paged list: { items, total }.
+ *
+ * @param {string} route Route.
+ * @param {Object} query Query.
+ * @return {Promise<{items:Array,total:number}>} Page.
+ */
+async function pagedGet( route, query ) {
+	const { body, header } = await getWithHeaders( route, query );
+	const items = Array.isArray( body ) ? body : [];
+	const raw = header( 'X-WP-Total' );
+	const total =
+		raw === null || raw === undefined ? items.length : Number( raw );
+	return { items, total: Number.isFinite( total ) ? total : items.length };
+}
+
 export const actions = {
 	setBoot: ( boot ) => ( { type: 'SET_BOOT', boot } ),
 	noteError:
@@ -231,6 +252,15 @@ export const actions = {
 	fetchBudget: () => load( 'budget', () => get( '/budget' ) ),
 	fetchDiscards: () =>
 		load( 'discards', () => get( '/discards', { per_page: 50 } ) ),
+	// Logs and health (WP-18e). Paged lists keep { items, total } from X-WP-Total.
+	fetchLogs: ( query = {} ) =>
+		load( 'logs', () => pagedGet( '/logs', query ) ),
+	fetchRunList: ( query = {} ) =>
+		load( 'runList', () => pagedGet( '/runs', query ) ),
+	fetchLedger: ( groupBy = 'day' ) =>
+		load( 'ledger', () => get( '/ledger', { group_by: groupBy } ) ),
+	fetchHealthForced: () =>
+		load( 'health', () => get( '/diagnostics/health', { force: 1 } ) ),
 	runControl:
 		( id, op, data = {} ) =>
 		async ( { dispatch } ) => {
@@ -383,6 +413,9 @@ export const selectors = {
 	getPrefs: ( state ) => state.prefs,
 	getBudget: ( state ) => state.budget,
 	getDiscards: ( state ) => state.discards,
+	getLogs: ( state ) => state.logs,
+	getRunList: ( state ) => state.runList,
+	getLedger: ( state ) => state.ledger,
 	getUnread: ( state ) => ( state.unread === null ? 0 : state.unread ),
 	hasUnread: ( state ) => state.unread !== null,
 	getNotices: ( state, list ) => state.notices[ list ] || LIST,

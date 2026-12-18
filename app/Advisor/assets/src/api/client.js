@@ -80,7 +80,8 @@ export const get = ( route, query ) => request( route, { query } );
 export const post = ( route, data ) =>
 	request( route, { method: 'POST', data } );
 export const put = ( route, data ) => request( route, { method: 'PUT', data } );
-export const del = ( route ) => request( route, { method: 'DELETE' } );
+export const del = ( route, data ) =>
+	request( route, data ? { method: 'DELETE', data } : { method: 'DELETE' } );
 
 /**
  * GET that also returns response headers (for X-BBAI-Unread / X-BBAI-Next-Cursor).
@@ -114,4 +115,84 @@ export async function getWithHeaders( route, query ) {
 			? response.headers.get( name )
 			: null;
 	return { body, header };
+}
+
+/**
+ * Filename from a Content-Disposition header (plain or RFC 5987), reduced to safe characters.
+ *
+ * @param {string|null} header   Header value.
+ * @param {string}      fallback Default name.
+ * @return {string} File name.
+ */
+export function attachmentName( header, fallback ) {
+	const text = String( header || '' );
+	let name = '';
+	const star = /filename\*=(?:UTF-8'')?([^;]+)/i.exec( text );
+	const plain = /filename="?([^";]+)"?/i.exec( text );
+	if ( star ) {
+		try {
+			name = decodeURIComponent( star[ 1 ].trim() );
+		} catch {
+			name = '';
+		}
+	}
+	if ( ! name && plain ) {
+		name = plain[ 1 ].trim();
+	}
+	name = name.replace( /[^A-Za-z0-9._-]/g, '' ).replace( /^\.+/, '' );
+	return name || fallback;
+}
+
+/**
+ * GET a file (diagnostic bundle, CSV export) with parse:false. The body goes straight to a
+ * Blob and is never kept in the store (WP-18e).
+ *
+ * @param {string} route    Route.
+ * @param {Object} query    Query args.
+ * @param {string} fallback Default file name.
+ * @return {Promise<{blob:Blob,filename:string}>} File.
+ */
+export async function download( route, query, fallback ) {
+	let response;
+	try {
+		response = await apiFetch( {
+			path: path( route, query ),
+			parse: false,
+		} );
+	} catch ( error ) {
+		if ( error && typeof error.json === 'function' ) {
+			let body = {};
+			try {
+				body = await error.json();
+			} catch {
+				body = {};
+			}
+			throw normaliseError( body );
+		}
+		throw normaliseError( error );
+	}
+	const blob = await response.blob();
+	const header =
+		response.headers && typeof response.headers.get === 'function'
+			? response.headers.get( 'Content-Disposition' )
+			: null;
+	return { blob, filename: attachmentName( header, fallback ) };
+}
+
+/**
+ * Hands a Blob to the browser as a download (object URL, revoked at once).
+ *
+ * @param {Blob}   blob     File body.
+ * @param {string} filename Name.
+ */
+export function saveBlob( blob, filename ) {
+	const url = window.URL.createObjectURL( blob );
+	const a = document.createElement( 'a' );
+	a.href = url;
+	a.download = filename;
+	a.rel = 'noopener';
+	document.body.appendChild( a );
+	a.click();
+	a.remove();
+	window.setTimeout( () => window.URL.revokeObjectURL( url ), 0 );
 }

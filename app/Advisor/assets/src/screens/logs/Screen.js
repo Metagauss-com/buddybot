@@ -1,24 +1,9 @@
 /**
- * logs screen placeholder (WP-18a); its content arrives in a later work package.
+ * Logs and health screen (page=bbai-logs; WP-18e).
  */
-import { __ } from '@wordpress/i18n';
-import { EmptyState } from '../../shell';
+import Logs from './Logs';
+import './logs.scss';
 
 export default function Screen() {
-	return (
-		<EmptyState
-			icon="list-view"
-			title={ __(
-				'Logs and health',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			) }
-		>
-			<p>
-				{ __(
-					'Logs and health checks arrive in a later update.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
-		</EmptyState>
-	);
+	return <Logs />;
 }

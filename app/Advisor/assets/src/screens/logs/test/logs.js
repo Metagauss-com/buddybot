@@ -1,0 +1,467 @@
+import {
+	act,
+	fireEvent,
+	screen,
+	waitFor,
+	within,
+} from '@testing-library/react';
+import { axe, toHaveNoViolations } from 'jest-axe';
+import { store as noticesStore } from '@wordpress/notices';
+import Logs from '../Logs';
+import { mockRoutes, renderWith } from '../../setup/test/helpers';
+import SECTIONS from '../../settings/sections';
+import { FIX_SECTIONS, secondsLeft, segmentStates } from '../util';
+import { attachmentName } from '../../../api/client';
+
+jest.mock( '@wordpress/api-fetch', () => jest.fn() );
+expect.extend( toHaveNoViolations );
+
+const BOOT = {
+	caps: { manage: true, review: true, secrets: true },
+	adminUrl: '/wp-admin/',
+};
+
+const ROWS = [
+	{
+		id: 11,
+		time: '2026-12-18 10:00:00',
+		level: 'error',
+		channel: 'provider',
+		code: 'AI-PRV-001',
+		message: 'Provider refused the key',
+		context: {},
+		run_id: 4,
+	},
+	{
+		id: 10,
+		time: '2026-12-18 09:00:00',
+		level: 'info',
+		channel: 'runner',
+		code: 'AI-RUN-001',
+		message: 'Run started',
+		context: {},
+		run_id: 4,
+	},
+];
+
+function resp( body, headers = {} ) {
+	return {
+		json: () => Promise.resolve( body ),
+		blob: () => Promise.resolve( body ),
+		headers: { get: ( k ) => ( k in headers ? headers[ k ] : null ) },
+	};
+}
+
+function routes( extra = {} ) {
+	return mockRoutes( {
+		'GET /logs': ( o ) =>
+			/to=/.test( o.path )
+				? resp( [ ROWS[ 1 ] ], { 'X-WP-Total': '7' } )
+				: resp( ROWS, { 'X-WP-Total': '2' } ),
+		'GET /logs/11': {
+			...ROWS[ 0 ],
+			admin_message: 'Your AI provider did not accept the saved key.',
+			fix_action: 'Open Settings, Connections, paste a fresh key.',
+		},
+		'GET /logs/10': { ...ROWS[ 1 ], admin_message: '', fix_action: '' },
+		'GET /runs': resp(
+			[
+				{
+					id: 4,
+					status: 'failed',
+					stage: 'plan',
+					jobs_total: 5,
+					jobs_done: 2,
+					jobs_failed: 1,
+					spent_micros: 120000,
+					created_gmt: '2026-12-18 09:00:00',
+				},
+			],
+			{ 'X-WP-Total': '1' }
+		),
+		'GET /dashboard': { status: { last_run: null } },
+		...extra,
+	} );
+}
+
+async function a11y( node ) {
+	let res;
+	await act( async () => {
+		res = await axe( node );
+	} );
+	return res;
+}
+
+const flush = () =>
+	act( async () => {
+		await new Promise( ( r ) => setTimeout( r, 0 ) );
+	} );
+
+function setUrl( search ) {
+	window.history.replaceState( null, '', '/wp-admin/admin.php' + search );
+}
+
+async function mount( boot = BOOT ) {
+	const r = renderWith( () => <Logs />, boot );
+	await act( async () => {} );
+	await act( async () => {} );
+	return r;
+}
+
+describe( 'logs screen', () => {
+	beforeEach( () => {
+		setUrl( '?page=bbai-logs' );
+		window.URL.createObjectURL = jest.fn( () => 'blob:x' );
+		window.URL.revokeObjectURL = jest.fn();
+	} );
+	afterEach( () => jest.useRealTimers() );
+
+	it( 'shows levels as icon + word and is accessible', async () => {
+		routes();
+		const { container } = await mount();
+		const table = await screen.findByRole( 'table' );
+		const err = within( table ).getByText( 'Error' );
+		expect(
+			err.closest( '.bbai-level' ).querySelector( '.dashicon, svg' )
+		).toBeTruthy();
+		expect( within( table ).getByText( 'Info' ) ).toBeTruthy();
+		expect( await a11y( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'empty state when nothing is logged', async () => {
+		routes( { 'GET /logs': resp( [], { 'X-WP-Total': '0' } ) } );
+		const { container } = await mount();
+		await screen.findByText( 'Nothing has been logged yet.' );
+		expect( await a11y( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'Enter opens the drawer; Esc closes it and focus returns to the row', async () => {
+		routes();
+		const { container } = await mount();
+		const row = (
+			await screen.findByText( 'Provider refused the key' )
+		).closest( 'tr' );
+		row.focus();
+		await act( async () => fireEvent.keyDown( row, { key: 'Enter' } ) );
+		await act( async () => {} );
+		const dialog = await screen.findByRole( 'dialog' );
+		await within( dialog ).findByText( /did not accept the saved key/ );
+		await flush();
+		expect( within( dialog ).getByText( 'What you can do' ) ).toBeTruthy();
+		expect( window.location.search ).toContain( 'entry=11' );
+		expect( await a11y( container ) ).toHaveNoViolations();
+		await act( async () =>
+			fireEvent.click( within( dialog ).getByText( 'Next' ) )
+		);
+		await within( dialog ).findByText(
+			/no plain explanation for this entry/
+		);
+		await flush();
+		await act( async () =>
+			fireEvent.keyDown( document, { key: 'Escape' } )
+		);
+		await waitFor( () =>
+			expect( screen.queryByRole( 'dialog' ) ).toBeNull()
+		);
+		await flush();
+		expect( document.activeElement ).toBe( row );
+		expect( window.location.search ).not.toContain( 'entry=' );
+	} );
+
+	it( 'Arrow keys move between rows', async () => {
+		routes();
+		await mount();
+		const rows = ( await screen.findByRole( 'table' ) ).querySelectorAll(
+			'tbody tr'
+		);
+		rows[ 0 ].focus();
+		fireEvent.keyDown( rows[ 0 ], { key: 'ArrowDown' } );
+		expect( document.activeElement ).toBe( rows[ 1 ] );
+	} );
+
+	it( 'entry=<id> deep link opens the drawer', async () => {
+		setUrl( '?page=bbai-logs&entry=11' );
+		routes();
+		await mount();
+		const dialog = await screen.findByRole( 'dialog' );
+		expect(
+			await within( dialog ).findByText( /did not accept the saved key/ )
+		).toBeTruthy();
+		await flush();
+	} );
+
+	it( 'debug countdown comes from the server value; expiry toasts', async () => {
+		jest.useFakeTimers( { now: Date.parse( '2026-12-18T10:00:00Z' ) } );
+		routes( {
+			'POST /logs/debug': {
+				until: 1,
+				until_gmt: '2026-12-18 10:15:00',
+			},
+		} );
+		const { registry } = await mount();
+		fireEvent.click( screen.getByLabelText( 'Debug logging' ) );
+		await act( async () => {} );
+		expect( screen.getByText( 'Switches off in 15 min' ) ).toBeTruthy();
+		expect(
+			screen
+				.getByText( 'Switches off in 15 min' )
+				.getAttribute( 'aria-live' )
+		).toBe( 'off' );
+		await act( async () => {
+			jest.advanceTimersByTime( 15 * 60 * 1000 + 1000 );
+		} );
+		const notes = registry.select( noticesStore ).getNotices();
+		expect(
+			notes.some( ( n ) =>
+				/switched off automatically/.test( n.content )
+			)
+		).toBe( true );
+		expect( screen.queryByText( /Switches off in/ ) ).toBeNull();
+	} );
+
+	it( 'prune asks first and calls only DELETE /logs', async () => {
+		const calls = routes( {
+			'DELETE /logs': { deleted: 7 },
+		} );
+		const { container } = await mount();
+		fireEvent.click( screen.getByText( 'Delete older entries now' ) );
+		const dialog = await screen.findByRole( 'dialog' );
+		expect(
+			within( dialog ).getByText(
+				/permanently deletes 7 entries older than 30 days/
+			)
+		).toBeTruthy();
+		expect( await a11y( container ) ).toHaveNoViolations();
+		const before = calls.filter( ( c ) => c.method === 'DELETE' ).length;
+		expect( before ).toBe( 0 );
+		fireEvent.click( within( dialog ).getByText( 'Delete entries' ) );
+		await act( async () => {} );
+		const writes = calls.filter( ( c ) => c.method !== 'GET' );
+		expect( writes.map( ( c ) => c.method + ' ' + c.route ) ).toEqual( [
+			'DELETE /logs',
+		] );
+		expect( writes[ 0 ].data ).toEqual( {
+			older_than_days: 30,
+			confirm: true,
+		} );
+	} );
+
+	it( 'bundle button needs bbai_secrets; the body never enters the store', async () => {
+		routes();
+		await mount( { ...BOOT, caps: { manage: true, secrets: false } } );
+		expect( screen.queryByText( 'Download diagnostic bundle' ) ).toBeNull();
+	} );
+
+	it( 'bundle downloads as a blob with the header filename', async () => {
+		const secret = 'BUNDLE-BODY-MARKER';
+		routes( {
+			'GET /diagnostics/bundle': resp( secret, {
+				'Content-Disposition':
+					'attachment; filename="bbai-diagnostics-2026.json"',
+			} ),
+		} );
+		const { registry, container } = await mount();
+		fireEvent.click( screen.getByLabelText( 'What is in the bundle' ) );
+		await screen.findByText( /never includes API keys/ );
+		expect( await a11y( container ) ).toHaveNoViolations();
+		const click = jest
+			.spyOn( window.HTMLAnchorElement.prototype, 'click' )
+			.mockImplementation( function () {
+				expect( this.download ).toBe( 'bbai-diagnostics-2026.json' );
+			} );
+		fireEvent.click( screen.getByText( 'Download diagnostic bundle' ) );
+		await act( async () => {} );
+		await act( async () => {} );
+		expect( click ).toHaveBeenCalled();
+		expect( window.URL.createObjectURL ).toHaveBeenCalledWith( secret );
+		const state = JSON.stringify( registry.stores.bbai.store.getState() );
+		expect( state ).not.toContain( secret );
+		click.mockRestore();
+	} );
+
+	it( 'run history shows the stage strip and retry respects 409 text', async () => {
+		setUrl( '?page=bbai-logs&tab=runs' );
+		routes( {
+			'GET /ledger': { group_by: 'run', rows: [] },
+			'GET /runs/4': {
+				id: 4,
+				status: 'failed',
+				stage: 'plan',
+				jobs_total: 5,
+				jobs_done: 2,
+				jobs_failed: 1,
+				stage_counts: { failed: 1, done: 2 },
+			},
+			'POST /runs/4/retry-failed': {
+				reject: {
+					code: 'invalid_transition',
+					message: 'This run cannot be retried now.',
+				},
+			},
+		} );
+		const { container, registry } = await mount();
+		await screen.findByText( 'Stopped' );
+		expect( screen.getByText( 'Summarise' ) ).toBeTruthy();
+		expect( screen.getAllByText( /stopped here/ ).length ).toBe( 1 );
+		fireEvent.click( screen.getByText( 'Run #4' ) );
+		await screen.findByText( /2 of 5 jobs done, 1 failed/ );
+		expect( await a11y( container ) ).toHaveNoViolations();
+		fireEvent.click( screen.getAllByText( 'Retry run' ).pop() );
+		await act( async () => {} );
+		const notes = registry.select( noticesStore ).getNotices();
+		expect(
+			notes.some(
+				( n ) => n.content === 'This run cannot be retried now.'
+			)
+		).toBe( true );
+	} );
+
+	it( 'ledger groups and shows the month meter in "about" money', async () => {
+		setUrl( '?page=bbai-logs&tab=ledger' );
+		const calls = routes( {
+			'GET /ledger': ( o ) => ( {
+				group_by: /group_by=model/.test( o.path ) ? 'model' : 'day',
+				rows: [
+					{
+						group_key: '2026-12-18',
+						unit: 'usd_micros',
+						calls: 3,
+						tokens_in: 1200,
+						tokens_out: 300,
+						cost_micros: 50000,
+					},
+				],
+			} ),
+			'GET /budget': {
+				spent_month: 2000000,
+				caps: { month_cap_micros: 10000000 },
+			},
+		} );
+		const { container } = await mount();
+		await screen.findByText( '2026-12-18' );
+		expect(
+			screen.getByText( /This month: about \$2\.00 of \$10\.00/ )
+		).toBeTruthy();
+		expect( screen.getByText( 'Download ledger CSV' ) ).toBeTruthy();
+		expect( await a11y( container ) ).toHaveNoViolations();
+		fireEvent.change( screen.getByLabelText( 'Group by' ), {
+			target: { value: 'model' },
+		} );
+		await act( async () => {} );
+		expect( calls.some( ( c ) => /group_by=model/.test( c.path ) ) ).toBe(
+			true
+		);
+	} );
+
+	it( 'health: fix links, repair confirm, could-not-check retry', async () => {
+		setUrl( '?page=bbai-logs&tab=health' );
+		const calls = routes( {
+			'GET /diagnostics/health': [
+				{
+					id: 'tables',
+					status: 'fail',
+					message_key: 'AI-SYS-001',
+					fix_key: 'AI-SYS-001',
+					message: 'A table is missing.',
+					fix: 'Rebuild it.',
+				},
+				{
+					id: 'cron',
+					status: 'warn',
+					message_key: 'AI-JOB-001',
+					fix_key: 'AI-JOB-001',
+					message: 'Runs start late.',
+					fix: 'Set a server cron.',
+				},
+				{
+					id: 'google',
+					status: 'ok',
+					message_key: 'ok',
+					fix_key: '',
+					message: 'Connected.',
+					fix: '',
+				},
+				{
+					id: 'email',
+					status: 'fail',
+					message_key: 'AI-SYS-099',
+					fix_key: 'AI-SYS-099',
+					message: '',
+					fix: '',
+				},
+			],
+			'POST /diagnostics/repair': { done: true },
+		} );
+		const { container } = await mount();
+		await screen.findByText( 'A table is missing.' );
+		expect( screen.getByText( 'Failed' ) ).toBeTruthy();
+		expect( screen.getByText( 'Could not check' ) ).toBeTruthy();
+		const fix = screen.getAllByText( 'Fix this' );
+		expect( fix.map( ( a ) => a.getAttribute( 'href' ) ) ).toContain(
+			'/wp-admin/admin.php?page=bbai-settings&section=trig'
+		);
+		expect( await a11y( container ) ).toHaveNoViolations();
+		fireEvent.click( screen.getByText( 'Rebuild tables' ) );
+		const dialog = await screen.findByRole( 'dialog' );
+		expect( calls.some( ( c ) => c.method === 'POST' ) ).toBe( false );
+		fireEvent.click( within( dialog ).getByText( 'Rebuild tables' ) );
+		await act( async () => {} );
+		const post = calls.find( ( c ) => c.method === 'POST' );
+		expect( post.data ).toEqual( {
+			action: 'recreate_tables',
+			confirm: true,
+		} );
+		expect( calls.some( ( c ) => /force=1/.test( c.path ) ) ).toBe( true );
+		const forced = calls.filter( ( c ) => /force=1/.test( c.path ) ).length;
+		fireEvent.click( screen.getByText( 'Retry' ) );
+		await act( async () => {} );
+		expect( calls.filter( ( c ) => /force=1/.test( c.path ) ).length ).toBe(
+			forced + 1
+		);
+	} );
+
+	it( 'health: whole request failing shows a Could not check row', async () => {
+		setUrl( '?page=bbai-logs&tab=health' );
+		routes( {
+			'GET /diagnostics/health': {
+				reject: { code: 'x', message: 'Server error.' },
+			},
+		} );
+		const { container } = await mount();
+		await screen.findByText( 'Could not check' );
+		expect( screen.getByText( 'Retry' ) ).toBeTruthy();
+		expect( await a11y( container ) ).toHaveNoViolations();
+	} );
+} );
+
+describe( 'logs helpers', () => {
+	it( 'health fix links map to existing settings section ids', () => {
+		const ids = SECTIONS.map( ( s ) => s.id );
+		Object.values( FIX_SECTIONS ).forEach( ( id ) =>
+			expect( ids ).toContain( id )
+		);
+	} );
+
+	it( 'secondsLeft reads GMT server time', () => {
+		const now = Date.parse( '2026-12-18T10:00:00Z' );
+		expect( secondsLeft( '2026-12-18 11:00:00', now ) ).toBe( 3600 );
+		expect( secondsLeft( '2026-12-18 09:00:00', now ) ).toBe( 0 );
+		expect( secondsLeft( '', now ) ).toBe( 0 );
+	} );
+
+	it( 'segment states', () => {
+		expect(
+			segmentStates( { status: 'completed', stage: 'finalize' } )
+		).toEqual( [ 'done', 'done', 'done', 'done', 'done' ] );
+		expect(
+			segmentStates( { status: 'running', stage: 'execute' } )
+		).toEqual( [ 'done', 'done', 'done', 'current', 'todo' ] );
+	} );
+
+	it( 'attachment filename is sanitised', () => {
+		expect(
+			attachmentName( 'attachment; filename="../a b.json"', 'f' )
+		).toBe( 'ab.json' );
+		expect( attachmentName( null, 'f.json' ) ).toBe( 'f.json' );
+	} );
+} );
