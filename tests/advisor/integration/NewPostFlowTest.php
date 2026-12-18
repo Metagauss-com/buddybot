@@ -2,6 +2,7 @@
 namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/EditStageTest.php';
+require_once __DIR__ . '/GenerationGolden.php';
 
 use BuddyBot\Advisor\Pipeline\Archetype_Picker;
 use BuddyBot\Advisor\Pipeline\Newpost_Assembler;
@@ -15,9 +16,11 @@ use BuddyBot\Advisor\Pipeline\Stages\Section_Stage;
  */
 class NewPostFlowTest extends EditStageTest {
 
-	private $all = array();
+	use GenerationGolden;
 
-	private function plan_new() {
+	protected $all = array();
+
+	protected function plan_new() {
 		$over = array();
 		foreach ( $this->all as $c ) {
 			if ( 'new_post' !== $c['kind'] ) {
@@ -90,7 +93,7 @@ class NewPostFlowTest extends EditStageTest {
 		);
 	}
 
-	private function new_setup() {
+	protected function new_setup() {
 		$this->new_queries = array( 'widget cleaning routine' );
 		$this->seed_posts( 1 );
 		$st   = $this->part3();
@@ -133,6 +136,9 @@ class NewPostFlowTest extends EditStageTest {
 		$this->assertNotEmpty( parse_blocks( $a['blocks_html'] ) );
 		$this->assertSame( 'widget-cleaning-routine', $a['slug'] );
 		$this->assertCount( 1, $st->kit->jobs->in_stage( (int) $run['id'], 'verify' ) );
+		$all = $st->provider->calls();
+		$this->golden_compare( 'outline.v1', 'new_post', $all[1] );
+		$this->golden_compare( 'section.v1', 'second', $all[3] );
 	}
 
 	public function test_failed_section_leaves_no_verify_job() {

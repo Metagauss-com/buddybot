@@ -1,0 +1,20 @@
+{
+	"item": {
+		"json": {
+			"section_id": "s2",
+			"html": "<h2>Steps</h2><p>widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry widgets last longer when owners rinse gently and store them dry</p>",
+			"summary_for_next": "Covered s2",
+			"word_count": 100,
+			"needs_user_input": [],
+			"claims_to_verify": [],
+			"links_used": [],
+			"injection_suspected": false
+		},
+		"usage": {
+			"input": 1000,
+			"output": 200
+		}
+	},
+	"expect": "repair",
+	"injection": false
+}

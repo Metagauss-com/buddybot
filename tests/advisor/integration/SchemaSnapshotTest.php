@@ -14,7 +14,7 @@ class SchemaSnapshotTest extends \WP_UnitTestCase {
 	const DIR = __DIR__ . '/../fixtures/pipeline/schemas';
 
 	public function test_snapshots_per_provider() {
-		foreach ( array( 'digest' => 'bbai_digest_v1', 'profile' => 'bbai_voice_v1', 'plan' => 'bbai_plan_v1' ) as $stage => $name ) {
+		foreach ( array( 'digest' => 'bbai_digest_v1', 'profile' => 'bbai_voice_v1', 'plan' => 'bbai_plan_v1', 'generate' => 'bbai_edit_v1', 'outline' => 'bbai_outline_v1', 'section' => 'bbai_section_v1', 'verify' => 'bbai_verify_v1' ) as $stage => $name ) {
 			$schema = Stage_Registry::schema( $stage );
 			$this->assertSame( array(), Schema_Compiler::check_subset( $schema ), $name );
 			foreach ( array( 'anthropic', 'openai', 'gemini', 'compat' ) as $provider ) {

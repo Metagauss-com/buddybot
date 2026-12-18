@@ -2,6 +2,7 @@
 namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/EditStageTest.php';
+require_once __DIR__ . '/GenerationGolden.php';
 
 use BuddyBot\Advisor\Pipeline\Block_Index;
 use BuddyBot\Advisor\Pipeline\Reasoning_Composer;
@@ -15,6 +16,8 @@ use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
  * @covers-req PIP-150 PIP-151 PIP-152 PIP-153 PIP-154 PIP-160 PIP-161 PIP-163 PIP-104 LIC-064
  */
 class VerifyFinalizeTest extends EditStageTest {
+
+	use GenerationGolden;
 
 	protected function run3( $st ) {
 		return $st->kit->runs->create(
@@ -49,7 +52,7 @@ class VerifyFinalizeTest extends EditStageTest {
 		);
 	}
 
-	private function one_edit() {
+	protected function one_edit() {
 		list( $st, $run, $pred ) = $this->setup_run( 1 );
 		$edit = array_values(
 			array_filter(
@@ -63,7 +66,7 @@ class VerifyFinalizeTest extends EditStageTest {
 		return array( $st, $run, $edit[0] );
 	}
 
-	private function answer( $pid ) {
+	protected function answer( $pid ) {
 		$ix = Block_Index::build( get_post( $pid ) );
 		foreach ( $ix as $n => $leaf ) {
 			if ( 'core/paragraph' === $leaf['name'] ) {
@@ -131,6 +134,16 @@ class VerifyFinalizeTest extends EditStageTest {
 		$st->drain( (int) $run['id'] );
 		$this->assertSame( array(), ( new SuggestionRepository() )->list( array( 'run_id' => (int) $run['id'] ), 'id', 'asc', 10, 0 ) );
 		$this->assertContains( 'rejected_by_verify', array_column( $st->kit->runs->find( (int) $run['id'] )['stats_json']['skipped'], 'reason' ) );
+	}
+
+	public function test_edit_and_verify_goldens() {
+		list( $st, $run, $c ) = $this->one_edit();
+		$st->provider->queue( $this->answer( (int) $c['post_id'] ) );
+		$st->provider->queue( self::verdict( 'pass' ) );
+		$st->drain( (int) $run['id'] );
+		$calls = $st->provider->calls();
+		$this->golden_compare( 'edit.v1', 'block', $calls[1] );
+		$this->golden_compare( 'verify.v1', 'edit', $calls[2] );
 	}
 
 	public function test_router_rules() {

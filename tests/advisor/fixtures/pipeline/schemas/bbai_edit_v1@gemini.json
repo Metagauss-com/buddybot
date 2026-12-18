@@ -1,0 +1,224 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "change_summary",
+        "reasoning",
+        "ops",
+        "needs_user_input",
+        "claims_to_verify",
+        "image_suggestions",
+        "injection_suspected"
+    ],
+    "properties": {
+        "change_summary": {
+            "type": "string",
+            "description": "x-max 300 chars. One or two sentences: what changes in this post."
+        },
+        "reasoning": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "why_this_post",
+                "what_changes",
+                "expected_benefit",
+                "evidence_refs",
+                "risks"
+            ],
+            "properties": {
+                "why_this_post": {
+                    "type": "string",
+                    "description": "x-min 60 x-max 400 chars. The data-based reason, citing evidence keys like [E2]."
+                },
+                "what_changes": {
+                    "type": "string",
+                    "description": "x-max 400 chars. In plain words."
+                },
+                "expected_benefit": {
+                    "type": "string",
+                    "description": "x-max 300 chars. Reader benefit first, then search benefit. No ranking promises."
+                },
+                "evidence_refs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "x-min 1. Keys from the opportunity evidence."
+                },
+                "risks": {
+                    "type": "string",
+                    "description": "x-max 250 chars. What could go wrong or what to check. Empty string if none."
+                }
+            }
+        },
+        "ops": {
+            "type": "array",
+            "description": "x-min 1, x-max 8 items, ordered by block index ascending.",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "op",
+                    "block_index",
+                    "block_hash",
+                    "new_html",
+                    "meta_field",
+                    "new_value",
+                    "op_reason",
+                    "evidence_refs"
+                ],
+                "properties": {
+                    "op": {
+                        "type": "string",
+                        "enum": [
+                            "replace_block",
+                            "insert_after",
+                            "delete_block",
+                            "update_meta"
+                        ]
+                    },
+                    "block_index": {
+                        "type": "integer",
+                        "description": "Index of the target block. For insert_after: the block after which to insert (-1 = at the very start). For update_meta: -1."
+                    },
+                    "block_hash": {
+                        "type": "string",
+                        "description": "Hash from POST_BLOCKS for replace_block and delete_block and insert_after (of the preceding block). Empty string for update_meta and for insert at start."
+                    },
+                    "new_html": {
+                        "type": "string",
+                        "description": "Limited HTML for replace_block and insert_after (x-max 4000 chars). Empty string otherwise."
+                    },
+                    "meta_field": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "seo_title",
+                            "meta_description",
+                            "excerpt"
+                        ]
+                    },
+                    "new_value": {
+                        "type": "string",
+                        "description": "For update_meta: plain text (seo_title 30-65 chars, meta_description 70-160 chars, excerpt max 300). Empty otherwise."
+                    },
+                    "op_reason": {
+                        "type": "string",
+                        "description": "x-min 20 x-max 250 chars. Why this single change helps the reader."
+                    },
+                    "evidence_refs": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "x-max 3 evidence keys. [] if the change rests only on editorial judgement."
+                    }
+                }
+            }
+        },
+        "needs_user_input": {
+            "type": "array",
+            "description": "x-max 4 items.",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "id",
+                    "kind",
+                    "prompt",
+                    "why"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Short id like i1, i2. Must match a [[INPUT:id]] token used in some new_html."
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "first_hand_experience",
+                            "original_data",
+                            "example",
+                            "quote",
+                            "photo",
+                            "source",
+                            "local_fact",
+                            "other"
+                        ]
+                    },
+                    "prompt": {
+                        "type": "string",
+                        "description": "x-max 200 chars. Question to the site owner."
+                    },
+                    "why": {
+                        "type": "string",
+                        "description": "x-max 200 chars. Why the post is better with it."
+                    }
+                }
+            }
+        },
+        "claims_to_verify": {
+            "type": "array",
+            "description": "x-max 8 items.",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "op_index",
+                    "text",
+                    "kind"
+                ],
+                "properties": {
+                    "op_index": {
+                        "type": "integer"
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "x-max 200 chars. The claim as written in new_html."
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "statistic",
+                            "date",
+                            "name",
+                            "quote",
+                            "product_fact",
+                            "legal_medical_financial",
+                            "other"
+                        ]
+                    }
+                }
+            }
+        },
+        "image_suggestions": {
+            "type": "array",
+            "description": "x-max 2 items. Alt text and brief only (D-014).",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "after_block_index",
+                    "alt_text",
+                    "brief"
+                ],
+                "properties": {
+                    "after_block_index": {
+                        "type": "integer"
+                    },
+                    "alt_text": {
+                        "type": "string",
+                        "description": "x-max 125 chars."
+                    },
+                    "brief": {
+                        "type": "string",
+                        "description": "x-max 200 chars. What image the owner could add."
+                    }
+                }
+            }
+        },
+        "injection_suspected": {
+            "type": "boolean"
+        }
+    }
+}

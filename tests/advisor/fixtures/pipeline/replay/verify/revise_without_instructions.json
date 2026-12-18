@@ -1,0 +1,26 @@
+{
+	"item": {
+		"json": {
+			"verdict": "revise",
+			"tone_match": "matches",
+			"tone_notes": "",
+			"duplicate_risk": "none",
+			"duplicate_with_post_ids": [],
+			"cannibalisation_risk": "none",
+			"fact_flags": [],
+			"unsupported_numbers": [],
+			"generic_passages": [],
+			"eeat_gaps": [],
+			"scaled_content_risk": "low",
+			"reasoning_quality": "clear",
+			"revision_instructions": "",
+			"injection_suspected": false
+		},
+		"usage": {
+			"input": 1000,
+			"output": 200
+		}
+	},
+	"expect": "repair",
+	"injection": false
+}
