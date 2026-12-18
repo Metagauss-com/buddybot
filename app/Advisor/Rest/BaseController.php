@@ -332,7 +332,9 @@ abstract class BaseController {
 	 * 401/403 before 400 (WP-17a): core validates declared args before the permission callback
 	 * (class-wp-rest-server.php, respond_to_request). For bbai/v1 routes a pending param error is
 	 * replaced by the permission result when the permission callback refuses.
-	 * Hooked to rest_request_before_callbacks.
+	 * WP-17d (JOB-305): every bbai/v1 route, including those whose permission callback does not
+	 * use guard(), answers 503 bbai_module_disabled once the kill switch is on after boot.
+	 * Hooked to rest_request_before_callbacks (runs before the permission callback).
 	 *
 	 * @param mixed            $response Pending response.
 	 * @param array            $handler  Route handler.
@@ -340,7 +342,13 @@ abstract class BaseController {
 	 * @return mixed
 	 */
 	public static function permission_first( $response, $handler, $request ) {
-		if ( ! $response instanceof \WP_Error || ! $request instanceof \WP_REST_Request || 0 !== strpos( (string) $request->get_route(), '/' . self::NAMESPACE_V1 . '/' ) ) {
+		if ( ! $request instanceof \WP_REST_Request || 0 !== strpos( (string) $request->get_route(), '/' . self::NAMESPACE_V1 . '/' ) ) {
+			return $response;
+		}
+		if ( ! Loader::is_enabled() ) {
+			return self::error( 'module_disabled' );
+		}
+		if ( ! $response instanceof \WP_Error ) {
 			return $response;
 		}
 		if ( ! in_array( $response->get_error_code(), array( 'rest_invalid_param', 'rest_missing_callback_param' ), true ) || empty( $handler['permission_callback'] ) || ! is_callable( $handler['permission_callback'] ) ) {
