@@ -1,6 +1,8 @@
 <?php
 /**
  * Alias redirects: page=bbai&tab=settings|logs|runs|ledger|health -> the real page (WP-18a, A-18a-2).
+ * D-128: the email opt-out link (tab=settings&section=notifications) sends users without
+ * bbai_manage to the reviewer "Your emails" block at page=bbai&tab=notifications.
  *
  * @package BuddyBot\Advisor
  */
@@ -47,7 +49,12 @@ final class Redirects {
 		if ( 'settings' === $tab ) {
 			$args    = array( 'page' => Menu::SLUG_SETTINGS );
 			$section = is_string( $query['section'] ?? null ) ? sanitize_key( $query['section'] ) : '';
-			if ( '' !== $section ) {
+			if ( 'notifications' === $section && ! current_user_can( 'bbai_manage' ) ) {
+				$args = array(
+					'page' => Menu::SLUG,
+					'tab'  => 'notifications',
+				);
+			} elseif ( '' !== $section ) {
 				$args['section'] = $section;
 			}
 		} elseif ( in_array( $tab, self::LOG_TABS, true ) ) {

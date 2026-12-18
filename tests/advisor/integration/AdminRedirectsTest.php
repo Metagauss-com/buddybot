@@ -11,6 +11,7 @@ use BuddyBot\Advisor\Admin\Redirects;
 class AdminRedirectsTest extends AdminTestCase {
 
 	public function test_opt_out_url_goes_to_settings_notifications() {
+		wp_set_current_user( $this->admin );
 		$url = Redirects::target(
 			array(
 				'page'    => 'bbai',
@@ -28,7 +29,41 @@ class AdminRedirectsTest extends AdminTestCase {
 		}
 	}
 
+	/**
+	 * D-128: users without bbai_manage land on the reviewer "Your emails" block.
+	 */
+	public function test_opt_out_url_per_capability_level() {
+		$opt_out = array(
+			'page'    => 'bbai',
+			'tab'     => 'settings',
+			'section' => 'notifications',
+		);
+		$manage  = admin_url( 'admin.php?page=bbai-settings&section=notifications' );
+		$emails  = admin_url( 'admin.php?page=bbai&tab=notifications' );
+
+		wp_set_current_user( $this->admin );
+		$this->assertTrue( current_user_can( 'bbai_manage' ) );
+		$this->assertSame( $manage, Redirects::target( $opt_out ), 'manager' );
+
+		wp_set_current_user( $this->reviewer );
+		$this->assertFalse( current_user_can( 'bbai_manage' ) );
+		$this->assertTrue( current_user_can( 'bbai_review' ) );
+		$this->assertSame( $emails, Redirects::target( $opt_out ), 'reviewer' );
+
+		wp_set_current_user( $this->subscriber );
+		$this->assertSame( $emails, Redirects::target( $opt_out ), 'subscriber' );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( $emails, Redirects::target( $opt_out ), 'logged out' );
+
+		// The target is not an alias itself (no loop); other sections are unchanged.
+		$this->assertNull( Redirects::target( array( 'page' => 'bbai', 'tab' => 'notifications' ) ) );
+		wp_set_current_user( $this->reviewer );
+		$this->assertSame( admin_url( 'admin.php?page=bbai-settings&section=voice' ), Redirects::target( array( 'page' => 'bbai', 'tab' => 'settings', 'section' => 'voice' ) ) );
+	}
+
 	public function test_foreign_args_dropped_and_other_urls_left_alone() {
+		wp_set_current_user( $this->admin );
 		$url = Redirects::target(
 			array(
 				'page'        => 'bbai',
