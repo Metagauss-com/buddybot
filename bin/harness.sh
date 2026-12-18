@@ -29,8 +29,8 @@ record() {
 # 1. lint
 changed_php() {
 	{
-		git diff --name-only --diff-filter=AM "$BASE"...HEAD 2>/dev/null
-		git diff --name-only --diff-filter=AM HEAD 2>/dev/null
+		git diff --name-only --no-renames --diff-filter=AM "$BASE"...HEAD 2>/dev/null
+		git diff --name-only --no-renames --diff-filter=AM HEAD 2>/dev/null
 		git ls-files --others --exclude-standard
 	} | grep '\.php$' | grep -v '^vendor/' | sort -u
 }
