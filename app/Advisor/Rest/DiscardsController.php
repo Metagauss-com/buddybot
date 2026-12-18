@@ -154,6 +154,7 @@ final class DiscardsController {
 				'created_by'    => (int) $d['created_by'],
 				'created_gmt'   => (string) $d['created_gmt'],
 				'expires_gmt'   => null === $d['expires_gmt'] ? null : (string) $d['expires_gmt'],
+				'edit_link'     => (int) $d['post_id'] > 0 ? PostRef::for( (int) $d['post_id'] )['edit_link'] : null,
 			);
 		}
 		return BaseController::paged( $items, $p['offset'] + count( $items ) + ( $more ? 1 : 0 ), $p['per_page'] );

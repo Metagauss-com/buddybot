@@ -119,7 +119,7 @@ class CliRestParityTest extends RestTestCase {
 		$rows = $this->req( 'GET', '/outcomes', null, false )->get_data()['rows'];
 		$this->assertCount( 1, $rows );
 		$row = $rows[0];
-		unset( $row['type'] );
+		unset( $row['type'], $row['post_id'], $row['post_title'], $row['edit_link'] ); // REST-only post reference (H-21).
 		$this->assertSame( Suggestion_Commands::outcome_show_data( $id ), $row );
 
 		$cli  = Suggestion_Commands::history_export_data( array( 'format' => 'csv' ) );

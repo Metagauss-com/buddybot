@@ -361,7 +361,26 @@ final class StatusController {
 	 * @return array
 	 */
 	public static function insights() {
-		return self::insights_data();
+		$i          = self::insights_data();
+		$i['lists'] = self::with_posts( $i['lists'] );
+		return $i;
+	}
+
+	/**
+	 * Adds post titles and edit links per request and user, after the shared cache (H-21).
+	 *
+	 * @param array $lists Lists from the cache.
+	 * @return array
+	 */
+	private static function with_posts( array $lists ): array {
+		foreach ( $lists as $name => $rows ) {
+			foreach ( (array) $rows as $i => $row ) {
+				if ( is_array( $row ) && ( isset( $row['post_id'] ) || isset( $row['post_ids'] ) ) ) {
+					$lists[ $name ][ $i ] = PostRef::decorate( $row );
+				}
+			}
+		}
+		return $lists;
 	}
 
 	/**
@@ -375,7 +394,7 @@ final class StatusController {
 		foreach ( $i['lists'] as $name => $rows ) {
 			$opps[ $name ] = array(
 				'count' => count( $rows ),
-				'top'   => array_slice( $rows, 0, 3 ),
+				'top'   => self::with_posts( array( $name => array_slice( $rows, 0, 3 ) ) )[ $name ],
 			);
 		}
 		$last = self::runs()->search( array( 'status' => RunRepository::FINAL_STATUSES ), 'id', 'DESC', 1, 0 );

@@ -176,12 +176,27 @@ final class ReportsController {
 		$response = rest_ensure_response(
 			array(
 				'summary' => array_values( $c->get( 'outcomes.summary' )->lines() ),
-				'rows'    => array_slice( $rows, $p['offset'], $p['per_page'] ),
+				'rows'    => array_map( array( self::class, 'outcome_post' ), array_slice( $rows, $p['offset'], $p['per_page'] ) ),
 			)
 		);
 		$response->header( 'X-WP-Total', (string) count( $rows ) );
 		$response->header( 'X-WP-TotalPages', (string) (int) ceil( count( $rows ) / $p['per_page'] ) );
 		return $response;
+	}
+
+	/**
+	 * Adds `post_id` (from the suggestion row), `post_title` and `edit_link` to one outcome row (H-21).
+	 *
+	 * @param array $row Outcome row.
+	 * @return array
+	 */
+	public static function outcome_post( array $row ): array {
+		$s   = Bootstrap::container()->get( 'repo.suggestions' )->find( (int) $row['suggestion_id'] );
+		$pid = 0;
+		if ( is_array( $s ) ) {
+			$pid = (int) $s['post_id'] > 0 ? (int) $s['post_id'] : (int) ( $s['created_post_id'] ?? 0 );
+		}
+		return PostRef::decorate( $row + array( 'post_id' => $pid ) );
 	}
 
 	/**
@@ -218,7 +233,7 @@ final class ReportsController {
 		$out = array();
 		foreach ( $res['rows'] as $row ) {
 			if ( '' === $act || $act === $row['action'] ) {
-				$out[] = $row;
+				$out[] = PostRef::decorate( $row );
 			}
 		}
 		return BaseController::paged( $out, (int) $res['total'], $p['per_page'] );

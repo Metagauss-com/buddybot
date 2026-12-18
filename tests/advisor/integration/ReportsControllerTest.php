@@ -41,7 +41,7 @@ class ReportsControllerTest extends RestTestCase {
 		$this->assertSame( '2', $res->get_headers()['X-WP-Total'] );
 		$data = $res->get_data();
 		$this->assertIsArray( $data['summary'] );
-		$this->assertSame( array( 'suggestion_id', 'verdict', 'change_kind', 'before', 'after', 'site_trend_pct', 'queries', 'confounders', 'measured_gmt', 'type' ), array_keys( $data['rows'][0] ) );
+		$this->assertSame( array( 'suggestion_id', 'verdict', 'change_kind', 'before', 'after', 'site_trend_pct', 'queries', 'confounders', 'measured_gmt', 'type', 'post_id', 'post_title', 'edit_link' ), array_keys( $data['rows'][0] ) );
 		$this->assertStringNotContainsString( 'secret query', wp_json_encode( $data ) );
 		$one = $this->req( 'GET', '/outcomes', null, false, array( 'verdict' => 'improved' ) )->get_data()['rows'];
 		$this->assertSame( array( $a ), array_column( $one, 'suggestion_id' ) );
@@ -55,7 +55,7 @@ class ReportsControllerTest extends RestTestCase {
 		$res = $this->req( 'GET', '/history', null, false );
 		$this->assertSame( 200, $res->get_status() );
 		$this->assertSame( '2', $res->get_headers()['X-WP-Total'], 'row older than the plan retention is hidden' );
-		$this->assertSame( array( 'id', 'decided_gmt', 'action', 'type', 'user_id', 'user', 'post_id', 'post_title', 'scope', 'verdict' ), array_keys( $res->get_data()[0] ) );
+		$this->assertSame( array( 'id', 'decided_gmt', 'action', 'type', 'user_id', 'user', 'post_id', 'post_title', 'scope', 'verdict', 'edit_link' ), array_keys( $res->get_data()[0] ) );
 		$applied = $this->req( 'GET', '/history', null, false, array( 'action' => 'applied' ) )->get_data();
 		$this->assertSame( array( $a ), array_column( $applied, 'id' ) );
 		$this->assertStringNotContainsString( 'SECRET', wp_json_encode( $res->get_data() ) );
