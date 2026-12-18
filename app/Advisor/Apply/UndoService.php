@@ -9,6 +9,7 @@ namespace BuddyBot\Advisor\Apply;
 
 use BuddyBot\Advisor\Contracts\Logger;
 use BuddyBot\Advisor\Jobs\Lock;
+use BuddyBot\Advisor\Seo\OpExecutors;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Suggestions\SuggestionStateMachine;
 use BuddyBot\Advisor\Support\Clock;
@@ -161,6 +162,7 @@ final class UndoService {
 							'ID'           => $pid,
 							'post_content' => (string) ( $snap['post_content'] ?? '' ),
 							'post_excerpt' => (string) ( $snap['post_excerpt'] ?? '' ),
+							'post_title'   => (string) ( $snap['post_title'] ?? '' ),
 						)
 					),
 					true
@@ -171,6 +173,18 @@ final class UndoService {
 			}
 			foreach ( (array) ( $snap['meta'] ?? array() ) as $key => $value ) {
 				update_post_meta( $pid, (string) $key, wp_slash( $value ) );
+			}
+			$extra = OpExecutors::restore( $snap, $pid ); // WP-16b: SEO fields through the adapter, image alts.
+			foreach ( $extra['warnings'] as $w ) {
+				$this->logger->warning(
+					'SEO fields were not restored because the SEO plugin changed since the apply.',
+					array(
+						'channel'       => 'apply',
+						'code'          => 'AI-APL-023',
+						'suggestion_id' => $id,
+						'warning'       => $w,
+					)
+				);
 			}
 			$res = $this->machine->transition( $id, 'undo', array( 'user_id' => $user_id ) );
 			if ( $res instanceof \WP_Error ) {
@@ -195,6 +209,7 @@ final class UndoService {
 				'status'        => 'undone',
 				'post_id'       => $pid,
 				'restored_from' => $from,
+				'warnings'      => $extra['warnings'],
 			);
 		} finally {
 			$this->lock->release( $handle );
@@ -222,7 +237,7 @@ final class UndoService {
 			return 'post_unavailable';
 		}
 		$snap    = is_array( $row['undo_snapshot'] ?? null ) ? $row['undo_snapshot'] : array();
-		$title   = isset( $snap['post_title'] ) ? (string) $snap['post_title'] : (string) $post->post_title;
+		$title   = isset( $snap['applied_title'] ) ? (string) $snap['applied_title'] : ( isset( $snap['post_title'] ) ? (string) $snap['post_title'] : (string) $post->post_title );
 		$excerpt = isset( $snap['applied_excerpt'] ) ? (string) $snap['applied_excerpt'] : (string) $post->post_excerpt;
 		if ( ! hash_equals( (string) $row['applied_hash'], Hasher::sha256( (string) $post->post_content ) ) || $title !== (string) $post->post_title || $excerpt !== (string) $post->post_excerpt ) {
 			return 'post_changed_since_apply';

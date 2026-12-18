@@ -10,6 +10,7 @@ namespace BuddyBot\Advisor\Apply;
 
 use BuddyBot\Advisor\Authoring\DisclosureMeta;
 use BuddyBot\Advisor\Contracts\Logger;
+use BuddyBot\Advisor\Images\AltTextOp;
 use BuddyBot\Advisor\Jobs\Lock;
 use BuddyBot\Advisor\Ops\BlockLocator;
 use BuddyBot\Advisor\Ops\OpExecutor;
@@ -18,6 +19,8 @@ use BuddyBot\Advisor\Pipeline\Block_Index;
 use BuddyBot\Advisor\Pipeline\Builder_Detector;
 use BuddyBot\Advisor\Pipeline\Eligibility;
 use BuddyBot\Advisor\Pipeline\Link_Target_Builder;
+use BuddyBot\Advisor\Seo\OpExecutors;
+use BuddyBot\Advisor\Seo\SeoRegistry;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Suggestions\ReasoningSchema;
@@ -168,9 +171,9 @@ final class ApplyService {
 			$usable   = array();
 			foreach ( $ops as $i => $op ) {
 				$oid    = OpSchema::id( $op, $i );
-				$status = 'ok' === OpSchema::support( $op ) && in_array( OpSchema::key( $op ), OpSchema::SUPPORTED, true ) ? 'ok' : 'unsupported';
+				$status = self::runnable( $op ) ? 'ok' : 'unsupported';
 				$path   = (string) ( $op['path'] ?? '' );
-				if ( 'ok' === $status ) {
+				if ( 'ok' === $status && ! OpExecutors::is_extra( $op ) ) { // WP-16b: title/SEO/alt ops have no block.
 					$loc    = $post instanceof \WP_Post ? BlockLocator::locate( $leaves, $op ) : array(
 						'status' => 'conflict',
 						'path'   => $path,
@@ -180,10 +183,10 @@ final class ApplyService {
 				}
 				if ( 'conflict' === $status ) {
 					++$conflict;
-				} elseif ( 'unsupported' !== $status ) {
+				} elseif ( 'unsupported' !== $status && ! OpExecutors::is_extra( $op ) ) {
 					$usable[] = $op;
 				}
-				$after        = 'update_meta' === (string) ( $op['op'] ?? '' ) ? (string) ( $op['new_value'] ?? '' ) : (string) ( $op['new_html'] ?? '' );
+				$after        = 'update_meta' === (string) ( $op['op'] ?? '' ) || OpExecutors::is_extra( $op ) ? (string) ( $op['new_value'] ?? '' ) : (string) ( $op['new_html'] ?? '' );
 				$out['ops'][] = array(
 					'op_id'         => $oid,
 					'op'            => (string) ( $op['op'] ?? '' ),
@@ -420,7 +423,31 @@ final class ApplyService {
 			$this->machine->transition( $id, 'stale', array( 'user_id' => $user_id ) );
 			return SuggestionStateMachine::error( 'stale_suggestion', array( 'id' => $id ) );
 		}
-		$res = $this->exec->execute( $post, $picked['ops'], OpExecutor::inputs_for( $s ) );
+		$extra = array_values( array_filter( $picked['ops'], array( OpExecutors::class, 'is_extra' ) ) );
+		$body  = array_values(
+			array_filter(
+				$picked['ops'],
+				static function ( $op ) {
+					return ! OpExecutors::is_extra( $op );
+				}
+			)
+		);
+		foreach ( $extra as $op ) {
+			if ( 'alt' === OpExecutors::target( $op ) && '' !== AltTextOp::check( $op, $post ) ) {
+				return $this->back( $id, 'alt_not_allowed', $user_id );
+			}
+		}
+		$title = (string) $post->post_title;
+		foreach ( $extra as $op ) {
+			if ( 'title' === OpExecutors::target( $op ) && '' !== OpExecutors::title_value( $op ) ) {
+				$title = OpExecutors::title_value( $op );
+			}
+		}
+		$res = array() === $body ? array(
+			'content'   => (string) $post->post_content,
+			'excerpt'   => (string) $post->post_excerpt,
+			'relocated' => array(),
+		) : $this->exec->execute( $post, $body, OpExecutor::inputs_for( $s ) );
 		if ( $res instanceof \WP_Error ) {
 			$code = substr( (string) $res->get_error_code(), 5 );
 			$this->back( $id, $code, $user_id );
@@ -461,7 +488,7 @@ final class ApplyService {
 			'post_modified_gmt' => (string) $post->post_modified_gmt,
 			'meta'              => array( Options::POST_META_ASSISTED => (string) get_post_meta( $pid, Options::POST_META_ASSISTED, true ) ), // WP-16a: undo restores the record.
 			'applied_ops'       => $picked['accepted'],
-		);
+		) + OpExecutors::snapshot( $pid, $extra ); // WP-16b: seo {adapter, fields}, attachment_alts {id: old}.
 		$this->repo->set_fields( $id, array( 'undo_snapshot' => $snapshot ) );
 		try {
 			$rev = RevisionGuard::before(
@@ -501,6 +528,7 @@ final class ApplyService {
 						'ID'           => $pid,
 						'post_content' => $content,
 						'post_excerpt' => (string) $res['excerpt'],
+						'post_title'   => $title,
 					)
 				),
 				true
@@ -511,6 +539,9 @@ final class ApplyService {
 		}
 		if ( ! is_int( $upd ) || $upd !== $pid ) {
 			return $this->rollback( $s, $snapshot, $rev['revision_id'], $user_id, $attempted );
+		}
+		if ( ! $this->write_extra( $pid, $extra ) ) {
+			return $this->rollback( $s, $snapshot, $rev['revision_id'], $user_id, true );
 		}
 		clean_post_cache( $pid );
 		$after = get_post( $pid, OBJECT, 'raw' );
@@ -569,6 +600,7 @@ final class ApplyService {
 			$warnings[] = 'meta_failed'; // WP-16a: the edit stays applied (SUG-060 step 8 rule).
 		}
 		$snapshot['applied_excerpt'] = (string) $after->post_excerpt; // Undo refuses when a human changed it later.
+		$snapshot['applied_title']   = (string) $after->post_title;
 		$payload                     = $s->payload();
 		$payload['decisions']        = array(
 			'accepted' => $picked['accepted'],
@@ -598,6 +630,32 @@ final class ApplyService {
 	}
 
 	/**
+	 * Runs the registered executors of the title/SEO/alt ops after wp_update_post (SUG-052 steps
+	 * 10-11). Any false means rollback.
+	 *
+	 * @param int   $pid   Post.
+	 * @param array $extra Ops.
+	 * @return bool
+	 */
+	private function write_extra( int $pid, array $extra ): bool {
+		if ( array() === $extra ) {
+			return true;
+		}
+		$ex = apply_filters( 'bbai_op_executors', array() );
+		foreach ( $extra as $op ) {
+			$fn = is_array( $ex ) ? ( $ex[ OpSchema::key( $op ) ] ?? null ) : null;
+			try {
+				if ( ! is_callable( $fn ) || true !== call_user_func( $fn, $pid, $op ) ) {
+					return false;
+				}
+			} catch ( \Throwable $e ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Restores the snapshot after a failed write; status back to proposed (SUG-052 step 15).
 	 *
 	 * @param Suggestion $s         Suggestion.
@@ -613,7 +671,7 @@ final class ApplyService {
 		if ( $attempted ) {
 			clean_post_cache( $pid );
 			$now = get_post( $pid, OBJECT, 'raw' );
-			if ( $now instanceof \WP_Post && ( $now->post_content !== $snapshot['post_content'] || $now->post_excerpt !== $snapshot['post_excerpt'] ) ) {
+			if ( $now instanceof \WP_Post && ( $now->post_content !== $snapshot['post_content'] || $now->post_excerpt !== $snapshot['post_excerpt'] || $now->post_title !== $snapshot['post_title'] ) ) {
 				try {
 					wp_update_post(
 						wp_slash(
@@ -621,6 +679,7 @@ final class ApplyService {
 								'ID'           => $pid,
 								'post_content' => $snapshot['post_content'],
 								'post_excerpt' => $snapshot['post_excerpt'],
+								'post_title'   => $snapshot['post_title'],
 							)
 						),
 						true
@@ -630,8 +689,9 @@ final class ApplyService {
 				}
 				clean_post_cache( $pid );
 				$now = get_post( $pid, OBJECT, 'raw' );
-				$ok  = $now instanceof \WP_Post && $now->post_content === $snapshot['post_content'] && $now->post_excerpt === $snapshot['post_excerpt'];
+				$ok  = $now instanceof \WP_Post && $now->post_content === $snapshot['post_content'] && $now->post_excerpt === $snapshot['post_excerpt'] && $now->post_title === $snapshot['post_title'];
 			}
+			$ok = OpExecutors::restore( $snapshot, $pid )['ok'] && $ok; // WP-16b: SEO fields and alts.
 		}
 		$this->back( $s->id(), 'apply_failed', $user_id );
 		do_action( 'bbai_apply_failed', $s, $ok ? 'apply_failed' : 'rollback_failed' );
@@ -707,11 +767,18 @@ final class ApplyService {
 				$rej[] = $oid;
 			}
 		}
+		foreach ( $pick as $oid => $op ) {
+			if ( ! self::runnable( $op ) && OpExecutors::is_seo( $op ) ) {
+				unset( $pick[ $oid ] ); // SUG-113 e: SEO copy item without an adapter; never blocks, never written.
+				$ids = array_values( array_diff( $ids, array( $oid ) ) );
+				$rej[] = $oid;
+			}
+		}
 		if ( array() === $pick ) {
 			return SuggestionStateMachine::error( 'no_op_accepted', array( 'id' => $s->id() ) );
 		}
 		foreach ( $pick as $oid => $op ) {
-			if ( 'ok' !== OpSchema::support( $op ) || ! in_array( OpSchema::key( $op ), OpSchema::SUPPORTED, true ) ) {
+			if ( ! self::runnable( $op ) ) {
 				return SuggestionStateMachine::error( 'unsupported_op', array( 'op_ids' => array( $oid ) ) );
 			}
 			foreach ( (array) ( $op['depends_on'] ?? array() ) as $dep ) {
@@ -725,6 +792,19 @@ final class ApplyService {
 			'accepted' => $ids,
 			'rejected' => $rej,
 		);
+	}
+
+	/**
+	 * Whether an op can run: a v1 op, or a WP-16b title/SEO/alt op with a registered executor.
+	 *
+	 * @param array $op Op.
+	 * @return bool
+	 */
+	private static function runnable( array $op ): bool {
+		if ( 'ok' !== OpSchema::support( $op ) ) {
+			return false;
+		}
+		return in_array( OpSchema::key( $op ), OpSchema::SUPPORTED, true ) || OpExecutors::is_extra( $op );
 	}
 
 	/**
@@ -757,14 +837,22 @@ final class ApplyService {
 	 */
 	private function excerpt_stale( array $row, \WP_Post $post, array $ops ): bool {
 		foreach ( $ops as $op ) {
-			if ( 'update_meta:excerpt' !== OpSchema::key( $op ) ) {
+			$key = OpSchema::key( $op );
+			$tgt = OpExecutors::target( $op );
+			if ( 'update_meta:excerpt' !== $key && 'title' !== $tgt && 0 !== strpos( $tgt, 'seo:' ) ) {
 				continue;
 			}
 			if ( array_key_exists( 'old_value', $op ) ) {
-				return (string) $op['old_value'] !== (string) $post->post_excerpt;
+				$now = 'title' === $tgt ? (string) $post->post_title : ( 'update_meta:excerpt' === $key ? (string) $post->post_excerpt : SeoRegistry::active()->get( (int) $post->ID, substr( $tgt, 4 ) ) );
+				if ( (string) $op['old_value'] !== $now ) {
+					return true;
+				}
+				continue;
 			}
 			$base = (string) ( $row['base_modified_gmt'] ?? '' );
-			return '' !== $base && (string) $post->post_modified_gmt !== $base && ! self::base_matches( $row, $post );
+			if ( '' !== $base && (string) $post->post_modified_gmt !== $base && ! self::base_matches( $row, $post ) ) {
+				return true;
+			}
 		}
 		return false;
 	}

@@ -201,6 +201,8 @@ final class Bootstrap {
 		self::$container->set( 'authoring.resolver', fn( $c ) => new Authoring\AuthorResolver( $c->get( 'logger' ) ) );
 		self::$container->set( 'authoring.disclosure', fn() => Authoring\DisclosureMeta::class );
 		self::$container->set( 'apply.newpost', fn( $c ) => new Apply\NewPostCreator( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ), $c->get( 'authoring.resolver' ) ) );
+		self::$container->set( 'seo.registry', fn( $c ) => new Seo\SeoRegistry( $c->get( 'logger' ) ) ); // WP-16b.
+		self::$container->set( 'seo.alt', fn() => Images\AltTextOp::class );
 		self::$container->set( 'undo', fn( $c ) => new Apply\UndoService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ) ) );
 		self::$container->set(
 			'regenerate',
@@ -226,6 +228,7 @@ final class Bootstrap {
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
+		add_filter( 'bbai_op_executors', array( Seo\OpExecutors::class, 'register' ) ); // WP-16b: title/SEO/alt executors.
 		Logging\EventListener::register();
 		add_filter( 'bbai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );

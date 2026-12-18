@@ -14,6 +14,7 @@ use BuddyBot\Advisor\Images\ImageBrief;
 use BuddyBot\Advisor\Jobs\Lock;
 use BuddyBot\Advisor\Ops\OpExecutor;
 use BuddyBot\Advisor\Pipeline\Eligibility;
+use BuddyBot\Advisor\Seo\OpExecutors;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Suggestions\ReasoningSchema;
@@ -319,6 +320,11 @@ final class NewPostCreator {
 			if ( '' !== trim( (string) ( $in['post'][ $f ] ?? '' ) ) ) {
 				$seo[] = $f;
 			}
+		}
+		$wrote = OpExecutors::new_post( $pid, (array) ( $in['post'] ?? array() ), $seo ); // WP-16b: via the active adapter.
+		$seo   = $wrote['pending'];
+		if ( array() !== $wrote['failed'] ) {
+			$warnings[] = 'seo_failed'; // Post kept (SUG-060 step 8).
 		}
 		$this->audit( $id, $pid, $user_id );
 		do_action( 'bbai_after_new_post', Suggestion::from_row( $this->repo->find( $id ) ?? $s->to_array() ), $pid );

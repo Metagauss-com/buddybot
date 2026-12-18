@@ -118,17 +118,18 @@ class ApplyServiceTest extends ApplyTestCase {
 		$this->assertSame( 'proposed', $this->repo->find( $id )['status'] );
 	}
 
-	public function test_unsupported_seo_op_cannot_be_accepted() {
+	public function test_unsupported_seo_op_is_ignored_without_adapter() {
 		$pid = ApplyKit::post( 'block' );
 		$ops = array(
 			ApplyKit::op( 'replace_block', ApplyKit::leaf( $pid, '1' ), '<p>New words.</p>' ),
 			ApplyKit::op( 'update_seo_title', null, '', array( 'new_value' => 'Widget care' ) ),
 		);
-		$id  = ApplyKit::insert( $pid, $ops );
-		$res = $this->apply->apply( $id, array( 'op1', 'op2' ), array(), $this->admin );
-		$this->assertSame( 'AI-SUG-013', $res->get_error_data()['catalogue'] );
-		$this->assertIsArray( $this->apply->apply( $id, array( 'op1' ), array(), $this->admin ) );
+		$id     = ApplyKit::insert( $pid, $ops );
+		$before = count( get_post_meta( $pid ) );
+		$this->assertIsArray( $this->apply->apply( $id, array( 'op1', 'op2' ), array(), $this->admin ) ); // WP-16b SUG-113 e.
 		$this->assertSame( array( 'op2' ), $this->repo->find( $id )['payload']['decisions']['rejected'] );
+		$this->assertSame( array(), get_post_meta( $pid, '_yoast_wpseo_title' ) );
+		$this->assertLessThanOrEqual( $before + 1, count( get_post_meta( $pid ) ) ); // Only _bbai_assisted may be new.
 	}
 
 	public function test_needs_input_filled_in_same_call() {
