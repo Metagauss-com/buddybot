@@ -66,7 +66,8 @@ final class Job_Factory {
 	 * @return array{items:array[],next:int} next = 0 when no page follows.
 	 */
 	public function items( array $run, string $stage, int $offset, int $limit ): array {
-		if ( ! isset( $this->pages[ $stage ] ) || ! in_array( $stage, Orchestrator::stage_order( (string) ( $run['mode'] ?? '' ) ), true ) ) {
+		$only = isset( $run['scope_json']['stages'] ) && is_array( $run['scope_json']['stages'] ) ? $run['scope_json']['stages'] : null;
+		if ( ! isset( $this->pages[ $stage ] ) || ! in_array( $stage, Orchestrator::stage_order( (string) ( $run['mode'] ?? '' ) ), true ) || ( null !== $only && ! in_array( $stage, $only, true ) ) ) {
 			return array(
 				'items' => array(),
 				'next'  => 0,
