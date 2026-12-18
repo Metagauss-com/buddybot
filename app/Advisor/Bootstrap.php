@@ -234,6 +234,7 @@ final class Bootstrap {
 		self::$container->set( 'outcomes.summary', fn( $c ) => new Outcomes\OutcomeSummary( $c->get( 'repo.suggestions' ) ) );
 		self::$container->set( 'reports.export', fn( $c ) => new Suggestions\ExportQuery( $c->get( 'repo.suggestions' ), $c->get( 'repo.ledger' ) ) ); // WP-17c.
 		self::$container->set( 'quarantine', fn( $c ) => new Quarantine\QuarantineService( $c->get( 'logger' ) ) ); // WP-17c.
+		self::$container->set( 'notifications', fn( $c ) => new Notifications\NoticeService( $c->get( 'repo.notices' ), $c->get( 'lock' ), fn() => $c->get( 'apply' ) ) ); // WP-17e.
 		self::$container->set( 'cache.purger', fn( $c ) => new Cache\CachePurger( $c->get( 'logger' ) ) );
 		self::$container->set( 'ops.post_type_rules', fn() => Ops\PostTypeRules::class ); // WP-16d: static rule source.
 		self::$container->set( 'suggestions.sensitive', fn() => Suggestions\SensitiveTopicRules::class );

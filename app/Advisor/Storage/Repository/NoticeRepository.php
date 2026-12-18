@@ -126,6 +126,185 @@ final class NoticeRepository extends BaseRepository {
 		return $this->delete_ids( $ids );
 	}
 
+	// WP-17e additions (NoticeService, SRS 10 NTF-020/030/031/051). Additive; insert_or_merge() unchanged.
+
+	/**
+	 * Open (not done, not dismissed, unexpired) row with a dedupe key, newest first.
+	 *
+	 * @param string $key Dedupe key.
+	 * @return array|null
+	 */
+	public function find_open_by_key( string $key ): ?array {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT * FROM {$table} WHERE dedupe_key = %s AND done_gmt IS NULL AND dismissed_gmt IS NULL AND (expires_gmt IS NULL OR expires_gmt > %s) ORDER BY id DESC LIMIT 1", array( $key, Clock::now_gmt() ) );
+		return $rows[0] ?? null;
+	}
+
+	/**
+	 * Open row of a type created at or after a time (NTF-120 one-new-error-per-hour rule).
+	 *
+	 * @param string $type      Type.
+	 * @param string $level     Level.
+	 * @param string $since_gmt Earliest created_gmt.
+	 * @return array|null
+	 */
+	public function latest_open_of_type( string $type, string $level, string $since_gmt ): ?array {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT * FROM {$table} WHERE type = %s AND level = %s AND created_gmt >= %s AND done_gmt IS NULL AND dismissed_gmt IS NULL ORDER BY id DESC LIMIT 1", array( $type, $level, $since_gmt ) );
+		return $rows[0] ?? null;
+	}
+
+	/**
+	 * Updates columns of one row (allow-listed).
+	 *
+	 * @param int   $id  Id.
+	 * @param array $set Column => value (null allowed).
+	 * @return bool True when the statement ran on an existing row.
+	 */
+	public function update_fields( int $id, array $set ): bool {
+		$set = array_intersect_key( $set, array_flip( array_diff( self::COLUMNS, array( 'id' ) ) ) );
+		if ( array() === $set ) {
+			return false;
+		}
+		list( $sql, $args ) = $this->set_clause( $this->dehydrate( $set ) );
+		$args[]             = $id;
+		$table              = $this->table();
+		$this->write( "UPDATE {$table} SET {$sql} WHERE id = %d", $args );
+		return null !== $this->find( $id );
+	}
+
+	/**
+	 * Open rows whose dedupe key starts with a prefix: id => dedupe_key.
+	 *
+	 * @param string $prefix Key prefix (code-built).
+	 * @param int    $limit  Max rows.
+	 * @return array<int,string>
+	 */
+	public function open_keys_with_prefix( string $prefix, int $limit = 200 ): array {
+		$table = $this->table();
+		$out   = array();
+		foreach ( $this->rows( "SELECT id, dedupe_key FROM {$table} WHERE dedupe_key LIKE %s AND done_gmt IS NULL AND dismissed_gmt IS NULL ORDER BY id ASC LIMIT %d", array( $this->db->esc_like( $prefix ) . '%', self::limit( $limit ) ) ) as $r ) {
+			$out[ (int) $r['id'] ] = (string) $r['dedupe_key'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Visible-to-user condition. Filters: unread_only (bool), types (string[]), read_ids and
+	 * dismissed_ids (the user's broadcast state, NTF-011).
+	 *
+	 * @param int   $user_id User.
+	 * @param array $f       Filters.
+	 * @return array{0:string,1:array}
+	 */
+	private function visible_where( int $user_id, array $f ): array {
+		$where = array( 'user_id IN (0, %d)', 'dismissed_gmt IS NULL', '(expires_gmt IS NULL OR expires_gmt > %s)' );
+		$args  = array( $user_id, Clock::now_gmt() );
+		$gone  = array_values( array_filter( array_map( 'intval', (array) ( $f['dismissed_ids'] ?? array() ) ) ) );
+		if ( array() !== $gone ) {
+			$where[] = 'NOT (user_id = 0 AND id IN (' . $this->placeholders( $gone, '%d' ) . '))';
+			$args    = array_merge( $args, $gone );
+		}
+		if ( ! empty( $f['types'] ) ) {
+			$types = array_values( array_intersect( (array) $f['types'], self::TYPES ) );
+			if ( array() === $types ) {
+				$types = array( '' );
+			}
+			$where[] = 'type IN (' . $this->placeholders( $types, '%s' ) . ')';
+			$args    = array_merge( $args, $types );
+		}
+		if ( ! empty( $f['unread_only'] ) ) {
+			$read  = array_values( array_filter( array_map( 'intval', (array) ( $f['read_ids'] ?? array() ) ) ) );
+			$bcast = array() === $read ? 'user_id = 0' : 'user_id = 0 AND id NOT IN (' . $this->placeholders( $read, '%d' ) . ')';
+			// Done manual tasks never count as unread.
+			$where[] = "done_gmt IS NULL AND ((user_id <> 0 AND read_gmt IS NULL) OR ({$bcast}))";
+			$args    = array_merge( $args, $read );
+		}
+		return array( implode( ' AND ', $where ), $args );
+	}
+
+	/**
+	 * Page of rows visible to a user, newest first (NTF-051 list).
+	 *
+	 * @param int   $user_id User.
+	 * @param array $f       Filters (see visible_where()); before_id for cursor paging.
+	 * @param int   $limit   Page size.
+	 * @param int   $offset  Offset.
+	 * @return array[]
+	 */
+	public function list_visible( int $user_id, array $f, int $limit, int $offset ): array {
+		list( $where, $args ) = $this->visible_where( $user_id, $f );
+		if ( ! empty( $f['before_id'] ) ) {
+			$where .= ' AND id < %d';
+			$args[] = (int) $f['before_id'];
+		}
+		$args[] = self::limit( $limit );
+		$args[] = max( 0, $offset );
+		$table  = $this->table();
+		return $this->rows( "SELECT * FROM {$table} WHERE {$where} ORDER BY id DESC LIMIT %d OFFSET %d", $args );
+	}
+
+	/**
+	 * Count of rows visible to a user (one indexed COUNT; NTF-040 unread count when unread_only).
+	 *
+	 * @param int   $user_id User.
+	 * @param array $f       Filters (see visible_where()).
+	 * @return int
+	 */
+	public function count_visible( int $user_id, array $f ): int {
+		list( $where, $args ) = $this->visible_where( $user_id, $f );
+		$table                = $this->table();
+		return (int) $this->value( "SELECT COUNT(*) FROM {$table} WHERE {$where}", $args );
+	}
+
+	/**
+	 * Marks the user's own unread rows read (read-all for addressed rows).
+	 *
+	 * @param int $user_id User.
+	 * @return int Rows changed.
+	 */
+	public function mark_user_rows_read( int $user_id ): int {
+		$table = $this->table();
+		return $this->write( "UPDATE {$table} SET read_gmt = %s WHERE user_id = %d AND user_id <> 0 AND read_gmt IS NULL", array( Clock::now_gmt(), $user_id ) );
+	}
+
+	/**
+	 * Ids of open broadcast rows (read-all for broadcast rows), newest first.
+	 *
+	 * @param int $limit Max ids.
+	 * @return int[]
+	 */
+	public function open_broadcast_ids( int $limit = 500 ): array {
+		$table = $this->table();
+		$out   = array();
+		foreach ( $this->rows( "SELECT id FROM {$table} WHERE user_id = 0 AND dismissed_gmt IS NULL ORDER BY id DESC LIMIT %d", array( max( 1, min( 1000, $limit ) ) ) ) as $r ) {
+			$out[] = (int) $r['id'];
+		}
+		return $out;
+	}
+
+	/**
+	 * NTF-031 cap: ids to delete so at most $cap rows remain; read/dismissed/done rows first,
+	 * then oldest; open manual tasks are never chosen.
+	 *
+	 * @param int $cap   Rows to keep.
+	 * @param int $limit Max ids per call.
+	 * @return int[]
+	 */
+	public function over_cap_ids( int $cap, int $limit = 500 ): array {
+		$excess = $this->count_rows() - max( 0, $cap );
+		if ( $excess <= 0 ) {
+			return array();
+		}
+		$table = $this->table();
+		$sql   = "SELECT id FROM {$table} WHERE NOT (type = 'manual_task' AND done_gmt IS NULL) ORDER BY (read_gmt IS NULL AND dismissed_gmt IS NULL AND done_gmt IS NULL) ASC, id ASC LIMIT %d";
+		$out   = array();
+		foreach ( $this->rows( $sql, array( max( 1, min( $excess, $limit, self::MAX_BATCH ) ) ) ) as $r ) {
+			$out[] = (int) $r['id'];
+		}
+		return $out;
+	}
+
 	/**
 	 * Rows referencing a user (privacy exporter, WP-04): addressed rows and completed tasks.
 	 *
