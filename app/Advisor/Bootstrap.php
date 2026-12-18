@@ -267,6 +267,7 @@ final class Bootstrap {
 		Support\Capabilities::register();
 		add_filter( 'bbai_op_executors', array( Seo\OpExecutors::class, 'register' ) ); // WP-16b: title/SEO/alt executors.
 		Logging\EventListener::register();
+		Notifications\Center::register(); // WP-17e: notice listeners, daily watch/prune tasks, /status unread seam.
 		add_filter( 'bbai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
