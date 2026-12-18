@@ -9,6 +9,7 @@ namespace BuddyBot\Advisor\Ops;
 
 use BuddyBot\Advisor\Pipeline\Block_Index;
 use BuddyBot\Advisor\Pipeline\Op_Applier_Preview;
+use BuddyBot\Advisor\Suggestions\SensitiveTopicRules;
 use BuddyBot\Advisor\Suggestions\Suggestion;
 use BuddyBot\Advisor\Suggestions\SuggestionStateMachine;
 
@@ -36,7 +37,7 @@ final class OpExecutor {
 		$out  = array();
 		foreach ( $s->needs_input() as $def ) {
 			$id = (string) ( $def['id'] ?? ( $def['key'] ?? '' ) );
-			if ( '' !== $id && isset( $vals[ $id ] ) ) {
+			if ( '' !== $id && isset( $vals[ $id ] ) && ! SensitiveTopicRules::unpublished( (array) $def ) ) { // WP-16d: reviewer never published.
 				$out[ $id ] = array(
 					'value' => (string) $vals[ $id ],
 					'kind'  => (string) ( $def['type'] ?? ( $def['kind'] ?? 'text' ) ),

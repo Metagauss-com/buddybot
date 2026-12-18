@@ -18,6 +18,7 @@ use BuddyBot\Advisor\Seo\OpExecutors;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Suggestions\ReasoningSchema;
+use BuddyBot\Advisor\Suggestions\SensitiveTopicRules;
 use BuddyBot\Advisor\Suggestions\Suggestion;
 use BuddyBot\Advisor\Suggestions\SuggestionStateMachine;
 use BuddyBot\Advisor\Support\Clock;
@@ -152,6 +153,15 @@ final class NewPostCreator {
 				array(
 					'id'     => $id,
 					'reason' => 'post_type',
+				)
+			);
+		}
+		if ( ! SensitiveTopicRules::new_post_allowed( (string) ( $s->payload()['sensitive_topic'] ?? 'none' ) ) ) { // WP-16d second line (SUG-178).
+			return SuggestionStateMachine::error(
+				'post_unavailable',
+				array(
+					'id'     => $id,
+					'reason' => 'sensitive_topic',
 				)
 			);
 		}

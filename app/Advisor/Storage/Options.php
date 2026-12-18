@@ -92,6 +92,9 @@ final class Options {
 	public const SET_DISCLOSURE_TEXT    = 'disclosure_text'; // Note text (SUG-131).
 	public const SET_DISCLOSURE_SCOPE   = 'disclosure_scope'; // Values new_only (default) or new_and_edited.
 
+	// WP-16d settings key inside bbai_settings.
+	public const SET_ALLOW_SENSITIVE_NEW_POSTS = 'allow_sensitive_new_posts'; // Off by default (WP-16d, SUG-178).
+
 	// Transients.
 	public const TRANSIENT_SA_TOKEN             = 'bbai_sa_token';
 	public const TRANSIENT_SITEKIT_INCOMPATIBLE = 'bbai_sitekit_incompatible'; // { version, code, gmt } 24 h (GOO-013).

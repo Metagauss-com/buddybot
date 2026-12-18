@@ -166,6 +166,7 @@ final class ApplyService {
 				'ops'             => array(),
 				'after_content'   => '',
 				'accept_blockers' => array(),
+				'rate_note'       => ( new ApplyRateNote( $this->repo ) )->note( get_current_user_id() ), // WP-16d (SUG-177), never a blocker.
 			);
 			$links    = self::links( $s );
 			$leaves   = $post instanceof \WP_Post ? Block_Index::build( $post ) : array();

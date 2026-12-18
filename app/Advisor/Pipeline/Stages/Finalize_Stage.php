@@ -20,6 +20,7 @@ use BuddyBot\Advisor\Pipeline\Reasoning_Composer;
 use BuddyBot\Advisor\Providers\Request;
 use BuddyBot\Advisor\Storage\Repository\JobRepository;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
+use BuddyBot\Advisor\Suggestions\SensitiveTopicRules;
 use BuddyBot\Advisor\Support\Clock;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -314,6 +315,10 @@ final class Finalize_Stage implements StepHandler {
 			'ops_total'         => $ops_n,
 			'ready_gmt'         => $now,
 		);
+
+		// WP-16d (SUG-178): sensitive-topic safeguards.
+		$topic = 'new_post' === $kind ? (string) ( $item['sensitive_topic'] ?? 'none' ) : SensitiveTopicRules::of_digest( $this->s['gen']->digests()->find( $pid ) );
+		$row   = SensitiveTopicRules::apply( $row, $topic );
 		return array() === $regen ? $row : $this->regenerated( $row, $regen );
 	}
 

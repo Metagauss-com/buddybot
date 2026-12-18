@@ -110,6 +110,7 @@ final class ErrorCatalogue {
 			'AI-SUG-014' => self::e( __( 'New article ideas are paused until you review the AI drafts already waiting.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Open AI drafts at or above `bbai_max_open_ai_drafts` (07 SUG-061); plan run gets 0 new posts.', __( 'Review or delete the waiting AI drafts', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			// WP-16c additions: fixed results caution (SUG-171, shown by WP-19).
 			'AI-SUG-015' => self::e( __( 'Search results change for many reasons. This compares before and after; it does not prove the change caused it.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Fixed caution next to every measured outcome (SUG-171); no causal claim.', $none, 'info' ),
+			'AI-SUG-016' => self::e( __( 'A new-article idea on a health, money, legal or safety topic was skipped. You can allow these ideas in Settings.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Plan item new_post dropped (`sensitive_new_post_blocked`, SUG-178); NewPostCreator also refuses it (AI-APL-003, reason sensitive_topic) unless `allow_sensitive_new_posts` is on.', $none, 'info' ),
 			'AI-APL-001' => self::e( __( 'You do not have permission to change this post.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), '`edit_post` denied.', __( 'Ask an editor or administrator', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
 			'AI-APL-002' => self::e( __( 'This suggestion was already handled.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'State not accept-able.', __( 'Refresh the list', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			'AI-APL-003' => self::e( __( 'The post was deleted or moved to trash.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Post missing/trash.', __( 'Discard the suggestion', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
@@ -134,6 +135,7 @@ final class ErrorCatalogue {
 			// WP-16c additions (SUG-172).
 			'AI-APL-027' => self::e( __( 'If your site uses a page cache or CDN, it may show the old version for a while.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'No built-in page-cache purger matched after apply/undo (result `cache_note`).', __( 'Clear your cache', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			'AI-APL-028' => self::e( __( 'The page cache could not be cleared for a changed post. Clear it by hand if visitors still see the old version.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'A `bbai_cache_purgers` purger returned false or threw (warning `cache_purge_failed`); the apply/undo result is unchanged.', __( 'Clear your cache', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
+			'AI-APL-029' => self::e( __( 'You have applied many AI changes today. Reviewing each one carefully protects your rankings.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'ApplyRateNote: more than `bbai_apply_soft_cap` (25) edits or 5 new drafts applied site-wide in 24 hours (SUG-177). Never blocks.', $none, 'info' ),
 			'AI-NTF-001' => self::e( __( 'An email could not be sent from this site.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'wp_mail false / wp_mail_failed.', __( 'Send a test email', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
 			'AI-NTF-002' => self::e( __( 'Some emails were combined to avoid sending too many.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Weekly cap reached.', $none, 'info' ),
 			'AI-LIC-001' => self::e( __( 'Your plan\'s allowance for this period is used up. New suggestions resume on {date}. Everything already created is still yours to review.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Entitlements throttle (11).', __( 'See plan limits', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
@@ -213,6 +215,12 @@ final class ErrorCatalogue {
 			'cache_note'                => 'AI-APL-027',
 			'cache_purge_failed'        => 'AI-APL-028',
 			'outcome_caution'           => 'AI-SUG-015',
+			'sensitive_new_post'        => 'AI-SUG-016', // WP-16d: plan skip_reason sensitive_new_post_blocked.
+			'apply_rate_note'           => 'AI-APL-029',
+			'builder_manual_task'       => 'AI-SUG-012',
+			'op_not_allowed'            => 'AI-APL-003',
+			'product_fact'              => 'AI-APL-003',
+			'sensitive_topic'           => 'AI-APL-003',
 			'regen_limit'               => 'AI-SUG-010',
 			'apply_failed'              => 'AI-APL-012',
 			'provider_error'            => 'AI-SYS-099',

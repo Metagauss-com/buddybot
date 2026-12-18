@@ -32,6 +32,7 @@ use BuddyBot\Advisor\Providers\Request;
 use BuddyBot\Advisor\Providers\Result;
 use BuddyBot\Advisor\Providers\Tiers;
 use BuddyBot\Advisor\Signals\Window_Aggregator;
+use BuddyBot\Advisor\Suggestions\SensitiveTopicRules;
 use BuddyBot\Advisor\Storage\Repository\DigestRepository;
 use BuddyBot\Advisor\Storage\Repository\DiscardRepository;
 use BuddyBot\Advisor\Storage\Repository\JobRepository;
@@ -881,6 +882,31 @@ final class Plan_Stage implements StepHandler {
 				if ( (string) ( $row['digest_json']['llm']['search_intent'] ?? '' ) === (string) $it['search_intent'] ) {
 					$items[ $i ]['needs_duplicate_review'] = true;
 				}
+			}
+		}
+
+		// PIP-202 inheritance and SUG-178 sensitive new-post block (WP-16d).
+		foreach ( $items as $i => $it ) {
+			if ( 'new_post' !== $it['action'] ) {
+				continue;
+			}
+			$topics = array();
+			foreach ( (array) ( $it['overlap_post_ids'] ?? array() ) as $pid ) {
+				$topics[] = SensitiveTopicRules::of_digest( $this->s['digests']->find( (int) $pid ) );
+			}
+			$items[ $i ]['sensitive_topic'] = SensitiveTopicRules::inherit( $topics );
+			if ( ! SensitiveTopicRules::new_post_allowed( $items[ $i ]['sensitive_topic'] ) ) {
+				$items[ $i ]['action']      = 'ignore';
+				$items[ $i ]['skip_reason'] = 'sensitive_new_post_blocked';
+				$this->s['orch']->logger()->info(
+					'A new-article idea on a sensitive topic was skipped because the setting is off.',
+					array(
+						'channel' => 'pipeline',
+						'code'    => 'AI-SUG-016',
+						'run_id'  => $run_id,
+						'topic'   => $items[ $i ]['sensitive_topic'],
+					)
+				);
 			}
 		}
 

@@ -229,6 +229,22 @@ final class SuggestionRepository extends BaseRepository {
 	}
 
 	/**
+	 * Applied rows of some types since a time, site-wide (WP-16d apply-rate note, SUG-177).
+	 *
+	 * @param string[] $types     Types.
+	 * @param string   $since_gmt Start (inclusive).
+	 * @return int
+	 */
+	public function count_applied_since( array $types, string $since_gmt ): int {
+		$types = array_values( array_intersect( self::TYPES, $types ) );
+		if ( array() === $types ) {
+			return 0;
+		}
+		$table = $this->table();
+		return (int) $this->value( "SELECT COUNT(*) FROM {$table} WHERE status = 'applied' AND applied_gmt >= %s AND type IN (" . $this->placeholders( $types, '%s' ) . ')', array_merge( array( $since_gmt ), $types ) );
+	}
+
+	/**
 	 * Post ids with an open suggestion of a type (06 6.2 rule 3).
 	 *
 	 * @param string $type Type (edit_existing by default).
