@@ -232,6 +232,8 @@ final class Bootstrap {
 		// WP-16c: outcome measurement (no AI call), plan summary, cache purge listener, decision history.
 		self::$container->set( 'outcomes.measurer', fn( $c ) => new Outcomes\OutcomeMeasurer( $c->get( 'repo.suggestions' ), $c->get( 'repo.snapshots' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'outcomes.summary', fn( $c ) => new Outcomes\OutcomeSummary( $c->get( 'repo.suggestions' ) ) );
+		self::$container->set( 'reports.export', fn( $c ) => new Suggestions\ExportQuery( $c->get( 'repo.suggestions' ), $c->get( 'repo.ledger' ) ) ); // WP-17c.
+		self::$container->set( 'quarantine', fn( $c ) => new Quarantine\QuarantineService( $c->get( 'logger' ) ) ); // WP-17c.
 		self::$container->set( 'cache.purger', fn( $c ) => new Cache\CachePurger( $c->get( 'logger' ) ) );
 		self::$container->set( 'ops.post_type_rules', fn() => Ops\PostTypeRules::class ); // WP-16d: static rule source.
 		self::$container->set( 'suggestions.sensitive', fn() => Suggestions\SensitiveTopicRules::class );
@@ -276,6 +278,8 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\StatusController::class, 'register_routes' ) ); // WP-17b.
 		add_action( 'rest_api_init', array( Rest\LogsController::class, 'register_routes' ) ); // WP-17c.
 		add_action( 'rest_api_init', array( Rest\DiagnosticsController::class, 'register_routes' ) ); // WP-17c.
+		add_action( 'rest_api_init', array( Rest\ReportsController::class, 'register_routes' ) ); // WP-17c.
+		add_action( 'rest_api_init', array( Rest\DiscardsController::class, 'register_routes' ) ); // WP-17c.
 		add_filter( 'rest_request_before_callbacks', array( Rest\BaseController::class, 'permission_first' ), 10, 3 ); // WP-17a: 401/403 before 400 on bbai/v1.
 		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.
 		Jobs\Cron::register_handlers();
