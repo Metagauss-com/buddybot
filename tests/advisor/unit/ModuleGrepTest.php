@@ -441,4 +441,30 @@ class ModuleGrepTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( "/'post_author'/", $files['app/Advisor/Apply/ApplyService.php'] ); // Edits never touch the author.
 		$this->assertDoesNotMatchRegularExpression( "/'post_author'/", $files['app/Advisor/Apply/UndoService.php'] );
 	}
+
+	/**
+	 * @covers-req SUG-110
+	 * @covers-req SUG-112
+	 * @covers-req TST-034
+	 */
+	public function test_wp16b_seo_rules() {
+		$files = $this->files();
+		foreach ( array( 'Seo/SeoRegistry', 'Seo/YoastAdapter', 'Seo/RankMathAdapter', 'Seo/AioseoAdapter', 'Seo/SeopressAdapter', 'Seo/NullAdapter', 'Seo/OpExecutors', 'Images/AltTextOp' ) as $name ) {
+			$this->assertArrayHasKey( 'app/Advisor/' . $name . '.php', $files );
+		}
+		foreach ( $files as $rel => $src ) {
+			$own = 0 === strpos( $rel, 'app/Advisor/Seo/' ) || 'app/Advisor/Images/AltTextOp.php' === $rel;
+			if ( ! $own ) {
+				$this->assertDoesNotMatchRegularExpression( '/_yoast_wpseo_(title|metadesc|focuskw)|rank_math_(title|description|focus)|_seopress_|_wp_attachment_image_alt/', $src, $rel );
+			} else {
+				$this->assertDoesNotMatchRegularExpression( "/\\\$wpdb|post_status'|post_author'|post_date'|post_name'|'(free|plus|pro|agency)'|dpwap|DPWAP|wp_remote_|error_log\\s*\\(/", $src, $rel );
+			}
+			if ( 1 === preg_match( '#^app/Advisor/(Jobs|Triggers)/#', $rel ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/Seo\\\\|AltTextOp/', $src, $rel );
+			}
+			if ( 1 === preg_match( '#^app/Advisor/Cli/#', $rel ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/->set\\(|OpExecutors|AltTextOp/', $src, $rel ); // Read-only status only.
+			}
+		}
+	}
 }

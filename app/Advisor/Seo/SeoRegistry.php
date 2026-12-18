@@ -92,6 +92,21 @@ final class SeoRegistry {
 	}
 
 	/**
+	 * Whether Yoast SEO or Rank Math post meta marks a post noindex (D-109 link targets; moved from
+	 * ApplyService in WP-16b, read only, independent of the active adapter).
+	 *
+	 * @param int $post_id Post.
+	 * @return bool
+	 */
+	public static function noindex( int $post_id ): bool {
+		if ( '1' === (string) get_post_meta( $post_id, '_yoast_wpseo_meta-robots-noindex', true ) ) {
+			return true;
+		}
+		$rm = get_post_meta( $post_id, 'rank_math_robots', true );
+		return is_array( $rm ) && in_array( 'noindex', $rm, true );
+	}
+
+	/**
 	 * Resolves the adapter without the cache.
 	 *
 	 * @return SeoAdapter

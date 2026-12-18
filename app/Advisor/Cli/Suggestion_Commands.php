@@ -164,4 +164,31 @@ final class Suggestion_Commands {
 			'valid_user_ids: ' . ( array() === $valid ? '-' : implode( ',', $valid ) ),
 		);
 	}
+
+	/**
+	 * `wp bbai seo status`: active SEO adapter id and supported fields, no values (WP-16b).
+	 *
+	 * @param array $args       Positional.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function seo_status( array $args, array $assoc_args ): void {
+		unset( $args, $assoc_args );
+		foreach ( self::seo_status_data() as $line ) {
+			\WP_CLI::log( $line );
+		}
+	}
+
+	/**
+	 * SEO status lines (testable, read only).
+	 *
+	 * @return string[]
+	 */
+	public static function seo_status_data(): array {
+		$fields = \BuddyBot\Advisor\Seo\SeoRegistry::writable_fields();
+		return array(
+			'adapter: ' . \BuddyBot\Advisor\Seo\SeoRegistry::active()->id(),
+			'fields: ' . ( array() === $fields ? '-' : implode( ',', $fields ) ),
+		);
+	}
 }

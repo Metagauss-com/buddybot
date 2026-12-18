@@ -146,4 +146,10 @@ class SeoAdapterTest extends \WP_UnitTestCase {
 		$this->assertSame( 'stdClass', $log->lines[0][2]['adapter'] );
 		$this->assertSame( array( 'seo_title' ), SeoRegistry::writable_fields() );
 	}
+
+	public function test_cli_status_lines() {
+		$this->assertSame( array( 'adapter: none', 'fields: -' ), \BuddyBot\Advisor\Cli\Suggestion_Commands::seo_status_data() );
+		SeoKit::activate( 'rankmath' );
+		$this->assertSame( array( 'adapter: rankmath', 'fields: seo_title,meta_description,focus_keyphrase' ), \BuddyBot\Advisor\Cli\Suggestion_Commands::seo_status_data() );
+	}
 }

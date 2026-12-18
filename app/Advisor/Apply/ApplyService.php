@@ -956,11 +956,7 @@ final class ApplyService {
 		if ( $post_id <= 0 ) {
 			return false;
 		}
-		if ( '1' === (string) get_post_meta( $post_id, '_yoast_wpseo_meta-robots-noindex', true ) ) {
-			return true;
-		}
-		$rm = get_post_meta( $post_id, 'rank_math_robots', true );
-		return is_array( $rm ) && in_array( 'noindex', $rm, true );
+		return SeoRegistry::noindex( $post_id ); // WP-16b: SEO meta keys live only in Seo/.
 	}
 
 	/**

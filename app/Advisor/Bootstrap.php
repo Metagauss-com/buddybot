@@ -345,6 +345,7 @@ final class Bootstrap {
 		\WP_CLI::add_command( 'bbai suggestion transitions', array( Cli\Suggestion_Commands::class, 'transitions' ) );
 		\WP_CLI::add_command( 'bbai suggestion preview', array( Cli\Suggestion_Commands::class, 'preview' ) );
 		\WP_CLI::add_command( 'bbai authorship show', array( Cli\Suggestion_Commands::class, 'authorship_show' ) );
+		\WP_CLI::add_command( 'bbai seo status', array( Cli\Suggestion_Commands::class, 'seo_status' ) );
 	}
 
 	/**
