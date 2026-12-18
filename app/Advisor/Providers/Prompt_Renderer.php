@@ -42,7 +42,7 @@ final class Prompt_Renderer {
 	 * Constructor.
 	 *
 	 * @param callable|null $random_hex fn(): string; default random_bytes(4).
-	 * @param callable|null $eligible   fn( int $post_id ): bool; default filter 'dpwap_ai_post_eligible' (true) until WP-13.
+	 * @param callable|null $eligible   fn( int $post_id ): bool; default filter 'bbai_post_eligible' (true) until WP-13.
 	 */
 	public function __construct( ?callable $random_hex = null, ?callable $eligible = null ) {
 		$this->random_hex = null === $random_hex ? array( self::class, 'random_id' ) : $random_hex;
@@ -137,12 +137,12 @@ final class Prompt_Renderer {
 	}
 
 	/**
-	 * Default eligibility: filter `dpwap_ai_post_eligible` (true), replaced by Eligibility::allowed in WP-13.
+	 * Default eligibility: filter `bbai_post_eligible` (true), replaced by Eligibility::allowed in WP-13.
 	 *
 	 * @param int $post_id Post id.
 	 * @return bool
 	 */
 	public static function filter_eligible( int $post_id ): bool {
-		return (bool) apply_filters( 'dpwap_ai_post_eligible', true, $post_id );
+		return (bool) apply_filters( 'bbai_post_eligible', true, $post_id );
 	}
 }

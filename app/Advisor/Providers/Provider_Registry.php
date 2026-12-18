@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The only place that constructs provider adapters. Classes come only from the
- * `dpwap_ai_providers` filter (id => class). Never makes a network call.
+ * `bbai_providers` filter (id => class). Never makes a network call.
  */
 final class Provider_Registry {
 
@@ -132,7 +132,7 @@ final class Provider_Registry {
 		if ( null !== $this->classes ) {
 			return $this->classes;
 		}
-		$raw           = apply_filters( 'dpwap_ai_providers', array() );
+		$raw           = apply_filters( 'bbai_providers', array() );
 		$this->classes = array();
 		foreach ( is_array( $raw ) ? $raw : array() as $id => $class ) {
 			if ( ! is_string( $id ) || ! is_string( $class ) || ! class_exists( $class ) || ! is_subclass_of( $class, AiProvider::class ) ) {

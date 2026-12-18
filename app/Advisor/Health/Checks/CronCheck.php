@@ -17,7 +17,7 @@ use BuddyBot\Advisor\Support\Clock;
 
 /**
  * Daily event bbai_daily scheduled in the future and last run within 36 h. The last run time is recorded by
- * WP-12; until then the check is skip. WP-12 replaces it through dpwap_ai_health_checks.
+ * WP-12; until then the check is skip. WP-12 replaces it through bbai_health_checks.
  */
 final class CronCheck implements Check {
 

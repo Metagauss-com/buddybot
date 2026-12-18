@@ -177,7 +177,7 @@ final class Run_Factory {
 		} catch ( \Throwable $e ) {
 			return Run_Errors::make( 'internal', array( 'status' => 500 ) );
 		}
-		do_action( 'dpwap_ai_run_created', $run );
+		do_action( 'bbai_run_created', $run );
 		$this->queue->schedule_tick( (int) $run['id'], 1, 0 );
 		return $run;
 	}

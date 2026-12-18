@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Hooks `dpwap_ai_resolve_redirect` only when the adapter is verified and its plugin is present.
+ * Hooks `bbai_resolve_redirect` only when the adapter is verified and its plugin is present.
  * Unverified adapters ship disabled (constant VERIFIED false); the filter stays open to third parties.
  */
 abstract class Redirect_Adapter {
@@ -61,7 +61,7 @@ abstract class Redirect_Adapter {
 		if ( ! $this->enabled() ) {
 			return false;
 		}
-		add_filter( 'dpwap_ai_resolve_redirect', array( $this, 'filter' ), 20, 2 );
+		add_filter( 'bbai_resolve_redirect', array( $this, 'filter' ), 20, 2 );
 		return true;
 	}
 

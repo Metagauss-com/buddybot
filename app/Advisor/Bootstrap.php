@@ -178,7 +178,7 @@ final class Bootstrap {
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
 		Logging\EventListener::register();
-		add_filter( 'dpwap_ai_health_checks', array( self::class, 'provider_health_checks' ) );
+		add_filter( 'bbai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\GoogleConnectionsController::class, 'register_routes' ) );
@@ -187,13 +187,13 @@ final class Bootstrap {
 		Jobs\Cron::register_handlers();
 		Triggers\PostHooks::register();
 		// WP-13a seams (every context: REST saves boot as 'front'); callbacks resolve services lazily.
-		add_filter( 'dpwap_ai_post_eligible', array( Pipeline\Eligibility::class, 'filter' ), 10, 2 );
-		add_filter( 'dpwap_ai_step_handlers', array( self::class, 'pipeline_handlers' ) );
-		add_filter( 'dpwap_ai_dirty_processor', array( self::class, 'dirty_processor' ) );
+		add_filter( 'bbai_post_eligible', array( Pipeline\Eligibility::class, 'filter' ), 10, 2 );
+		add_filter( 'bbai_step_handlers', array( self::class, 'pipeline_handlers' ) );
+		add_filter( 'bbai_dirty_processor', array( self::class, 'dirty_processor' ) );
 		// REST requests boot as 'front'; mapping invalidation joins only once REST is serving (block editor saves).
 		add_action( 'rest_api_init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
-		add_filter( 'dpwap_ai_providers', array( self::class, 'register_providers' ) );
-		add_filter( 'dpwap_ai_model_catalogue', array( Providers\OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
+		add_filter( 'bbai_providers', array( self::class, 'register_providers' ) );
+		add_filter( 'bbai_model_catalogue', array( Providers\OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
 
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.
 		switch ( $context ) {
@@ -292,7 +292,7 @@ final class Bootstrap {
 	}
 
 	/**
-	 * Adds the WP-06 health checks (budget, catalogue) and the WP-07 passive `ai_key` check through `dpwap_ai_health_checks`.
+	 * Adds the WP-06 health checks (budget, catalogue) and the WP-07 passive `ai_key` check through `bbai_health_checks`.
 	 *
 	 * @param mixed $checks Checks.
 	 * @return mixed
@@ -318,7 +318,7 @@ final class Bootstrap {
 	}
 
 	/**
-	 * Filter dpwap_ai_step_handlers: the pipeline orchestrator registers collect, digest and profile.
+	 * Filter bbai_step_handlers: the pipeline orchestrator registers collect, digest and profile.
 	 *
 	 * @param mixed $registry Handler_Registry.
 	 * @return mixed
@@ -328,7 +328,7 @@ final class Bootstrap {
 	}
 
 	/**
-	 * Filter dpwap_ai_dirty_processor: the WP-13a Dirty_Processor unless another one is set.
+	 * Filter bbai_dirty_processor: the WP-13a Dirty_Processor unless another one is set.
 	 *
 	 * @param mixed $processor Callable or null.
 	 * @return mixed

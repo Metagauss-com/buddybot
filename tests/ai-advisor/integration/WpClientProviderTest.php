@@ -116,14 +116,14 @@ class WpClientProviderTest extends ProviderTestCase {
 	public function test_not_configured_when_factory_missing_or_disabled() {
 		// WP 6.6..6.9 path: the default factory names a function core does not have.
 		add_filter(
-			'dpwap_ai_wp_client_builder',
+			'bbai_wp_client_builder',
 			function () {
 				return 'dpwap_no_such_function_wp_ai_client';
 			}
 		);
 		list( $p ) = FakeWpAiClientBuilder::provider( $this->ok(), array( 'factory' => null ) );
 		$this->assertFalse( $p->is_configured() );
-		remove_all_filters( 'dpwap_ai_wp_client_builder' );
+		remove_all_filters( 'bbai_wp_client_builder' );
 		list( $p ) = FakeWpAiClientBuilder::provider( $this->ok(), array( 'configured' => false ) );
 		$this->assertFalse( $p->is_configured() );
 		$this->assertSame( Errors::NOT_CONFIGURED, $p->test_connection()->get_error_code() );
@@ -133,7 +133,7 @@ class WpClientProviderTest extends ProviderTestCase {
 		// The filter seam replaces core's function; the provider built by the kit never reaches it.
 		$called = false;
 		add_filter(
-			'dpwap_ai_wp_client_builder',
+			'bbai_wp_client_builder',
 			function ( $f ) use ( &$called ) {
 				$called = true;
 				return $f;

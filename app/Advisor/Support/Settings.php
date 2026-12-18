@@ -61,14 +61,14 @@ final class Settings {
 	}
 
 	/**
-	 * Snapshot retention days (DAT-023): setting, then `dpwap_ai_retention['snapshots']`, then
+	 * Snapshot retention days (DAT-023): setting, then `bbai_retention['snapshots']`, then
 	 * filter `bbai_retention_snapshots_days`; clamped to 1..485 in code.
 	 *
 	 * @return int
 	 */
 	public static function retention_days(): int {
 		$v   = (int) self::get( self::RETENTION_SNAPSHOTS, self::DEFAULT_RETENTION );
-		$all = apply_filters( 'dpwap_ai_retention', array( 'snapshots' => $v ) );
+		$all = apply_filters( 'bbai_retention', array( 'snapshots' => $v ) );
 		if ( is_array( $all ) && isset( $all['snapshots'] ) && is_numeric( $all['snapshots'] ) ) {
 			$v = (int) $all['snapshots'];
 		}

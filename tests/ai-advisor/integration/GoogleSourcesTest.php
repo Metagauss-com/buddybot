@@ -32,7 +32,7 @@ use BuddyBot\Advisor\Support\ErrorCatalogue;
 class GoogleSourcesTest extends GoogleTestCase {
 
 	public function tear_down() {
-		remove_all_filters( 'dpwap_ai_google_sources_registry' );
+		remove_all_filters( 'bbai_google_sources_registry' );
 		parent::tear_down();
 	}
 
@@ -92,7 +92,7 @@ class GoogleSourcesTest extends GoogleTestCase {
 
 	public function test_chain_order_and_relay_never_registered() {
 		add_filter(
-			'dpwap_ai_google_sources_registry',
+			'bbai_google_sources_registry',
 			function ( $r ) {
 				$r['oauth_relay'] = \BuddyBot\Advisor\Google\Internal_Source::class;
 				$r['Bad Id']      = \BuddyBot\Advisor\Google\Internal_Source::class;

@@ -22,7 +22,7 @@ use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
 class GoogleInternalTest extends GoogleTestCase {
 
 	public function tear_down() {
-		remove_all_filters( 'dpwap_ai_exclude_post' );
+		remove_all_filters( 'bbai_exclude_post' );
 		Search_Logger::reset_for_tests();
 		parent::tear_down();
 	}
@@ -41,7 +41,7 @@ class GoogleInternalTest extends GoogleTestCase {
 		$filt   = $f->create();
 		$att    = $f->create( array( 'post_type' => 'attachment', 'post_status' => 'inherit' ) );
 		add_filter(
-			'dpwap_ai_exclude_post',
+			'bbai_exclude_post',
 			function ( $ex, $id ) use ( $filt ) {
 				return $ex || $id === $filt;
 			},

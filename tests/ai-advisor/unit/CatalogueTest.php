@@ -84,7 +84,7 @@ class CatalogueTest extends TestCase {
 		$GLOBALS['dpwap_test_options'][ Options::CATALOGUE_OVERRIDE ]               = array( array( 'provider' => 'anthropic', 'id' => 'claude-sonnet-5-5', 'price_in' => 222 ) );
 		$this->assertSame( 222, ( new Catalogue() )->model( 'anthropic', 'claude-sonnet-5-5' )->price_in_micros );
 
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_model_catalogue'] = function ( $cat ) {
+		$GLOBALS['dpwap_test_filter_returns']['bbai_model_catalogue'] = function ( $cat ) {
 			foreach ( $cat['models'] as $i => $row ) {
 				if ( 'claude-sonnet-5-5' === $row['id'] ) {
 					$cat['models'][ $i ]['price_in'] = 333;
@@ -108,7 +108,7 @@ class CatalogueTest extends TestCase {
 		try {
 			$GLOBALS['dpwap_test_options'][ Options::CATALOGUE_REMOTE ]   = array( 'signature_ok' => true, 'catalogue' => 'garbage' );
 			$GLOBALS['dpwap_test_options'][ Options::CATALOGUE_OVERRIDE ] = array( 'models' => 'nope' );
-			$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_model_catalogue'] = 42;
+			$GLOBALS['dpwap_test_filter_returns']['bbai_model_catalogue'] = 42;
 			$c = new Catalogue();
 			$this->assertCount( 12, $c->models() );
 			$this->assertSame( '2026-12-17.2', $c->version() );
@@ -144,7 +144,7 @@ class CatalogueTest extends TestCase {
 		$this->assertNull( $c->cheaper_in_tier( 'anthropic', 'draft', 'claude-sonnet-5-5' ) );
 		$this->assertNull( $c->cheaper_in_tier( 'anthropic', 'triage', 'claude-sonnet-5-5' ) );
 		// Draft never below mid: a filter making the balanced draft model cheap yields no target.
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_model_catalogue'] = function ( $cat ) {
+		$GLOBALS['dpwap_test_filter_returns']['bbai_model_catalogue'] = function ( $cat ) {
 			$cat['tier_defaults']['balanced']['openai']['draft'] = 'gpt-6-luna';
 			return $cat;
 		};

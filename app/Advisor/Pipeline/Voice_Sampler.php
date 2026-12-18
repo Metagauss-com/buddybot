@@ -61,12 +61,12 @@ final class Voice_Sampler {
 	}
 
 	/**
-	 * Sample size (filter dpwap_ai_voice_sample_size, clamp 6..12).
+	 * Sample size (filter bbai_voice_sample_size, clamp 6..12).
 	 *
 	 * @return int
 	 */
 	public static function size(): int {
-		$n = apply_filters( 'dpwap_ai_voice_sample_size', self::SIZE );
+		$n = apply_filters( 'bbai_voice_sample_size', self::SIZE );
 		return max( 6, min( self::SIZE, is_numeric( $n ) ? (int) $n : self::SIZE ) );
 	}
 

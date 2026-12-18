@@ -128,7 +128,7 @@ final class Fetch_Job {
 	 */
 	public static function max_rows(): int {
 		$v = defined( 'BBAI_GSC_MAX_ROWS' ) ? (int) constant( 'BBAI_GSC_MAX_ROWS' ) : self::DEFAULT_MAX_ROWS;
-		return max( 1, (int) apply_filters( 'dpwap_ai_gsc_max_rows', $v ) );
+		return max( 1, (int) apply_filters( 'bbai_gsc_max_rows', $v ) );
 	}
 
 	/**

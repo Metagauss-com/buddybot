@@ -86,7 +86,7 @@ class HttpClientTest extends TestCase {
 		$this->assertSame( 120, $args['timeout'] );
 		$this->assertSame( 'POST', $args['method'] );
 		$ev = end( $GLOBALS['dpwap_test_actions'] );
-		$this->assertSame( 'dpwap_ai_http_response', $ev[0] );
+		$this->assertSame( 'bbai_http_response', $ev[0] );
 		$this->assertSame( 'https://api.example.test/v1', $ev[1]['url'] );
 		$this->assertArrayNotHasKey( 'headers', $ev[1] );
 	}

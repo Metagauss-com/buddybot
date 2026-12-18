@@ -84,7 +84,7 @@ class FileSinkTest extends LoggerTestCase {
 	}
 
 	public function test_rotation_keeps_five() {
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_log_file_enabled'] = true;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_log_file_enabled'] = true;
 		$sink = new FileSink( $this->base );
 		$big  = str_repeat( 'x', 400000 );
 		for ( $i = 0; $i < 24; $i++ ) {
@@ -99,7 +99,7 @@ class FileSinkTest extends LoggerTestCase {
 	}
 
 	public function test_unwritable_dir_disables_and_counts() {
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_log_file_enabled'] = true;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_log_file_enabled'] = true;
 		chmod( $this->base, 0555 );
 		$sink = new FileSink( $this->base );
 		$sink->write( array( $this->record( 'a' ) ) );
@@ -112,7 +112,7 @@ class FileSinkTest extends LoggerTestCase {
 	public function test_nothing_under_plugin_dir() {
 		$plugin = dirname( __DIR__, 3 );
 		$before = shell_exec( 'find ' . escapeshellarg( $plugin ) . ' -name "ai-*.log" -o -name "logs-*" | wc -l' );
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_log_file_enabled'] = true;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_log_file_enabled'] = true;
 		( new FileSink( $this->base ) )->write( array( $this->record( 'a' ) ) );
 		$this->assertStringStartsNotWith( $plugin, FileSink::dir( $this->base ) );
 		$this->assertSame( $before, shell_exec( 'find ' . escapeshellarg( $plugin ) . ' -name "ai-*.log" -o -name "logs-*" | wc -l' ) );

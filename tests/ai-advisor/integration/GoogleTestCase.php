@@ -46,7 +46,7 @@ abstract class GoogleTestCase extends RealTablesTestCase {
 		update_option( 'home', 'https://example.test' );
 		$this->consent();
 		Sitekit_Source::override_detection_for_tests( null );
-		wp_cache_delete( 'sitekit_probe', 'dpwap_ai' );
+		wp_cache_delete( 'sitekit_probe', 'bbai' );
 	}
 
 	public function tear_down() {

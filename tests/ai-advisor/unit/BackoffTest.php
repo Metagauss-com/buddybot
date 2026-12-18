@@ -68,7 +68,7 @@ class BackoffTest extends TestCase {
 	}
 
 	public function test_filter_applied() {
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_backoff_delay'] = function ( $d, $job, $resp ) {
+		$GLOBALS['dpwap_test_filter_returns']['bbai_backoff_delay'] = function ( $d, $job, $resp ) {
 			return $d + $job['extra'] + $resp['add'];
 		};
 		$this->assertSame( 33, $this->b()->delay( 1, null, array( 'extra' => 1 ), array( 'add' => 2 ) ) );

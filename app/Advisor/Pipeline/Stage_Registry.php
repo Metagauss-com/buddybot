@@ -153,12 +153,12 @@ final class Stage_Registry {
 	}
 
 	/**
-	 * Budgets through filter dpwap_ai_stage_budgets (invalid values fall back per key).
+	 * Budgets through filter bbai_stage_budgets (invalid values fall back per key).
 	 *
 	 * @return array
 	 */
 	public static function budgets(): array {
-		$f   = apply_filters( 'dpwap_ai_stage_budgets', self::BUDGETS );
+		$f   = apply_filters( 'bbai_stage_budgets', self::BUDGETS );
 		$out = self::BUDGETS;
 		if ( ! is_array( $f ) ) {
 			return $out;

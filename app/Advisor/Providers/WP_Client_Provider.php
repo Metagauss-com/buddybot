@@ -55,7 +55,7 @@ final class WP_Client_Provider extends Provider_Base {
 	 * @param Budget_Lock|null     $lock      Budget lock.
 	 * @param Secret_Store|null    $secrets   Unused (no key).
 	 * @param Prompt_Renderer|null $renderer  Renderer.
-	 * @param callable|null        $builder   Builder factory; default filter dpwap_ai_wp_client_builder ('wp_ai_client_prompt').
+	 * @param callable|null        $builder   Builder factory; default filter bbai_wp_client_builder ('wp_ai_client_prompt').
 	 */
 	public function __construct( Catalogue $catalogue, Transport $transport, Budget_Guard $guard, Ledger_Writer $ledger, Logger $logger, Circuit_Breaker $breaker, ?Budget_Lock $lock = null, ?Secret_Store $secrets = null, ?Prompt_Renderer $renderer = null, ?callable $builder = null ) {
 		parent::__construct( $catalogue, $transport, $guard, $ledger, $logger, $breaker, $lock );
@@ -367,7 +367,7 @@ final class WP_Client_Provider extends Provider_Base {
 	 * @return callable|null
 	 */
 	private function factory(): ?callable {
-		$f = null === $this->builder ? apply_filters( 'dpwap_ai_wp_client_builder', 'wp_ai_client_prompt' ) : $this->builder;
+		$f = null === $this->builder ? apply_filters( 'bbai_wp_client_builder', 'wp_ai_client_prompt' ) : $this->builder;
 		if ( is_string( $f ) && ! function_exists( $f ) ) {
 			return null;
 		}

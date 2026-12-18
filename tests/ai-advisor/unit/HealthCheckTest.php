@@ -68,7 +68,7 @@ class HealthCheckTest extends TestCase {
 
 	public function test_storage_log_states() {
 		$this->assertSame( 'skip', ( new StorageLogCheck() )->run()->status );
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_log_file_enabled'] = true;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_log_file_enabled'] = true;
 		$GLOBALS['dpwap_test_options'][ Options::LOG_DIR_KEY ]             = '0123456789abcdef';
 		$base = sys_get_temp_dir() . '/dpwap-health-' . bin2hex( random_bytes( 4 ) );
 		$r    = ( new StorageLogCheck( $base ) )->run();
@@ -107,7 +107,7 @@ class HealthCheckTest extends TestCase {
 		$this->assertSame( 1, $c->runs, 'cached for 5 min' );
 		$hc->run( true );
 		$this->assertSame( 2, $c->runs );
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_health_checks'] = function ( $checks ) use ( $c ) {
+		$GLOBALS['dpwap_test_filter_returns']['bbai_health_checks'] = function ( $checks ) use ( $c ) {
 			$checks[] = $c;
 			return $checks;
 		};

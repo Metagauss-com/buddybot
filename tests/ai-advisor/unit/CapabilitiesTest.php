@@ -28,7 +28,7 @@ class CapabilitiesTest extends TestCase {
 	}
 
 	public function test_secrets_ignores_filter() {
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_capability'] = 'edit_posts';
+		$GLOBALS['dpwap_test_filter_returns']['bbai_capability'] = 'edit_posts';
 		$this->assertSame( array( 'manage_options' ), Capabilities::map( array( 'x' ), Capabilities::SECRETS, 1, array() ) );
 		$this->assertSame( array( 'edit_posts' ), Capabilities::map( array(), Capabilities::MANAGE, 1, array() ) );
 		$this->assertSame( array( 'edit_posts' ), Capabilities::map( array(), Capabilities::REVIEW, 1, array() ) );
@@ -37,7 +37,7 @@ class CapabilitiesTest extends TestCase {
 	public function test_defaults_and_review_context() {
 		$this->assertSame( array( 'manage_options' ), Capabilities::map( array(), Capabilities::MANAGE, 1, array() ) );
 		$this->assertSame( array( 'manage_options' ), Capabilities::map( array(), Capabilities::REVIEW, 1, array() ) );
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_capability'] = function ( $cap, $ctx ) {
+		$GLOBALS['dpwap_test_filter_returns']['bbai_capability'] = function ( $cap, $ctx ) {
 			return 'review' === $ctx ? 'edit_others_posts' : $cap;
 		};
 		$this->assertSame( array( 'manage_options' ), Capabilities::map( array(), Capabilities::MANAGE, 1, array() ) );
@@ -47,9 +47,9 @@ class CapabilitiesTest extends TestCase {
 	public function test_invalid_filter_values_fall_back() {
 		foreach ( array( '', 'bbai_manage', 'Edit Posts', 5, null ) as $bad ) {
 			$GLOBALS['dpwap_test_actions']                               = array();
-			$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_capability'] = $bad;
+			$GLOBALS['dpwap_test_filter_returns']['bbai_capability'] = $bad;
 			$this->assertSame( array( 'manage_options' ), Capabilities::map( array(), Capabilities::MANAGE, 1, array() ) );
-			$this->assertSame( 'dpwap_ai_security_event', $GLOBALS['dpwap_test_actions'][0][0] );
+			$this->assertSame( 'bbai_security_event', $GLOBALS['dpwap_test_actions'][0][0] );
 			$this->assertSame( 'capability_filter_invalid', $GLOBALS['dpwap_test_actions'][0][1] );
 		}
 	}

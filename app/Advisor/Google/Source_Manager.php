@@ -72,7 +72,7 @@ final class Source_Manager {
 	}
 
 	/**
-	 * Registry id => class, through `dpwap_ai_google_sources_registry`.
+	 * Registry id => class, through `bbai_google_sources_registry`.
 	 *
 	 * @return array<string,string>
 	 */
@@ -80,7 +80,7 @@ final class Source_Manager {
 		if ( null !== $this->registry ) {
 			return $this->registry;
 		}
-		$reg = apply_filters( 'dpwap_ai_google_sources_registry', self::DEFAULTS );
+		$reg = apply_filters( 'bbai_google_sources_registry', self::DEFAULTS );
 		$reg = is_array( $reg ) ? $reg : self::DEFAULTS;
 		$out = array();
 		foreach ( $reg as $id => $class ) {

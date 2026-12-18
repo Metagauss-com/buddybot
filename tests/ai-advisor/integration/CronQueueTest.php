@@ -24,7 +24,7 @@ class CronQueueTest extends RunnerTestCase {
 
 	public function tear_down() {
 		_set_cron_array( array() );
-		remove_all_filters( 'dpwap_ai_debounce_seconds' );
+		remove_all_filters( 'bbai_debounce_seconds' );
 		parent::tear_down();
 	}
 
@@ -75,7 +75,7 @@ class CronQueueTest extends RunnerTestCase {
 		$this->assertTrue( $q->schedule_dirty( 600 ) );
 		$this->assertCount( 1, CronQueue::events( CronQueue::DIRTY ) );
 		add_filter(
-			'dpwap_ai_debounce_seconds',
+			'bbai_debounce_seconds',
 			function () {
 				return 5;
 			}

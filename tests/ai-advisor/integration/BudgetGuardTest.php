@@ -39,12 +39,12 @@ class BudgetGuardTest extends RealTablesTestCase {
 		Catalogue::reset_cache();
 		$this->now = strtotime( '2026-12-14 12:00:00 UTC' );
 		update_option( 'timezone_string', 'UTC' );
-		remove_all_filters( 'dpwap_ai_model_catalogue' );
+		remove_all_filters( 'bbai_model_catalogue' );
 	}
 
 	public function tear_down() {
 		update_option( 'timezone_string', '' );
-		remove_all_filters( 'dpwap_ai_model_catalogue' );
+		remove_all_filters( 'bbai_model_catalogue' );
 		parent::tear_down();
 	}
 
@@ -151,7 +151,7 @@ class BudgetGuardTest extends RealTablesTestCase {
 
 	public function test_draft_never_below_mid_stops_instead() {
 		add_filter(
-			'dpwap_ai_model_catalogue',
+			'bbai_model_catalogue',
 			function ( $cat ) {
 				$cat['tier_defaults']['balanced']['openai']['draft'] = 'gpt-6-luna';
 				return $cat;

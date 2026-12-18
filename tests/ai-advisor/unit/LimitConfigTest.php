@@ -157,7 +157,7 @@ class LimitConfigTest extends TestCase {
 		$c['plans']['free']['limits']['suggestions_per_run'] = 5;
 		$c['plans']['pro']['limits']['regenerate_per_suggestion'] = 9; // Over bound 3.
 		$c['bounds']['regenerate_max'] = 99; // A filter cannot raise a bound.
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_plan_config'] = $c;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_plan_config'] = $c;
 		$log = new NullLogger();
 		$cfg = new LimitConfig( null, $log );
 		$this->assertSame( 5, $cfg->plan( 'free' )['limits']['suggestions_per_run'] );
@@ -170,19 +170,19 @@ class LimitConfigTest extends TestCase {
 	public function test_invalid_filter_falls_back_to_shipped_with_warning() {
 		$c = $this->shipped();
 		$c['plans']['plus']['rank'] = 0;
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_plan_config'] = $c;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_plan_config'] = $c;
 		$log = new NullLogger();
 		$cfg = new LimitConfig( null, $log );
 		$this->assertSame( 1, $cfg->rank( 'plus' ) );
 		$this->assertSame( 'warning', $log->lines[0][0] );
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_plan_config'] = 'nope';
+		$GLOBALS['dpwap_test_filter_returns']['bbai_plan_config'] = 'nope';
 		$cfg = new LimitConfig( null, $log );
 		$this->assertSame( 10, $cfg->plan( 'free' )['limits']['suggestions_per_month'] );
 	}
 
 	public function test_config_loaded_once_per_instance() {
 		$calls = 0;
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_plan_config'] = function ( $c ) use ( &$calls ) {
+		$GLOBALS['dpwap_test_filter_returns']['bbai_plan_config'] = function ( $c ) use ( &$calls ) {
 			++$calls;
 			return $c;
 		};

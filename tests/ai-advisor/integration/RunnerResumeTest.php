@@ -23,7 +23,7 @@ class RunnerResumeTest extends RunnerTestCase {
 		$run       = $kit->run( 'analysis' );
 		$completed = 0;
 		add_action(
-			'dpwap_ai_run_completed',
+			'bbai_run_completed',
 			function () use ( &$completed ) {
 				++$completed;
 			}
@@ -38,7 +38,7 @@ class RunnerResumeTest extends RunnerTestCase {
 		$this->assertSame( 16, $row['jobs_done'] );
 		$this->assertSame( 16 * 7, $row['spent_micros'] );
 		$this->assertNotEmpty( $kit->queue->ticks, 'continuation scheduled' );
-		remove_all_actions( 'dpwap_ai_run_completed' );
+		remove_all_actions( 'bbai_run_completed' );
 	}
 
 	public function test_kill_mid_job_at_every_stage_resumes_without_duplicates() {
@@ -50,7 +50,7 @@ class RunnerResumeTest extends RunnerTestCase {
 			$kit = $this->kit( $stages );
 			$run = $kit->run( 'analysis' );
 			add_filter(
-				'dpwap_ai_slice_max_items',
+				'bbai_slice_max_items',
 				function () {
 					return 1;
 				}
@@ -59,7 +59,7 @@ class RunnerResumeTest extends RunnerTestCase {
 			for ( $i = 0; $i < 40 && $kill_stage !== $kit->runs->find( $run['id'] )['stage']; $i++ ) {
 				$kit->runner->tick( 'cron' );
 			}
-			remove_all_filters( 'dpwap_ai_slice_max_items' );
+			remove_all_filters( 'bbai_slice_max_items' );
 			$this->assertSame( $kill_stage, $kit->runs->find( $run['id'] )['stage'] );
 			// Simulated kill: a job is leased and its process dies (no complete, lock left behind).
 			$job  = $kit->jobs->claim( (int) $run['id'], 30 );

@@ -12,12 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Read-through cache in group dpwap_ai with a per-table "last changed" token.
+ * Read-through cache in group bbai with a per-table "last changed" token.
  * Never relied on for correctness: locks, job claims and budget guards read the database.
  */
 final class Cache {
 
-	public const GROUP = 'dpwap_ai';
+	public const GROUP = 'bbai';
 
 	/**
 	 * Cache key for a table-scoped value; changes whenever the table is written.

@@ -106,10 +106,10 @@ class CollectorTest extends RunnerTestCase {
 		$cb    = function () use ( &$fired ) {
 			++$fired;
 		};
-		add_action( 'dpwap_ai_post_quarantined', $cb );
+		add_action( 'bbai_post_quarantined', $cb );
 		$o->quarantine( $id, 'digest', (int) $run['id'] );
 		$o->quarantine( $id, 'digest', (int) $run['id'] );
-		remove_action( 'dpwap_ai_post_quarantined', $cb );
+		remove_action( 'bbai_post_quarantined', $cb );
 		$this->assertSame( 1, $fired );
 		$meta = get_post_meta( $id, Options::POST_META_QUARANTINE, true );
 		$this->assertSame( array( 'digest', (int) $run['id'] ), array( $meta['stage'], $meta['run_id'] ) );

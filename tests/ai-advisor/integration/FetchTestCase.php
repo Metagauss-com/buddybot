@@ -56,14 +56,14 @@ abstract class FetchTestCase extends RealTablesTestCase {
 			$this->posts[ $slug ] = self::factory()->post->create( array( 'post_name' => $slug, 'post_title' => ucwords( str_replace( '-', ' ', $slug ) ), 'post_status' => 'publish', 'post_type' => 'post' ) );
 		}
 		FakeGoogleSource::reset();
-		add_filter( 'dpwap_ai_google_sources_registry', array( $this, 'registry' ) );
+		add_filter( 'bbai_google_sources_registry', array( $this, 'registry' ) );
 		update_option( Options::GOOGLE_SOURCES, array( 'gsc' => 'fake' ), false );
 	}
 
 	public function tear_down() {
 		$this->assertSame( array(), NetworkGuard::blocked_calls(), 'no outbound call' );
-		remove_filter( 'dpwap_ai_google_sources_registry', array( $this, 'registry' ) );
-		remove_all_filters( 'dpwap_ai_gsc_max_rows' );
+		remove_filter( 'bbai_google_sources_registry', array( $this, 'registry' ) );
+		remove_all_filters( 'bbai_gsc_max_rows' );
 		PageMappingTest::purge_posts();
 		FakeGoogleSource::reset();
 		parent::tear_down();

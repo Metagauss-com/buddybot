@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * One handler per stage, registered through Jobs\Handler_Registry (filter dpwap_ai_step_handlers).
+ * One handler per stage, registered through Jobs\Handler_Registry (filter bbai_step_handlers).
  * Jobs are repository row arrays. A handler performs at most one provider call or one local step
  * per handle() and must be idempotent by natural key (JOB-101): a crash after a side effect re-runs.
  */

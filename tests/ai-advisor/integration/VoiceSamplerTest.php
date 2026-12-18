@@ -58,13 +58,13 @@ class VoiceSamplerTest extends PipelineTestCase {
 		}
 		$this->assertArrayHasKey( 'avg_sentence_words', $one['stats'] );
 		add_filter(
-			'dpwap_ai_voice_sample_size',
+			'bbai_voice_sample_size',
 			function () {
 				return 2;
 			}
 		);
 		$this->assertCount( 6, $this->sampler()->pick( 'default' )['post_ids'], 'clamped to 6' );
-		remove_all_filters( 'dpwap_ai_voice_sample_size' );
+		remove_all_filters( 'bbai_voice_sample_size' );
 	}
 
 	public function test_authors_with_few_posts_skipped_and_clicks_preferred() {

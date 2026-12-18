@@ -57,7 +57,7 @@ abstract class LoggerTestCase extends TestCase {
 	protected function written() {
 		$out = array();
 		foreach ( $GLOBALS['dpwap_test_actions'] as $a ) {
-			if ( 'dpwap_ai_log_written' === $a[0] ) {
+			if ( 'bbai_log_written' === $a[0] ) {
 				$out[] = $a[1];
 			}
 		}

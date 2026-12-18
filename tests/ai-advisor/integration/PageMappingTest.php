@@ -50,12 +50,12 @@ class PageMappingTest extends RealTablesTestCase {
 		$GLOBALS['dpwap_test_pll'] = null;
 		$this->redirects           = array();
 		self::purge_posts();
-		add_filter( 'dpwap_ai_resolve_redirect', array( $this, 'fake_redirect' ), 10, 2 );
+		add_filter( 'bbai_resolve_redirect', array( $this, 'fake_redirect' ), 10, 2 );
 		$this->make_posts();
 	}
 
 	public function tear_down() {
-		remove_filter( 'dpwap_ai_resolve_redirect', array( $this, 'fake_redirect' ), 10 );
+		remove_filter( 'bbai_resolve_redirect', array( $this, 'fake_redirect' ), 10 );
 		Page_Mapper::unregister_invalidation_hooks();
 		$GLOBALS['dpwap_test_pll'] = null;
 		self::purge_posts();

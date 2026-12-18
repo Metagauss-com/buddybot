@@ -49,7 +49,7 @@ class SitekitSourceTest extends GoogleTestCase {
 		$this->assertSame( 'not_installed', ( new Sitekit_Source( new FakeSitekitRest() ) )->status()->state );
 		Sitekit_Source::override_detection_for_tests( array( 'installed' => true, 'namespace' => true ) );
 		foreach ( array( 'modules_list_connected' => 'connected', 'modules_list_no_gsc' => 'connected_no_gsc', 'modules_list_not_connected' => 'not_connected' ) as $f => $state ) {
-			wp_cache_delete( 'sitekit_probe', 'dpwap_ai' );
+			wp_cache_delete( 'sitekit_probe', 'bbai' );
 			$s = new Sitekit_Source( FakeSitekitRest::load( $f ) );
 			$this->assertSame( $state, $s->status()->state, $f );
 			$this->assertSame( 'connected' === $state, $s->is_available() );
@@ -85,7 +85,7 @@ class SitekitSourceTest extends GoogleTestCase {
 		$fake = FakeSitekitRest::load( 'modules_list_connected' );
 		$this->assertSame( 'needs_reauth', ( new Sitekit_Source( $fake ) )->status()->state );
 		$this->assertCount( 0, $fake->calls );
-		wp_cache_delete( 'sitekit_probe', 'dpwap_ai' );
+		wp_cache_delete( 'sitekit_probe', 'bbai' );
 		Sitekit_Source::set_owner( $this->owner );
 		$r = ( new Sitekit_Source( FakeSitekitRest::load( 'searchanalytics_403_owner_lost' ) ) )->fetch_search_analytics( $this->w(), array( 'page' ), 10 );
 		$this->assertSame( 'bbai_sitekit_permission', $r->get_error_code() );

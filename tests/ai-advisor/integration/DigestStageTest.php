@@ -112,7 +112,7 @@ class DigestStageTest extends PipelineTestCase {
 	public function test_injection_quarantines_once_and_logs_ids_only() {
 		$fired = 0;
 		add_action(
-			'dpwap_ai_post_quarantined',
+			'bbai_post_quarantined',
 			function () use ( &$fired ) {
 				++$fired;
 			}

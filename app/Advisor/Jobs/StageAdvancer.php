@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * skipped (WP-12 registers only `collect`, so a refresh run ends after collect and other runs end
  * at once). Next-stage jobs come from the handler's next_items() in pages of 100 (stage_cursor);
  * runs.stage and cursor_json change by compare-and-set on the stage. After the last stage the run
- * becomes completed / completed_with_errors and dpwap_ai_run_completed fires.
+ * becomes completed / completed_with_errors and bbai_run_completed fires.
  */
 final class StageAdvancer {
 
@@ -198,8 +198,8 @@ final class StageAdvancer {
 			)
 		);
 		if ( $ok ) {
-			do_action( 'dpwap_ai_run_status_changed', $id, $to, (string) $run['status'] );
-			do_action( 'dpwap_ai_run_completed', $this->runs->find( $id ) );
+			do_action( 'bbai_run_status_changed', $id, $to, (string) $run['status'] );
+			do_action( 'bbai_run_completed', $this->runs->find( $id ) );
 		}
 	}
 }

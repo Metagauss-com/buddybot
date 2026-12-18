@@ -140,7 +140,7 @@ final class AiConnectionsController {
 			$warning = $secrets->format_warning( $id, $key );
 			unset( $key, $params['api_key'] );
 			delete_transient( Options::CONN_TEST_PREFIX . $provider );
-			do_action( 'dpwap_ai_security_event', 'ai_key_saved', array( 'provider' => $provider ) );
+			do_action( 'bbai_security_event', 'ai_key_saved', array( 'provider' => $provider ) );
 		}
 		if ( null !== $extra ) {
 			$settings              = get_option( Options::PROVIDER_SETTINGS, array() );
@@ -211,7 +211,7 @@ final class AiConnectionsController {
 			update_option( Options::PROVIDER_SETTINGS, $settings, false );
 		}
 		if ( Provider_Ids::WP_CLIENT !== $provider ) {
-			do_action( 'dpwap_ai_security_event', 'ai_key_deleted', array( 'provider' => $provider ) );
+			do_action( 'bbai_security_event', 'ai_key_deleted', array( 'provider' => $provider ) );
 		}
 		return rest_ensure_response( array( 'deleted' => true ) );
 	}

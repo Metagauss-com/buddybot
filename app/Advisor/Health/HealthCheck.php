@@ -16,7 +16,7 @@ use BuddyBot\Advisor\Storage\Options;
 /**
  * Runs registered checks; results are cached 5 minutes in transient bbai_health.
  * Later work packages add checks (google, ai_key, site_kit, budget, license, loopback)
- * through the filter dpwap_ai_health_checks (A-05-7).
+ * through the filter bbai_health_checks (A-05-7).
  */
 final class HealthCheck {
 
@@ -93,7 +93,7 @@ final class HealthCheck {
 			new Checks\RevisionsCheck(),
 			new Checks\EmailCheck(),
 		);
-		$filtered = apply_filters( 'dpwap_ai_health_checks', $checks );
+		$filtered = apply_filters( 'bbai_health_checks', $checks );
 		return is_array( $filtered ) ? $filtered : $checks;
 	}
 }

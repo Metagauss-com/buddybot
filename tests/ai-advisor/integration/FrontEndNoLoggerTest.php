@@ -36,8 +36,8 @@ class FrontEndNoLoggerTest extends \WP_UnitTestCase {
 		foreach ( $this->queries as $q ) {
 			$this->assertStringNotContainsString( 'bbai_log', $q );
 		}
-		$this->assertNotFalse( has_action( 'dpwap_ai_security_event' ) );
-		$this->assertNotFalse( has_action( 'dpwap_ai_http_response' ) );
+		$this->assertNotFalse( has_action( 'bbai_security_event' ) );
+		$this->assertNotFalse( has_action( 'bbai_http_response' ) );
 		Bootstrap::reset_for_tests();
 		Bootstrap::run( 'front' );
 	}

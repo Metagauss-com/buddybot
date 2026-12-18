@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * No AI call, no network call, no write. Token defaults filterable through `dpwap_ai_estimator_tokens`.
+ * No AI call, no network call, no write. Token defaults filterable through `bbai_estimator_tokens`.
  */
 final class Estimator {
 
@@ -200,13 +200,13 @@ final class Estimator {
 	}
 
 	/**
-	 * Token defaults after the `dpwap_ai_estimator_tokens` filter (invalid values fall back).
+	 * Token defaults after the `bbai_estimator_tokens` filter (invalid values fall back).
 	 *
 	 * @return array
 	 */
 	private function tokens(): array {
 		$out      = self::STAGE_TOKENS;
-		$filtered = apply_filters( 'dpwap_ai_estimator_tokens', self::STAGE_TOKENS );
+		$filtered = apply_filters( 'bbai_estimator_tokens', self::STAGE_TOKENS );
 		if ( ! is_array( $filtered ) ) {
 			return $out;
 		}

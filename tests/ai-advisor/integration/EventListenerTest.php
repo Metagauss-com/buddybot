@@ -41,9 +41,9 @@ class EventListenerTest extends LoggerIntegrationTestCase {
 		$bad   = function () {
 			return 'bbai_manage';
 		};
-		add_filter( 'dpwap_ai_capability', $bad );
+		add_filter( 'bbai_capability', $bad );
 		user_can( $admin, Capabilities::MANAGE );
-		remove_filter( 'dpwap_ai_capability', $bad );
+		remove_filter( 'bbai_capability', $bad );
 		$rows = $this->rows();
 		$this->assertNotEmpty( $rows );
 		$this->assertSame( 'AI-SYS-017', $rows[0]['code'] );

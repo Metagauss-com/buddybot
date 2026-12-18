@@ -112,12 +112,12 @@ final class CronQueue implements JobQueue {
 	}
 
 	/**
-	 * Debounce delay: filter dpwap_ai_debounce_seconds, default 600, clamp 300-900.
+	 * Debounce delay: filter bbai_debounce_seconds, default 600, clamp 300-900.
 	 *
 	 * @return int
 	 */
 	public static function debounce(): int {
-		return max( 300, min( 900, (int) apply_filters( 'dpwap_ai_debounce_seconds', 600 ) ) );
+		return max( 300, min( 900, (int) apply_filters( 'bbai_debounce_seconds', 600 ) ) );
 	}
 
 	/**

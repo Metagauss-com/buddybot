@@ -48,7 +48,7 @@ class RunnerBudgetTest extends RunnerTestCase {
 		);
 		$this->assertCount( 1, $summaries );
 		add_filter(
-			'dpwap_ai_slice_max_items',
+			'bbai_slice_max_items',
 			function () {
 				return 5;
 			}
@@ -80,7 +80,7 @@ class RunnerBudgetTest extends RunnerTestCase {
 		$this->assertSame( 'pending', $kit->job_rows( $run['id'] )[0]['status'] );
 		$this->assertSame( '0', $kit->job_rows( $run['id'] )[0]['attempts'], 'unclaim gives the attempt back' );
 		add_filter(
-			'dpwap_ai_time_budget',
+			'bbai_time_budget',
 			function () {
 				return 60;
 			}

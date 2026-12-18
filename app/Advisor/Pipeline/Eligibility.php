@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Published, supported type (settings `post_types` first, then filter dpwap_ai_supported_post_types),
- * no password, no `_bbai_exclude`, not dpwap_ai_exclude_post, not quarantined, language selected
- * (settings `languages`, empty = all). Hooked on dpwap_ai_post_eligible (AND) so the renderer's gate
+ * Published, supported type (settings `post_types` first, then filter bbai_supported_post_types),
+ * no password, no `_bbai_exclude`, not bbai_exclude_post, not quarantined, language selected
+ * (settings `languages`, empty = all). Hooked on bbai_post_eligible (AND) so the renderer's gate
  * and the post hooks use the same rule. No memo: post and meta reads hit the WP object cache.
  */
 final class Eligibility {
@@ -67,7 +67,7 @@ final class Eligibility {
 		if ( '' !== (string) get_post_meta( $p->ID, Options::POST_META_EXCLUDE, true ) ) {
 			return 'excluded';
 		}
-		if ( (bool) apply_filters( 'dpwap_ai_exclude_post', false, (int) $p->ID ) ) {
+		if ( (bool) apply_filters( 'bbai_exclude_post', false, (int) $p->ID ) ) {
 			return 'filtered';
 		}
 		if ( self::quarantined( (int) $p->ID ) ) {
@@ -102,12 +102,12 @@ final class Eligibility {
 	public static function post_types(): array {
 		$set   = Settings::get( 'post_types', array() );
 		$base  = is_array( $set ) && array() !== $set ? array_values( array_map( 'strval', $set ) ) : Internal_Signals::POST_TYPES;
-		$types = apply_filters( 'dpwap_ai_supported_post_types', $base );
+		$types = apply_filters( 'bbai_supported_post_types', $base );
 		return is_array( $types ) ? array_values( array_filter( array_map( 'strval', $types ) ) ) : $base;
 	}
 
 	/**
-	 * Filter callback for dpwap_ai_post_eligible (AND with the incoming value). A WP_Post comes from
+	 * Filter callback for bbai_post_eligible (AND with the incoming value). A WP_Post comes from
 	 * Triggers\PostHooks, which handles status transitions itself (leaving publish -> excluded), so
 	 * the status rule is skipped for it; a post id (Prompt_Renderer) gets the full rule.
 	 *

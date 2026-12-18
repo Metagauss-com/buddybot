@@ -60,7 +60,7 @@ class HostLimitTest extends RunnerTestCase {
 			}
 		);
 		add_filter(
-			'dpwap_ai_time_budget',
+			'bbai_time_budget',
 			function () {
 				return 150;
 			}

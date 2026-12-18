@@ -25,7 +25,7 @@ class RunnerBudgetPauseTest extends RunnerTestCase {
 		$kit    = $this->erroring( 'bbai_budget_exceeded', array( 'raw_code' => 'budget_day' ) );
 		$scopes = array();
 		add_action(
-			'dpwap_ai_budget_paused',
+			'bbai_budget_paused',
 			function ( $id, $scope ) use ( &$scopes ) {
 				$scopes[] = $scope;
 			},
@@ -43,7 +43,7 @@ class RunnerBudgetPauseTest extends RunnerTestCase {
 		$this->assertTrue( $kit->runner->maybe_resume( $kit->runs->find( $run['id'] ) ) );
 		$kit->runner->tick( 'cron' );
 		$this->assertSame( 'completed', $kit->runs->find( $run['id'] )['status'] );
-		remove_all_actions( 'dpwap_ai_budget_paused' );
+		remove_all_actions( 'bbai_budget_paused' );
 
 		$kit2 = $this->erroring( 'bbai_budget_exceeded', array( 'raw_code' => 'budget_run' ) );
 		$r2   = $kit2->runs->create( array( 'trigger_type' => 'schedule', 'idempotency_key' => 'sched:y', 'mode' => 'analysis' ) );

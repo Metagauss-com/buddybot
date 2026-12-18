@@ -30,8 +30,8 @@ abstract class ProviderTestCase extends RealTablesTestCase {
 
 	public function tear_down() {
 		update_option( 'timezone_string', '' );
-		remove_all_filters( 'dpwap_ai_providers' );
-		remove_all_filters( 'dpwap_ai_provider_router' );
+		remove_all_filters( 'bbai_providers' );
+		remove_all_filters( 'bbai_provider_router' );
 		parent::tear_down();
 	}
 

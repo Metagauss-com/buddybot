@@ -117,7 +117,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		$key  = AdapterKit::KEYS['anthropic'];
 		$seen = array();
 		add_action(
-			'dpwap_ai_security_event',
+			'bbai_security_event',
 			function ( $event, $ctx ) use ( &$seen ) {
 				$seen[] = array( $event, $ctx );
 			},
@@ -279,7 +279,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		$this->replay( 'gemini', array() );
 		$seen = array();
 		add_action(
-			'dpwap_ai_security_event',
+			'bbai_security_event',
 			function ( $code, $ctx ) use ( &$seen ) {
 				$seen[] = array( $code, $ctx );
 			},

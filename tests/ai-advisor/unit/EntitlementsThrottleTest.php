@@ -126,7 +126,7 @@ class EntitlementsThrottleTest extends TestCase {
 		foreach ( array( 'suggestions_per_month', 'suggestions_per_week_pace', 'suggestions_per_run', 'new_posts_per_month', 'runs_min_interval_hours' ) as $k ) {
 			$c['plans']['free']['limits'][ $k ] = -1;
 		}
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_plan_config'] = $c;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_plan_config'] = $c;
 		$this->usage->add( '2027-01-20 00:00:00', 'edit_existing', 500 );
 		$this->usage->runs = array( '2027-01-20 11:59:00' );
 		$d = $this->ent()->reserve( 'suggestions', 400, array( 'new_posts' => 1 ) );

@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Premium-only files (premium zip, WP-20) register their features on `dpwap_ai_register_capabilities`.
+ * Premium-only files (premium zip, WP-20) register their features on `bbai_register_capabilities`.
  * The free build registers nothing, so Entitlements::can() is false for premium-only features there.
  */
 final class Capability_Registry {
@@ -48,7 +48,7 @@ final class Capability_Registry {
 			return;
 		}
 		$this->booted = true;
-		do_action( 'dpwap_ai_register_capabilities', $this );
+		do_action( 'bbai_register_capabilities', $this );
 	}
 
 	/**

@@ -86,7 +86,7 @@ final class Voice_Profile {
 			'redetect'        => false,
 		);
 		$this->store( $lang, $rec );
-		do_action( 'dpwap_ai_voice_profile_updated', Language::key( $lang ), $rec['version'] );
+		do_action( 'bbai_voice_profile_updated', Language::key( $lang ), $rec['version'] );
 		return $rec;
 	}
 

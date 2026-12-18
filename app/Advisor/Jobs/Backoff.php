@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Retry-After (seconds or HTTP date) wins; else min( 3600, 30 x 2^(attempt-1) ) +/- 20 % jitter.
- * A delay above 6 hours pauses the run `rate_limited`. Filter dpwap_ai_backoff_delay.
+ * A delay above 6 hours pauses the run `rate_limited`. Filter bbai_backoff_delay.
  */
 final class Backoff {
 
@@ -81,7 +81,7 @@ final class Backoff {
 			$j   = max( -self::JITTER, min( self::JITTER, (float) call_user_func( $this->rand ) ) );
 			$d   = (int) round( $exp * ( 1 + $j ) );
 		}
-		$f = apply_filters( 'dpwap_ai_backoff_delay', $d, $job, $response );
+		$f = apply_filters( 'bbai_backoff_delay', $d, $job, $response );
 		return max( 1, is_numeric( $f ) ? (int) $f : $d );
 	}
 

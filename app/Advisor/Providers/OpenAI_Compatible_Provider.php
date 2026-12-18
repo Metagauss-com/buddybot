@@ -459,7 +459,7 @@ final class OpenAI_Compatible_Provider extends Http_Adapter {
 	}
 
 	/**
-	 * Admin-entered prices as catalogue rows through dpwap_ai_model_catalogue (A-08-11).
+	 * Admin-entered prices as catalogue rows through bbai_model_catalogue (A-08-11).
 	 *
 	 * @param array $catalogue Public catalogue.
 	 * @return array

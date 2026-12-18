@@ -29,7 +29,7 @@ class FrontEndNoEntitlementsTest extends \WP_UnitTestCase {
 		}
 		do_action( 'wp_loaded' );
 		$this->assertSame( array(), $built );
-		$this->assertFalse( has_action( 'dpwap_ai_register_capabilities' ) );
+		$this->assertFalse( has_action( 'bbai_register_capabilities' ) );
 		Bootstrap::reset_for_tests();
 		Bootstrap::run( 'front' );
 	}

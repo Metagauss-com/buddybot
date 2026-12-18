@@ -136,7 +136,7 @@ final class Post_Index {
 	 * @return int[]
 	 */
 	private function all_ids(): array {
-		$types = (array) apply_filters( 'dpwap_ai_supported_post_types', Internal_Signals::POST_TYPES );
+		$types = (array) apply_filters( 'bbai_supported_post_types', Internal_Signals::POST_TYPES );
 		$out   = array();
 		$page  = 1;
 		do {

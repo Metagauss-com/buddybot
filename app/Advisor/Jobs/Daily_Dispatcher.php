@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Tasks: reap, resume, dirty, google_refresh (with the D-094 missing-week re-plan), scheduled,
- * prune, host_profile; more through filter dpwap_ai_daily_tasks. Each task is skippable; a failing
+ * prune, host_profile; more through filter bbai_daily_tasks. Each task is skippable; a failing
  * task is logged and the next one runs.
  */
 final class Daily_Dispatcher {
@@ -98,7 +98,7 @@ final class Daily_Dispatcher {
 			'prune'          => array( $this, 'task_prune' ),
 			'host_profile'   => array( $this, 'task_host_profile' ),
 		);
-		$f     = apply_filters( 'dpwap_ai_daily_tasks', $tasks );
+		$f     = apply_filters( 'bbai_daily_tasks', $tasks );
 		return is_array( $f ) ? $f : $tasks;
 	}
 
@@ -191,12 +191,12 @@ final class Daily_Dispatcher {
 	}
 
 	/**
-	 * (3) Dirty sweep entry: the dpwap_ai_dirty_processor seam (none until WP-13; rows stay dirty).
+	 * (3) Dirty sweep entry: the bbai_dirty_processor seam (none until WP-13; rows stay dirty).
 	 *
 	 * @return string
 	 */
 	public function task_dirty(): string {
-		$p = apply_filters( 'dpwap_ai_dirty_processor', null );
+		$p = apply_filters( 'bbai_dirty_processor', null );
 		if ( ! is_callable( $p ) ) {
 			return 'no_processor';
 		}

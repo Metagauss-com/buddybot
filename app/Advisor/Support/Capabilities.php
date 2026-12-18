@@ -102,9 +102,9 @@ final class Capabilities {
 	 * @return string
 	 */
 	private static function resolve( string $context, string $fallback ): string {
-		$value = apply_filters( 'dpwap_ai_capability', $fallback, $context );
+		$value = apply_filters( 'bbai_capability', $fallback, $context );
 		if ( ! is_string( $value ) || ! preg_match( '/^[a-z0-9_]+$/', $value ) || 0 === strpos( $value, 'bbai_' ) ) {
-			do_action( 'dpwap_ai_security_event', 'capability_filter_invalid', array( 'context' => $context ) );
+			do_action( 'bbai_security_event', 'capability_filter_invalid', array( 'context' => $context ) );
 			return self::FALLBACK;
 		}
 		return $value;

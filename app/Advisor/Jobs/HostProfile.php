@@ -157,7 +157,7 @@ final class HostProfile {
 		if ( $met > 0 ) {
 			$b = min( $b, 0.6 * $met );
 		}
-		$f = apply_filters( 'dpwap_ai_time_budget', $b );
+		$f = apply_filters( 'bbai_time_budget', $b );
 		$b = is_numeric( $f ) ? (float) $f : (float) $b;
 		return max( (float) self::FLOOR, $b );
 	}

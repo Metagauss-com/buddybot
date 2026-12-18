@@ -16,13 +16,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Consecutive retryable failures (default 5) open the circuit for an escalating interval
- * (900 / 3600 / 21600 s, filter dpwap_ai_circuit_thresholds). After the interval exactly one
+ * (900 / 3600 / 21600 s, filter bbai_circuit_thresholds). After the interval exactly one
  * half-open probe is admitted (allow_probe()); success closes, failure re-opens at the next step.
  * Auth or billing failures open it with kind `auth`, which never closes on its own (close() only:
  * successful connection test or CLI reset).
  * State: option Options::CIRCUIT_PREFIX . id (autoload no; was a transient until WP-12) =
  * { state: closed|open|half_open, failures, opened, until, step, kind: timed|auth, probe_owner, probe_at, pauses }.
- * Actions dpwap_ai_circuit_opened( id, state ) and dpwap_ai_circuit_closed( id ).
+ * Actions bbai_circuit_opened( id, state ) and bbai_circuit_closed( id ).
  */
 final class Circuit_Breaker {
 
@@ -60,7 +60,7 @@ final class Circuit_Breaker {
 			'failures' => self::THRESHOLD,
 			'steps'    => self::STEPS,
 		);
-		$t   = apply_filters( 'dpwap_ai_circuit_thresholds', $def );
+		$t   = apply_filters( 'bbai_circuit_thresholds', $def );
 		$t   = is_array( $t ) ? $t : $def;
 		$f   = max( 1, min( 100, (int) ( $t['failures'] ?? self::THRESHOLD ) ) );
 		$s   = array();
@@ -172,7 +172,7 @@ final class Circuit_Breaker {
 		}
 		$this->save( $id, $s );
 		if ( ! $was_open ) {
-			do_action( 'dpwap_ai_circuit_opened', self::safe_id( $id ), $this->public_state( $s ) );
+			do_action( 'bbai_circuit_opened', self::safe_id( $id ), $this->public_state( $s ) );
 		}
 	}
 
@@ -231,7 +231,7 @@ final class Circuit_Breaker {
 		delete_option( self::key( $id ) );
 		delete_transient( self::key( $id ) );
 		if ( $was ) {
-			do_action( 'dpwap_ai_circuit_closed', self::safe_id( $id ) );
+			do_action( 'bbai_circuit_closed', self::safe_id( $id ) );
 		}
 	}
 
@@ -331,7 +331,7 @@ final class Circuit_Breaker {
 		$s['probe_at']    = 0;
 		++$s['pauses'];
 		$this->save( $id, $s );
-		do_action( 'dpwap_ai_circuit_opened', self::safe_id( $id ), $this->public_state( $s ) );
+		do_action( 'bbai_circuit_opened', self::safe_id( $id ), $this->public_state( $s ) );
 	}
 
 	/**

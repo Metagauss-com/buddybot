@@ -60,7 +60,7 @@ class ConnectionTesterTest extends ProviderTestCase {
 		$this->kit = new AdapterKit( $id, $items, $options );
 		$kit       = $this->kit;
 		add_filter(
-			'dpwap_ai_providers',
+			'bbai_providers',
 			function ( $p ) use ( $id ) {
 				$p[ $id ] = AdapterKit::CLASSES[ $id ];
 				return $p;
@@ -281,7 +281,7 @@ class ConnectionTesterTest extends ProviderTestCase {
 	public function test_wp_client_supported_and_model_hint() {
 		list( $p ) = FakeWpAiClientBuilder::provider( array( 'supported' => true ) );
 		add_filter(
-			'dpwap_ai_providers',
+			'bbai_providers',
 			function ( $list ) {
 				$list['wp_client'] = WP_Client_Provider::class;
 				return $list;

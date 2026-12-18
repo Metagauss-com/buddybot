@@ -32,7 +32,7 @@ class PostHooksTest extends RunnerTestCase {
 		PostHooks::unregister();
 		PostHooks::set_services( null, null );
 		PostHooks::$applying = false;
-		remove_all_filters( 'dpwap_ai_post_eligible' );
+		remove_all_filters( 'bbai_post_eligible' );
 		_set_cron_array( array() );
 		parent::tear_down();
 	}
@@ -69,10 +69,10 @@ class PostHooksTest extends RunnerTestCase {
 	public function test_ignores_unsupported_type_revision_and_filter_veto() {
 		$id = self::factory()->post->create( array( 'post_type' => 'attachment', 'post_status' => 'publish' ) );
 		$this->assertNull( $this->row( $id ) );
-		add_filter( 'dpwap_ai_post_eligible', '__return_false' );
+		add_filter( 'bbai_post_eligible', '__return_false' );
 		$id2 = self::factory()->post->create( array( 'post_status' => 'publish' ) );
 		$this->assertNull( $this->row( $id2 ) );
-		remove_all_filters( 'dpwap_ai_post_eligible' );
+		remove_all_filters( 'bbai_post_eligible' );
 		$id3 = self::factory()->post->create( array( 'post_status' => 'publish' ) );
 		$rev = wp_save_post_revision( $id3 );
 		if ( $rev ) {

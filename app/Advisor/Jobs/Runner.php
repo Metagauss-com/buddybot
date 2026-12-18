@@ -263,7 +263,7 @@ final class Runner {
 		$run = $this->s['runs']->find( $id );
 		if ( 'queued' === $run['status'] ) {
 			if ( $this->s['runs']->transition( $id, 'queued', 'running', array( 'started_gmt' => Clock::now_gmt() ) ) ) {
-				do_action( 'dpwap_ai_run_status_changed', $id, 'running', 'queued' );
+				do_action( 'bbai_run_status_changed', $id, 'running', 'queued' );
 			}
 		} elseif ( 'waiting' === $run['status'] ) {
 			$this->s['runs']->transition( $id, 'waiting', 'running' );
@@ -287,7 +287,7 @@ final class Runner {
 		$handled = 0;
 		$batched = array();
 		$probing = array();
-		$max     = max( 1, (int) apply_filters( 'dpwap_ai_slice_max_items', self::MAX_ITEMS ) );
+		$max     = max( 1, (int) apply_filters( 'bbai_slice_max_items', self::MAX_ITEMS ) );
 		$memory  = false;
 		$this->guard_shutdown();
 		while ( $handled < $max ) {
@@ -550,7 +550,7 @@ final class Runner {
 				$jobs->unclaim( $jid, $token );
 			}
 			$this->pause( $run_id, $reason );
-			do_action( 'dpwap_ai_budget_paused', $run_id, substr( $reason, 7 ) );
+			do_action( 'bbai_budget_paused', $run_id, substr( $reason, 7 ) );
 			$this->s['logger']->warning(
 				'The run paused at the spending limit.',
 				array(
@@ -619,7 +619,7 @@ final class Runner {
 		$ok = $this->s['runs']->transition( $run_id, (string) $run['status'], 'paused', array( 'pause_reason' => $reason ) );
 		if ( $ok ) {
 			$this->s['runs']->merge_stats( $run_id, $stats + array( 'paused_gmt' => gmdate( 'Y-m-d H:i:s', $this->now() ) ) );
-			do_action( 'dpwap_ai_run_status_changed', $run_id, 'paused', (string) $run['status'] );
+			do_action( 'bbai_run_status_changed', $run_id, 'paused', (string) $run['status'] );
 			$this->stop_loop = true;
 		}
 		return $ok;
@@ -666,7 +666,7 @@ final class Runner {
 		}
 		$done = $this->s['runs']->transition( (int) $run['id'], 'paused', 'running', array( 'pause_reason' => '' ) );
 		if ( $done ) {
-			do_action( 'dpwap_ai_run_status_changed', (int) $run['id'], 'running', 'paused' );
+			do_action( 'bbai_run_status_changed', (int) $run['id'], 'running', 'paused' );
 			$this->s['logger']->info(
 				'A paused run resumed.',
 				array(

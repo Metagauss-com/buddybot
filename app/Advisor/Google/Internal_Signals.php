@@ -46,14 +46,14 @@ final class Internal_Signals {
 	 * @return bool
 	 */
 	public static function eligible( \WP_Post $p ): bool {
-		$types = apply_filters( 'dpwap_ai_supported_post_types', self::POST_TYPES );
+		$types = apply_filters( 'bbai_supported_post_types', self::POST_TYPES );
 		if ( 'publish' !== $p->post_status || '' !== (string) $p->post_password || ! in_array( $p->post_type, (array) $types, true ) ) {
 			return false;
 		}
 		if ( '' !== (string) get_post_meta( $p->ID, Options::POST_META_EXCLUDE, true ) ) {
 			return false;
 		}
-		return ! (bool) apply_filters( 'dpwap_ai_exclude_post', false, (int) $p->ID );
+		return ! (bool) apply_filters( 'bbai_exclude_post', false, (int) $p->ID );
 	}
 
 	/**
@@ -123,7 +123,7 @@ final class Internal_Signals {
 	private function count_inbound( array &$out, array $urls ): bool {
 		$start = microtime( true );
 		$paged = 1;
-		$types = (array) apply_filters( 'dpwap_ai_supported_post_types', self::POST_TYPES );
+		$types = (array) apply_filters( 'bbai_supported_post_types', self::POST_TYPES );
 		while ( true ) {
 			if ( microtime( true ) - $start > $this->time_box ) {
 				return false;

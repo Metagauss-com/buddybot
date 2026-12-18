@@ -51,12 +51,12 @@ final class FileSink implements Sink {
 	}
 
 	/**
-	 * Whether the sink is on (debug window file checkbox or filter dpwap_ai_log_file_enabled).
+	 * Whether the sink is on (debug window file checkbox or filter bbai_log_file_enabled).
 	 *
 	 * @return bool
 	 */
 	public static function enabled(): bool {
-		return DebugWindow::file_enabled() || true === apply_filters( 'dpwap_ai_log_file_enabled', false );
+		return DebugWindow::file_enabled() || true === apply_filters( 'bbai_log_file_enabled', false );
 	}
 
 	/**

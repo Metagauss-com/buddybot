@@ -247,7 +247,7 @@ final class Logger implements \BuddyBot\Advisor\Contracts\Logger {
 	}
 
 	/**
-	 * Writes the buffer through every sink, then fires dpwap_ai_log_written per record (LOG-023).
+	 * Writes the buffer through every sink, then fires bbai_log_written per record (LOG-023).
 	 *
 	 * @return void
 	 */
@@ -266,7 +266,7 @@ final class Logger implements \BuddyBot\Advisor\Contracts\Logger {
 		}
 		foreach ( $records as $record ) {
 			try {
-				do_action( 'dpwap_ai_log_written', $record );
+				do_action( 'bbai_log_written', $record );
 			} catch ( \Throwable $e ) {
 				unset( $e );
 			}

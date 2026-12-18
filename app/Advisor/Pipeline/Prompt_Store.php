@@ -41,11 +41,11 @@ final class Prompt_Store {
 	/**
 	 * Constructor.
 	 *
-	 * @param string|null $dir Folder (null = filter dpwap_ai_prompt_store_dir, default module folder).
+	 * @param string|null $dir Folder (null = filter bbai_prompt_store_dir, default module folder).
 	 */
 	public function __construct( ?string $dir = null ) {
 		$default   = __DIR__ . '/PromptStore';
-		$this->dir = null === $dir ? (string) apply_filters( 'dpwap_ai_prompt_store_dir', $default ) : $dir;
+		$this->dir = null === $dir ? (string) apply_filters( 'bbai_prompt_store_dir', $default ) : $dir;
 	}
 
 	/**

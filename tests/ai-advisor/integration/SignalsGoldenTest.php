@@ -49,7 +49,7 @@ class SignalsGoldenTest extends RealTablesTestCase {
 	public function tear_down() {
 		PageMappingTest::purge_posts();
 		delete_option( Options::SETTINGS );
-		remove_all_filters( 'dpwap_ai_signal_weights' );
+		remove_all_filters( 'bbai_signal_weights' );
 		parent::tear_down();
 	}
 
@@ -145,7 +145,7 @@ class SignalsGoldenTest extends RealTablesTestCase {
 		$this->assertEqualsWithDelta( 0.65, $out[0]->score, 1e-6, '0.40 + 0.25 on the two populated terms' );
 		$this->assertSame( array( 1, 2 ), array( $out[1]->post_id, $out[2]->post_id ), 'ties by post id' );
 		add_filter(
-			'dpwap_ai_signal_weights',
+			'bbai_signal_weights',
 			static function () {
 				return array(
 					'impressions'    => 2,
@@ -228,9 +228,9 @@ class SignalsGoldenTest extends RealTablesTestCase {
 			$dup = $d['zero_click'];
 			return array_values( $d ) + array( 99 => $dup, 100 => 'not a detector' );
 		};
-		add_filter( 'dpwap_ai_detectors', $cb );
+		add_filter( 'bbai_detectors', $cb );
 		$r = Registry::defaults();
-		remove_filter( 'dpwap_ai_detectors', $cb );
+		remove_filter( 'bbai_detectors', $cb );
 		$this->assertNull( $r->get( 'ctr_gap' ) );
 		$this->assertCount( 6, $r->all() );
 		$this->assertNotNull( $r->get( 'zero_click' ) );

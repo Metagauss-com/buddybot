@@ -125,10 +125,10 @@ class CompatRequestBodyTest extends ProviderTestCase {
 		$all['compat'] = array_merge( AdapterKit::COMPAT, array( 'prices' => array( 'in' => 500000, 'out' => 1500000 ) ) );
 		update_option( 'bbai_provider_settings', $all );
 		update_option( 'bbai_tier_models', array( 'compat' => array( 'triage' => 'priced-model' ) ) );
-		add_filter( 'dpwap_ai_model_catalogue', array( OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
+		add_filter( 'bbai_model_catalogue', array( OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
 		\BuddyBot\Advisor\Providers\Catalogue::reset_cache();
 		$m = ( new \BuddyBot\Advisor\Providers\Catalogue() )->model( 'compat', 'priced-model' );
-		remove_filter( 'dpwap_ai_model_catalogue', array( OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
+		remove_filter( 'bbai_model_catalogue', array( OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
 		$this->assertNotNull( $m );
 		$this->assertTrue( $m->price_known );
 		$this->assertSame( 500000, $m->price_in_micros );

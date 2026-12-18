@@ -84,12 +84,12 @@ class ConsentRouteTest extends RealTablesTestCase {
 		$res = $this->post( array( 'version' => 1, 'granted' => true, 'payload_level' => 'full_content', 'providers' => array( 'anthropic', 'openai' ) ) );
 		$this->assertTrue( $res->get_data()['reprompt'] );
 
-		$fired = did_action( 'dpwap_ai_consent_revoked' );
+		$fired = did_action( 'bbai_consent_revoked' );
 		$res   = $this->post( array( 'version' => 1, 'granted' => false ) );
 		$this->assertSame( 200, $res->get_status() );
 		$this->assertSame( array( 'granted' => false ), $res->get_data() );
 		$this->assertNull( ConsentGate::record() );
-		$this->assertSame( $fired + 1, did_action( 'dpwap_ai_consent_revoked' ) );
+		$this->assertSame( $fired + 1, did_action( 'bbai_consent_revoked' ) );
 	}
 
 	public function test_invalid_params() {
@@ -129,9 +129,9 @@ class ConsentRouteTest extends RealTablesTestCase {
 		$GLOBALS['wp_rest_application_password_status'] = wp_get_current_user();
 		$res = $this->post( $this->grant() );
 		$this->assertSame( 'bbai_cookie_required', $res->as_error()->get_error_code() );
-		add_filter( 'dpwap_ai_allow_external_clients', '__return_true' );
+		add_filter( 'bbai_allow_external_clients', '__return_true' );
 		$res = $this->post( $this->grant(), false );
-		remove_filter( 'dpwap_ai_allow_external_clients', '__return_true' );
+		remove_filter( 'bbai_allow_external_clients', '__return_true' );
 		$this->assertSame( 200, $res->get_status() );
 	}
 }

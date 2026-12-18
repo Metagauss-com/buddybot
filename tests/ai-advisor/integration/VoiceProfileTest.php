@@ -35,7 +35,7 @@ class VoiceProfileTest extends PipelineTestCase {
 		$v       = new Voice_Profile( new DigestRepository() );
 		$fired   = array();
 		add_action(
-			'dpwap_ai_voice_profile_updated',
+			'bbai_voice_profile_updated',
 			function ( $lang, $ver ) use ( &$fired ) {
 				$fired[] = array( $lang, $ver );
 			},

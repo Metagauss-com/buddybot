@@ -51,7 +51,7 @@ class PipelineWiringTest extends PipelineTestCase {
 		}
 		do_action( 'wp_loaded' );
 		$this->assertSame( array(), $built );
-		$this->assertNotFalse( has_filter( 'dpwap_ai_post_eligible', array( Eligibility::class, 'filter' ) ) );
+		$this->assertNotFalse( has_filter( 'bbai_post_eligible', array( Eligibility::class, 'filter' ) ) );
 	}
 
 	public function test_seams_register_stages_and_dirty_processor() {
@@ -61,13 +61,13 @@ class PipelineWiringTest extends PipelineTestCase {
 		foreach ( array( 'collect', 'digest', 'profile' ) as $stage ) {
 			$this->assertNotNull( $r->get( $stage ), $stage );
 		}
-		$p = apply_filters( 'dpwap_ai_dirty_processor', null );
+		$p = apply_filters( 'bbai_dirty_processor', null );
 		$this->assertIsCallable( $p );
 		$out = call_user_func( $p, 1.0 );
 		$this->assertSame( 0, $out['processed'] );
 		$id = PipelineKit::post( PipelineKit::block_post() );
 		update_post_meta( $id, '_bbai_exclude', '1' );
-		$this->assertFalse( apply_filters( 'dpwap_ai_post_eligible', true, get_post( $id ) ) );
+		$this->assertFalse( apply_filters( 'bbai_post_eligible', true, get_post( $id ) ) );
 	}
 
 	public function test_cli_bodies_without_provider_calls() {

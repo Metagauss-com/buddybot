@@ -148,7 +148,7 @@ class EntitlementsResolverTest extends TestCase {
 
 	public function test_effective_plan_filter_override() {
 		$seen = null;
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_effective_plan'] = function ( $plan, $sources ) use ( &$seen ) {
+		$GLOBALS['dpwap_test_filter_returns']['bbai_effective_plan'] = function ( $plan, $sources ) use ( &$seen ) {
 			$seen = array( $plan, $sources );
 			return 'pro';
 		};
@@ -157,7 +157,7 @@ class EntitlementsResolverTest extends TestCase {
 		$this->assertSame( 'filtered', $e->source()['detail'] );
 		$this->assertSame( 'free', $seen[0] );
 		$this->assertSame( 'freemius', $seen[1][0]['source'] );
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_effective_plan'] = 'enterprise';
+		$GLOBALS['dpwap_test_filter_returns']['bbai_effective_plan'] = 'enterprise';
 		$this->assertSame( 'free', $this->ent()->plan_key(), 'unknown keys ignored' );
 	}
 
@@ -173,8 +173,8 @@ class EntitlementsResolverTest extends TestCase {
 		$e->refresh();
 		$this->assertSame( 'pro', $e->plan_key() );
 		$e->refresh();
-		$changed = array_values( array_filter( $GLOBALS['dpwap_test_actions'], fn( $a ) => 'dpwap_ai_plan_changed' === $a[0] ) );
-		$this->assertSame( array( array( 'dpwap_ai_plan_changed', 'free', 'pro' ) ), $changed );
+		$changed = array_values( array_filter( $GLOBALS['dpwap_test_actions'], fn( $a ) => 'bbai_plan_changed' === $a[0] ) );
+		$this->assertSame( array( array( 'bbai_plan_changed', 'free', 'pro' ) ), $changed );
 		// A failing client never throws and keeps the plan.
 		$fake->mode = 'throw';
 		$e->refresh();
@@ -211,10 +211,10 @@ class EntitlementsResolverTest extends TestCase {
 	public function test_can_and_capability_registry() {
 		$caps = new Capability_Registry();
 		$free = $this->ent( null, null, null, $caps );
-		$boots = array_values( array_filter( $GLOBALS['dpwap_test_actions'], fn( $a ) => 'dpwap_ai_register_capabilities' === $a[0] ) );
+		$boots = array_values( array_filter( $GLOBALS['dpwap_test_actions'], fn( $a ) => 'bbai_register_capabilities' === $a[0] ) );
 		$this->assertCount( 1, $boots );
 		$caps->boot();
-		$boots = array_values( array_filter( $GLOBALS['dpwap_test_actions'], fn( $a ) => 'dpwap_ai_register_capabilities' === $a[0] ) );
+		$boots = array_values( array_filter( $GLOBALS['dpwap_test_actions'], fn( $a ) => 'bbai_register_capabilities' === $a[0] ) );
 		$this->assertCount( 1, $boots, 'boot fires once' );
 		$this->assertSame( array(), $caps->ids(), 'nothing registered by default' );
 

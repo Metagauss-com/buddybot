@@ -39,8 +39,6 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="dpwap_ai"/>
-				<element value="DPWAP_AI"/>
 				<element value="bbai"/>
 				<element value="BBAI"/>
 				<element value="BuddyBot\Advisor"/>

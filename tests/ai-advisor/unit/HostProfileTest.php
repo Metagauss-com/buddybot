@@ -61,7 +61,7 @@ class HostProfileTest extends TestCase {
 	public function test_gentle_profile_and_filter() {
 		$GLOBALS['dpwap_test_options']['bbai_host_profile'] = array( 'profile' => 'gentle' );
 		$this->assertSame( 10.0, $this->hp()->time_budget() );
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_time_budget'] = 7;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_time_budget'] = 7;
 		$this->assertSame( 7.0, $this->hp()->time_budget() );
 		$GLOBALS['dpwap_test_filter_returns']['bbai_host_profile'] = function ( $p ) {
 			$p['web_budget_s'] = 12;

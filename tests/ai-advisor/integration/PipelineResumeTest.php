@@ -18,7 +18,7 @@ class PipelineResumeTest extends PipelineTestCase {
 	public function test_kill_mid_step_and_resume() {
 		$fired = 0;
 		add_action(
-			'dpwap_ai_post_quarantined',
+			'bbai_post_quarantined',
 			function () use ( &$fired ) {
 				++$fired;
 			}

@@ -12,7 +12,7 @@ use BuddyBot\Advisor\Support\Settings;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Defaults in one array; filter `dpwap_ai_signal_thresholds`; curve via `dpwap_ai_ctr_curve`.
+ * Defaults in one array; filter `bbai_signal_thresholds`; curve via `bbai_ctr_curve`.
  */
 final class Thresholds {
 
@@ -85,7 +85,7 @@ final class Thresholds {
 	 */
 	public function get( string $id ): array {
 		if ( null === $this->values ) {
-			$f            = apply_filters( 'dpwap_ai_signal_thresholds', self::DEFAULTS );
+			$f            = apply_filters( 'bbai_signal_thresholds', self::DEFAULTS );
 			$this->values = is_array( $f ) ? $f : self::DEFAULTS;
 		}
 		$base = self::DEFAULTS[ $id ] ?? array();
@@ -101,7 +101,7 @@ final class Thresholds {
 	 */
 	public function expected_ctr( int $bucket ): float {
 		if ( null === $this->curve ) {
-			$f           = apply_filters( 'dpwap_ai_ctr_curve', self::CTR_CURVE );
+			$f           = apply_filters( 'bbai_ctr_curve', self::CTR_CURVE );
 			$this->curve = is_array( $f ) ? $f : self::CTR_CURVE;
 		}
 		return isset( $this->curve[ $bucket ] ) ? (float) $this->curve[ $bucket ] : self::CTR_TAIL;

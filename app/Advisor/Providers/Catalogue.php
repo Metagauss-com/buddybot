@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Layers: bundled JSON < verified remote option < admin override option < filter `dpwap_ai_model_catalogue`.
+ * Layers: bundled JSON < verified remote option < admin override option < filter `bbai_model_catalogue`.
  */
 final class Catalogue {
 
@@ -280,7 +280,7 @@ final class Catalogue {
 			'models'            => array_values( $cat['models'] ),
 			'tier_defaults'     => $cat['tier_defaults'],
 		);
-		$filtered = apply_filters( 'dpwap_ai_model_catalogue', $public );
+		$filtered = apply_filters( 'bbai_model_catalogue', $public );
 		if ( $filtered !== $public ) {
 			$base = array(
 				'catalogue_version' => $cat['catalogue_version'],

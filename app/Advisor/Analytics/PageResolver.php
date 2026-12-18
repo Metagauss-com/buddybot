@@ -116,7 +116,7 @@ final class PageResolver {
 		$slash        = '/' === substr( $path, -1 ) ? '/' : '';
 
 		// DAT-084: /amp/, /feed/, /embed/ suffixes are aliases of the post.
-		$suffixes = (array) apply_filters( 'dpwap_ai_mapping_strip_suffixes', self::DEFAULT_SUFFIX );
+		$suffixes = (array) apply_filters( 'bbai_mapping_strip_suffixes', self::DEFAULT_SUFFIX );
 		foreach ( $suffixes as $sfx ) {
 			$sfx = trim( (string) $sfx, '/' );
 			if ( '' !== $sfx && 1 === preg_match( '#^(.+)/' . preg_quote( $sfx, '#' ) . '/?$#', $path, $m ) ) {
@@ -190,7 +190,7 @@ final class PageResolver {
 		}
 		// DAT-087 filter between steps 2 and 3.
 		if ( 0 === $id ) {
-			$f = apply_filters( 'dpwap_ai_resolve_url', null, $url );
+			$f = apply_filters( 'bbai_resolve_url', null, $url );
 			if ( is_numeric( $f ) && (int) $f > 0 ) {
 				$id       = (int) $f;
 				$resolver = 'filter';
@@ -228,7 +228,7 @@ final class PageResolver {
 		}
 
 		// Step 5: redirect plugins through the filter.
-		$target = apply_filters( 'dpwap_ai_resolve_redirect', null, $url );
+		$target = apply_filters( 'bbai_resolve_redirect', null, $url );
 		if ( is_string( $target ) && '' !== $target ) {
 			$n = $this->normalizer->normalise( $target );
 			if ( 'ok' !== $n['status'] ) {

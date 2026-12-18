@@ -35,12 +35,12 @@ final class Cron {
 	}
 
 	/**
-	 * Runner mode (filter dpwap_ai_runner_mode): cron|admin|both; admin disables the cron side.
+	 * Runner mode (filter bbai_runner_mode): cron|admin|both; admin disables the cron side.
 	 *
 	 * @return string
 	 */
 	public static function mode(): string {
-		$m = (string) apply_filters( 'dpwap_ai_runner_mode', 'both' );
+		$m = (string) apply_filters( 'bbai_runner_mode', 'both' );
 		return in_array( $m, self::MODES, true ) ? $m : 'both';
 	}
 
@@ -79,12 +79,12 @@ final class Cron {
 	}
 
 	/**
-	 * Dirty processor seam (dpwap_ai_dirty_processor; none until WP-13).
+	 * Dirty processor seam (bbai_dirty_processor; none until WP-13).
 	 *
 	 * @return void
 	 */
 	public static function on_dirty(): void {
-		$p = apply_filters( 'dpwap_ai_dirty_processor', null );
+		$p = apply_filters( 'bbai_dirty_processor', null );
 		if ( is_callable( $p ) ) {
 			call_user_func( $p, 5.0 );
 		}

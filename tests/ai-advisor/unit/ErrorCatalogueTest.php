@@ -11,7 +11,7 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
  * - `new Http_Error( '<code>'`
  * - `new Secret_Result( <bool>, '<status>'` (except `stored`)
  * - `WP_Error( 'bbai_<code>'` and `'code' => 'bbai_<code>'`
- * - `'dpwap_ai_security_event', '<code>'` (also across a line break)
+ * - `'bbai_security_event', '<code>'` (also across a line break)
  * - `return '<reason>';` inside Http/ConsentGate.php (ConsentRequired reasons)
  * - every `'code' => '<literal>'` (logger calls): must be mapped or an existing catalogue code.
  *
@@ -105,7 +105,7 @@ class ErrorCatalogueTest extends TestCase {
 				'/new\s+Secret_Result\(\s*\w+,\s*\'(\w+)\'/',
 				'/WP_Error\(\s*\'bbai_(\w+)\'/',
 				'/\'code\'\s*=>\s*\'bbai_(\w+)\'/',
-				'/\'dpwap_ai_security_event\',\s*\'(\w+)\'/',
+				'/\'bbai_security_event\',\s*\'(\w+)\'/',
 				'/\'code\'\s*=>\s*\'([A-Za-z][\w-]*)\'/',
 			);
 			if ( 'ConsentGate.php' === $f->getFilename() ) {

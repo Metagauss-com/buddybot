@@ -167,7 +167,7 @@ final class Client {
 	 */
 	private function event( array $purpose, int $status, int $ms, string $url ): void {
 		do_action(
-			'dpwap_ai_http_response',
+			'bbai_http_response',
 			array(
 				'service' => (string) ( $purpose['service'] ?? '' ),
 				'status'  => $status,

@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Fills WP-12's dpwap_ai_dirty_processor seam (callable( float $budget_seconds )). Ineligible ->
+ * Fills WP-12's bbai_dirty_processor seam (callable( float $budget_seconds )). Ineligible ->
  * `excluded`; unchanged hash and modified date -> `fresh` (no AI); changed -> a digest job in the
  * open `refresh` run, else in a micro refresh run `dirty:<Y-m-d>-<n>` (trigger `publish`). Stops at
  * the budget; the rest stays dirty for the next event.

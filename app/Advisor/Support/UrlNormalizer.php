@@ -83,7 +83,7 @@ final class UrlNormalizer {
 		 *
 		 * @param string[] $params Parameter names; a trailing '*' matches a prefix.
 		 */
-		$tracking = (array) apply_filters( 'dpwap_ai_url_tracking_params', self::DEFAULT_TRACKING );
+		$tracking = (array) apply_filters( 'bbai_url_tracking_params', self::DEFAULT_TRACKING );
 		return new self( (string) home_url(), (string) get_option( 'permalink_structure', '' ), $tracking );
 	}
 

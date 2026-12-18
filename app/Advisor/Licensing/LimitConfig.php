@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Loads plans.php once per request, applies `dpwap_ai_plan_config`, validates and clamps to `bounds`.
+ * Loads plans.php once per request, applies `bbai_plan_config`, validates and clamps to `bounds`.
  * No remote override in this build (A-11-10).
  */
 final class LimitConfig {
@@ -68,7 +68,7 @@ final class LimitConfig {
 			return $this->config;
 		}
 		$raw      = $this->raw();
-		$filtered = apply_filters( 'dpwap_ai_plan_config', $raw );
+		$filtered = apply_filters( 'bbai_plan_config', $raw );
 		$result   = is_array( $filtered ) ? $this->validate( $filtered, $raw ) : new \WP_Error( 'bbai_plan_config_invalid', 'Filtered plan config is not an array.' );
 		if ( is_wp_error( $result ) ) {
 			$this->warn( 'Filtered plan config rejected; using the shipped config.', array( 'reason' => $result->get_error_message() ) );

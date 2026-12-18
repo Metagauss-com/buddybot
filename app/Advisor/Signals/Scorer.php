@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Score = w1*impression_potential + w2*position_gap + w3*decay_or_ctr_gap + w4*business_boost
  * + w5*effort_inverse, each term min-max normalised over the set (all-equal positive = 1, zero = 0);
- * weights filterable (`dpwap_ai_signal_weights`) and renormalised to sum 1. Deterministic order.
+ * weights filterable (`bbai_signal_weights`) and renormalised to sum 1. Deterministic order.
  */
 final class Scorer {
 
@@ -30,7 +30,7 @@ final class Scorer {
 	 * @return array
 	 */
 	public static function weights(): array {
-		$w   = apply_filters( 'dpwap_ai_signal_weights', self::WEIGHTS );
+		$w   = apply_filters( 'bbai_signal_weights', self::WEIGHTS );
 		$w   = is_array( $w ) ? $w : self::WEIGHTS;
 		$out = array();
 		foreach ( self::WEIGHTS as $k => $default ) {

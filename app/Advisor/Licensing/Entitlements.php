@@ -343,7 +343,7 @@ final class Entitlements implements Entitlement {
 	}
 
 	/**
-	 * Refreshes sources that can refresh, recomputes, fires `dpwap_ai_plan_changed` on change. Never throws.
+	 * Refreshes sources that can refresh, recomputes, fires `bbai_plan_changed` on change. Never throws.
 	 *
 	 * @return void
 	 */
@@ -358,7 +358,7 @@ final class Entitlements implements Entitlement {
 			$this->reset_cache();
 			$new = $this->plan_key();
 			if ( $old !== $new ) {
-				do_action( 'dpwap_ai_plan_changed', $old, $new );
+				do_action( 'bbai_plan_changed', $old, $new );
 			}
 		} catch ( \Throwable $e ) {
 			$this->reset_cache();
@@ -455,7 +455,7 @@ final class Entitlements implements Entitlement {
 				}
 			}
 		}
-		$filtered = apply_filters( 'dpwap_ai_effective_plan', $best['plan'], $results );
+		$filtered = apply_filters( 'bbai_effective_plan', $best['plan'], $results );
 		if ( is_string( $filtered ) && $filtered !== $best['plan'] && $this->config->rank( $filtered ) >= 0 ) {
 			$best['plan']           = $filtered;
 			$best['detail']         = 'filtered';

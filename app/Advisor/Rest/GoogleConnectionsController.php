@@ -76,7 +76,7 @@ final class GoogleConnectionsController {
 		if ( ! Capabilities::can( Capabilities::MANAGE ) ) {
 			return false;
 		}
-		if ( (bool) apply_filters( 'dpwap_ai_allow_external_clients', false ) ) {
+		if ( (bool) apply_filters( 'bbai_allow_external_clients', false ) ) {
 			return true;
 		}
 		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
@@ -149,7 +149,7 @@ final class GoogleConnectionsController {
 		if ( $ok instanceof \WP_Error ) {
 			return self::rest_error( $ok, 'json' );
 		}
-		do_action( 'dpwap_ai_security_event', 'google_sa_saved', array() );
+		do_action( 'bbai_security_event', 'google_sa_saved', array() );
 		return rest_ensure_response( self::connection( 'service_account' ) );
 	}
 
@@ -357,7 +357,7 @@ final class GoogleConnectionsController {
 		}
 		$src->disconnect();
 		if ( 'service_account' === $method ) {
-			do_action( 'dpwap_ai_security_event', 'google_sa_deleted', array() );
+			do_action( 'bbai_security_event', 'google_sa_deleted', array() );
 		}
 		return rest_ensure_response(
 			array(

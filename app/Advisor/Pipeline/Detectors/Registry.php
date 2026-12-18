@@ -47,7 +47,7 @@ final class Registry {
 	}
 
 	/**
-	 * The seven free detectors, then the `dpwap_ai_detectors` filter (premium adds in WP-20).
+	 * The seven free detectors, then the `bbai_detectors` filter (premium adds in WP-20).
 	 *
 	 * @param Logger|null $logger Logger.
 	 * @return self
@@ -57,7 +57,7 @@ final class Registry {
 		foreach ( array( new Striking_Distance(), new Ctr_Gap(), new Zero_Click(), new New_Query_Cluster(), new Orphan_Thin(), new Search_Gap(), new Download_Demand() ) as $d ) {
 			$r->register( $d );
 		}
-		$filtered = apply_filters( 'dpwap_ai_detectors', $r->all() );
+		$filtered = apply_filters( 'bbai_detectors', $r->all() );
 		$out      = new self( $logger );
 		foreach ( is_array( $filtered ) ? $filtered : array() as $d ) {
 			if ( $d instanceof Detector ) {

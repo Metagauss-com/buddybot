@@ -161,12 +161,12 @@ final class PostHooks {
 	}
 
 	/**
-	 * Supported post types (DAT-036), filter dpwap_ai_supported_post_types.
+	 * Supported post types (DAT-036), filter bbai_supported_post_types.
 	 *
 	 * @return string[]
 	 */
 	public static function post_types(): array {
-		$t = apply_filters( 'dpwap_ai_supported_post_types', array( 'post', 'page' ) );
+		$t = apply_filters( 'bbai_supported_post_types', array( 'post', 'page' ) );
 		return is_array( $t ) ? array_map( 'strval', $t ) : array( 'post', 'page' );
 	}
 
@@ -180,7 +180,7 @@ final class PostHooks {
 	private static function mark( int $post_id, string $reason ): void {
 		$reason = self::$applying ? 'automator_apply' : $reason;
 		self::repo()->mark_dirty( $post_id, $reason );
-		do_action( 'dpwap_ai_post_marked_dirty', $post_id, $reason );
+		do_action( 'bbai_post_marked_dirty', $post_id, $reason );
 		if ( ! self::$applying ) {
 			self::queue()->schedule_dirty( CronQueue::debounce() );
 		}
@@ -196,7 +196,7 @@ final class PostHooks {
 		if ( ! $post instanceof \WP_Post || self::ignored( $post ) || ! self::supported( $post ) ) {
 			return false;
 		}
-		return (bool) apply_filters( 'dpwap_ai_post_eligible', true, $post );
+		return (bool) apply_filters( 'bbai_post_eligible', true, $post );
 	}
 
 	/**

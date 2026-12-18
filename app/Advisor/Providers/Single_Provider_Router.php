@@ -47,7 +47,7 @@ final class Single_Provider_Router implements Provider_Router {
 	}
 
 	/**
-	 * The router the module uses: `dpwap_ai_provider_router` may replace the single router with
+	 * The router the module uses: `bbai_provider_router` may replace the single router with
 	 * another Provider_Router (premium multi-provider, WP-20); anything else is ignored.
 	 *
 	 * @param Provider_Registry $registry Registry.
@@ -55,7 +55,7 @@ final class Single_Provider_Router implements Provider_Router {
 	 */
 	public static function resolve( Provider_Registry $registry ): Provider_Router {
 		$single   = new self( $registry );
-		$filtered = apply_filters( 'dpwap_ai_provider_router', $single, $registry );
+		$filtered = apply_filters( 'bbai_provider_router', $single, $registry );
 		return $filtered instanceof Provider_Router ? $filtered : $single;
 	}
 }

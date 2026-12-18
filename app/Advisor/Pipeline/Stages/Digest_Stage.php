@@ -157,7 +157,7 @@ final class Digest_Stage implements StepHandler {
 		$facts    = Digest_Facts::compute( $p, $index, $lang );
 		$level    = self::payload_level();
 		$partial  = 'titles_urls_metrics' === $level || ( '' !== $builder && $facts['word_count'] < self::MIN_BODY_WORDS );
-		$meta     = apply_filters( 'dpwap_ai_meta_description', wp_strip_all_tags( (string) $p->post_excerpt ), (int) $p->ID );
+		$meta     = apply_filters( 'bbai_meta_description', wp_strip_all_tags( (string) $p->post_excerpt ), (int) $p->ID );
 		$facts   += array(
 			'partial_text' => $partial,
 			'builder'      => $builder,

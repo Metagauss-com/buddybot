@@ -77,7 +77,7 @@ final class ConsentGate {
 			return;
 		}
 		do_action(
-			'dpwap_ai_security_event',
+			'bbai_security_event',
 			'consent_blocked',
 			array(
 				'service' => $service,
@@ -124,7 +124,7 @@ final class ConsentGate {
 			'payload_level' => $payload_level,
 		);
 		update_option( Options::CONSENT, $record, false );
-		do_action( 'dpwap_ai_consent_saved', $record, $previous );
+		do_action( 'bbai_consent_saved', $record, $previous );
 		return $record;
 	}
 
@@ -136,7 +136,7 @@ final class ConsentGate {
 	 */
 	public static function revoke( int $user_id ): void {
 		delete_option( Options::CONSENT );
-		do_action( 'dpwap_ai_consent_revoked', $user_id );
+		do_action( 'bbai_consent_revoked', $user_id );
 	}
 
 	/**

@@ -80,7 +80,7 @@ final class Sitekit_Source implements GoogleSource {
 		if ( ! self::installed() || false !== get_transient( Options::TRANSIENT_SITEKIT_INCOMPATIBLE ) ) {
 			return false;
 		}
-		$probe = wp_cache_get( 'sitekit_probe', 'dpwap_ai' );
+		$probe = wp_cache_get( 'sitekit_probe', 'bbai' );
 		if ( ! is_array( $probe ) ) {
 			$probe = $this->probe();
 		}
@@ -264,7 +264,7 @@ final class Sitekit_Source implements GoogleSource {
 	 * @return void
 	 */
 	public function disconnect(): void {
-		wp_cache_delete( 'sitekit_probe', 'dpwap_ai' );
+		wp_cache_delete( 'sitekit_probe', 'bbai' );
 		delete_option( Options::SITEKIT_OWNER );
 		delete_transient( Options::TRANSIENT_GOOGLE_TEST_PREFIX . self::ID );
 		Source_Manager::forget( self::ID );
@@ -324,7 +324,7 @@ final class Sitekit_Source implements GoogleSource {
 	 * @return array
 	 */
 	public function probe(): array {
-		$cached = wp_cache_get( 'sitekit_probe', 'dpwap_ai' );
+		$cached = wp_cache_get( 'sitekit_probe', 'bbai' );
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
@@ -367,7 +367,7 @@ final class Sitekit_Source implements GoogleSource {
 			}
 		}
 		if ( 'not_configured' !== $out['state'] ) {
-			wp_cache_set( 'sitekit_probe', $out, 'dpwap_ai', self::PROBE_TTL );
+			wp_cache_set( 'sitekit_probe', $out, 'bbai', self::PROBE_TTL );
 		}
 		return $out;
 	}
@@ -462,7 +462,7 @@ final class Sitekit_Source implements GoogleSource {
 			),
 			self::COOLDOWN
 		);
-		wp_cache_delete( 'sitekit_probe', 'dpwap_ai' );
+		wp_cache_delete( 'sitekit_probe', 'bbai' );
 		$c = Bootstrap::container();
 		if ( null !== $c && $c->has( 'logger' ) ) {
 			$c->get( 'logger' )->warning(

@@ -19,9 +19,9 @@ use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 class EligibilityTest extends \WP_UnitTestCase {
 
 	public function tear_down() {
-		remove_all_filters( 'dpwap_ai_exclude_post' );
-		remove_all_filters( 'dpwap_ai_post_eligible' );
-		remove_all_filters( 'dpwap_ai_supported_post_types' );
+		remove_all_filters( 'bbai_exclude_post' );
+		remove_all_filters( 'bbai_post_eligible' );
+		remove_all_filters( 'bbai_supported_post_types' );
 		delete_option( Options::SETTINGS );
 		parent::tear_down();
 	}
@@ -42,7 +42,7 @@ class EligibilityTest extends \WP_UnitTestCase {
 		$this->assertSame( 'quarantined', Eligibility::reason( $q ) );
 		$f = PipelineKit::post( 'x' );
 		add_filter(
-			'dpwap_ai_exclude_post',
+			'bbai_exclude_post',
 			function ( $v, $id ) use ( $f ) {
 				return $id === $f;
 			},
@@ -60,13 +60,13 @@ class EligibilityTest extends \WP_UnitTestCase {
 	public function test_filter_and_renderer_gate() {
 		$draft = PipelineKit::post( 'Secret draft', array( 'post_status' => 'draft' ) );
 		$ok    = PipelineKit::post( 'Body' );
-		add_filter( 'dpwap_ai_post_eligible', array( Eligibility::class, 'filter' ), 10, 2 );
-		$this->assertTrue( apply_filters( 'dpwap_ai_post_eligible', true, $ok ) );
-		$this->assertFalse( apply_filters( 'dpwap_ai_post_eligible', false, $ok ), 'AND with the incoming value' );
-		$this->assertFalse( apply_filters( 'dpwap_ai_post_eligible', true, $draft ), 'post id: full rule incl. status' );
-		$this->assertTrue( apply_filters( 'dpwap_ai_post_eligible', true, get_post( $draft ) ), 'WP_Post from PostHooks: status left to PostHooks' );
+		add_filter( 'bbai_post_eligible', array( Eligibility::class, 'filter' ), 10, 2 );
+		$this->assertTrue( apply_filters( 'bbai_post_eligible', true, $ok ) );
+		$this->assertFalse( apply_filters( 'bbai_post_eligible', false, $ok ), 'AND with the incoming value' );
+		$this->assertFalse( apply_filters( 'bbai_post_eligible', true, $draft ), 'post id: full rule incl. status' );
+		$this->assertTrue( apply_filters( 'bbai_post_eligible', true, get_post( $draft ) ), 'WP_Post from PostHooks: status left to PostHooks' );
 		update_post_meta( $draft, Options::POST_META_EXCLUDE, '1' );
-		$this->assertFalse( apply_filters( 'dpwap_ai_post_eligible', true, get_post( $draft ) ) );
+		$this->assertFalse( apply_filters( 'bbai_post_eligible', true, get_post( $draft ) ) );
 		delete_post_meta( $draft, Options::POST_META_EXCLUDE );
 		$r              = new Request();
 		$r->user_blocks = array(

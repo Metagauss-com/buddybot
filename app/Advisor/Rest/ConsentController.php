@@ -55,7 +55,7 @@ final class ConsentController {
 		if ( ! Capabilities::can( Capabilities::SECRETS ) ) {
 			return false;
 		}
-		$external = (bool) apply_filters( 'dpwap_ai_allow_external_clients', false );
+		$external = (bool) apply_filters( 'bbai_allow_external_clients', false );
 		if ( $external ) {
 			return true;
 		}

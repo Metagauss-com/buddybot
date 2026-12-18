@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Key material = wp_salt( 'auth' ) . wp_salt( 'secure_auth' ) . pepper, where pepper is the
  * BBAI_SECRET_KEY constant (non-empty string) or 'bbai_v1' (AIP-071). Every key is bound to a
- * per-secret context string `dpwap_ai:v1:<context>` (NFR-013), so an envelope copied into another
+ * per-secret context string `bbai:v1:<context>` (NFR-013), so an envelope copied into another
  * option does not decrypt. BBAI_SECRET_KEY_PREVIOUS (A-04-3, D-067) is tried only when the
  * current key fails.
  */
@@ -99,7 +99,7 @@ final class Encryption {
 				sodium_memzero( $key );
 				break;
 			case self::METHOD_OPENSSL:
-				$key     = self::hkdf( $material, 'dpwap_ai:v1:' . $context );
+				$key     = self::hkdf( $material, 'bbai:v1:' . $context );
 				$iv      = random_bytes( 12 );
 				$tag     = '';
 				$cipher  = openssl_encrypt( $plain, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, '', 16 );
@@ -107,8 +107,8 @@ final class Encryption {
 				$payload = false === $cipher ? '' : $iv . $tag . $cipher;
 				break;
 			default:
-				$key     = self::hkdf( $material, 'dpwap_ai:v1:' . $context );
-				$mac_key = self::hkdf( $material, 'dpwap_ai:v1:mac:' . $context );
+				$key     = self::hkdf( $material, 'bbai:v1:' . $context );
+				$mac_key = self::hkdf( $material, 'bbai:v1:mac:' . $context );
 				$iv      = random_bytes( 16 );
 				$cipher  = openssl_encrypt( $plain, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv );
 				$payload = false === $cipher ? '' : $iv . hash_hmac( 'sha256', $iv . $cipher, $mac_key, true ) . $cipher;
@@ -190,7 +190,7 @@ final class Encryption {
 	 * @return string
 	 */
 	public static function key_fingerprint(): string {
-		$key = hash_hmac( 'sha256', 'dpwap_ai:v1:fingerprint', self::material( self::pepper() ), true );
+		$key = hash_hmac( 'sha256', 'bbai:v1:fingerprint', self::material( self::pepper() ), true );
 		$out = substr( hash( 'sha256', $key ), 0, 8 );
 		$key = str_repeat( "\0", 32 );
 		return $out;
@@ -240,7 +240,7 @@ final class Encryption {
 				if ( strlen( $payload ) < 28 ) {
 					return null;
 				}
-				$key   = self::hkdf( $material, 'dpwap_ai:v1:' . $context );
+				$key   = self::hkdf( $material, 'bbai:v1:' . $context );
 				$plain = openssl_decrypt( substr( $payload, 28 ), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr( $payload, 0, 12 ), substr( $payload, 12, 16 ) );
 				$key   = str_repeat( "\0", 32 );
 				return false === $plain ? null : $plain;
@@ -248,8 +248,8 @@ final class Encryption {
 			if ( strlen( $payload ) < 64 ) {
 				return null;
 			}
-			$key     = self::hkdf( $material, 'dpwap_ai:v1:' . $context );
-			$mac_key = self::hkdf( $material, 'dpwap_ai:v1:mac:' . $context );
+			$key     = self::hkdf( $material, 'bbai:v1:' . $context );
+			$mac_key = self::hkdf( $material, 'bbai:v1:mac:' . $context );
 			$iv      = substr( $payload, 0, 16 );
 			$mac     = substr( $payload, 16, 32 );
 			$cipher  = substr( $payload, 48 );
@@ -308,7 +308,7 @@ final class Encryption {
 	 * @return string
 	 */
 	private static function sodium_key( string $material, string $context ): string {
-		return sodium_crypto_generichash( $material . '|dpwap_ai:v1:' . $context, '', SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
+		return sodium_crypto_generichash( $material . '|bbai:v1:' . $context, '', SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
 	}
 
 	/**

@@ -84,7 +84,7 @@ class FetchJobTest extends FetchTestCase {
 	}
 
 	public function test_row_cap_truncated_partial_and_filter() {
-		add_filter( 'dpwap_ai_gsc_max_rows', fn() => 50 );
+		add_filter( 'bbai_gsc_max_rows', fn() => 50 );
 		$this->script( 'gsc', 'row_cap' );
 		$r = $this->job()->step( 20 );
 		$this->assertSame( 1, $r['stats']['truncated'] );

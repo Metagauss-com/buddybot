@@ -55,7 +55,7 @@ class ConsentGateTest extends TestCase {
 		$GLOBALS['dpwap_test_filter_returns']['bbai_enabled']    = false;
 		$this->assertSame( 'module_disabled', $this->reason( 'anthropic' ) );
 		$events = array_values( array_filter( $GLOBALS['dpwap_test_actions'], function ( $a ) {
-			return 'dpwap_ai_security_event' === $a[0];
+			return 'bbai_security_event' === $a[0];
 		} ) );
 		$this->assertCount( 6, $events );
 		$this->assertSame( array( 'service' => 'anthropic', 'reason' => 'module_disabled' ), end( $events )[2] );
@@ -79,7 +79,7 @@ class ConsentGateTest extends TestCase {
 		ConsentGate::save( 1, array(), array(), 'excerpts' );
 		ConsentGate::revoke( 1 );
 		$this->assertNull( ConsentGate::record() );
-		$this->assertSame( array( 'dpwap_ai_consent_revoked', 1 ), end( $GLOBALS['dpwap_test_actions'] ) );
+		$this->assertSame( array( 'bbai_consent_revoked', 1 ), end( $GLOBALS['dpwap_test_actions'] ) );
 	}
 
 	public function test_needs_reprompt_truth_table() {

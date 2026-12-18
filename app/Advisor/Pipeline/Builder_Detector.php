@@ -33,7 +33,7 @@ final class Builder_Detector {
 			return (string) ( $cached['builder'] ?? '' );
 		}
 		$b = self::signals( $p );
-		$f = apply_filters( 'dpwap_ai_detect_builder', $b, $p );
+		$f = apply_filters( 'bbai_detect_builder', $b, $p );
 		$b = is_string( $f ) ? sanitize_key( $f ) : $b;
 		update_post_meta(
 			$p->ID,

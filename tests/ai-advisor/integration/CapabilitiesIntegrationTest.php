@@ -28,9 +28,9 @@ class CapabilitiesIntegrationTest extends \WP_UnitTestCase {
 		$cb = function ( $c, $ctx ) {
 			return 'review' === $ctx ? 'edit_others_posts' : $c;
 		};
-		add_filter( 'dpwap_ai_capability', $cb, 10, 2 );
+		add_filter( 'bbai_capability', $cb, 10, 2 );
 		$this->assertSame( array( false, true, false ), $this->caps_of( 'editor' ) );
-		remove_filter( 'dpwap_ai_capability', $cb, 10 );
+		remove_filter( 'bbai_capability', $cb, 10 );
 		$this->assertSame( $roles_before, get_option( $wpdb->prefix . 'user_roles' ) );
 	}
 

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * WP-12 registers only the collect handler; WP-13 adds digest..finalize through the filter
- * dpwap_ai_step_handlers (which receives this registry).
+ * bbai_step_handlers (which receives this registry).
  */
 final class Handler_Registry {
 
@@ -69,7 +69,7 @@ final class Handler_Registry {
 		if ( null !== $collect ) {
 			$r->register( $collect );
 		}
-		$out = apply_filters( 'dpwap_ai_step_handlers', $r );
+		$out = apply_filters( 'bbai_step_handlers', $r );
 		return $out instanceof self ? $out : $r;
 	}
 }

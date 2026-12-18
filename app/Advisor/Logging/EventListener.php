@@ -26,8 +26,8 @@ final class EventListener {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'dpwap_ai_security_event', array( self::class, 'on_security_event' ), 10, 2 );
-		add_action( 'dpwap_ai_http_response', array( self::class, 'on_http_response' ), 10, 1 );
+		add_action( 'bbai_security_event', array( self::class, 'on_security_event' ), 10, 2 );
+		add_action( 'bbai_http_response', array( self::class, 'on_http_response' ), 10, 1 );
 	}
 
 	/**

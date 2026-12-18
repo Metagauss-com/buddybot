@@ -28,7 +28,7 @@ class DailyDispatcherTest extends RunnerTestCase {
 	}
 
 	public function tear_down() {
-		remove_all_filters( 'dpwap_ai_daily_tasks' );
+		remove_all_filters( 'bbai_daily_tasks' );
 		delete_option( Options::FETCH_STATE );
 		delete_option( Options::SETTINGS );
 		parent::tear_down();
@@ -99,7 +99,7 @@ class DailyDispatcherTest extends RunnerTestCase {
 
 	public function test_daily_tasks_filter_adds_tasks() {
 		add_filter(
-			'dpwap_ai_daily_tasks',
+			'bbai_daily_tasks',
 			function ( $t ) {
 				$t['outcomes'] = function () {
 					return 'x';

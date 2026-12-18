@@ -26,7 +26,7 @@ class BlockIndexTest extends \WP_UnitTestCase {
 	}
 
 	public function tear_down() {
-		remove_all_filters( 'dpwap_ai_detect_builder' );
+		remove_all_filters( 'bbai_detect_builder' );
 		parent::tear_down();
 	}
 
@@ -100,7 +100,7 @@ class BlockIndexTest extends \WP_UnitTestCase {
 		update_post_meta( $id, '_elementor_edit_mode', 'builder' );
 		$this->assertSame( '', Builder_Detector::detect( get_post( $id ) ), 'cached while post_modified_gmt is unchanged' );
 		add_filter(
-			'dpwap_ai_detect_builder',
+			'bbai_detect_builder',
 			function () {
 				return 'acme';
 			}

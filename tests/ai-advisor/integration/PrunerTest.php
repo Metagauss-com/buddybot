@@ -44,7 +44,7 @@ class PrunerTest extends RealTablesTestCase {
 
 	public function tear_down() {
 		remove_all_filters( 'bbai_retention_snapshots_days' );
-		remove_all_filters( 'dpwap_ai_retention' );
+		remove_all_filters( 'bbai_retention' );
 		parent::tear_down();
 	}
 
@@ -144,9 +144,9 @@ class PrunerTest extends RealTablesTestCase {
 		add_filter( 'bbai_retention_snapshots_days', fn() => 9999 );
 		$this->assertSame( 485, Settings::retention_days() );
 		remove_all_filters( 'bbai_retention_snapshots_days' );
-		add_filter( 'dpwap_ai_retention', fn() => array( 'snapshots' => 30 ) );
+		add_filter( 'bbai_retention', fn() => array( 'snapshots' => 30 ) );
 		$this->assertSame( 30, Settings::retention_days() );
-		remove_all_filters( 'dpwap_ai_retention' );
+		remove_all_filters( 'bbai_retention' );
 		$m = array( $this->week( '2026-05-04', 1, 'page', '', 10 ), $this->week( '2026-07-06', 1, 'page', '', 10 ) );
 		foreach ( $m as &$r ) {
 			$r['period_type']  = 'month';

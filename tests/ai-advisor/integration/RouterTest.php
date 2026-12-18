@@ -25,7 +25,7 @@ class RouterTest extends ProviderTestCase {
 
 	private function registry() {
 		add_filter(
-			'dpwap_ai_providers',
+			'bbai_providers',
 			function () {
 				return array(
 					'anthropic' => FakeProvider::class,
@@ -72,7 +72,7 @@ class RouterTest extends ProviderTestCase {
 
 	public function test_filter_returning_non_router_is_ignored() {
 		add_filter(
-			'dpwap_ai_provider_router',
+			'bbai_provider_router',
 			function () {
 				return 'not a router';
 			}
@@ -87,7 +87,7 @@ class RouterTest extends ProviderTestCase {
 			}
 		};
 		add_filter(
-			'dpwap_ai_provider_router',
+			'bbai_provider_router',
 			function () use ( $custom ) {
 				return $custom;
 			}

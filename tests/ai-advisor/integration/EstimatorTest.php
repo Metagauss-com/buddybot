@@ -67,7 +67,7 @@ class EstimatorTest extends ProviderTestCase {
 
 	public function test_reasoning_model_adds_half_output() {
 		add_filter(
-			'dpwap_ai_model_catalogue',
+			'bbai_model_catalogue',
 			function ( $c ) {
 				foreach ( $c['models'] as &$m ) {
 					if ( 'claude-haiku-5-5' === $m['id'] ) {
@@ -80,7 +80,7 @@ class EstimatorTest extends ProviderTestCase {
 		Catalogue::reset_cache();
 		$e = $this->estimator()->run( $this->plan() );
 		$this->assertSame( 10 * 450, $e->per_stage['digest']['tokens_out'] );
-		remove_all_filters( 'dpwap_ai_model_catalogue' );
+		remove_all_filters( 'bbai_model_catalogue' );
 	}
 
 	public function test_calibration_median_and_clamp() {

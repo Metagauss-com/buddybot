@@ -73,7 +73,7 @@ class CircuitBreakerTest extends TestCase {
 		$this->assertSame( 900, $cb->retry_in( 'anthropic' ) );
 		$this->assertArrayHasKey( 'bbai_circuit_anthropic', $GLOBALS['dpwap_test_options'] );
 		$this->assertArrayNotHasKey( 'bbai_circuit_anthropic', $GLOBALS['dpwap_test_transients'] );
-		$this->assertCount( 1, $this->actions( 'dpwap_ai_circuit_opened' ) );
+		$this->assertCount( 1, $this->actions( 'bbai_circuit_opened' ) );
 		$this->now += 901;
 		$this->assertFalse( $cb->is_open( 'anthropic' ) );
 	}
@@ -111,8 +111,8 @@ class CircuitBreakerTest extends TestCase {
 		$cb->probe_result( 'gemini', true );
 		$this->assertSame( 'closed', $cb->state( 'gemini' )['state'] );
 		$this->assertSame( 0, $cb->state( 'gemini' )['step'] );
-		$this->assertCount( 1, $this->actions( 'dpwap_ai_circuit_closed' ) );
-		$this->assertCount( 4, $this->actions( 'dpwap_ai_circuit_opened' ) );
+		$this->assertCount( 1, $this->actions( 'bbai_circuit_closed' ) );
+		$this->assertCount( 4, $this->actions( 'bbai_circuit_opened' ) );
 	}
 
 	public function test_auth_open_never_auto_closes() {
@@ -125,14 +125,14 @@ class CircuitBreakerTest extends TestCase {
 		$cb->success( 'anthropic' );
 		$this->assertTrue( $cb->is_open( 'anthropic' ) );
 		$cb->open_auth( 'anthropic', 'auth' );
-		$this->assertCount( 1, $this->actions( 'dpwap_ai_circuit_opened' ), 'fires once' );
+		$this->assertCount( 1, $this->actions( 'bbai_circuit_opened' ), 'fires once' );
 		$cb->close( 'anthropic' );
 		$this->assertFalse( $cb->is_open( 'anthropic' ) );
-		$this->assertCount( 1, $this->actions( 'dpwap_ai_circuit_closed' ) );
+		$this->assertCount( 1, $this->actions( 'bbai_circuit_closed' ) );
 	}
 
 	public function test_google_id_and_thresholds_filter() {
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_circuit_thresholds'] = array(
+		$GLOBALS['dpwap_test_filter_returns']['bbai_circuit_thresholds'] = array(
 			'failures' => 2,
 			'steps'    => array( 60 ),
 		);

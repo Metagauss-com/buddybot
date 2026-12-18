@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * PHP decides the order: `analysis` collect -> digest -> profile (13b adds candidates, plan);
  * `post` and `refresh` collect -> digest (refresh digests only dirty posts queued by the
  * Dirty_Processor); `dry_run` collect only. Handlers reach the WP-12 runner through
- * Handler_Registry (filter dpwap_ai_step_handlers); StageAdvancer asks each handler's next_items().
+ * Handler_Registry (filter bbai_step_handlers); StageAdvancer asks each handler's next_items().
  */
 final class Orchestrator {
 
@@ -104,7 +104,7 @@ final class Orchestrator {
 	}
 
 	/**
-	 * Filter callback for dpwap_ai_step_handlers.
+	 * Filter callback for bbai_step_handlers.
 	 *
 	 * @param mixed $r Registry.
 	 * @return mixed
@@ -166,7 +166,7 @@ final class Orchestrator {
 				'gmt'    => Clock::now_gmt(),
 			)
 		);
-		do_action( 'dpwap_ai_post_quarantined', $post_id, $stage, $run_id );
+		do_action( 'bbai_post_quarantined', $post_id, $stage, $run_id );
 		$this->logger->warning(
 			'A post was set aside because it contained instructions aimed at AI.',
 			array(

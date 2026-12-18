@@ -71,7 +71,7 @@ final class Hasher {
 			 * @param string $title   Post title.
 			 * @param string $content Post content.
 			 */
-			$input = (string) apply_filters( 'dpwap_ai_content_hash_input', $input, $title, $content );
+			$input = (string) apply_filters( 'bbai_content_hash_input', $input, $title, $content );
 		}
 		return self::sha256( self::normalise_content( $input ) );
 	}

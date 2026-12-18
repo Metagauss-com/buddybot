@@ -32,7 +32,7 @@ abstract class PipelineTestCase extends RunnerTestCase {
 	public function tear_down() {
 		update_option( 'timezone_string', '' );
 		PipelineKit::wipe_posts();
-		remove_all_filters( 'dpwap_ai_post_quarantined' );
+		remove_all_filters( 'bbai_post_quarantined' );
 		parent::tear_down();
 	}
 

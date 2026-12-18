@@ -16,7 +16,7 @@ use BuddyBot\Advisor\Providers\Request;
 class PromptRendererTest extends \WP_UnitTestCase {
 
 	public function tear_down() {
-		remove_all_filters( 'dpwap_ai_post_eligible' );
+		remove_all_filters( 'bbai_post_eligible' );
 		parent::tear_down();
 	}
 
@@ -97,7 +97,7 @@ class PromptRendererTest extends \WP_UnitTestCase {
 			),
 		);
 		add_filter(
-			'dpwap_ai_post_eligible',
+			'bbai_post_eligible',
 			function ( $ok, $id ) {
 				return 7 === $id ? false : $ok;
 			},

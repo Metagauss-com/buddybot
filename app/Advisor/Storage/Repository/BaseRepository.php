@@ -162,7 +162,7 @@ abstract class BaseRepository implements Repository {
 	protected function insert_row( array $data ): int {
 		$wpdb = $this->db;
 		$data = $this->dehydrate( $data );
-		$ok   = $wpdb->insert( $this->table(), $data, $this->formats( $data ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table, no WP API exists; write path invalidates cache group dpwap_ai
+		$ok   = $wpdb->insert( $this->table(), $data, $this->formats( $data ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table, no WP API exists; write path invalidates cache group bbai
 		Cache::bump( static::NAME );
 		return false === $ok ? 0 : (int) $wpdb->insert_id;
 	}
@@ -210,7 +210,7 @@ abstract class BaseRepository implements Repository {
 			$args[] = $value;
 		}
 		$sql = "UPDATE {$table} SET {$set_sql} WHERE {$where}";
-		$res = $wpdb->query( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, no WP API exists; write path invalidates cache group dpwap_ai; SQL built from allow-listed identifiers, values prepared
+		$res = $wpdb->query( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, no WP API exists; write path invalidates cache group bbai; SQL built from allow-listed identifiers, values prepared
 		Cache::bump( static::NAME );
 		return 1 === $res;
 	}
@@ -263,7 +263,7 @@ abstract class BaseRepository implements Repository {
 		foreach ( array_chunk( $ids, self::MAX_BATCH ) as $chunk ) {
 			$in  = $this->placeholders( $chunk, '%d' );
 			$sql = "DELETE FROM {$table} WHERE {$pk} IN ({$in})";
-			$n  += (int) $wpdb->query( $wpdb->prepare( $sql, $chunk ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, no WP API exists; write path invalidates cache group dpwap_ai; SQL built from allow-listed identifiers, values prepared
+			$n  += (int) $wpdb->query( $wpdb->prepare( $sql, $chunk ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, no WP API exists; write path invalidates cache group bbai; SQL built from allow-listed identifiers, values prepared
 		}
 		Cache::bump( static::NAME );
 		return $n;
@@ -278,7 +278,7 @@ abstract class BaseRepository implements Repository {
 	 */
 	protected function write( string $sql, array $args ): int {
 		$wpdb = $this->db;
-		$res  = array() === $args ? $wpdb->query( $sql ) : $wpdb->query( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, no WP API exists; write path invalidates cache group dpwap_ai; SQL built from allow-listed identifiers, values prepared
+		$res  = array() === $args ? $wpdb->query( $sql ) : $wpdb->query( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, no WP API exists; write path invalidates cache group bbai; SQL built from allow-listed identifiers, values prepared
 		Cache::bump( static::NAME );
 		return false === $res ? 0 : (int) $res;
 	}
@@ -350,7 +350,7 @@ abstract class BaseRepository implements Repository {
 		}
 		$cols = implode( ', ', array_keys( $data ) );
 		$sql  = "INSERT INTO {$table} ({$cols}) VALUES (" . implode( ', ', $vals ) . ') ON DUPLICATE KEY UPDATE ' . implode( ', ', $updates );
-		$res  = array() === $args ? $wpdb->query( $sql ) : $wpdb->query( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, no WP API exists; write path invalidates cache group dpwap_ai; SQL built from allow-listed identifiers, values prepared
+		$res  = array() === $args ? $wpdb->query( $sql ) : $wpdb->query( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table, no WP API exists; write path invalidates cache group bbai; SQL built from allow-listed identifiers, values prepared
 		Cache::bump( static::NAME );
 		if ( false === $res ) {
 			return 0;
