@@ -238,6 +238,7 @@ final class Bootstrap {
 		self::$container->set( 'email.mailer', fn( $c ) => new Notifications\Mailer( $c->get( 'logger' ) ) ); // WP-17f.
 		self::$container->set( 'email.recipients', fn( $c ) => new Notifications\Email\Recipients( fn() => $c->get( 'entitlements' )->limit( Notifications\Email\Recipients::PLAN_KEY ) ) ); // WP-17f.
 		self::$container->set( 'email.digest', fn( $c ) => new Notifications\Email\DigestBuilder( $c->get( 'repo.suggestions' ), $c->get( 'repo.notices' ) ) ); // WP-17f.
+		self::$container->set( 'email.critical', fn( $c ) => new Notifications\Email\CriticalMailer( $c->get( 'email.recipients' ), $c->get( 'email.mailer' ), $c->get( 'repo.notices' ), $c->get( 'logger' ) ) ); // WP-17f.
 		self::$container->set( 'cache.purger', fn( $c ) => new Cache\CachePurger( $c->get( 'logger' ) ) );
 		self::$container->set( 'ops.post_type_rules', fn() => Ops\PostTypeRules::class ); // WP-16d: static rule source.
 		self::$container->set( 'suggestions.sensitive', fn() => Suggestions\SensitiveTopicRules::class );
@@ -287,6 +288,7 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\ReportsController::class, 'register_routes' ) ); // WP-17c.
 		add_action( 'rest_api_init', array( Rest\DiscardsController::class, 'register_routes' ) ); // WP-17c.
 		add_action( 'rest_api_init', array( Rest\NoticesController::class, 'register_routes' ) ); // WP-17e.
+		add_action( 'rest_api_init', array( Rest\NotificationPrefsController::class, 'register_routes' ) ); // WP-17f.
 		Abilities\Registrar::hook(); // WP-17d: read-only abilities, WP 6.9+ only (silent otherwise).
 		add_filter( 'rest_request_before_callbacks', array( Rest\BaseController::class, 'permission_first' ), 10, 3 ); // WP-17a: 401/403 before 400 on bbai/v1.
 		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.

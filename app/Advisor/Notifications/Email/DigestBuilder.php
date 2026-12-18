@@ -175,7 +175,11 @@ final class DigestBuilder {
 	public static function title( string $title ): string {
 		$t = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $title ) ) );
 		$t = (string) preg_replace( '#https?://\S+#i', '', $t );
-		$t = trim( (string) preg_replace( '/(sk-|AIza|ya29\.|Bearer\s)\S*/', '', $t ) );
+		$t = (string) preg_replace( '/(sk-|AIza|ya29\.|Bearer\s)\S*/', '', $t );
+		foreach ( Mailer::DENY as $re ) {
+			$t = (string) preg_replace( $re, '', $t );
+		}
+		$t = trim( (string) preg_replace( '/\s+/u', ' ', $t ) );
 		if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $t ) : strlen( $t ) ) > self::TITLE_MAX ) {
 			$t = rtrim( function_exists( 'mb_substr' ) ? mb_substr( $t, 0, self::TITLE_MAX - 3 ) : substr( $t, 0, self::TITLE_MAX - 3 ) ) . '...';
 		}

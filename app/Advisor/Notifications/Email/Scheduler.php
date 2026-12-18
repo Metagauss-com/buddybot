@@ -39,6 +39,7 @@ final class Scheduler {
 		add_action( Options::CRON_DIGEST, array( self::class, 'on_tick' ) );
 		add_action( CronQueue::DAILY, array( self::class, 'ensure' ), 20 );
 		add_action( 'admin_init', array( self::class, 'ensure' ) );
+		add_action( 'bbai_notice_critical', array( self::class, 'on_critical' ), 10, 2 );
 	}
 
 	/**
