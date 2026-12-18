@@ -62,6 +62,9 @@ final class Options {
 	// Transient prefix: last connection-test result per provider, 600 s (AIP-081, WP-07).
 	public const CONN_TEST_PREFIX = 'bbai_conn_test_';
 
+	// Transient prefix: 10 s discard undo state per suggestion (07 SUG-083, WP-15a).
+	public const DISCARD_UNDO_PREFIX = 'bbai_discard_undo_';
+
 	// User meta.
 	public const USER_META_UI_STATE     = 'bbai_ui_state';
 	public const USER_META_NOTICE_STATE = 'bbai_notice_state';
