@@ -3,6 +3,7 @@
  */
 import Settings from './Settings';
 import SECTIONS from './sections';
+import '../setup/setup.scss';
 import './settings.scss';
 
 export default function Screen() {

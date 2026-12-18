@@ -685,4 +685,34 @@ class ModuleGrepTest extends TestCase {
 		}
 		$this->assertStringContainsString( "BANNER_SCREENS = [ 'review', 'settings', 'logs' ]", $read( 'shell/Shell.js' ) );
 	}
+
+	public function test_wp18d_settings_rules() {
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src/screens/settings/';
+		$ids  = array( 'conn', 'budget', 'trig', 'auth', 'voice', 'rules', 'notifications', 'plan', 'tours' );
+		$reg  = (string) file_get_contents( $root . 'sections/index.js' );
+		foreach ( $ids as $id ) {
+			$this->assertStringContainsString( "id: '" . $id . "'", $reg, $id );
+		}
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $f ) {
+			if ( 'js' !== $f->getExtension() || false !== strpos( $f->getPathname(), '/test/' ) ) {
+				continue;
+			}
+			$src = (string) file_get_contents( $f->getPathname() );
+			// No email addresses from user lists, no raw HTML, no console, no browser storage.
+			$this->assertDoesNotMatchRegularExpression( '/user_email|localStorage|sessionStorage|console\.|dangerouslySetInnerHTML/', $src, $f->getPathname() );
+			if ( 'Connections.js' !== $f->getFilename() ) {
+				$this->assertStringNotContainsString( 'api_key', $src, $f->getPathname() );
+			}
+			if ( false !== strpos( $src, '/wp/v2/users' ) ) {
+				$this->assertStringContainsString( 'context=view', $src, $f->getPathname() );
+			}
+		}
+		$frame = (string) file_get_contents( $root . 'Settings.js' );
+		foreach ( array( 'beforeunload', 'aria-labelledby', 'last_section' ) as $needle ) {
+			$this->assertStringContainsString( $needle, $frame, $needle );
+		}
+		$this->assertStringContainsString( 'role="region"', (string) file_get_contents( $root . 'SaveBar.js' ) );
+		$this->assertStringContainsString( 'aria-orientation="vertical"', (string) file_get_contents( $root . 'SidebarNav.js' ) );
+	}
 }
