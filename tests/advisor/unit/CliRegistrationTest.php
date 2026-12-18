@@ -60,6 +60,7 @@ final class CliRegistrationTest extends TestCase {
 		class_exists( \BuddyBot\Advisor\Cli\Commands::class );
 		class_exists( \BuddyBot\Advisor\Cli\Runner_Commands::class );
 		class_exists( \BuddyBot\Advisor\Cli\Pipeline_Commands::class );
+		class_exists( \BuddyBot\Advisor\Cli\Suggestion_Commands::class );
 		\WP_CLI::add_command( 'bbai purge', array( \BuddyBot\Advisor\Loader::class, 'cli_purge' ) );
 		\BuddyBot\Advisor\Bootstrap::register_cli_commands();
 

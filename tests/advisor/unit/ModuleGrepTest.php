@@ -342,5 +342,36 @@ class ModuleGrepTest extends TestCase {
 		}
 		$this->assertArrayHasKey( 'app/Advisor/Pipeline/Data/banned-phrases.php', $files );
 	}
-}
 
+	/**
+	 * @covers-req SUG-082
+	 * @covers-req SUG-052
+	 */
+	public function test_wp15a_suggestion_rules() {
+		$files = $this->files();
+		$own   = array( 'Suggestions/Suggestion', 'Suggestions/SuggestionStateMachine', 'Suggestions/ReasoningSchema', 'Suggestions/Stale_Watcher', 'Suggestions/Upkeep_Tasks', 'Ops/OpSchema', 'Ops/BlockHasher', 'Ops/BlockLocator', 'Ops/OpExecutor', 'Discards/DiscardService' );
+		foreach ( $own as $name ) {
+			$rel = 'app/Advisor/' . $name . '.php';
+			$this->assertArrayHasKey( $rel, $files );
+		}
+		foreach ( $files as $rel => $src ) {
+			if ( 1 !== preg_match( '#^app/Advisor/(Suggestions|Ops|Discards)/#', $rel ) ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/\b(wp_update_post|wp_insert_post|update_post_meta|add_post_meta|delete_post_meta|wp_restore_post_revision|wp_save_post_revision)\s*\(/', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/\b(render_block|do_shortcode|do_blocks|wp_oembed_get|error_log|eval|unserialize)\s*\(|the_content|\$wpdb|wp_remote_|curl_/', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( "/'(free|plus|pro|agency)'/", $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/dpwap|DPWAP|AIAdvisor/', $src, $rel );
+		}
+		// Only writer of suggestions.status: the state machine (plus WP-14's initial insert).
+		foreach ( $files as $rel => $src ) {
+			if ( 'app/Advisor/Suggestions/SuggestionStateMachine.php' === $rel || 'app/Advisor/Storage/Repository/SuggestionRepository.php' === $rel ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/(suggestions|repo|s\[\'suggestions\'\])\s*(\)|->)?\s*->\s*transition\s*\(/', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/->set_fields\s*\([^;]*[\'"]status[\'"]/', $src, $rel );
+		}
+		$this->assertStringContainsString( "->insert( \$row )", $files['app/Advisor/Pipeline/Stages/Finalize_Stage.php'] );
+		$this->assertMatchesRegularExpression( '/\$this->repo->transition\(/', $files['app/Advisor/Suggestions/SuggestionStateMachine.php'] );
+	}
+}

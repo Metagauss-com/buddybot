@@ -191,6 +191,11 @@ final class Bootstrap {
 		self::$container->set( 'pipeline.verify', fn( $c ) => new Pipeline\Stages\Verify_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.execute' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.newpost' ), $c->get( 'repo.suggestions' ), $c->get( 'pipeline.router' ) ) );
 		self::$container->set( 'pipeline.finalize', fn( $c ) => new Pipeline\Stages\Finalize_Stage( $c->get( 'repo.jobs' ), $c->get( 'repo.suggestions' ), $c->get( 'pipeline.discards' ), $c->get( 'pipeline.gen' ), $c->get( 'jobs.throttle' ) ) );
 		add_action( 'bbai_run_completed', array( self::class, 'on_run_completed' ) );
+		// WP-15a: suggestion state machine, in-memory ops engine, discards and daily upkeep (lazy).
+		self::$container->set( 'suggestions.machine', fn( $c ) => new Suggestions\SuggestionStateMachine( $c->get( 'repo.suggestions' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'ops.executor', fn() => new Ops\OpExecutor() );
+		self::$container->set( 'discards', fn( $c ) => new Discards\DiscardService( $c->get( 'repo.suggestions' ), $c->get( 'repo.discards' ), $c->get( 'suggestions.machine' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'suggestions.upkeep', fn( $c ) => new Suggestions\Upkeep_Tasks( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'pipeline.dirty', fn( $c ) => new Pipeline\Dirty_Processor( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ), $c->get( 'pipeline.digest' ), fn() => $c->get( 'runs.factory' ), $c->get( 'logger' ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
@@ -205,6 +210,9 @@ final class Bootstrap {
 		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.
 		Jobs\Cron::register_handlers();
 		Triggers\PostHooks::register();
+		// WP-15a: stale watcher and daily upkeep tasks; callbacks check the install flag and resolve services lazily.
+		Suggestions\Stale_Watcher::register();
+		add_filter( 'bbai_daily_tasks', array( Suggestions\Upkeep_Tasks::class, 'add_tasks' ) );
 		// WP-13a seams (every context: REST saves boot as 'front'); callbacks resolve services lazily.
 		add_filter( 'bbai_post_eligible', array( Pipeline\Eligibility::class, 'filter' ), 10, 2 );
 		add_filter( 'bbai_step_handlers', array( self::class, 'pipeline_handlers' ) );
@@ -299,6 +307,8 @@ final class Bootstrap {
 		\WP_CLI::add_command( 'bbai blocks', array( Cli\Pipeline_Commands::class, 'blocks' ) );
 		\WP_CLI::add_command( 'bbai voice show', array( Cli\Commands::class, 'voice_show' ) );
 		\WP_CLI::add_command( 'bbai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
+		\WP_CLI::add_command( 'bbai suggestion show', array( Cli\Suggestion_Commands::class, 'show' ) );
+		\WP_CLI::add_command( 'bbai suggestion transitions', array( Cli\Suggestion_Commands::class, 'transitions' ) );
 	}
 
 	/**

@@ -343,3 +343,53 @@ Job stages after `plan`: `execute` -> `verify` -> `finalize` (modes `analysis` a
 - Finalize: discard memory (place 3), `Reasoning_Composer` (five parts; evidence lines are the stored PHP texts only; rung-B line when the run had no search data), `SuggestionRepository::insert()` (idempotent on run + candidate id), `Throttle_Gate::consume()` per row, action `bbai_suggestion_ready( array $row )`. At run end `Finalize_Stage::on_run_completed()` releases the unused allowance and marks the run `completed_with_errors` when items were dropped or failed (`stats_json.generation`, `skipped`; note `failed_quality` when nothing was created and drafts failed).
 - What WP-15 consumes: `payload.ops[]` {op, path, hash, block_name, new_html, markup, meta_field, new_value, op_reason, evidence_refs}, or `payload.post` {blocks_html, title, seo_title, meta_description, slug, excerpt, status draft, needs_input, link_ids}; `base_hash` = sha256 of `post_content` at generation; `needs_input` entries {id, kind, prompt, why, required}; `verify_json` {checks, verdict, reason, flags}.
 - CLI (read only, no model call): `wp bbai generate show <run_id>`, `wp bbai verify checks <suggestion_id>`, `wp bbai blocks <post_id>`.
+
+## Suggestions and discards (WP-15a)
+
+Server-side suggestion domain without apply (15b adds preview, apply, undo, regenerate). Code in
+`Suggestions/`, `Ops/`, `Discards/`; container ids `suggestions.machine`, `ops.executor`, `discards`,
+`suggestions.upkeep`. Nothing in part a writes a post (grep-enforced in `ModuleGrepTest`).
+
+- **State machine** (`Suggestions\SuggestionStateMachine`, SUG-080..083): `TRANSITIONS` maps
+  from => action => allowed targets (first is the default; `save_inputs`, `regen_failed` and
+  `restore` take `$context['to']`). Actions: `save_inputs`, `accept`, `apply_done`, `apply_failed`,
+  `regenerate`, `discard_idea`, `discard_permanent`, `regen_done`, `regen_failed`, `expire`, `stale`,
+  `undo` (stays `applied`, sets `undone_gmt`), `restore`, `unstick`, `fail`, `task_done`
+  (manual tasks only). `transition( $id, $action, $context )` returns the row or `WP_Error`
+  (`invalid_transition` with the current status + a warning, `not_found`, `reasoning_invalid`,
+  `missing_input`); it is a CAS on the current status, writes one audit line (`channel=suggestion`,
+  `AI-SUG-101..116`, ids only), sets `decided_*` on admin decisions and fires
+  `bbai_suggestion_status_changed( $id, $new, $old )`. WP-14 rows (plain insert, `proposed` or
+  `needs_input`, no `expires_gmt`) are valid starting states. `wp bbai suggestion transitions` prints
+  the table.
+- **Only writer**: no code outside the state machine (and WP-14's initial insert) writes
+  `suggestions.status`; `SuggestionRepository::set_fields()` refuses `status`.
+- **Reasoning gate** (`ReasoningSchema`, SUG-005): the five `Reasoning_Composer` parts, non-empty
+  `why_this_post`/`what_changes`, evidence lines keyed `E<n>`/`B` that equal the stored PHP evidence
+  text. A failing row cannot be accepted (`AI-SUG-001`) and the daily task moves it to `failed`.
+- **Ops** (`OpSchema`, `BlockHasher`, `BlockLocator`, `OpExecutor`): v1 executes `replace_block`,
+  `insert_after`, `delete_block`, `update_meta` `excerpt`; every other known op is `unsupported` until
+  an executor is registered through `bbai_op_executors` (`'<op>'` or `'update_meta:<field>'` =>
+  callable, WP-16). Max 12 ops; unknown op or `depends_on` to a missing op is invalid. The block hash is
+  the `Block_Index` hash (A-15-4). Location: same path + hash -> ok; else the unique leaf with that
+  hash -> relocated (`AI-APL-010`); else conflict. `OpExecutor::execute()` locates every op first and
+  refuses the whole set on any conflict (`conflict` -> `AI-APL-009`, data `op_ids`), fills
+  `[[INPUT:id]]`/`[[NEEDS:id]]` with escaped values (a surviving token -> `missing_input`), mutates
+  through `Op_Applier_Preview::apply()` (one mutator, result equals the preview) and checks every
+  untouched leaf kept its hash. Returns `{content, excerpt, changed_paths, relocated, conflicts}`;
+  writes nothing.
+- **Discards** (`Discards\DiscardService`): `discard( $id, regenerate|idea|permanent, {code, note},
+  $user )` writes the `discards` row (scope variant/idea/permanent, fp columns copied, tokens
+  `<lang>|...` from `Fingerprinter`, `fp_content` for variant) and the transition in one transaction,
+  fires `bbai_suggestion_discarded( Suggestion, $mode )` and returns an undo token valid 10 s
+  (`undo()`); after that only `restore( $discard_id )` (back to `proposed`, or `expired` past TTL).
+  `bulk()` idea/permanent only, max 50, permanent needs the typed word `DISCARD`; `clear_all( 'CLEAR' )`
+  restores every active row and is logged (`AI-SUG-117`). No bulk accept anywhere.
+- **Upkeep**: `Suggestions\Stale_Watcher` on `post_updated` (priority 20) sets `needs_recheck` with one
+  indexed UPDATE, no status change. Daily tasks through `bbai_daily_tasks`: `suggestions_expire`
+  (`expires_gmt`, else `created_gmt` + `bbai_suggestion_ttl_days`, default 45), `suggestions_unstick`
+  (`accepted` older than 5 minutes -> `proposed`, `last_error=accept_timeout`),
+  `suggestions_reasoning` (gate failures -> `failed`).
+- **15b adds**: preview service, apply under lock with revisions, undo, manual task flow, new-post
+  delegation, regenerate job (calls `DiscardService::discard( ..., 'regenerate', ... )`) and the
+  pipeline branch. CLI: `wp bbai suggestion show <id>` (status, type, ids, op count, reasoning valid).
