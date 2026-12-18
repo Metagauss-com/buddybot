@@ -215,4 +215,49 @@ final class SuggestionRepository extends BaseRepository {
 		$table = $this->table();
 		return $this->write( "UPDATE {$table} SET decided_by = 0 WHERE decided_by = %d", array( $user_id ) );
 	}
+
+	/**
+	 * Rows of a type created since a time, any status (PIP-218 (a) weekly ceiling, WP-13b).
+	 *
+	 * @param string $type      Type.
+	 * @param string $since_gmt Start (inclusive).
+	 * @return int
+	 */
+	public function count_type_since( string $type, string $since_gmt ): int {
+		$table = $this->table();
+		return (int) $this->value( "SELECT COUNT(*) FROM {$table} WHERE type = %s AND created_gmt >= %s", array( self::must_be( $type, self::TYPES ), $since_gmt ) );
+	}
+
+	/**
+	 * Post ids with an open suggestion of a type (06 6.2 rule 3).
+	 *
+	 * @param string $type Type (edit_existing by default).
+	 * @return int[]
+	 */
+	public function open_post_ids( string $type = 'edit_existing' ): array {
+		$table = $this->table();
+		$open  = self::OPEN_STATUSES;
+		$sql   = "SELECT DISTINCT post_id FROM {$table} WHERE type = %s AND post_id > 0 AND status IN (" . $this->placeholders( $open, '%s' ) . ') ORDER BY post_id ASC LIMIT 5000';
+		$rows  = $this->rows( $sql, array_merge( array( self::must_be( $type, self::TYPES ) ), $open ) );
+		return array_map( 'intval', array_column( $rows, 'post_id' ) );
+	}
+
+	/**
+	 * Cluster keys of open new-post suggestions (read from payload.query_cluster_key in PHP; not a column).
+	 *
+	 * @return string[]
+	 */
+	public function open_cluster_keys(): array {
+		$table = $this->table();
+		$open  = self::OPEN_STATUSES;
+		$sql   = "SELECT payload FROM {$table} WHERE type = 'new_post' AND status IN (" . $this->placeholders( $open, '%s' ) . ') ORDER BY id DESC LIMIT 1000';
+		$out   = array();
+		foreach ( $this->rows( $sql, $open ) as $row ) {
+			$k = is_array( $row['payload'] ?? null ) ? (string) ( $row['payload']['query_cluster_key'] ?? '' ) : '';
+			if ( '' !== $k ) {
+				$out[ $k ] = true;
+			}
+		}
+		return array_keys( $out );
+	}
 }

@@ -184,4 +184,66 @@ final class DiscardRepository extends BaseRepository {
 		}
 		return null;
 	}
+
+	/**
+	 * Active rows of a type, plus every active permanent/idea row, for similarity checks (WP-13b DAT-066).
+	 *
+	 * @param string $type  Suggestion type.
+	 * @param int    $limit Max rows (1..2000).
+	 * @return array[] Rows with id, scope, post_id, type, tokens, simhash, title, reason_code.
+	 */
+	public function active_for_type( string $type, int $limit = 2000 ): array {
+		$table = $this->table();
+		$sql   = "SELECT id, scope, post_id, type, tokens, simhash, title, reason_code FROM {$table} WHERE restored_gmt IS NULL AND (expires_gmt IS NULL OR expires_gmt > %s) AND (type = %s OR scope IN ('permanent', 'idea')) ORDER BY id DESC LIMIT %d";
+		return $this->rows( $sql, array( Clock::now_gmt(), $type, max( 1, min( 2000, $limit ) ) ) );
+	}
+
+	/**
+	 * Active idea/permanent discards for prompt feedback (DAT-068): title and reason code only.
+	 *
+	 * @param int[]    $post_ids  Candidate targets.
+	 * @param string[] $fp_topics Candidate topic fingerprints.
+	 * @param int      $limit     Max rows (1..20).
+	 * @return array[] Rows with title, reason_code.
+	 */
+	public function recent_for_prompt( array $post_ids, array $fp_topics, int $limit = 20 ): array {
+		$ids    = array_values( array_filter( array_map( 'intval', $post_ids ) ) );
+		$topics = array_values( array_filter( array_map( 'strval', $fp_topics ) ) );
+		$or     = array();
+		$args   = array( Clock::now_gmt() );
+		if ( array() !== $ids ) {
+			$or[] = 'post_id IN (' . $this->placeholders( $ids, '%d' ) . ')';
+			$args = array_merge( $args, $ids );
+		}
+		if ( array() !== $topics ) {
+			$or[] = 'fp_topic IN (' . $this->placeholders( $topics, '%s' ) . ')';
+			$args = array_merge( $args, $topics );
+		}
+		if ( array() === $or ) {
+			return array();
+		}
+		$args[] = max( 1, min( 20, $limit ) );
+		$table  = $this->table();
+		$sql    = "SELECT title, reason_code FROM {$table} WHERE restored_gmt IS NULL AND (expires_gmt IS NULL OR expires_gmt > %s) AND scope IN ('idea', 'permanent') AND (" . implode( ' OR ', $or ) . ') ORDER BY id DESC LIMIT %d';
+		return $this->rows( $sql, $args );
+	}
+
+	/**
+	 * How many of the last N discards have reason `low_quality` (PIP-175 slow-down).
+	 *
+	 * @param int $last Window (1..100).
+	 * @return int
+	 */
+	public function low_quality_share( int $last = 10 ): int {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT reason_code FROM {$table} ORDER BY id DESC LIMIT %d", array( max( 1, min( 100, $last ) ) ) );
+		return count(
+			array_filter(
+				array_column( $rows, 'reason_code' ),
+				static function ( $c ) {
+					return 'low_quality' === $c;
+				}
+			)
+		);
+	}
 }

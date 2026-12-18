@@ -341,4 +341,16 @@ final class RunRepository extends BaseRepository {
 		$table = $this->table();
 		return null !== $this->value( "SELECT id FROM {$table} WHERE id = %d", array( $id ) );
 	}
+
+	/**
+	 * Stats of runs finished since a time (PIP-218 (a) counts plan items of other runs, WP-13b).
+	 *
+	 * @param string $since_gmt Start (inclusive).
+	 * @param int    $limit     Max runs (1..100).
+	 * @return array[] Rows with id, stats_json.
+	 */
+	public function stats_since( string $since_gmt, int $limit = 50 ): array {
+		$table = $this->table();
+		return $this->rows( "SELECT id, stats_json FROM {$table} WHERE finished_gmt IS NOT NULL AND finished_gmt >= %s ORDER BY id DESC LIMIT %d", array( $since_gmt, max( 1, min( 100, $limit ) ) ) );
+	}
 }
