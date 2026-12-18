@@ -248,3 +248,52 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
   `circuit status [<id>]`, `circuit reset <id> --yes`.
 - Later: pipeline handlers and the dirty processor (WP-13), `Applying::active()` (WP-15), `RunsController`
   and notices (WP-17), the React runner hook (WP-18).
+
+## Pipeline part 1 (WP-13a)
+
+- Stage order (`Pipeline\Orchestrator::ORDER`): `analysis` = collect, digest, profile (stops there until 13b
+  adds candidates/plan); `post` and `refresh` = collect, digest; `dry_run` = collect. The orchestrator
+  registers `Stages\Collect_Stage` (wraps WP-12's `Collect_Handler` for fetch items, adds post paging of
+  200 with spawn), `Stages\Digest_Stage` and `Stages\Voice_Stage` (job stage `profile`, request stage
+  `voice`) on `dpwap_ai_step_handlers`. Items come from `Job_Factory` pages through `next_items()`.
+- Idempotency: jobs are unique per `(run_id, stage, item_key)`; `input_hash` = sha256 of the canonical
+  JSON of stage, schema/prompt versions and inputs (PIP-002); a succeeded job with the same hash in any
+  run is reused at zero cost. Repair and truncation retry are later steps of the same job (state in
+  `jobs.output_json.pending`), so a step makes at most one provider call; max 3 attempts.
+- Prompt store: `Pipeline/PromptStore/<id>.md` (front matter id, semver, stage, schema_id; `## system`,
+  `## user`); shared `preamble.md` is prepended to every system prompt; `repair.md`. Schemas in
+  `Pipeline/Schemas/<name>.v<N>.json`. Versions in `Stage_Registry` (digest_version `1.1`). Data goes in
+  `Prompt_Renderer` blocks; the instruction text is a trusted final block labelled `INSTRUCTION`.
+- Validation: `Validator::check()` = finish reason -> structure (`Schema_Validator`, own subset incl.
+  `x-max`/`x-min` from descriptions, enum case folding) -> stage semantic hook -> sanitise. Near-miss ->
+  one repair (`VALIDATION_ERRORS` block, purpose `repair`); truncation -> one retry with more room and
+  a shorter-output line; refusal/filtered -> fail; transient provider errors go back to the runner.
+- Safe text: `Text_Extractor`/`Block_Index` never render blocks, run shortcodes or fetch embeds; dynamic
+  and third-party blocks become `[[KEEP:n block=...]]` tokens; tables over 30 rows are read-only;
+  classic content splits on blank lines. `Builder_Detector` (cached in `_dpwap_ai_builder`) marks builder
+  posts read-only. `Eligibility` (published, supported type, no password, not excluded/quarantined,
+  language setting) is ANDed onto `dpwap_ai_post_eligible`.
+- Digest cache: fresh row for the same content hash and digest version -> no job; same content on
+  another post -> copied; same `input_hash` -> reused. Economy mode + batch-capable provider -> jobs go
+  `batch` through WP-12's `Batch_Driver`. `Dirty_Processor` fills `dpwap_ai_dirty_processor` (debounce,
+  unchanged -> fresh without AI, changed -> open refresh run or micro run `dirty:<date>-<n>`).
+- Quarantine (PIP-013): `injection_suspected` -> `_dpwap_ai_quarantine` meta, action
+  `dpwap_ai_post_quarantined`, warning with ids only, run stat `quarantined`; once per post and run.
+- Voice: `Voice_Sampler` (deterministic, >= 400 words, older than 30 days, max 3 per category, guests
+  `_dpwap_ai_guest` skipped, middle-paragraph excerpts, filter `dpwap_ai_voice_sample_size` 6..12),
+  `Style_Stats`, `Voice_Profile` (option `dpwap_ai_voice_<lang>`, autoload no, locked fields, reset to
+  detected, re-detect, refresh when > 25 % of the sample changed and older than 90 days, `render()`).
+  Validation failure or fewer than 3 sample posts -> PHP-only profile; the job still succeeds.
+- Send mode (consent `payload_level`): `titles_urls_metrics` -> digest gets title, meta and headings only
+  (`partial_text`), voice is PHP-only; `excerpts`/`full_content` -> full digest input and voice excerpts.
+- Expected seconds are capped below one slice (`HostProfile::time_budget()`) so a model call is never
+  skipped forever on a host with a 20 s budget.
+- Names: container ids `pipeline.orchestrator`, `pipeline.registry`, `pipeline.validator`,
+  `pipeline.prompts`, `pipeline.collector`, `pipeline.voice`, `pipeline.factory`, `pipeline.digest`,
+  `pipeline.sampler`, `pipeline.voice_stage`, `pipeline.dirty`, `pipeline.router`; filters
+  `dpwap_ai_stage_budgets`, `dpwap_ai_detect_builder`, `dpwap_ai_voice_sample_size`,
+  `dpwap_ai_meta_description`, `dpwap_ai_prompt_store_dir` (tests); actions `dpwap_ai_post_quarantined`,
+  `dpwap_ai_voice_profile_updated`; CLI `pipeline digest <post_id> [--dry-run]`, `voice show [<lang>]`,
+  `voice sample [<lang>]`.
+- 13b adds candidates, related finder, evidence, fingerprints, the plan stage, guards and the Voice REST
+  routes; notices for quarantine and voice refresh are log rows until WP-17.

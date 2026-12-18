@@ -276,4 +276,25 @@ class ModuleGrepTest extends TestCase {
 		$this->assertGreaterThanOrEqual( 20, $n );
 		$this->assertStringNotContainsString( 'delete_option', $this->files()['app/AIAdvisor/Providers/Budget_Lock.php'] );
 	}
+
+	/**
+	 * WP-13a: Pipeline/ never renders blocks, runs shortcodes, fetches embeds, calls the network,
+	 * queries the database directly, logs with error_log, sleeps or compares plan keys.
+	 *
+	 * @covers-req PIP-210
+	 * @covers-req TST-170
+	 */
+	public function test_wp13a_pipeline_rules() {
+		$n   = 0;
+		$all = '';
+		foreach ( $this->files() as $rel => $src ) {
+			$all .= $src;
+			if ( 0 === strpos( $rel, 'app/AIAdvisor/Pipeline/' ) ) {
+				++$n;
+				$this->assertDoesNotMatchRegularExpression( '/render_block\(|do_shortcode\(|do_blocks\(|[\'"]the_content[\'"]|wp_oembed_get|WP_oEmbed|wp_remote_|curl_|\$wpdb|error_log\(|\bsleep\(|usleep\(|[\'"](free|plus|pro|agency)[\'"]\s*[=!]==/', $src, $rel );
+			}
+		}
+		$this->assertGreaterThanOrEqual( 25, $n );
+		$this->assertSame( 1, substr_count( $all, 'wp_remote_request(' ) );
+	}
 }

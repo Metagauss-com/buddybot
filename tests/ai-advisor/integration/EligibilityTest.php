@@ -63,7 +63,11 @@ class EligibilityTest extends \WP_UnitTestCase {
 		add_filter( 'dpwap_ai_post_eligible', array( Eligibility::class, 'filter' ), 10, 2 );
 		$this->assertTrue( apply_filters( 'dpwap_ai_post_eligible', true, $ok ) );
 		$this->assertFalse( apply_filters( 'dpwap_ai_post_eligible', false, $ok ), 'AND with the incoming value' );
+		$this->assertFalse( apply_filters( 'dpwap_ai_post_eligible', true, $draft ), 'post id: full rule incl. status' );
+		$this->assertTrue( apply_filters( 'dpwap_ai_post_eligible', true, get_post( $draft ) ), 'WP_Post from PostHooks: status left to PostHooks' );
+		update_post_meta( $draft, Options::POST_META_EXCLUDE, '1' );
 		$this->assertFalse( apply_filters( 'dpwap_ai_post_eligible', true, get_post( $draft ) ) );
+		delete_post_meta( $draft, Options::POST_META_EXCLUDE );
 		$r              = new Request();
 		$r->user_blocks = array(
 			array(

@@ -29,7 +29,13 @@ use DPWAP\AIAdvisor\Google\Sitekit_Source;
 use DPWAP\AIAdvisor\Google\Source_Manager;
 use DPWAP\AIAdvisor\Google\Source_Status;
 use DPWAP\AIAdvisor\Google\Window;
+use DPWAP\AIAdvisor\Jobs\Step_Context;
+use DPWAP\AIAdvisor\Logging\DebugWindow;
 use DPWAP\AIAdvisor\Pipeline\Detectors\Detector_Context;
+use DPWAP\AIAdvisor\Pipeline\Eligibility;
+use DPWAP\AIAdvisor\Pipeline\Language;
+use DPWAP\AIAdvisor\Pipeline\Stages\Voice_Stage;
+use DPWAP\AIAdvisor\Providers\Prompt_Renderer;
 use DPWAP\AIAdvisor\Signals\Window_Aggregator;
 use DPWAP\AIAdvisor\Storage\Migrator;
 use DPWAP\AIAdvisor\Storage\Options;
@@ -1041,5 +1047,161 @@ final class Commands {
 		}
 		$c->get( 'entitlements' )->refresh();
 		return 'plan: ' . $c->get( 'entitlements' )->plan_key();
+	}
+
+	/**
+	 * `wp dpwap-ai pipeline digest <post_id> [--dry-run]`: queues a post-mode run, or with --dry-run
+	 * renders the digest request without a provider call.
+	 *
+	 * @param array $args       Positional.
+	 * @param array $assoc_args Named.
+	 * @return void
+	 */
+	public static function pipeline_digest( array $args, array $assoc_args ): void {
+		$out = self::pipeline_digest_data( (int) ( $args[0] ?? 0 ), isset( $assoc_args['dry-run'] ) );
+		\WP_CLI::log( (string) wp_json_encode( $out ) );
+	}
+
+	/**
+	 * Pipeline digest body (testable). Prompt text only while the debug window allows it.
+	 *
+	 * @param int  $post_id Post id.
+	 * @param bool $dry_run Render only.
+	 * @return array
+	 */
+	public static function pipeline_digest_data( int $post_id, bool $dry_run ): array {
+		$c = Bootstrap::container();
+		if ( ! Eligibility::allowed( $post_id ) ) {
+			return array(
+				'post_id' => $post_id,
+				'error'   => 'not_eligible',
+				'reason'  => Eligibility::reason( $post_id ),
+			);
+		}
+		if ( ! $dry_run ) {
+			$run = $c->get( 'runs.factory' )->create( 'manual', 'post', array( 'post_id' => $post_id ) );
+			return is_array( $run ) ? array(
+				'post_id' => $post_id,
+				'run_id'  => (int) $run['id'],
+			) : array(
+				'post_id' => $post_id,
+				'error'   => $run instanceof \WP_Error ? $run->get_error_code() : 'run_failed',
+			);
+		}
+		$stage = $c->get( 'pipeline.digest' );
+		$in    = $stage->input( get_post( $post_id ) );
+		$ctx   = new Step_Context(
+			array(
+				'id'           => 0,
+				'trigger_type' => 'manual',
+			),
+			'cli',
+			microtime( true ) + 60,
+			30,
+			$c->get( 'logger' )
+		);
+		$req   = $stage->request(
+			array(
+				'id'       => 0,
+				'attempts' => 1,
+			),
+			$ctx,
+			$in,
+			array(
+				'next'   => '',
+				'errors' => array(),
+				'used'   => array(),
+			)
+		);
+		$text  = ( new Prompt_Renderer() )->render( $req );
+		if ( $text instanceof \WP_Error ) {
+			return array(
+				'post_id' => $post_id,
+				'error'   => $text->get_error_code(),
+			);
+		}
+		$out = array(
+			'post_id'           => $post_id,
+			'input_hash'        => $in['input_hash'],
+			'partial_text'      => (bool) $in['inputs']['partial_text'],
+			'labels'            => array_column( $req->user_blocks, 'label' ),
+			'system_chars'      => mb_strlen( $text['system'] ),
+			'user_chars'        => mb_strlen( $text['user'] ),
+			'max_output_tokens' => $req->max_output_tokens,
+		);
+		if ( DebugWindow::prompt_text_allowed() ) {
+			$out['system'] = $text['system'];
+			$out['user']   = $text['user'];
+		}
+		return $out;
+	}
+
+	/**
+	 * `wp dpwap-ai voice show [<lang>]`.
+	 *
+	 * @param array $args Positional.
+	 * @return void
+	 */
+	public static function voice_show( array $args ): void {
+		\WP_CLI::log( (string) wp_json_encode( self::voice_show_data( (string) ( $args[0] ?? 'default' ) ) ) );
+	}
+
+	/**
+	 * Voice profile body (testable).
+	 *
+	 * @param string $lang Language key.
+	 * @return array
+	 */
+	public static function voice_show_data( string $lang ): array {
+		$v   = Bootstrap::container()->get( 'pipeline.voice' );
+		$rec = $v->get( $lang );
+		if ( null === $rec ) {
+			return array(
+				'language' => Language::key( $lang ),
+				'profile'  => null,
+			);
+		}
+		return array(
+			'language'      => Language::key( $lang ),
+			'version'       => (int) ( $rec['version'] ?? 0 ),
+			'source'        => (string) ( $rec['source'] ?? '' ),
+			'detected_gmt'  => (string) ( $rec['detected_gmt'] ?? '' ),
+			'locked_fields' => (array) ( $rec['locked_fields'] ?? array() ),
+			'needs_refresh' => $v->needs_refresh( $lang ),
+			'render'        => $v->render( $lang ),
+		);
+	}
+
+	/**
+	 * `wp dpwap-ai voice sample [<lang>]`: sample post ids and stats; no provider call.
+	 *
+	 * @param array $args Positional.
+	 * @return void
+	 */
+	public static function voice_sample( array $args ): void {
+		\WP_CLI::log( (string) wp_json_encode( self::voice_sample_data( (string) ( $args[0] ?? 'default' ) ) ) );
+	}
+
+	/**
+	 * Voice sample body (testable).
+	 *
+	 * @param string $lang Language key.
+	 * @return array
+	 */
+	public static function voice_sample_data( string $lang ): array {
+		$s = Bootstrap::container()->get( 'pipeline.sampler' )->pick( $lang );
+		if ( count( $s['post_ids'] ) < Voice_Stage::MIN_POSTS ) {
+			return array(
+				'language' => Language::key( $lang ),
+				'message'  => 'not enough posts',
+				'post_ids' => $s['post_ids'],
+			);
+		}
+		return array(
+			'language' => Language::key( $lang ),
+			'post_ids' => $s['post_ids'],
+			'stats'    => $s['stats'],
+			'medians'  => $s['medians'],
+		);
 	}
 }

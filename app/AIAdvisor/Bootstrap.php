@@ -161,6 +161,20 @@ final class Bootstrap {
 		);
 		self::$container->set( 'triggers', fn( $c ) => new Triggers\Dispatcher( $c->get( 'runs.factory' ), fn() => $c->get( 'daily' ) ) );
 
+		// Pipeline part 1 (WP-13a): lazy; filters below construct nothing until a runner or CLI asks.
+		self::$container->set( 'pipeline.registry', fn( $c ) => new Pipeline\Stage_Registry( $c->get( 'jobs.exec' ), $c->get( 'jobs.host' ) ) );
+		self::$container->set( 'pipeline.validator', fn() => new Pipeline\Validator() );
+		self::$container->set( 'pipeline.prompts', fn() => new Pipeline\Prompt_Store() );
+		self::$container->set( 'pipeline.factory', fn( $c ) => new Pipeline\Job_Factory( $c->get( 'repo.jobs' ) ) );
+		self::$container->set( 'pipeline.collector', fn( $c ) => new Pipeline\Collector( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ) ) );
+		self::$container->set( 'pipeline.orchestrator', fn( $c ) => new Pipeline\Orchestrator( $c->get( 'pipeline.collector' ), $c->get( 'repo.runs' ), $c->get( 'logger' ), fn() => array( $c->get( 'pipeline.digest' ), $c->get( 'pipeline.voice_stage' ) ) ) );
+		self::$container->set( 'pipeline.router', fn( $c ) => fn( string $tier ) => $c->get( 'router' )->for_tier( $tier ) );
+		self::$container->set( 'pipeline.digest', fn( $c ) => new Pipeline\Stages\Digest_Stage( $c->get( 'repo.digests' ), $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.router' ) ) );
+		self::$container->set( 'pipeline.voice', fn( $c ) => new Pipeline\Voice_Profile( $c->get( 'repo.digests' ) ) );
+		self::$container->set( 'pipeline.sampler', fn( $c ) => new Pipeline\Voice_Sampler( $c->get( 'repo.digests' ), $c->get( 'repo.snapshots' ) ) );
+		self::$container->set( 'pipeline.voice_stage', fn( $c ) => new Pipeline\Stages\Voice_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.voice' ), $c->get( 'pipeline.sampler' ), $c->get( 'pipeline.router' ) ) );
+		self::$container->set( 'pipeline.dirty', fn( $c ) => new Pipeline\Dirty_Processor( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ), $c->get( 'pipeline.digest' ), fn() => $c->get( 'runs.factory' ), $c->get( 'logger' ) ) );
+
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
 		Support\Capabilities::register();
 		Logging\EventListener::register();
@@ -172,6 +186,10 @@ final class Bootstrap {
 		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.
 		Jobs\Cron::register_handlers();
 		Triggers\PostHooks::register();
+		// WP-13a seams (every context: REST saves boot as 'front'); callbacks resolve services lazily.
+		add_filter( 'dpwap_ai_post_eligible', array( Pipeline\Eligibility::class, 'filter' ), 10, 2 );
+		add_filter( 'dpwap_ai_step_handlers', array( self::class, 'pipeline_handlers' ) );
+		add_filter( 'dpwap_ai_dirty_processor', array( self::class, 'dirty_processor' ) );
 		// REST requests boot as 'front'; mapping invalidation joins only once REST is serving (block editor saves).
 		add_action( 'rest_api_init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
 		add_filter( 'dpwap_ai_providers', array( self::class, 'register_providers' ) );
@@ -227,6 +245,9 @@ final class Bootstrap {
 					\WP_CLI::add_command( 'dpwap-ai lock list', array( Cli\Runner_Commands::class, 'lock_list' ) );
 					\WP_CLI::add_command( 'dpwap-ai circuit status', array( Cli\Runner_Commands::class, 'circuit_status' ) );
 					\WP_CLI::add_command( 'dpwap-ai circuit reset', array( Cli\Runner_Commands::class, 'circuit_reset' ) );
+					\WP_CLI::add_command( 'dpwap-ai pipeline digest', array( Cli\Commands::class, 'pipeline_digest' ) );
+					\WP_CLI::add_command( 'dpwap-ai voice show', array( Cli\Commands::class, 'voice_show' ) );
+					\WP_CLI::add_command( 'dpwap-ai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
 				}
 				break;
 			case 'front':
@@ -294,6 +315,32 @@ final class Bootstrap {
 		$c        = self::$container;
 		$checks[] = new Jobs\Health\Loopback_Check( null !== $c ? $c->get( 'cron.health' ) : null );
 		return $checks;
+	}
+
+	/**
+	 * Filter dpwap_ai_step_handlers: the pipeline orchestrator registers collect, digest and profile.
+	 *
+	 * @param mixed $registry Handler_Registry.
+	 * @return mixed
+	 */
+	public static function pipeline_handlers( $registry ) {
+		return null === self::$container ? $registry : self::$container->get( 'pipeline.orchestrator' )->filter_handlers( $registry );
+	}
+
+	/**
+	 * Filter dpwap_ai_dirty_processor: the WP-13a Dirty_Processor unless another one is set.
+	 *
+	 * @param mixed $processor Callable or null.
+	 * @return mixed
+	 */
+	public static function dirty_processor( $processor ) {
+		if ( null !== $processor || null === self::$container ) {
+			return $processor;
+		}
+		$c = self::$container;
+		return static function ( float $budget ) use ( $c ) {
+			return $c->get( 'pipeline.dirty' )->process( $budget );
+		};
 	}
 
 	/**

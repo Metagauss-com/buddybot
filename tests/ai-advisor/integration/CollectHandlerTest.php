@@ -62,6 +62,8 @@ class CollectHandlerTest extends \WP_UnitTestCase {
 		$this->assertSame( array( array( 'item_key' => 'fetch:1' ) ), $h->next_items( array( 'mode' => 'refresh' ), '', 100 )['items'] );
 		$this->assertSame( array(), $h->next_items( array( 'mode' => 'analysis' ), '', 100 )['items'] );
 		$seen = null;
+		$wired = has_filter( 'dpwap_ai_step_handlers', array( \DPWAP\AIAdvisor\Bootstrap::class, 'pipeline_handlers' ) );
+		remove_filter( 'dpwap_ai_step_handlers', array( \DPWAP\AIAdvisor\Bootstrap::class, 'pipeline_handlers' ) ); // WP-13a stages are tested in PipelineWiringTest.
 		add_filter(
 			'dpwap_ai_step_handlers',
 			function ( $reg ) use ( &$seen ) {
@@ -74,5 +76,8 @@ class CollectHandlerTest extends \WP_UnitTestCase {
 		$this->assertSame( array( 'collect' ), $reg->stages() );
 		$this->assertNull( $reg->get( 'digest' ) );
 		remove_all_filters( 'dpwap_ai_step_handlers' );
+		if ( false !== $wired ) {
+			add_filter( 'dpwap_ai_step_handlers', array( \DPWAP\AIAdvisor\Bootstrap::class, 'pipeline_handlers' ) );
+		}
 	}
 }

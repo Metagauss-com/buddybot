@@ -44,7 +44,18 @@ final class Eligibility {
 		if ( ! $p instanceof \WP_Post ) {
 			return 'missing';
 		}
-		if ( 'publish' !== $p->post_status ) {
+		return self::reason_for( $p, true );
+	}
+
+	/**
+	 * Why a post object is not eligible ('' = eligible).
+	 *
+	 * @param \WP_Post $p            Post.
+	 * @param bool     $check_status Check the publish status.
+	 * @return string
+	 */
+	private static function reason_for( \WP_Post $p, bool $check_status ): string {
+		if ( $check_status && 'publish' !== $p->post_status ) {
 			return 'status';
 		}
 		if ( ! in_array( $p->post_type, self::post_types(), true ) ) {
@@ -96,14 +107,18 @@ final class Eligibility {
 	}
 
 	/**
-	 * Filter callback for dpwap_ai_post_eligible (AND with the incoming value).
+	 * Filter callback for dpwap_ai_post_eligible (AND with the incoming value). A WP_Post comes from
+	 * Triggers\PostHooks, which handles status transitions itself (leaving publish -> excluded), so
+	 * the status rule is skipped for it; a post id (Prompt_Renderer) gets the full rule.
 	 *
 	 * @param mixed $ok   Incoming value.
 	 * @param mixed $post Post id or WP_Post.
 	 * @return bool
 	 */
 	public static function filter( $ok, $post = 0 ): bool {
-		$id = $post instanceof \WP_Post ? (int) $post->ID : (int) $post;
-		return (bool) $ok && self::allowed( $id );
+		if ( ! (bool) $ok ) {
+			return false;
+		}
+		return $post instanceof \WP_Post ? '' === self::reason_for( $post, false ) : self::allowed( (int) $post );
 	}
 }
