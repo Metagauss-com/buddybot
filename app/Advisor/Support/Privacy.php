@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Privacy {
 
-	public const ID        = 'dpwap-ai';
+	public const ID        = 'bbai';
 	public const PAGE_SIZE = 100;
 	public const USER_META = array( Options::USER_META_UI_STATE, Options::USER_META_NOTICE_STATE, Options::USER_META_PREFS );
 

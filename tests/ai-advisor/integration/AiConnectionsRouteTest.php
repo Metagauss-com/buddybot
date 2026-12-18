@@ -82,7 +82,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 	}
 
 	private function req( $method, $path, $body = null, $nonce = true, $query = array() ) {
-		$r = new \WP_REST_Request( $method, '/dpwap-ai/v1/connections/ai/' . $path );
+		$r = new \WP_REST_Request( $method, '/bbai/v1/connections/ai/' . $path );
 		if ( null !== $body ) {
 			$r->set_header( 'Content-Type', 'application/json' );
 			$r->set_body( wp_json_encode( $body ) );

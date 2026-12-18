@@ -105,7 +105,7 @@ final class OpenAI_Provider extends Http_Adapter {
 		}
 		$body['store'] = false;
 		if ( $r->cache_prefix ) {
-			$body['prompt_cache_key'] = substr( 'dpwap-ai-' . $r->stage . '-' . $r->schema_name, 0, 64 );
+			$body['prompt_cache_key'] = substr( 'bbai-' . $r->stage . '-' . $r->schema_name, 0, 64 );
 		}
 		if ( null !== $schema ) {
 			$body['text'] = array(

@@ -62,7 +62,7 @@ class FileSinkTest extends LoggerTestCase {
 		$logger->flush();
 		$key = $GLOBALS['dpwap_test_options'][ Options::LOG_DIR_KEY ];
 		$this->assertMatchesRegularExpression( '/^[0-9a-f]{16}$/', $key );
-		$dir = $this->base . '/dpwap-ai/logs-' . $key . '/';
+		$dir = $this->base . '/bbai/logs-' . $key . '/';
 		$this->assertSame( $dir, FileSink::dir( $this->base ) );
 		$this->assertTrue( FileSink::is_protected( $dir ) );
 		$this->assertStringContainsString( 'Require all denied', file_get_contents( $dir . '.htaccess' ) );
@@ -106,7 +106,7 @@ class FileSinkTest extends LoggerTestCase {
 		$sink->write( array( $this->record( 'b' ) ) );
 		chmod( $this->base, 0755 );
 		$this->assertSame( 1, (int) $GLOBALS['dpwap_test_transients'][ Options::TRANSIENT_LOG_FAILURES ] );
-		$this->assertFalse( is_dir( $this->base . '/dpwap-ai' ) );
+		$this->assertFalse( is_dir( $this->base . '/bbai' ) );
 	}
 
 	public function test_nothing_under_plugin_dir() {

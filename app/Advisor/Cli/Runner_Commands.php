@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI `wp dpwap-ai tick`, `cron status|reschedule`, `lock list`, `circuit status|reset` (WP-12).
+ * WP-CLI `wp bbai tick`, `cron status|reschedule`, `lock list`, `circuit status|reset` (WP-12).
  *
  * @package BuddyBot\Advisor
  */

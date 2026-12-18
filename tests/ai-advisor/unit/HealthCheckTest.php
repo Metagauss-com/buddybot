@@ -73,7 +73,7 @@ class HealthCheckTest extends TestCase {
 		$base = sys_get_temp_dir() . '/dpwap-health-' . bin2hex( random_bytes( 4 ) );
 		$r    = ( new StorageLogCheck( $base ) )->run();
 		$this->assertSame( array( 'fail', 'AI-SYS-006' ), array( $r->status, $r->code ) );
-		$dir = $base . '/dpwap-ai/logs-0123456789abcdef/';
+		$dir = $base . '/bbai/logs-0123456789abcdef/';
 		mkdir( $dir, 0755, true );
 		foreach ( array( 'index.php', '.htaccess', 'web.config' ) as $f ) {
 			touch( $dir . $f );
@@ -83,7 +83,7 @@ class HealthCheckTest extends TestCase {
 		$this->assertSame( 'fail', ( new StorageLogCheck( $base ) )->run()->status );
 		array_map( 'unlink', glob( $dir . '{,.}[!.]*', GLOB_BRACE ) );
 		rmdir( $dir );
-		rmdir( $base . '/dpwap-ai' );
+		rmdir( $base . '/bbai' );
 		rmdir( $base );
 	}
 

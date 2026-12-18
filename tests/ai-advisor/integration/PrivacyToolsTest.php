@@ -52,8 +52,8 @@ class PrivacyToolsTest extends RealTablesTestCase {
 	}
 
 	public function test_registration_and_policy_text() {
-		$this->assertArrayHasKey( 'dpwap-ai', Privacy::register_exporter( array() ) );
-		$this->assertArrayHasKey( 'dpwap-ai', Privacy::register_eraser( array() ) );
+		$this->assertArrayHasKey( 'bbai', Privacy::register_exporter( array() ) );
+		$this->assertArrayHasKey( 'bbai', Privacy::register_eraser( array() ) );
 		set_current_screen( 'dashboard' ); // is_admin() true.
 		global $wp_current_filter;
 		$wp_current_filter[] = 'admin_init'; // wp_add_privacy_policy_content() only works during admin_init.

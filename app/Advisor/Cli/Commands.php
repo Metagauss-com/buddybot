@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI commands `wp dpwap-ai status|install`, `secrets status|rotate`, `i18n-check`, `log tail|prune` and `health` (purge lives in Uninstaller, ARC-143).
+ * WP-CLI commands `wp bbai status|install`, `secrets status|rotate`, `i18n-check`, `log tail|prune` and `health` (purge lives in Uninstaller, ARC-143).
  *
  * @package BuddyBot\Advisor
  */
@@ -918,7 +918,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp dpwap-ai plan`: effective plan (no licence id, key or hash).
+	 * `wp bbai plan`: effective plan (no licence id, key or hash).
 	 *
 	 * @return void
 	 */
@@ -945,7 +945,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp dpwap-ai plan limits [--plan=<key>]`.
+	 * `wp bbai plan limits [--plan=<key>]`.
 	 *
 	 * @param array $args       Positional.
 	 * @param array $assoc_args Named.
@@ -978,7 +978,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp dpwap-ai plan usage`.
+	 * `wp bbai plan usage`.
 	 *
 	 * @return void
 	 */
@@ -996,7 +996,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp dpwap-ai plan reserve --meter=suggestions --requested=<n> [--new-posts=<n>] --dry-run`: prints
+	 * `wp bbai plan reserve --meter=suggestions --requested=<n> [--new-posts=<n>] --dry-run`: prints
 	 * the decision; stores nothing (reservations live in memory only).
 	 *
 	 * @param array $args       Positional.
@@ -1027,7 +1027,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp dpwap-ai plan refresh`.
+	 * `wp bbai plan refresh`.
 	 *
 	 * @return void
 	 */
@@ -1050,7 +1050,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp dpwap-ai pipeline digest <post_id> [--dry-run]`: queues a post-mode run, or with --dry-run
+	 * `wp bbai pipeline digest <post_id> [--dry-run]`: queues a post-mode run, or with --dry-run
 	 * renders the digest request without a provider call.
 	 *
 	 * @param array $args       Positional.
@@ -1137,7 +1137,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp dpwap-ai voice show [<lang>]`.
+	 * `wp bbai voice show [<lang>]`.
 	 *
 	 * @param array $args Positional.
 	 * @return void
@@ -1173,7 +1173,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp dpwap-ai voice sample [<lang>]`: sample post ids and stats; no provider call.
+	 * `wp bbai voice sample [<lang>]`: sample post ids and stats; no provider call.
 	 *
 	 * @param array $args Positional.
 	 * @return void

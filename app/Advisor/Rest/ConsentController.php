@@ -1,6 +1,6 @@
 <?php
 /**
- * POST /dpwap-ai/v1/consent (SRS 08 section 5, JOB-400..416; SRS 12 NFR-001..005, NFR-020..023).
+ * POST /bbai/v1/consent (SRS 08 section 5, JOB-400..416; SRS 12 NFR-001..005, NFR-020..023).
  *
  * @package BuddyBot\Advisor
  */
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class ConsentController {
 
-	public const NAMESPACE_V1 = 'dpwap-ai/v1';
+	public const NAMESPACE_V1 = 'bbai/v1';
 	public const RATE_LIMIT   = 12;
 	public const RATE_WINDOW  = 3600;
 	public const ARGS         = array( 'version', 'granted', 'payload_level', 'providers', 'scopes' );
@@ -92,7 +92,7 @@ final class ConsentController {
 			return rest_ensure_response( array( 'granted' => false ) );
 		}
 		if ( ! Migrator::ensure() ) {
-			return new \WP_Error( 'bbai_safe_mode', __( 'The AI Content Automator could not prepare its database tables. Check Tools > Site Health or run wp dpwap-ai status.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'bbai_safe_mode', __( 'The AI Content Automator could not prepare its database tables. Check Tools > Site Health or run wp bbai status.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
 		}
 		$previous = ConsentGate::record();
 		$record   = ConsentGate::save( $user_id, $valid['providers'], $valid['scopes'], $valid['payload_level'] );

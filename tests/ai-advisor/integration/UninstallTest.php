@@ -27,7 +27,7 @@ class UninstallTest extends RealTablesTestCase {
 	}
 
 	private function folder() {
-		return trailingslashit( wp_upload_dir()['basedir'] ) . 'dpwap-ai/';
+		return trailingslashit( wp_upload_dir()['basedir'] ) . 'bbai/';
 	}
 
 	private function rm_folder() {

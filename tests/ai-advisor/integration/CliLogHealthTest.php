@@ -6,7 +6,7 @@ use BuddyBot\Advisor\Storage\Migrator;
 use BuddyBot\Advisor\Storage\Repository\LogRepository;
 
 /**
- * Data behind `wp dpwap-ai log tail` and `wp dpwap-ai health`.
+ * Data behind `wp bbai log tail` and `wp bbai health`.
  */
 class CliLogHealthTest extends RealTablesTestCase {
 

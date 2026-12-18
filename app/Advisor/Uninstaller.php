@@ -1,6 +1,6 @@
 <?php
 /**
- * BuddyBot module uninstaller, called by uninstall.php and `wp dpwap-ai purge`.
+ * BuddyBot module uninstaller, called by uninstall.php and `wp bbai purge`.
  *
  * PHP 5.6-SAFE FILE (ARC-120, ARC-151): no dependency on the rest of the module,
  * and it runs even when the module kill switch is on (ARC-143). No HTTP calls (D-067(3)).
@@ -181,7 +181,7 @@ final class Uninstaller {
 		// Always: cron events.
 		$counts['cron'] = self::purge_cron();
 
-		// Always: uploads/dpwap-ai/ (also holds any file log sink).
+		// Always: uploads/bbai/ (also holds any file log sink).
 		$counts['folder'] = self::purge_folder();
 
 		if ( $delete_data ) {
@@ -229,7 +229,7 @@ final class Uninstaller {
 	}
 
 	/**
-	 * `wp dpwap-ai purge --yes`: same code path as uninstall.
+	 * `wp bbai purge --yes`: same code path as uninstall.
 	 *
 	 * Honours option bbai_delete_data_on_uninstall. To drop tables and settings too, first run
 	 * `wp option update bbai_delete_data_on_uninstall 1`.
@@ -241,8 +241,8 @@ final class Uninstaller {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp dpwap-ai purge --yes
-	 *     wp option update bbai_delete_data_on_uninstall 1 && wp dpwap-ai purge --yes
+	 *     wp bbai purge --yes
+	 *     wp option update bbai_delete_data_on_uninstall 1 && wp bbai purge --yes
 	 *
 	 * @param array $args       Positional args.
 	 * @param array $assoc_args Flags.
@@ -357,7 +357,7 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Deletes uploads/dpwap-ai/ through WP_Filesystem; skipped silently when credentials are needed.
+	 * Deletes uploads/bbai/ through WP_Filesystem; skipped silently when credentials are needed.
 	 *
 	 * @return int 1 when removed.
 	 */
@@ -366,7 +366,7 @@ final class Uninstaller {
 		if ( empty( $uploads['basedir'] ) ) {
 			return 0;
 		}
-		$dir = trailingslashit( $uploads['basedir'] ) . 'dpwap-ai/';
+		$dir = trailingslashit( $uploads['basedir'] ) . 'bbai/';
 		if ( ! is_dir( $dir ) ) {
 			return 0;
 		}

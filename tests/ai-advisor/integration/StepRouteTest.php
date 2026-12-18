@@ -41,7 +41,7 @@ class StepRouteTest extends RunnerTestCase {
 	}
 
 	private function step( $id, $nonce = true ) {
-		$r = new \WP_REST_Request( 'POST', '/dpwap-ai/v1/runs/' . $id . '/step' );
+		$r = new \WP_REST_Request( 'POST', '/bbai/v1/runs/' . $id . '/step' );
 		if ( $nonce ) {
 			$r->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 		}

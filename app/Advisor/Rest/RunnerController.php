@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin step route POST /dpwap-ai/v1/runs/{id}/step (SRS 08 JOB-133, JOB-170..172; A-12-9).
+ * Admin step route POST /bbai/v1/runs/{id}/step (SRS 08 JOB-133, JOB-170..172; A-12-9).
  *
  * @package BuddyBot\Advisor
  */

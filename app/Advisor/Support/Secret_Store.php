@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *    the admin re-enters them; nothing is sent, nothing deleted, no fatal.
  * 2. Planned pepper rotation: set the new BBAI_SECRET_KEY, keep the old one as
  *    BBAI_SECRET_KEY_PREVIOUS; get() re-encrypts on a successful fallback read (lazy), or run
- *    `wp dpwap-ai secrets rotate --yes`; then remove BBAI_SECRET_KEY_PREVIOUS.
+ *    `wp bbai secrets rotate --yes`; then remove BBAI_SECRET_KEY_PREVIOUS.
  * 3. WordPress salt rotation has no previous mechanism: case 1.
  * 4. Host gains sodium: rotate() re-encrypts openssl envelopes with sodium.
  */

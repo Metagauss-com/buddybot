@@ -3,7 +3,7 @@
 The whole of BuddyBot 2.0.0 (wordpress.org slug and text domain
 `buddybot-ai-custom-ai-assistant-and-chat-agent`, decision D-076). Extracted from Download Plugin on
 2026-12-16 (WP-05b, see `SOURCE.md`). Internal identifiers stay: namespace `BuddyBot\Advisor`, prefix
-`bbai_` / `BBAI_`, REST `dpwap-ai/v1`, CLI `wp dpwap-ai` (D-077(5)). Spec: SRS 02 (architecture),
+`bbai_` / `BBAI_`, REST `bbai/v1`, CLI `wp bbai` (D-077(5)). Spec: SRS 02 (architecture),
 03 sect. 13 (uninstall). Optional Download Plugin integration: `CORE-CONTRACT.md`. This file and
 `CORE-CONTRACT.md` are excluded from the wordpress.org build via `.distignore`.
 
@@ -21,11 +21,11 @@ The whole of BuddyBot 2.0.0 (wordpress.org slug and text domain
 `bbai_delete_data_on_uninstall` is set (keep-data default); multisite, time box and
 `bbai_uninstall_incomplete` unchanged; no HTTP call (D-067(3)). Data of BuddyBot 1.x (`buddybot*`
 options, tables, cron events) is never read or deleted (D-076(6); `OldBuddyBotDataSurvivesTest`).
-`wp dpwap-ai purge` stays registered by `Loader::register()`.
+`wp bbai purge` stays registered by `Loader::register()`.
 
 ## Text domain
 Literal `'buddybot-ai-custom-ai-assistant-and-chat-agent'` in every gettext call (`Support/I18nGuard::DOMAIN`,
-`wp dpwap-ai i18n-check`, `bin/check-standalone.sh`). No `Domain Path`; translations come from
+`wp bbai i18n-check`, `bin/check-standalone.sh`). No `Domain Path`; translations come from
 wordpress.org language packs. JS translations (`wp_set_script_translations`) arrive with WP-18.
 
 ## Download Plugin integration (optional)
@@ -62,7 +62,7 @@ still runs.
 Codes, first failure wins: `php_version` (< 7.4), `wp_version` (< 6.6), `ext_json`,
 `ext_openssl_or_sodium`, `utf8mb4_db`, `not_standalone_dup` (`BBAI_LOADED` already defined).
 A failure stores the code in transient `bbai_gate_reason` (12 h) and shows one admin notice on the
-Plugins screen and BuddyBot screens (ids containing `buddybot` or `dpwap-ai`). The module's own files are never included.
+Plugins screen and BuddyBot screens (ids containing `buddybot` or `bbai`). The module's own files are never included.
 
 ## PHP 5.6-safe files
 `buddybot.php`, `uninstall.php`, `Loader.php` and `Uninstaller.php` only (checked with PHPCompatibilityWP `testVersion 5.6-`). Every other
@@ -80,7 +80,7 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 ## Storage (WP-03)
 - Repositories live in `Storage/Repository/` (namespace `BuddyBot\Advisor\Storage\Repository`, PSR-4 of the
   02 tree), singular class names from SRS 03 DAT-120 (A-03-2).
-- First install only through `Storage\Migrator::ensure()` (consent save, `wp dpwap-ai install`, tests);
+- First install only through `Storage\Migrator::ensure()` (consent save, `wp bbai install`, tests);
   `admin_init` -> `maybe_upgrade()` only upgrades/repairs an existing install (D-067(1), A-03-4). Activation creates nothing.
 - Migrator lock is a simple `add_option` lock (`bbai_lock_migrate`, stale takeover after expiry + 10 s).
   The runner WP must switch it to `Jobs/Lock` (JOB-131 compare-and-delete) (A-03-6).
@@ -100,11 +100,11 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 
 - Secrets: `Support\Secret_Store` is the only reader/writer of `bbai_provider_keys`, `bbai_google_sa`, `bbai_google_relay` (autoload no). Envelope `dpwap1:<sodium|openssl|opensslcbc>:<base64>`; key = salts + `BBAI_SECRET_KEY` pepper, bound to the secret id (A-04-1).
 - wp-config overrides, both spellings (A-04-2): `BBAI_<P>_KEY` then `BBAI_KEY_<P>` (P = ANTHROPIC, OPENAI, GEMINI, COMPAT); Google SA: `BBAI_GOOGLE_SA_JSON`, `BBAI_GOOGLE_SA_FILE`, `BBAI_GOOGLE_SERVICE_ACCOUNT_FILE` (file <= 16 KB).
-- Key rotation (A-04-3): changed salts/pepper make secrets `unreadable` (kept, never sent). Planned rotation: new `BBAI_SECRET_KEY` + old value in `BBAI_SECRET_KEY_PREVIOUS`; reads re-encrypt lazily, or run `wp dpwap-ai secrets rotate --yes`; then remove the previous constant. `rotate()` also upgrades openssl envelopes to sodium.
+- Key rotation (A-04-3): changed salts/pepper make secrets `unreadable` (kept, never sent). Planned rotation: new `BBAI_SECRET_KEY` + old value in `BBAI_SECRET_KEY_PREVIOUS`; reads re-encrypt lazily, or run `wp bbai secrets rotate --yes`; then remove the previous constant. `rotate()` also upgrades openssl envelopes to sodium.
 - Outbound HTTP: `Http\Client::request()` is the only `wp_remote_request` call site; it calls `Http\ConsentGate::assert()` first (also refuses when the kill switch is on, A-04-8) and blocks top-level tool/browse/fetch keys in AI bodies.
 - Capabilities: `bbai_manage`, `bbai_review` (filter `bbai_capability`), `bbai_secrets` (always `manage_options`, not filterable); no role writes.
-- Consent route `POST /dpwap-ai/v1/consent`: cap `bbai_secrets`, cookie + `X-WP-Nonce` (Application Passwords refused unless `bbai_allow_external_clients`), 12/hour per user, optional `providers`/`scopes` (A-04-11); first grant runs `Migrator::ensure()`.
-- Privacy: policy text, exporter/eraser `dpwap-ai` (eraser blanks user ids, keeps audit rows, deletes user-addressed notices and `bbai_*` user meta).
+- Consent route `POST /bbai/v1/consent`: cap `bbai_secrets`, cookie + `X-WP-Nonce` (Application Passwords refused unless `bbai_allow_external_clients`), 12/hour per user, optional `providers`/`scopes` (A-04-11); first grant runs `Migrator::ensure()`.
+- Privacy: policy text, exporter/eraser `bbai` (eraser blanks user ids, keeps audit rows, deletes user-addressed notices and `bbai_*` user meta).
 - New hooks: actions `bbai_security_event`, `bbai_consent_saved`, `bbai_consent_revoked`, `bbai_http_response`; filter `bbai_min_impressions`.
 - Deviations: `Encryption::decrypt_with_info()`, `method_available()`, `method_of()` and test-only `override_available_for_tests()` added; `Client` takes a test-only `?callable $transport`; `PiiFilter` drops rows under the threshold with reason `below_threshold`; `Secret_Store::masked()` returns `***` for Google ids and `...` for keys under 12 chars.
 
@@ -113,14 +113,14 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - Logger: container id `logger` -> `Logging\Logger` (contract `Contracts\Logger`: `error|warning|info|debug|log|is_enabled`; `is_enabled` instead of the SRS `isEnabled` because WPCS reports camelCase, A-05-9). PSR-3 aliases: emergency/alert/critical -> error, notice -> info. Threshold option `bbai_log_level` (`error|warning|info`, default `warning`), read once per request; `debug` only while the debug window is open.
 - Rules: `{placeholder}` interpolation, then `Support\Redactor` on message, context and exception (`redact_context => 'gsc_query'` for GSC strings). `code` is required for warning/error; unknown -> `AI-SYS-099` + `context.original_code`. Channels are `LogRepository::CHANNELS`; unknown -> `runner` + `context.original_channel` (A-05-1). Context JSON is capped at 8 KB.
 - Buffering: one multi-row INSERT per request at `shutdown` priority 99 (`LogRepository::insert_many`, chunks of 200); an `error` line flushes at once; CLI/tests call `flush()`. Max 200 lines per request, then one `AI-SYS-008` line and info/debug are dropped. Action `bbai_log_written( array $record )` gets each redacted record. The logger never throws.
-- Sinks: `DbSink` (drops silently before install, on a newer schema, or in safe mode when the log table is missing); `FileSink` off unless the debug window "file" box is on or filter `bbai_log_file_enabled` returns true; folder `uploads/dpwap-ai/logs-<bbai_log_dir_key>/` with `index.php`, `.htaccess`, `web.config`; 1 MB rotation, 5 files, 0640 (A-05-2). A failing sink increments transient `bbai_log_failures` (1 day) once per request; there is no PHP error-log fallback (A-05-5).
+- Sinks: `DbSink` (drops silently before install, on a newer schema, or in safe mode when the log table is missing); `FileSink` off unless the debug window "file" box is on or filter `bbai_log_file_enabled` returns true; folder `uploads/bbai/logs-<bbai_log_dir_key>/` with `index.php`, `.htaccess`, `web.config`; 1 MB rotation, 5 files, 0640 (A-05-2). A failing sink increments transient `bbai_log_failures` (1 day) once per request; there is no PHP error-log fallback (A-05-5).
 - Debug window: `Logging\DebugWindow::start( '15m'|'1h'|'24h', $user_id, $prompt_text, $file )`, option `bbai_debug_until`; expiry is lazy (no cron) and writes an info audit line, as do start/stop.
 - Retention: `Logging\LogPruner` (debug 1 d, info 14 d, warning/error 30 d; overrides in `bbai_log_retention` clamped debug 1..7, info 1..30, warning/error 7..90, A-05-4); row cap 10,000 (oldest non-error first); batches of 500; 10 s budget; resumable (`done=false`). `clear_all()` keeps one row (the clear event). `cutoffs()` gives level => GMT cutoff: the WP-17 viewer must apply it to `LogRepository::query()` results (LOG-042). Scheduling in `bbai_daily` is WP-12.
 - Events: `Logging\EventListener` logs `bbai_security_event` (warning, channel `security`, code via the catalogue) and `bbai_http_response` (debug; status 0 -> warning `AI-AIP-011`). No headers, no body, no query string.
 - Catalogue: `Support\ErrorCatalogue` (`all`, `get`, `map`, `for_code`, `is_catalogue_code`, `exists`, `is_mapped`). Strings are translated when read. New codes: AI-SYS-007, AI-SYS-008, AI-SYS-017, AI-SYS-018, AI-SET-004, AI-SET-005, AI-SET-006 (D-071(6)).
 - Health: container id `health` -> `Health\HealthCheck` (cached 5 min in transient `bbai_health`, `run( true )` bypasses). Built checks: `tables`, `cron` (skip until WP-12 records the last run), `storage_log`, `log_failures`, `revisions`, `email` (skip until WP-17). Later WPs add `google`, `ai_key` (passive), `site_kit`, `budget`, `license`, `loopback` through filter `bbai_health_checks` (A-05-7).
 - Diagnostics: container id `bundle` -> `Diagnostics\BundleBuilder` (`build`, `to_json`, `summary`). Data only; delivery is WP-17 (A-05-8). Sections owned by later WPs are `{ "available": false }`; secrets appear only as `{ "present": bool }`; a final redaction pass that would change anything throws `\RuntimeException( 'AI-SYS-009' )`. `Schema::table_sizes()` and `Schema::server_info()` were added for it.
-- CLI: `wp dpwap-ai log tail [--n=20] [--level=warning]`, `wp dpwap-ai log prune`, `wp dpwap-ai health`.
+- CLI: `wp bbai log tail [--n=20] [--level=warning]`, `wp bbai log prune`, `wp bbai health`.
 
 ## Providers and budget (WP-06)
 - Folder `Providers/` (namespace `BuddyBot\Advisor\Providers`). Contract: `Contracts\AiProvider` (SRS 05 `Provider` method set) and `Contracts\Provider_Router` (`for_tier()` returns null when nothing is configured).
@@ -130,18 +130,18 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - Catalogue: `Providers/data/model-catalogue.json`, layered with `bbai_catalogue_remote` (read only, when `signature_ok`), `bbai_catalogue_override`, filter `bbai_model_catalogue`. Prices only in data, integers in micro-units.
 - Budget: defaults $5 run / $10 day / $30 month (D-047); a cap of 0 blocks paid calls; day/month in the site timezone; ledger `usage_date` written in site time. Warn dedupe option `bbai_budget_warned`; circuit transient `bbai_circuit_<provider>`. Notices are intents only (WP-17 creates them).
 - Estimator: `Estimator::run( Run_Plan )`, token defaults filterable through `bbai_estimator_tokens`, calibration from `runs.stats_json.estimate_ratio` (written by WP-12).
-- Container ids: `catalogue.models`, `cost`, `budget`, `ledger.writer`, `circuit`, `transport`, `providers`, `router`, `estimator` (lazy). Health checks `budget` and `catalogue`. CLI: `wp dpwap-ai budget`, `estimate`, `ledger void-stale`, `ledger rollup`.
+- Container ids: `catalogue.models`, `cost`, `budget`, `ledger.writer`, `circuit`, `transport`, `providers`, `router`, `estimator` (lazy). Health checks `budget` and `catalogue`. CLI: `wp bbai budget`, `estimate`, `ledger void-stale`, `ledger rollup`.
 - Known gap (A-06-14): `Budget_Lock` uses the options API (add_option + owner-checked delete); a true compare-and-delete arrives with WP-12's lock helper behind the same method names.
 
 ## Anthropic and OpenAI adapters (WP-07)
 - `Providers\Http_Adapter` (abstract, extends `Provider_Base`) holds the shared flow: `Prompt_Renderer::render()`, `Schema_Compiler::for_provider()`, `wp_json_encode` (failure -> `bbai_encode_failed`), size guard (encoded body > `context * 3` chars -> `bbai_context_too_long` before sending), key read (`Secret_Store::get()` only here, registered with the Redactor at once, never stored or logged), send through `Transport::send()` with a per-adapter `classify()`, parse. `Anthropic_Provider` and `OpenAI_Provider` are final and implement body, headers, parse and classify.
 - Anthropic: `POST https://api.anthropic.com/v1/messages`, `output_config.format` json_schema, `anthropic-version` from catalogue `provider_meta.anthropic.version` (`Catalogue::provider_meta()`); version 2026-10-21 rejects `temperature`/`top_p`/`top_k`, so none is sent. Two `cache_control` breakpoints (system, prefix) when `cache_prefix`. Spend cap: 429 with `error.details.error_code = enforced_spend_limit_reached` or without `retry-after`, and 400 spend-limit messages.
-- OpenAI: `POST https://api.openai.com/v1/responses`, `text.format` json_schema strict, `store: false` always, `prompt_cache_key = dpwap-ai-<stage>-<schema_name>` when `cache_prefix`, `temperature` omitted when the model row has `no_temperature`. `Usage::$input = input_tokens - cached_tokens`. Spend cap: 429 with `insufficient_quota` / `credit_balance_exhausted` / `*_spend_limit_exceeded` / `organization_usage_limit_exceeded`.
+- OpenAI: `POST https://api.openai.com/v1/responses`, `text.format` json_schema strict, `store: false` always, `prompt_cache_key = bbai-<stage>-<schema_name>` when `cache_prefix`, `temperature` omitted when the model row has `no_temperature`. `Usage::$input = input_tokens - cached_tokens`. Spend cap: 429 with `insufficient_quota` / `credit_balance_exhausted` / `*_spend_limit_exceeded` / `organization_usage_limit_exceeded`.
 - Never sent: tools, tool_choice, web search, citations, files, stream, background, previous_response_id, conversation (`Http\Client` also blocks tool keys).
 - `Prompt_Renderer`: SRS 06 PIP-010 blocks `<<<DATA id="XXXXXXXX" label="LABEL" untrusted="true|false">>>` ... `<<<END id="XXXXXXXX">>>`, fresh 8-hex id per block, `<<<` in content -> `< < <`, label `/^[A-Z_]{1,32}$/`, `untrusted` default true, eligibility gate through filter `bbai_post_eligible` (true) until WP-13.
 - `Connection_Tester` (container `conn.tester`): checks `key_present`, `auth` (model list, no tokens), `models_available` (page 1 only), `generate` (optional, ledgered with purpose `test`, schema `dpwap_conn_test_v1`), `region_hint`; stops at the first fail; cached in transient `bbai_conn_test_<provider>` for 600 s.
-- REST: `POST|DELETE /dpwap-ai/v1/connections/ai/{anthropic|openai}`, `POST .../test` (`Rest\AiConnectionsController`, permission `ConsentController::permission`, limiter `ConsentController::limit()`: 12 / 10 min save+delete, 10 / 10 min test).
-- Health check `ai_key` (passive: key status + cached test). CLI: `wp dpwap-ai provider status`, `wp dpwap-ai provider test <provider> [--generate]` (real calls; owner-run).
+- REST: `POST|DELETE /bbai/v1/connections/ai/{anthropic|openai}`, `POST .../test` (`Rest\AiConnectionsController`, permission `ConsentController::permission`, limiter `ConsentController::limit()`: 12 / 10 min save+delete, 10 / 10 min test).
+- Health check `ai_key` (passive: key status + cached test). CLI: `wp bbai provider status`, `wp bbai provider test <provider> [--generate]` (real calls; owner-run).
 - Fixtures: `tests/ai-advisor/fixtures/ai/anthropic/*.json`, `tests/ai-advisor/fixtures/ai/openai/*.json` (recorded-shape, hand-written, dummy values).
 
 ## Remaining providers, batch, hosted seam (WP-08)
@@ -150,7 +150,7 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - Compat base URL: https required, except `localhost`/`127.0.0.1`/`::1` over http when `local_server` is on (no `*.local`); IP literals in `169.254.0.0/16`, `0.0.0.0/8`, `fd00::/8`, `fe80::/10` and `::` are refused always; no userinfo, query or fragment. A 400 that names `response_format`/`json_schema` steps the schema mode down once per call, saves it and retries once. Missing usage -> `Result::$usage` null and `meta.usage_missing` (WP-06 settle estimates). Admin prices become catalogue rows via `bbai_model_catalogue`.
 - WP client: consent asserted in the adapter (core does the HTTP), builder calls only `using_system_instruction`, `using_max_tokens`, `using_temperature`, `using_model_preference` (catalogue tier models of every provider), `as_json_response`, `generate_text_result`; timeout filter added and removed around the call; `prompt_prevented` -> `bbai_blocked`; an answering model outside the tier's catalogue models -> `bbai_model_not_allowed` with usage (ledger row `failed`).
 - Anthropic batches: `Anthropic_Provider::submit_batch|poll_batch|fetch_batch_results` over `Providers\Batch\Anthropic_Batch` (digest stage only, 1..100 requests, `custom_id` `^[A-Za-z0-9_-]{1,64}$`, one budget check on the summed batch estimate, one `is_batch=1` reservation per request before the POST, voided when the POST fails; poll <= 10 s, older than 48 h -> `expired`; results only from `https://api.anthropic.com`, JSONL per line: succeeded settled at batch prices, errored/canceled/expired voided, missing ids kept for `void_stale`). `Batch_Handle::$custom_ids` maps custom_id => [reservation id, model id]. `Anthropic_Provider::build_params()` is the sync body builder shared with batches. No cron: WP-12 drives poll/fetch. OpenAI and Gemini batch stay `not_supported`.
-- Connection tester: checks `key_present, auth, models_available, generate, schema_mode, region_hint`; compat model list 404/405 -> `skip`; `schema_mode` (compat, with `--generate`) reports the mode that worked; region hints: Gemini free-tier note, compat data host, WP client "model chosen by WordPress". REST `{provider}` = `anthropic|openai|gemini|compat|wp_client` (`hosted` is never routable). CLI: `wp dpwap-ai provider batch-status <batch_id>` (one poll, owner-run).
+- Connection tester: checks `key_present, auth, models_available, generate, schema_mode, region_hint`; compat model list 404/405 -> `skip`; `schema_mode` (compat, with `--generate`) reports the mode that worked; region hints: Gemini free-tier note, compat data host, WP client "model chosen by WordPress". REST `{provider}` = `anthropic|openai|gemini|compat|wp_client` (`hosted` is never routable). CLI: `wp bbai provider batch-status <batch_id>` (one poll, owner-run).
 - Error catalogue: `AI-SET-007` "AI key saved", `AI-SET-008` "AI key removed" (info) for the `ai_key_saved` / `ai_key_deleted` security events.
 
 ## Google sources (WP-09)
@@ -159,8 +159,8 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - `Google\Google_Transport` (container `google.transport`): the only Google path, over `Http\Client` (consent first). At most one immediate retry when `Retry-After` <= 2 s; never sleeps; backoff and quota stop rules are WP-10.
 - Rungs: `Sitekit_Source` (Site Kit REST routes in-process as the stored owner user, consent asserted first, user restored in `finally`, 24 h `bbai_sitekit_incompatible` cooldown; GA4 via Site Kit not built), `Service_Account_Source` + `Jwt` (RS256 with `openssl_sign`, token cached encrypted in `bbai_sa_token`), `Csv_Source` + `Csv_Importer` (GSC export ZIP/CSV, entries read into memory streams, preview transient `bbai_csv_preview_<user>`), `Internal_Source` / `Internal_Signals` (zero network, stores nothing).
 - Opt-in `Search_Logger` (option `bbai_log_searches`, autoload yes so the front check costs no query) and `Download_Counts::record_daily()` (only when Download Plugin is present; WP-12 schedules it).
-- REST `dpwap-ai/v1/connections/google/{detect,service-account,csv,test,property}` and `DELETE /connections/google/{method}`; `relay/start` is not registered.
-- Health checks `google`, `site_kit` (passive). CLI `wp dpwap-ai google status|test <method>|import-csv <path> [--start --end --commit]`.
+- REST `bbai/v1/connections/google/{detect,service-account,csv,test,property}` and `DELETE /connections/google/{method}`; `relay/start` is not registered.
+- Health checks `google`, `site_kit` (passive). CLI `wp bbai google status|test <method>|import-csv <path> [--start --end --commit]`.
 - Site Kit route notes: `bin/spike-sitekit.md` (from source, not from a live install).
 
 ## Fetch, mapping and signals (WP-10)
@@ -170,7 +170,7 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - `Storage\Pruner` (`pruner`): merge week rows older than 8 weeks into month rows (top 10 + `other`), retention `bbai_retention_snapshots_days` (180, max 485, `bbai_retention`), row cap `snapshot_max_rows` (400,000; zero-click query rows first, then oldest months; warning once a day via `bbai_snapshot_warned`), then stale `page_map` rows; batches of 1,000; cursor `bbai_prune_cursor`.
 - Signals: `Signals\Window_Aggregator` (SQL-level sums over week + month rows, month rows pro-rated by days, `gsc` preferred over `csv` per week), `Pipeline\Detectors\{Detector, Detector_Context, Registry}` (`detectors`; filter `bbai_detectors`), seven free detectors in `Signals\Detectors\` (`striking_distance`, `ctr_gap`, `zero_click`, `new_query_cluster`, `orphan_thin`, `search_gap`, `download_demand` = always `skipped:no_item_counts`), `Signals\Scorer` (`bbai_signal_weights`), `Signals\Engine` (`signals`; discard matcher applied before scoring). Thresholds `bbai_signal_thresholds`, curve `bbai_ctr_curve`, enable list `bbai_signals_enabled`.
 - Settings keys (inside `bbai_settings`): `bbai_snapshot_top_n`, `bbai_min_impressions`, `bbai_retention_snapshots_days`, `snapshot_max_rows`, `bbai_signals_enabled`.
-- CLI: `wp dpwap-ai fetch plan|step [--budget]|reset`, `wp dpwap-ai map <url>|recheck [--limit]`, `wp dpwap-ai prune [--budget]`, `wp dpwap-ai signals run [--dry-run]` (ids and counts only).
+- CLI: `wp bbai fetch plan|step [--budget]|reset`, `wp bbai map <url>|recheck [--limit]`, `wp bbai prune [--budget]`, `wp bbai signals run [--dry-run]` (ids and counts only).
 - Later: WP-12 schedules fetch/prune on `bbai_daily`/`bbai_tick`; WP-13 wraps `Signal` into `Candidate` and passes the Fingerprinter discard matcher; WP-20 adds premium detectors (content decay, cannibalisation) through `bbai_detectors`.
 
 ## Plans and entitlements (WP-11)
@@ -239,9 +239,9 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 - Kill switch: module off -> no handler registered, leftover events fire as no-ops; on re-enable
   `Cron::ensure_scheduled()` keeps exactly one daily event and the in-flight run is continued. Consent
   revoked -> ticks and dirty events cleared on the next admin load and the active run paused `consent_revoked`.
-- No-loopback fallback: `POST /dpwap-ai/v1/runs/{id}/step` (`Rest\RunnerController`, `bbai_manage`, cookie
+- No-loopback fallback: `POST /bbai/v1/runs/{id}/step` (`Rest\RunnerController`, `bbai_manage`, cookie
   nonce, 60/min, 423 `bbai_locked` + `Retry-After: 3`), admin piggyback (`Jobs\Piggyback`, 5 s, once per
-  300 s, only when stale with work pending), `wp dpwap-ai tick`. Health check `loopback` makes no HTTP request.
+  300 s, only when stale with work pending), `wp bbai tick`. Health check `loopback` makes no HTTP request.
 - Names: option `bbai_runner_state`; container ids `lock`, `jobs.handlers`, `jobs.queue`, `jobs.backoff`,
   `jobs.host`, `jobs.exec`, `jobs.batch`, `jobs.throttle`, `jobs.advancer`, `runner`, `runs.factory`, `cron`,
   `cron.health`, `daily`, `triggers`; CLI `tick [--budget]`, `cron status|reschedule`, `lock list`,

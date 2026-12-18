@@ -8,7 +8,7 @@ use BuddyBot\Advisor\Storage\Schema;
 
 /**
  * WP-CLI classes are not loaded under PHPUnit: the command logic is tested through status_data();
- * the real `wp dpwap-ai status|install|purge` commands are run manually (build-state WP-03 step 10).
+ * the real `wp bbai status|install|purge` commands are run manually (build-state WP-03 step 10).
  */
 class CliCommandsTest extends RealTablesTestCase {
 
@@ -34,7 +34,7 @@ class CliCommandsTest extends RealTablesTestCase {
 	}
 
 	/**
-	 * `wp dpwap-ai secrets status` data: ids and statuses only, never values.
+	 * `wp bbai secrets status` data: ids and statuses only, never values.
 	 */
 	public function test_secrets_status_data() {
 		$data = Commands::secrets_status_data();

@@ -59,7 +59,7 @@ class GoogleConnectionsRouteTest extends GoogleTestCase {
 	}
 
 	private function req( $method, $path, $body = null, $nonce = true, $files = null, $query = array() ) {
-		$r = new \WP_REST_Request( $method, '/dpwap-ai/v1/connections/google/' . $path );
+		$r = new \WP_REST_Request( $method, '/bbai/v1/connections/google/' . $path );
 		if ( null !== $files ) {
 			$r->set_file_params( $files );
 			$r->set_body_params( (array) $body );

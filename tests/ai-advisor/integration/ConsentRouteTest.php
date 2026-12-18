@@ -35,7 +35,7 @@ class ConsentRouteTest extends RealTablesTestCase {
 	}
 
 	private function post( $body, $nonce = true ) {
-		$r = new \WP_REST_Request( 'POST', '/dpwap-ai/v1/consent' );
+		$r = new \WP_REST_Request( 'POST', '/bbai/v1/consent' );
 		$r->set_header( 'Content-Type', 'application/json' );
 		$r->set_body( wp_json_encode( $body ) );
 		if ( $nonce ) {

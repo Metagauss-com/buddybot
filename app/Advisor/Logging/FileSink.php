@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Writes JSON lines under uploads/dpwap-ai/logs-<16 hex>/ (A-05-2), never under the plugin folder.
+ * Writes JSON lines under uploads/bbai/logs-<16 hex>/ (A-05-2), never under the plugin folder.
  */
 final class FileSink implements Sink {
 
@@ -79,7 +79,7 @@ final class FileSink implements Sink {
 			$up      = wp_upload_dir( null, false );
 			$basedir = (string) $up['basedir'];
 		}
-		return trailingslashit( $basedir ) . 'dpwap-ai/logs-' . $key . '/';
+		return trailingslashit( $basedir ) . 'bbai/logs-' . $key . '/';
 	}
 
 	/**

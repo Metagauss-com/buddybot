@@ -15,6 +15,6 @@ Build choices: pairs (`page,query`) are requested in one call; a row with fewer 
 
 ## Owner-run live check (public test site; Site Kit cannot connect on `.test`)
 1. Install and connect Site Kit (Search Console + Analytics) on a public throwaway site; give BuddyBot Google consent.
-2. `wp dpwap-ai google test sitekit` as the admin who connected Site Kit (stores the owner user). Expect `sitekit pass`.
-3. `wp dpwap-ai google status`; compare one `searchanalytics` response with `tests/ai-advisor/fixtures/google/sitekit/searchanalytics_ok.json`.
+2. `wp bbai google test sitekit` as the admin who connected Site Kit (stores the owner user). Expect `sitekit pass`.
+3. `wp bbai google status`; compare one `searchanalytics` response with `tests/ai-advisor/fixtures/google/sitekit/searchanalytics_ok.json`.
 4. Check: `limit` above 25,000 honoured or capped; `dimensions=page,query` returns 2 keys per row; a dashboard-sharing-only user (no Site Kit setup cap) gets 403; record the Site Kit version and update this file.

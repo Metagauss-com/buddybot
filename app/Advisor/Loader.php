@@ -61,7 +61,7 @@ final class Loader {
 
 		// Registered before the kill switch check so purge works when the module is off (ARC-143, ARC-175).
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {
-			\WP_CLI::add_command( 'dpwap-ai purge', array( '\BuddyBot\Advisor\Uninstaller', 'cli_purge' ) );
+			\WP_CLI::add_command( 'bbai purge', array( '\BuddyBot\Advisor\Uninstaller', 'cli_purge' ) );
 		}
 
 		if ( ! self::is_enabled() ) {
@@ -228,7 +228,7 @@ final class Loader {
 			}
 		}
 
-		if ( 'plugins' !== $screen_id && false === strpos( $screen_id, 'buddybot' ) && false === strpos( $screen_id, 'dpwap-ai' ) ) {
+		if ( 'plugins' !== $screen_id && false === strpos( $screen_id, 'buddybot' ) && false === strpos( $screen_id, 'bbai' ) ) {
 			return;
 		}
 

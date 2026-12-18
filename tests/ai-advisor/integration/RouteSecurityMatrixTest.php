@@ -12,12 +12,12 @@ class RouteSecurityMatrixTest extends \WP_UnitTestCase {
 	public function test_every_module_route_is_protected() {
 		$GLOBALS['wp_rest_server'] = null;
 		$server                    = rest_get_server();
-		$routes                    = $server->get_routes( 'dpwap-ai/v1' );
-		$this->assertArrayHasKey( '/dpwap-ai/v1/consent', $routes );
-		$this->assertArrayNotHasKey( '/dpwap-ai/v1/consent/preview', $routes );
+		$routes                    = $server->get_routes( 'bbai/v1' );
+		$this->assertArrayHasKey( '/bbai/v1/consent', $routes );
+		$this->assertArrayNotHasKey( '/bbai/v1/consent/preview', $routes );
 		wp_set_current_user( 0 );
 		foreach ( $routes as $route => $handlers ) {
-			if ( '/dpwap-ai/v1' === $route ) {
+			if ( '/bbai/v1' === $route ) {
 				continue;
 			}
 			foreach ( $handlers as $h ) {
