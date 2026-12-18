@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 class SmokeTest extends \WP_UnitTestCase {
 

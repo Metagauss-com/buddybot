@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\DigestRepository;
-use DPWAP\AIAdvisor\Storage\Repository\PageMapRepository;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Support\Clock;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\DigestRepository;
+use BuddyBot\Advisor\Storage\Repository\PageMapRepository;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Support\Clock;
 
 class PageMapSnapshotDigestTest extends RealTablesTestCase {
 

@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Tests\Fixtures\FixtureGenerator;
+use BuddyBot\Advisor\Tests\Fixtures\FixtureGenerator;
 
 class FixtureGeneratorTest extends TestCase {
 

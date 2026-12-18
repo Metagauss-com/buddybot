@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Support\Capabilities;
+use BuddyBot\Advisor\Support\Capabilities;
 
 /**
  * @covers-req NFR-001

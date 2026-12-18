@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/GoogleTestCase.php';
 
-use DPWAP\AIAdvisor\Google\Csv_Importer;
-use DPWAP\AIAdvisor\Google\Csv_Source;
-use DPWAP\AIAdvisor\Google\Row_Set;
-use DPWAP\AIAdvisor\Google\Window;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Google\Csv_Importer;
+use BuddyBot\Advisor\Google\Csv_Source;
+use BuddyBot\Advisor\Google\Row_Set;
+use BuddyBot\Advisor\Google\Window;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
 
 /**
  * @covers-req GOO-070

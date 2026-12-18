@@ -1,15 +1,15 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/GoogleTestCase.php';
 
-use DPWAP\AIAdvisor\Google\Row_Set;
-use DPWAP\AIAdvisor\Google\Sitekit_Source;
-use DPWAP\AIAdvisor\Google\Source_Manager;
-use DPWAP\AIAdvisor\Google\Window;
-use DPWAP\AIAdvisor\Google\Ga4_Query;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeSitekitRest;
+use BuddyBot\Advisor\Google\Row_Set;
+use BuddyBot\Advisor\Google\Sitekit_Source;
+use BuddyBot\Advisor\Google\Source_Manager;
+use BuddyBot\Advisor\Google\Window;
+use BuddyBot\Advisor\Google\Ga4_Query;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\Doubles\FakeSitekitRest;
 
 /**
  * @covers-req GOO-010

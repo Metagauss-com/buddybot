@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/PipelineTestCase.php';
 
-use DPWAP\AIAdvisor\Jobs\Step_Context;
-use DPWAP\AIAdvisor\Tests\Doubles\NullLogger;
-use DPWAP\AIAdvisor\Pipeline\Prompt_Store;
-use DPWAP\AIAdvisor\Providers\Prompt_Renderer;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Jobs\Step_Context;
+use BuddyBot\Advisor\Tests\Doubles\NullLogger;
+use BuddyBot\Advisor\Pipeline\Prompt_Store;
+use BuddyBot\Advisor\Providers\Prompt_Renderer;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Golden prompt snapshots (TST-111). Set DPWAP_UPDATE_GOLDENS=1 to rewrite after a semver bump.
@@ -77,7 +77,7 @@ class PromptGoldenTest extends PipelineTestCase {
 		for ( $i = 0; $i < 4; $i++ ) {
 			PipelineKit::voice_post( 10 + $i, array( 'post_category' => array( self::factory()->category->create() ) ) );
 		}
-		$sample = ( new \DPWAP\AIAdvisor\Pipeline\Voice_Sampler( $st->digests ) )->pick( 'default' );
+		$sample = ( new \BuddyBot\Advisor\Pipeline\Voice_Sampler( $st->digests ) )->pick( 'default' );
 		$req    = $st->voice->request( array( 'id' => 1, 'attempts' => 1 ), $this->ctx(), $sample, array( 'next' => '', 'errors' => array(), 'used' => array() ) );
 		$this->compare( 'voice.v1', 'sample4', $this->render( $req ) );
 	}

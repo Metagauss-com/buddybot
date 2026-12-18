@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Secret_Store;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Secret_Store;
 
 /**
  * TST-028 names `dpwap_ai_secret_*`; the SRS 03 option names are authoritative (A-04-14).

@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Tiers;
-use DPWAP\AIAdvisor\Storage\Options;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Tiers;
+use BuddyBot\Advisor\Storage\Options;
 
 /**
  * @covers-req AIP-090
@@ -29,7 +29,7 @@ class CatalogueTest extends TestCase {
 	}
 
 	private function json() {
-		return json_decode( file_get_contents( dirname( __DIR__, 3 ) . '/app/AIAdvisor/Providers/data/model-catalogue.json' ), true, 32 );
+		return json_decode( file_get_contents( dirname( __DIR__, 3 ) . '/app/Advisor/Providers/data/model-catalogue.json' ), true, 32 );
 	}
 
 	public function test_bundled_json_valid_and_complete() {

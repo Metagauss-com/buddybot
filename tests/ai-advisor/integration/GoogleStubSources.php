@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Contracts\GoogleSource;
-use DPWAP\AIAdvisor\Google\Errors;
-use DPWAP\AIAdvisor\Google\Ga4_Query;
-use DPWAP\AIAdvisor\Google\Row_Set;
-use DPWAP\AIAdvisor\Google\Source_Status;
-use DPWAP\AIAdvisor\Google\Window;
+use BuddyBot\Advisor\Contracts\GoogleSource;
+use BuddyBot\Advisor\Google\Errors;
+use BuddyBot\Advisor\Google\Ga4_Query;
+use BuddyBot\Advisor\Google\Row_Set;
+use BuddyBot\Advisor\Google\Source_Status;
+use BuddyBot\Advisor\Google\Window;
 
 /**
  * Source answering with one fixed error code, or rows for 'rows'.

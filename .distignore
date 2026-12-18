@@ -10,8 +10,8 @@ phpunit.xml.dist
 phpunit-integration.xml.dist
 harness-result.json
 SOURCE.md
-app/AIAdvisor/README-MODULE.md
-app/AIAdvisor/CORE-CONTRACT.md
+app/Advisor/README-MODULE.md
+app/Advisor/CORE-CONTRACT.md
 composer.json
 composer.lock
 node_modules

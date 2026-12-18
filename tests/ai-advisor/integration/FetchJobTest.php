@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/FetchTestCase.php';
 
-use DPWAP\AIAdvisor\Google\Fetch_Job;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Jobs\Lock;
-use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeGoogleSource;
+use BuddyBot\Advisor\Google\Fetch_Job;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Jobs\Lock;
+use BuddyBot\Advisor\Storage\Repository\LockRepository;
+use BuddyBot\Advisor\Tests\Doubles\FakeGoogleSource;
 
 /**
  * @covers-req GOO-080

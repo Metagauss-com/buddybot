@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\NonAdmin;
+namespace BuddyBot\Advisor\Tests\NonAdmin;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
@@ -18,7 +18,7 @@ class NonAdminLoadTest extends TestCase {
 
 	public function test_non_admin_registers_only_module_boot() {
 		$this->assertSame(
-			array( array( 'action', 'plugins_loaded', array( 'DPWAP\AIAdvisor\Loader', 'boot' ), 20 ) ),
+			array( array( 'action', 'plugins_loaded', array( 'BuddyBot\Advisor\Loader', 'boot' ), 20 ) ),
 			$GLOBALS['dpwap_test_hooks']
 		);
 	}

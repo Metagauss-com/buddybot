@@ -9,8 +9,8 @@ phpunit.xml.dist export-ignore
 phpunit-integration.xml.dist export-ignore
 harness-result.json export-ignore
 SOURCE.md export-ignore
-app/AIAdvisor/README-MODULE.md export-ignore
-app/AIAdvisor/CORE-CONTRACT.md export-ignore
+app/Advisor/README-MODULE.md export-ignore
+app/Advisor/CORE-CONTRACT.md export-ignore
 composer.json export-ignore
 composer.lock export-ignore
 node_modules export-ignore

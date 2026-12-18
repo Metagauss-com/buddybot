@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Contracts\StepHandler;
-use DPWAP\AIAdvisor\Jobs\Step_Context;
-use DPWAP\AIAdvisor\Jobs\Step_Result;
-use DPWAP\AIAdvisor\Providers\Request;
+use BuddyBot\Advisor\Contracts\StepHandler;
+use BuddyBot\Advisor\Jobs\Step_Context;
+use BuddyBot\Advisor\Jobs\Step_Result;
+use BuddyBot\Advisor\Providers\Request;
 
 /**
  * Scripted stage handler (dev only). Per item key a list of actions consumed one per handle():

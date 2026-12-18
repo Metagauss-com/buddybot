@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Licensing\LicenseClient;
+use BuddyBot\Advisor\Licensing\LicenseClient;
 
 /**
  * Scripted licence client (tests only; no SDK, no network, dummy licence ids).

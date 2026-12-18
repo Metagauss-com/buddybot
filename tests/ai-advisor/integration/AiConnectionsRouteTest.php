@@ -1,19 +1,19 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once __DIR__ . '/ConnectionTesterTest.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 require_once dirname( __DIR__ ) . '/Doubles/FakeWpAiClientBuilder.php';
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Connection_Tester;
-use DPWAP\AIAdvisor\Providers\Provider_Registry;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Secret_Store;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Connection_Tester;
+use BuddyBot\Advisor\Providers\Provider_Registry;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Secret_Store;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * @covers-req AIP-050
@@ -244,11 +244,11 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 	 */
 	public function test_cli_provider_status_and_test_data() {
 		$this->replay( 'anthropic', array( ConnectionTesterTest::models( array( 'claude-haiku-5-5', 'claude-sonnet-5-5' ) ) ), true );
-		$this->assertNull( \DPWAP\AIAdvisor\Cli\Commands::provider_test_data( 'nope', false ) );
-		$rows = \DPWAP\AIAdvisor\Cli\Commands::provider_test_data( 'anthropic', false );
+		$this->assertNull( \BuddyBot\Advisor\Cli\Commands::provider_test_data( 'nope', false ) );
+		$rows = \BuddyBot\Advisor\Cli\Commands::provider_test_data( 'anthropic', false );
 		$this->assertSame( array( 'key_present', 'auth', 'models_available', 'generate', 'schema_mode', 'region_hint' ), array_column( $rows, 'check' ) );
 		$this->assertSame( 'pass', $rows[1]['status'] );
-		$status = \DPWAP\AIAdvisor\Cli\Commands::provider_status_data();
+		$status = \BuddyBot\Advisor\Cli\Commands::provider_status_data();
 		$by     = array_column( $status, null, 'provider' );
 		$this->assertSame( 'yes', $by['anthropic']['configured'] );
 		$this->assertStringStartsWith( 'ok @ ', $by['anthropic']['last_test'] );
@@ -357,7 +357,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 				return new Provider_Registry(
 					new Catalogue(),
 					function () {
-						return \DPWAP\AIAdvisor\Tests\Doubles\FakeWpAiClientBuilder::provider( array( 'supported' => true ) )[0];
+						return \BuddyBot\Advisor\Tests\Doubles\FakeWpAiClientBuilder::provider( array( 'supported' => true ) )[0];
 					}
 				);
 			}

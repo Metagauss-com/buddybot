@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Providers\Prompt_Renderer;
-use DPWAP\AIAdvisor\Providers\Request;
+use BuddyBot\Advisor\Providers\Prompt_Renderer;
+use BuddyBot\Advisor\Providers\Request;
 
 /**
  * Runs in the integration suite for the real wp_check_invalid_utf8() and filters.

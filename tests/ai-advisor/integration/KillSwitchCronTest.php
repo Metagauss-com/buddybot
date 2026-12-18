@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Jobs\CronQueue;
-use DPWAP\AIAdvisor\Storage\Options;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Jobs\CronQueue;
+use BuddyBot\Advisor\Storage\Options;
 
 /**
  * Kill switch and consent with cron (JOB-024, ARC-140; A-12-6).

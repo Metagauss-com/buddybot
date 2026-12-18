@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Schema;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Schema;
 
 class SchemaInstallTest extends RealTablesTestCase {
 

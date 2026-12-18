@@ -1,18 +1,18 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/GoogleTestCase.php';
 require_once __DIR__ . '/GoogleStubSources.php';
 
-use DPWAP\AIAdvisor\Contracts\GoogleSource;
-use DPWAP\AIAdvisor\Google\Errors;
-use DPWAP\AIAdvisor\Google\Ga4_Query;
-use DPWAP\AIAdvisor\Google\Row_Set;
-use DPWAP\AIAdvisor\Google\Source_Manager;
-use DPWAP\AIAdvisor\Google\Source_Status;
-use DPWAP\AIAdvisor\Google\Window;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\ErrorCatalogue;
+use BuddyBot\Advisor\Contracts\GoogleSource;
+use BuddyBot\Advisor\Google\Errors;
+use BuddyBot\Advisor\Google\Ga4_Query;
+use BuddyBot\Advisor\Google\Row_Set;
+use BuddyBot\Advisor\Google\Source_Manager;
+use BuddyBot\Advisor\Google\Source_Status;
+use BuddyBot\Advisor\Google\Window;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\ErrorCatalogue;
 
 /**
  * Contract, manager and transport.
@@ -94,8 +94,8 @@ class GoogleSourcesTest extends GoogleTestCase {
 		add_filter(
 			'dpwap_ai_google_sources_registry',
 			function ( $r ) {
-				$r['oauth_relay'] = \DPWAP\AIAdvisor\Google\Internal_Source::class;
-				$r['Bad Id']      = \DPWAP\AIAdvisor\Google\Internal_Source::class;
+				$r['oauth_relay'] = \BuddyBot\Advisor\Google\Internal_Source::class;
+				$r['Bad Id']      = \BuddyBot\Advisor\Google\Internal_Source::class;
 				$r['notasource']  = \stdClass::class;
 				return $r;
 			}
@@ -130,7 +130,7 @@ class GoogleSourcesTest extends GoogleTestCase {
 		};
 		$m     = new Source_Manager(
 			function ( $class, $id ) use ( $make ) {
-				return 'service_account' === $id ? $make( 'google_rate_limit' ) : ( 'csv' === $id ? $make( 'rows' ) : new \DPWAP\AIAdvisor\Google\Internal_Source() );
+				return 'service_account' === $id ? $make( 'google_rate_limit' ) : ( 'csv' === $id ? $make( 'rows' ) : new \BuddyBot\Advisor\Google\Internal_Source() );
 			}
 		);
 		update_option( Options::GOOGLE_SOURCES, array( 'gsc' => 'service_account' ), false );
@@ -142,7 +142,7 @@ class GoogleSourcesTest extends GoogleTestCase {
 		$calls = array();
 		$m     = new Source_Manager(
 			function ( $class, $id ) use ( &$calls ) {
-				return 'service_account' === $id ? new StubSource( 'sitekit_incompatible', $calls ) : ( 'csv' === $id ? new StubSource( 'rows', $calls ) : new \DPWAP\AIAdvisor\Google\Internal_Source() );
+				return 'service_account' === $id ? new StubSource( 'sitekit_incompatible', $calls ) : ( 'csv' === $id ? new StubSource( 'rows', $calls ) : new \BuddyBot\Advisor\Google\Internal_Source() );
 			}
 		);
 		$r = $m->fetch_search_analytics( $this->w(), array( 'page' ), 1 );
@@ -198,13 +198,13 @@ class GoogleSourcesTest extends GoogleTestCase {
 		$res = $t->send( 'GET', 'https://www.googleapis.com/webmasters/v3/sites', array(), 'google_gsc', array( 'gsc' ) );
 		$this->assertCount( 1, $this->kit->calls, 'long Retry-After -> no inline retry' );
 		$this->assertSame( 30, $res->get_error_data()['retry_after'] );
-		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/AIAdvisor/Google/Google_Transport.php' );
+		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/Advisor/Google/Google_Transport.php' );
 		$this->assertDoesNotMatchRegularExpression( '/\b(u?sleep)\s*\(/', $src );
 	}
 
 	public function test_transport_network_and_consent() {
 		foreach ( array( 'timeout', 'network' ) as $n ) {
-			$t   = $this->transport( \DPWAP\AIAdvisor\Tests\Doubles\AdapterKit::items( self::fx( $n ) ) );
+			$t   = $this->transport( \BuddyBot\Advisor\Tests\Doubles\AdapterKit::items( self::fx( $n ) ) );
 			$res = $t->send( 'GET', 'https://www.googleapis.com/webmasters/v3/sites', array(), 'google_gsc', array( 'gsc' ) );
 			$this->assertSame( 'dpwap_ai_google_server', $res->get_error_code() );
 			$this->assertSame( 'network', $res->get_error_data()['raw_code'] );

@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Licensing\ThrottleDecision;
-use DPWAP\AIAdvisor\Licensing\Usage;
-use DPWAP\AIAdvisor\Licensing\Windows;
+use BuddyBot\Advisor\Licensing\ThrottleDecision;
+use BuddyBot\Advisor\Licensing\Usage;
+use BuddyBot\Advisor\Licensing\Windows;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

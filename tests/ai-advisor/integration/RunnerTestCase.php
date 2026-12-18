@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/RunnerKit.php';
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeStepHandler;
-use DPWAP\AIAdvisor\Tests\Doubles\RunnerKit;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Tests\Doubles\FakeStepHandler;
+use BuddyBot\Advisor\Tests\Doubles\RunnerKit;
 
 /**
  * Base for runner tests: real tables, fake clock, fake handlers, spy queue (dev only).

@@ -1,20 +1,20 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 require_once dirname( __DIR__ ) . '/Doubles/FakeWpAiClientBuilder.php';
 require_once dirname( __DIR__ ) . '/Doubles/Fake_Hosted_Provider.php';
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeProvider;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeWpAiClientBuilder;
-use DPWAP\AIAdvisor\Tests\Doubles\Fake_Hosted_Provider;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\Doubles\FakeProvider;
+use BuddyBot\Advisor\Tests\Doubles\FakeWpAiClientBuilder;
+use BuddyBot\Advisor\Tests\Doubles\Fake_Hosted_Provider;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * Fixture-driven contract runner (TST-010). WP-07/08 append real adapters to adapters().

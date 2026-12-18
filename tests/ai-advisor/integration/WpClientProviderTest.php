@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/AnthropicRequestBodyTest.php';
 require_once dirname( __DIR__ ) . '/Doubles/FakeWpAiClientBuilder.php';
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeWpAiClientBuilder;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Tests\Doubles\FakeWpAiClientBuilder;
 
 /**
  * WordPress AI Client adapter with a fake builder only (core does the HTTP; NetworkGuard cannot see it).

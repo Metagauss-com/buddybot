@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
@@ -11,7 +11,7 @@ class ModuleGrepTest extends TestCase {
 
 	private function files() {
 		$root = dirname( __DIR__, 3 );
-		$it   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/app/AIAdvisor', \FilesystemIterator::SKIP_DOTS ) );
+		$it   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/app/Advisor', \FilesystemIterator::SKIP_DOTS ) );
 		$out  = array();
 		foreach ( $it as $f ) {
 			if ( 'php' === $f->getExtension() ) {
@@ -31,12 +31,12 @@ class ModuleGrepTest extends TestCase {
 			}
 			$this->assertDoesNotMatchRegularExpression( '/\b(wp_remote_(get|post|head)|wp_safe_remote_\w+|curl_\w+|fsockopen)\s*\(|file_get_contents\(\s*[\'"]http/', $src, $rel );
 		}
-		$this->assertSame( array( 'app/AIAdvisor/Http/Client.php' => 1 ), $hits );
+		$this->assertSame( array( 'app/Advisor/Http/Client.php' => 1 ), $hits );
 	}
 
 	public function test_secret_options_read_only_in_secret_store() {
 		foreach ( $this->files() as $rel => $src ) {
-			if ( in_array( $rel, array( 'app/AIAdvisor/Support/Secret_Store.php', 'app/AIAdvisor/Uninstaller.php', 'app/AIAdvisor/Storage/Options.php' ), true ) ) {
+			if ( in_array( $rel, array( 'app/Advisor/Support/Secret_Store.php', 'app/Advisor/Uninstaller.php', 'app/Advisor/Storage/Options.php' ), true ) ) {
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( '/get_option\(\s*(Options::(PROVIDER_KEYS|GOOGLE_SA|GOOGLE_RELAY)\b|[\'"]dpwap_ai_(provider_keys|google_sa|google_relay)[\'"])/', $src, $rel );
@@ -46,7 +46,7 @@ class ModuleGrepTest extends TestCase {
 	public function test_no_return_true_and_base64_decode_only_in_encryption() {
 		foreach ( $this->files() as $rel => $src ) {
 			$this->assertStringNotContainsString( '__return_true', $src, $rel );
-			if ( 'app/AIAdvisor/Support/Encryption.php' !== $rel ) {
+			if ( 'app/Advisor/Support/Encryption.php' !== $rel ) {
 				$this->assertDoesNotMatchRegularExpression( '/\bbase64_decode\s*\(/', $src, $rel );
 			}
 		}
@@ -57,7 +57,7 @@ class ModuleGrepTest extends TestCase {
 	 */
 	public function test_no_error_log_or_network_in_logging_health_diagnostics() {
 		foreach ( $this->files() as $rel => $src ) {
-			if ( ! preg_match( '#^app/AIAdvisor/(Logging|Health|Diagnostics)/|^app/AIAdvisor/Support/ErrorCatalogue\.php$#', $rel ) ) {
+			if ( ! preg_match( '#^app/Advisor/(Logging|Health|Diagnostics)/|^app/Advisor/Support/ErrorCatalogue\.php$#', $rel ) ) {
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( '/\b(error_log|wp_remote_\w+|curl_\w+|fsockopen)\s*\(/', $src, $rel );
@@ -72,7 +72,7 @@ class ModuleGrepTest extends TestCase {
 	public function test_providers_folder_rules() {
 		$n = 0;
 		foreach ( $this->files() as $rel => $src ) {
-			if ( 0 !== strpos( $rel, 'app/AIAdvisor/Providers/' ) ) {
+			if ( 0 !== strpos( $rel, 'app/Advisor/Providers/' ) ) {
 				continue;
 			}
 			++$n;
@@ -82,7 +82,7 @@ class ModuleGrepTest extends TestCase {
 		}
 		$this->assertGreaterThan( 20, $n );
 		foreach ( $this->files() as $rel => $src ) {
-			if ( 'app/AIAdvisor/Providers/Provider_Registry.php' === $rel ) {
+			if ( 'app/Advisor/Providers/Provider_Registry.php' === $rel ) {
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( '/new\s+[A-Za-z_\\\\]*_Provider\s*\(/', $src, $rel . ' constructs a provider outside the registry' );
@@ -100,8 +100,8 @@ class ModuleGrepTest extends TestCase {
 	 */
 	public function test_adapter_and_connection_rules() {
 		$files    = $this->files();
-		$adapters = array( 'app/AIAdvisor/Providers/Anthropic_Provider.php', 'app/AIAdvisor/Providers/OpenAI_Provider.php', 'app/AIAdvisor/Providers/Http_Adapter.php' );
-		foreach ( array_merge( $adapters, array( 'app/AIAdvisor/Rest/AiConnectionsController.php' ) ) as $rel ) {
+		$adapters = array( 'app/Advisor/Providers/Anthropic_Provider.php', 'app/Advisor/Providers/OpenAI_Provider.php', 'app/Advisor/Providers/Http_Adapter.php' );
+		foreach ( array_merge( $adapters, array( 'app/Advisor/Rest/AiConnectionsController.php' ) ) as $rel ) {
 			$this->assertArrayHasKey( $rel, $files );
 			$this->assertDoesNotMatchRegularExpression( '/\bwp_remote_|\bcurl_|\bfsockopen|\berror_log\(|\bvendor\/|CoreBridge|DPWAP\\\\Main\b|Anthropic\\\\|OpenAI\\\\/', $files[ $rel ], $rel );
 		}
@@ -110,12 +110,12 @@ class ModuleGrepTest extends TestCase {
 		}
 		// The key is read (Secret_Store::get) only by the adapter base (and Secret_Store itself).
 		foreach ( $files as $rel => $src ) {
-			if ( in_array( $rel, array( 'app/AIAdvisor/Providers/Http_Adapter.php', 'app/AIAdvisor/Support/Secret_Store.php', 'app/AIAdvisor/Google/Service_Account_Source.php' ), true ) ) { // WP-09: the google:sa credential is read only there.
+			if ( in_array( $rel, array( 'app/Advisor/Providers/Http_Adapter.php', 'app/Advisor/Support/Secret_Store.php', 'app/Advisor/Google/Service_Account_Source.php' ), true ) ) { // WP-09: the google:sa credential is read only there.
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( '/secrets->get\(|Secret_Store\(\s*\)\)?->get\(|->get\(\s*[\'"]provider:/', $src, $rel );
 		}
-		$this->assertMatchesRegularExpression( '/secrets->get\(\s*\'provider:\'/', $files['app/AIAdvisor/Providers/Http_Adapter.php'] );
+		$this->assertMatchesRegularExpression( '/secrets->get\(\s*\'provider:\'/', $files['app/Advisor/Providers/Http_Adapter.php'] );
 	}
 
 	/**
@@ -129,11 +129,11 @@ class ModuleGrepTest extends TestCase {
 	public function test_wp08_adapter_rules() {
 		$files = $this->files();
 		$new   = array(
-			'app/AIAdvisor/Providers/Gemini_Provider.php',
-			'app/AIAdvisor/Providers/OpenAI_Compatible_Provider.php',
-			'app/AIAdvisor/Providers/WP_Client_Provider.php',
-			'app/AIAdvisor/Providers/Hosted_Provider.php',
-			'app/AIAdvisor/Providers/Batch/Anthropic_Batch.php',
+			'app/Advisor/Providers/Gemini_Provider.php',
+			'app/Advisor/Providers/OpenAI_Compatible_Provider.php',
+			'app/Advisor/Providers/WP_Client_Provider.php',
+			'app/Advisor/Providers/Hosted_Provider.php',
+			'app/Advisor/Providers/Batch/Anthropic_Batch.php',
 		);
 		foreach ( $new as $rel ) {
 			$this->assertArrayHasKey( $rel, $files );
@@ -141,22 +141,22 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/[\'"](tools|tool_choice|previous_response_id|stream|conversation|background|citations)[\'"]/', $files[ $rel ], $rel );
 		}
 		foreach ( $files as $rel => $src ) {
-			if ( 0 !== strpos( $rel, 'app/AIAdvisor/' ) ) {
+			if ( 0 !== strpos( $rel, 'app/Advisor/' ) ) {
 				continue;
 			}
 			// AIP-160: the WP client never enables web search, tools, files, history or abilities.
 			$this->assertDoesNotMatchRegularExpression( '/using_web_search|using_function_declarations|with_file\b|with_history|using_abilities/', $src, $rel );
 		}
 		foreach ( $files as $rel => $src ) {
-			if ( 0 === strpos( $rel, 'app/AIAdvisor/Providers/' ) ) {
+			if ( 0 === strpos( $rel, 'app/Advisor/Providers/' ) ) {
 				$this->assertDoesNotMatchRegularExpression( '/[?&]key=/', $src, $rel . ' builds a key query string' );
 			}
 		}
 		// Hosted makes no network call in v1.
-		$this->assertDoesNotMatchRegularExpression( '/transport->send|->send\(/', $files['app/AIAdvisor/Providers/Hosted_Provider.php'] );
+		$this->assertDoesNotMatchRegularExpression( '/transport->send|->send\(/', $files['app/Advisor/Providers/Hosted_Provider.php'] );
 		// WP client: no Http\Client, consent asserted in the adapter.
-		$this->assertMatchesRegularExpression( '/ConsentGate::assert\(/', $files['app/AIAdvisor/Providers/WP_Client_Provider.php'] );
-		$this->assertDoesNotMatchRegularExpression( '/transport->send/', $files['app/AIAdvisor/Providers/WP_Client_Provider.php'] );
+		$this->assertMatchesRegularExpression( '/ConsentGate::assert\(/', $files['app/Advisor/Providers/WP_Client_Provider.php'] );
+		$this->assertDoesNotMatchRegularExpression( '/transport->send/', $files['app/Advisor/Providers/WP_Client_Provider.php'] );
 	}
 
 	/**
@@ -170,19 +170,19 @@ class ModuleGrepTest extends TestCase {
 		$files = $this->files();
 		$n     = 0;
 		foreach ( $files as $rel => $src ) {
-			if ( 0 !== strpos( $rel, 'app/AIAdvisor/Google/' ) && 'app/AIAdvisor/Rest/GoogleConnectionsController.php' !== $rel ) {
+			if ( 0 !== strpos( $rel, 'app/Advisor/Google/' ) && 'app/Advisor/Rest/GoogleConnectionsController.php' !== $rel ) {
 				continue;
 			}
 			++$n;
 			$this->assertDoesNotMatchRegularExpression( '/\bwp_remote_|\bcurl_|\bfsockopen|file_get_contents\(\s*[\'"]http|\berror_log\(|\bvendor\/|DPWAP\\\\Main\b|get_option\(\s*[\'"]googlesitekit|Google\\\\Site_Kit|\bu?sleep\s*\(|firebase|\beval\s*\(/', $src, $rel );
 			$this->assertDoesNotMatchRegularExpression( '/app\/Plugins|app\/Themes/', $src, $rel );
-			if ( 'app/AIAdvisor/Google/Download_Counts.php' !== $rel ) {
+			if ( 'app/Advisor/Google/Download_Counts.php' !== $rel ) {
 				$this->assertStringNotContainsString( 'CoreBridge', $src, $rel . ' (only Download_Counts may use CoreBridge)' );
 			}
 		}
 		$this->assertGreaterThanOrEqual( 15, $n );
 		foreach ( $files as $rel => $src ) {
-			if ( in_array( $rel, array( 'app/AIAdvisor/Google/Service_Account_Source.php', 'app/AIAdvisor/Support/Secret_Store.php', 'app/AIAdvisor/Providers/Http_Adapter.php' ), true ) ) {
+			if ( in_array( $rel, array( 'app/Advisor/Google/Service_Account_Source.php', 'app/Advisor/Support/Secret_Store.php', 'app/Advisor/Providers/Http_Adapter.php' ), true ) ) {
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( '/->get\(\s*(self::SECRET_ID|[\'"]google:sa[\'"]|Service_Account_Source::SECRET_ID)/', $src, $rel );
@@ -201,7 +201,7 @@ class ModuleGrepTest extends TestCase {
 		$files = $this->files();
 		$n     = 0;
 		foreach ( $files as $rel => $src ) {
-			if ( ! preg_match( '#^app/AIAdvisor/(Analytics/|Signals/|Pipeline/|Storage/Pruner\.php$|Google/(Fetch_Job|Query_Filter|Page_Mapper)\.php$)#', $rel ) ) {
+			if ( ! preg_match( '#^app/Advisor/(Analytics/|Signals/|Pipeline/|Storage/Pruner\.php$|Google/(Fetch_Job|Query_Filter|Page_Mapper)\.php$)#', $rel ) ) {
 				continue;
 			}
 			++$n;
@@ -210,7 +210,7 @@ class ModuleGrepTest extends TestCase {
 		$this->assertGreaterThanOrEqual( 20, $n );
 		$names = '/\b(Striking_Distance|Ctr_Gap|Zero_Click|New_Query_Cluster|Orphan_Thin|Search_Gap|Download_Demand)\b/';
 		foreach ( $files as $rel => $src ) {
-			if ( 0 === strpos( $rel, 'app/AIAdvisor/Signals/' ) || 'app/AIAdvisor/Pipeline/Detectors/Registry.php' === $rel ) {
+			if ( 0 === strpos( $rel, 'app/Advisor/Signals/' ) || 'app/Advisor/Pipeline/Detectors/Registry.php' === $rel ) {
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( $names, $src, $rel );
@@ -229,26 +229,26 @@ class ModuleGrepTest extends TestCase {
 		$files = $this->files();
 		$n     = 0;
 		foreach ( $files as $rel => $src ) {
-			if ( 0 !== strpos( $rel, 'app/AIAdvisor/Licensing/' ) ) {
+			if ( 0 !== strpos( $rel, 'app/Advisor/Licensing/' ) ) {
 				continue;
 			}
 			++$n;
 			$this->assertDoesNotMatchRegularExpression( '/wp_remote_|curl_|fs_dynamic_init|freemius\/start\.php|dpwap_ai_fs\(|is_plan\(|dpwap_is_pro_active|dpwap_pro_license|CoreBridge|eventprime|\$wpdb|download.plugin/i', $src, $rel );
-			if ( ! in_array( $rel, array( 'app/AIAdvisor/Licensing/FreemiusSource.php', 'app/AIAdvisor/Licensing/LicenseClient.php', 'app/AIAdvisor/Licensing/plans.php' ), true ) ) {
+			if ( ! in_array( $rel, array( 'app/Advisor/Licensing/FreemiusSource.php', 'app/Advisor/Licensing/LicenseClient.php', 'app/Advisor/Licensing/plans.php' ), true ) ) {
 				$this->assertStringNotContainsString( 'Freemius', $src, $rel );
 			}
 			$this->assertStringNotContainsString( 'Filter_Source', $src, $rel );
 			$this->assertStringNotContainsString( 'dpwap_ai_entitlement_sources', $src, $rel );
 		}
 		$this->assertGreaterThanOrEqual( 12, $n );
-		$plans = $files['app/AIAdvisor/Licensing/plans.php'];
+		$plans = $files['app/Advisor/Licensing/plans.php'];
 		$this->assertStringContainsString( 'return array(', $plans );
 		$this->assertDoesNotMatchRegularExpression( '/\bfunction\b|\bclass\b|\bnew\s|add_(action|filter)|apply_filters|update_option/', $plans );
 		$root = dirname( __DIR__, 3 );
-		$this->assertFalse( is_dir( $root . '/app/AIAdvisor/Licensing/Bridges' ), 'no bridges (D-088)' );
+		$this->assertFalse( is_dir( $root . '/app/Advisor/Licensing/Bridges' ), 'no bridges (D-088)' );
 		foreach ( $files as $rel => $src ) {
 			$this->assertStringNotContainsString( '__premium_only', $rel, $rel );
-			if ( preg_match( '#^app/AIAdvisor/(Licensing|Contracts)/#', $rel ) ) {
+			if ( preg_match( '#^app/Advisor/(Licensing|Contracts)/#', $rel ) ) {
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( '/[=!]==?\s*[\'"](plus|pro|agency)[\'"]|[\'"](plus|pro|agency)[\'"]\s*[=!]==?|plan_key\(\)\s*[=!]==?/', $src, $rel . ' compares plan keys outside Entitlements' );
@@ -265,16 +265,16 @@ class ModuleGrepTest extends TestCase {
 	public function test_wp12_jobs_rules() {
 		$n = 0;
 		foreach ( $this->files() as $rel => $src ) {
-			if ( preg_match( '#^app/AIAdvisor/(Jobs|Triggers)/#', $rel ) ) {
+			if ( preg_match( '#^app/Advisor/(Jobs|Triggers)/#', $rel ) ) {
 				++$n;
 				$this->assertDoesNotMatchRegularExpression( '/wp_remote_|curl_|spawn_cron\(|\bsleep\(|usleep\(|error_log\(|\$wpdb|set_transient\(|[\'"](free|plus|pro|agency)[\'"]\s*[=!]==/', $src, $rel );
 			}
 			if ( false !== strpos( $src, 'wpdb->options' ) ) {
-				$this->assertContains( $rel, array( 'app/AIAdvisor/Storage/Repository/LockRepository.php', 'app/AIAdvisor/Uninstaller.php' ), $rel );
+				$this->assertContains( $rel, array( 'app/Advisor/Storage/Repository/LockRepository.php', 'app/Advisor/Uninstaller.php' ), $rel );
 			}
 		}
 		$this->assertGreaterThanOrEqual( 20, $n );
-		$this->assertStringNotContainsString( 'delete_option', $this->files()['app/AIAdvisor/Providers/Budget_Lock.php'] );
+		$this->assertStringNotContainsString( 'delete_option', $this->files()['app/Advisor/Providers/Budget_Lock.php'] );
 	}
 
 	/**
@@ -289,7 +289,7 @@ class ModuleGrepTest extends TestCase {
 		$all = '';
 		foreach ( $this->files() as $rel => $src ) {
 			$all .= $src;
-			if ( 0 === strpos( $rel, 'app/AIAdvisor/Pipeline/' ) ) {
+			if ( 0 === strpos( $rel, 'app/Advisor/Pipeline/' ) ) {
 				++$n;
 				$this->assertDoesNotMatchRegularExpression( '/render_block\(|do_shortcode\(|do_blocks\(|[\'"]the_content[\'"]|wp_oembed_get|WP_oEmbed|wp_remote_|curl_|\$wpdb|error_log\(|\bsleep\(|usleep\(|[\'"](free|plus|pro|agency)[\'"]\s*[=!]==/', $src, $rel );
 			}

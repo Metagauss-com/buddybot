@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Bootstrap;
+use BuddyBot\Advisor\Bootstrap;
 
 /**
  * TST-041 guard: a front-end request constructs none of the WP-06 services and runs no ledger query.
@@ -47,7 +47,7 @@ class FrontEndNoProviderTest extends \WP_UnitTestCase {
 		$this->assertSame( array(), $built );
 		// WP-08: no adapter, batch helper or hosted stub class is even loaded on a front request.
 		foreach ( array( 'Gemini_Provider', 'OpenAI_Compatible_Provider', 'WP_Client_Provider', 'Hosted_Provider', 'Batch\\Anthropic_Batch' ) as $cls ) {
-			$this->assertFalse( class_exists( 'DPWAP\\AIAdvisor\\Providers\\' . $cls, false ) && ! $this->loaded_before( $cls ), $cls );
+			$this->assertFalse( class_exists( 'BuddyBot\\Advisor\\Providers\\' . $cls, false ) && ! $this->loaded_before( $cls ), $cls );
 		}
 		foreach ( $this->queries as $q ) {
 			$this->assertStringNotContainsString( 'dpwap_ai_ledger', $q );
@@ -63,6 +63,6 @@ class FrontEndNoProviderTest extends \WP_UnitTestCase {
 	 * @return bool
 	 */
 	private function loaded_before( $cls ) {
-		return in_array( 'DPWAP\\AIAdvisor\\Providers\\' . $cls, self::$preloaded, true );
+		return in_array( 'BuddyBot\\Advisor\\Providers\\' . $cls, self::$preloaded, true );
 	}
 }

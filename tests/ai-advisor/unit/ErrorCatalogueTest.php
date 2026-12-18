@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Support\ErrorCatalogue;
+use BuddyBot\Advisor\Support\ErrorCatalogue;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
  * Catalogue consistency (LOG-100..104).
  *
- * The static scan reads app/AIAdvisor (except ErrorCatalogue.php) for:
+ * The static scan reads app/Advisor (except ErrorCatalogue.php) for:
  * - `new Http_Error( '<code>'`
  * - `new Secret_Result( <bool>, '<status>'` (except `stored`)
  * - `WP_Error( 'dpwap_ai_<code>'` and `'code' => 'dpwap_ai_<code>'`
@@ -92,7 +92,7 @@ class ErrorCatalogueTest extends TestCase {
 	}
 
 	public function test_codes_used_in_module_are_mapped() {
-		$root  = dirname( __DIR__, 3 ) . '/app/AIAdvisor';
+		$root  = dirname( __DIR__, 3 ) . '/app/Advisor';
 		$found = array();
 		$it    = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $it as $f ) {

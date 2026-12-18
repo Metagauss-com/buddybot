@@ -1,19 +1,19 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Pipeline\Detectors\Detector_Context;
-use DPWAP\AIAdvisor\Pipeline\Detectors\Registry;
-use DPWAP\AIAdvisor\Signals\Engine;
-use DPWAP\AIAdvisor\Signals\Scorer;
-use DPWAP\AIAdvisor\Signals\Signal;
-use DPWAP\AIAdvisor\Signals\Window_Aggregator;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\PageMapRepository;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Support\Hasher;
-use DPWAP\AIAdvisor\Support\Settings;
+use BuddyBot\Advisor\Pipeline\Detectors\Detector_Context;
+use BuddyBot\Advisor\Pipeline\Detectors\Registry;
+use BuddyBot\Advisor\Signals\Engine;
+use BuddyBot\Advisor\Signals\Scorer;
+use BuddyBot\Advisor\Signals\Signal;
+use BuddyBot\Advisor\Signals\Window_Aggregator;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\PageMapRepository;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Support\Hasher;
+use BuddyBot\Advisor\Support\Settings;
 
 /**
  * Golden fixtures per signal (boundary in/out), skipped reasons, enable list, discard-before-score,

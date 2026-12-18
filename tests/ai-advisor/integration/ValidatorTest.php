@@ -1,15 +1,15 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/unit/SchemaValidatorTest.php';
 
-use DPWAP\AIAdvisor\Pipeline\Repair;
-use DPWAP\AIAdvisor\Pipeline\Validation_Outcome;
-use DPWAP\AIAdvisor\Pipeline\Validator;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Tests\Unit\SchemaValidatorTest;
+use BuddyBot\Advisor\Pipeline\Repair;
+use BuddyBot\Advisor\Pipeline\Validation_Outcome;
+use BuddyBot\Advisor\Pipeline\Validator;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Tests\Unit\SchemaValidatorTest;
 
 /**
  * Validator outcomes and the repair request.

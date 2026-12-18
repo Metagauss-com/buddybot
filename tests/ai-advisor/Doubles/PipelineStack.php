@@ -1,15 +1,15 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Pipeline\Collector;
-use DPWAP\AIAdvisor\Pipeline\Dirty_Processor;
-use DPWAP\AIAdvisor\Pipeline\Job_Factory;
-use DPWAP\AIAdvisor\Pipeline\Orchestrator;
-use DPWAP\AIAdvisor\Pipeline\Prompt_Store;
-use DPWAP\AIAdvisor\Pipeline\Stage_Registry;
-use DPWAP\AIAdvisor\Pipeline\Stages\Digest_Stage;
-use DPWAP\AIAdvisor\Pipeline\Validator;
-use DPWAP\AIAdvisor\Storage\Repository\DigestRepository;
+use BuddyBot\Advisor\Pipeline\Collector;
+use BuddyBot\Advisor\Pipeline\Dirty_Processor;
+use BuddyBot\Advisor\Pipeline\Job_Factory;
+use BuddyBot\Advisor\Pipeline\Orchestrator;
+use BuddyBot\Advisor\Pipeline\Prompt_Store;
+use BuddyBot\Advisor\Pipeline\Stage_Registry;
+use BuddyBot\Advisor\Pipeline\Stages\Digest_Stage;
+use BuddyBot\Advisor\Pipeline\Validator;
+use BuddyBot\Advisor\Storage\Repository\DigestRepository;
 
 require_once __DIR__ . '/RunnerKit.php';
 require_once __DIR__ . '/FakeProvider.php';
@@ -52,8 +52,8 @@ class PipelineStack {
 			function ( $o ) use ( $router, $with_voice ) {
 				$this->digest = new Digest_Stage( $this->digests, $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, $router );
 				$out          = array( $this->digest );
-				if ( $with_voice && class_exists( '\DPWAP\AIAdvisor\Pipeline\Stages\Voice_Stage' ) ) {
-					$this->voice = new \DPWAP\AIAdvisor\Pipeline\Stages\Voice_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, new \DPWAP\AIAdvisor\Pipeline\Voice_Profile( $this->digests ), new \DPWAP\AIAdvisor\Pipeline\Voice_Sampler( $this->digests, new \DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository() ), $router );
+				if ( $with_voice && class_exists( '\BuddyBot\Advisor\Pipeline\Stages\Voice_Stage' ) ) {
+					$this->voice = new \BuddyBot\Advisor\Pipeline\Stages\Voice_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, new \BuddyBot\Advisor\Pipeline\Voice_Profile( $this->digests ), new \BuddyBot\Advisor\Pipeline\Voice_Sampler( $this->digests, new \BuddyBot\Advisor\Storage\Repository\SnapshotRepository() ), $router );
 					$out[]       = $this->voice;
 				}
 				return $out;

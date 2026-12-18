@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
@@ -61,8 +61,8 @@ class MainFileTest extends TestCase {
 			array(
 				"defined('ABSPATH')||exit",
 				"defined('DPWAP_AI_PLUGIN_FILE')||define('DPWAP_AI_PLUGIN_FILE',__FILE__)",
-				"require_once__DIR__.'/app/AIAdvisor/Loader.php'",
-				'\\DPWAP\\AIAdvisor\\Loader::register()',
+				"require_once__DIR__.'/app/Advisor/Loader.php'",
+				'\\BuddyBot\\Advisor\\Loader::register()',
 			),
 			self::statements( 'buddybot.php' )
 		);
@@ -72,7 +72,7 @@ class MainFileTest extends TestCase {
 	 * @covers-req ARC-120
 	 */
 	public function test_loader_files_use_no_syntax_newer_than_php_5_6() {
-		foreach ( array( 'buddybot.php', 'uninstall.php', 'app/AIAdvisor/Loader.php', 'app/AIAdvisor/Uninstaller.php' ) as $rel ) {
+		foreach ( array( 'buddybot.php', 'uninstall.php', 'app/Advisor/Loader.php', 'app/Advisor/Uninstaller.php' ) as $rel ) {
 			$src = file_get_contents( self::root() . '/' . $rel );
 			$this->assertDoesNotMatchRegularExpression( '/\?\?|\bfn\s*\(|\)\s*:\s*\??[a-z]+\s*\{|^\s*(public|private|protected)\s+(?!static\b|function\b|const\b)\??[a-z]+\s+\$/mi', $src, $rel );
 		}
@@ -85,8 +85,8 @@ class MainFileTest extends TestCase {
 		$this->assertSame(
 			array(
 				"defined('WP_UNINSTALL_PLUGIN')||exit",
-				"require_once__DIR__.'/app/AIAdvisor/Uninstaller.php'",
-				'\\DPWAP\\AIAdvisor\\Uninstaller::run()',
+				"require_once__DIR__.'/app/Advisor/Uninstaller.php'",
+				'\\BuddyBot\\Advisor\\Uninstaller::run()',
 			),
 			self::statements( 'uninstall.php' )
 		);
@@ -96,7 +96,7 @@ class MainFileTest extends TestCase {
 		$boot = 0;
 		foreach ( $GLOBALS['dpwap_test_hooks'] as $h ) {
 			$this->assertNotContains( $h[0], array( 'activation', 'deactivation', 'uninstall' ) );
-			if ( 'plugins_loaded' === $h[1] && array( 'DPWAP\AIAdvisor\Loader', 'boot' ) === $h[2] ) {
+			if ( 'plugins_loaded' === $h[1] && array( 'BuddyBot\Advisor\Loader', 'boot' ) === $h[2] ) {
 				++$boot;
 			}
 		}
@@ -104,7 +104,7 @@ class MainFileTest extends TestCase {
 	}
 
 	public function test_module_registers_no_activation_hook() {
-		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::root() . '/app/AIAdvisor', \FilesystemIterator::SKIP_DOTS ) );
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::root() . '/app/Advisor', \FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $it as $f ) {
 			if ( 'php' !== $f->getExtension() ) {
 				continue;

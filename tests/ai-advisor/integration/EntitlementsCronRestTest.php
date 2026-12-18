@@ -1,19 +1,19 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Cli\Commands;
-use DPWAP\AIAdvisor\Licensing\Capability_Registry;
-use DPWAP\AIAdvisor\Licensing\Entitlements;
-use DPWAP\AIAdvisor\Licensing\FreemiusSource;
-use DPWAP\AIAdvisor\Licensing\LimitConfig;
-use DPWAP\AIAdvisor\Licensing\SnapshotStore;
-use DPWAP\AIAdvisor\Licensing\UsageRepository;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
-use DPWAP\AIAdvisor\Storage\Repository\SuggestionRepository;
-use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeLicenseClient;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Cli\Commands;
+use BuddyBot\Advisor\Licensing\Capability_Registry;
+use BuddyBot\Advisor\Licensing\Entitlements;
+use BuddyBot\Advisor\Licensing\FreemiusSource;
+use BuddyBot\Advisor\Licensing\LimitConfig;
+use BuddyBot\Advisor\Licensing\SnapshotStore;
+use BuddyBot\Advisor\Licensing\UsageRepository;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\RunRepository;
+use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
+use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Tests\Doubles\FakeLicenseClient;
 
 require_once dirname( __DIR__ ) . '/Doubles/FakeLicenseClient.php';
 

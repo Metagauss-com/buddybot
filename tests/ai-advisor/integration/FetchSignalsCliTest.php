@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Cli\Commands;
-use DPWAP\AIAdvisor\Storage\Options;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Cli\Commands;
+use BuddyBot\Advisor\Storage\Options;
 
 /**
  * WP-10 CLI bodies through the container (no WP-CLI under PHPUnit): plan, step, map, prune and
@@ -57,7 +57,7 @@ class FetchSignalsCliTest extends FetchTestCase {
  */
 class FakeGoogleSourceAlias {
 	public static function script_two_page_week() {
-		$f = \DPWAP\AIAdvisor\Tests\Doubles\FakeGoogleSource::fixture( 'two_page_week' );
-		\DPWAP\AIAdvisor\Tests\Doubles\FakeGoogleSource::$fallback['gsc'] = $f['responses'][0];
+		$f = \BuddyBot\Advisor\Tests\Doubles\FakeGoogleSource::fixture( 'two_page_week' );
+		\BuddyBot\Advisor\Tests\Doubles\FakeGoogleSource::$fallback['gsc'] = $f['responses'][0];
 	}
 }

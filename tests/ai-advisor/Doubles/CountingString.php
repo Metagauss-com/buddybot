@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
 /**
  * Stringable that counts how often it is cast (proves disabled levels do no work).

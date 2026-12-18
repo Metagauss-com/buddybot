@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Jobs\CronQueue;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeClock;
+use BuddyBot\Advisor\Jobs\CronQueue;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\Doubles\FakeClock;
 
 /**
  * WP-Cron queue (TST-016, JOB-010, JOB-040, JOB-160).
@@ -97,7 +97,7 @@ class CronQueueTest extends RunnerTestCase {
 
 	public function test_no_spawn_cron_in_module() {
 		$src = '';
-		foreach ( glob( dirname( __DIR__, 3 ) . '/app/AIAdvisor/{Jobs,Triggers}/*.php', GLOB_BRACE ) as $f ) {
+		foreach ( glob( dirname( __DIR__, 3 ) . '/app/Advisor/{Jobs,Triggers}/*.php', GLOB_BRACE ) as $f ) {
 			$src .= file_get_contents( $f );
 		}
 		$this->assertStringNotContainsString( 'spawn_cron(', $src );

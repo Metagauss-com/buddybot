@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Providers\Batch_Handle;
-use DPWAP\AIAdvisor\Providers\Batch_Status;
-use DPWAP\AIAdvisor\Providers\Capabilities;
+use BuddyBot\Advisor\Providers\Batch_Handle;
+use BuddyBot\Advisor\Providers\Batch_Status;
+use BuddyBot\Advisor\Providers\Capabilities;
 
 require_once __DIR__ . '/FakeProvider.php';
 

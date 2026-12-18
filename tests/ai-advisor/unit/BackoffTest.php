@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Jobs\Backoff;
+use BuddyBot\Advisor\Jobs\Backoff;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

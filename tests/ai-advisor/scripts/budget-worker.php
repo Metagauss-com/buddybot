@@ -17,17 +17,17 @@ require getenv( 'WP_PHPUNIT__TESTS_CONFIG' );
 require ABSPATH . 'wp-settings.php';
 
 $root = dirname( __DIR__, 3 );
-require_once $root . '/app/AIAdvisor/Autoloader.php';
-\DPWAP\AIAdvisor\Autoloader::register( $root . '/app/AIAdvisor' );
+require_once $root . '/app/Advisor/Autoloader.php';
+\BuddyBot\Advisor\Autoloader::register( $root . '/app/Advisor' );
 
-use DPWAP\AIAdvisor\Providers\Budget_Gate;
-use DPWAP\AIAdvisor\Providers\Budget_Guard;
-use DPWAP\AIAdvisor\Providers\Budget_Lock;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Cost_Estimate;
-use DPWAP\AIAdvisor\Providers\Ledger_Writer;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
+use BuddyBot\Advisor\Providers\Budget_Gate;
+use BuddyBot\Advisor\Providers\Budget_Guard;
+use BuddyBot\Advisor\Providers\Budget_Lock;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Cost_Estimate;
+use BuddyBot\Advisor\Providers\Ledger_Writer;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
 
 $cost   = (int) getenv( 'DPWAP_COST' );
 $repo   = new LedgerRepository();

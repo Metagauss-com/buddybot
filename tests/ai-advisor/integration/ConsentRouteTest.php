@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * @covers-req NFR-001

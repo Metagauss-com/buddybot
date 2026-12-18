@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
-use DPWAP\AIAdvisor\Storage\Repository\NoticeRepository;
-use DPWAP\AIAdvisor\Support\Clock;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\LogRepository;
+use BuddyBot\Advisor\Storage\Repository\NoticeRepository;
+use BuddyBot\Advisor\Support\Clock;
 
 class NoticeLogTest extends RealTablesTestCase {
 

@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/PipelineKit.php';
 require_once dirname( __DIR__ ) . '/Doubles/PllStub.php';
 
-use DPWAP\AIAdvisor\Pipeline\Language;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\DigestRepository;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Pipeline\Language;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\DigestRepository;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Language order, mismatch, token factor, option key.

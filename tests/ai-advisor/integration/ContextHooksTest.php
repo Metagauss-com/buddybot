@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Jobs\Cron;
-use DPWAP\AIAdvisor\Jobs\CronQueue;
-use DPWAP\AIAdvisor\Jobs\Piggyback;
-use DPWAP\AIAdvisor\Rest\RunnerController;
-use DPWAP\AIAdvisor\Triggers\PostHooks;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Jobs\Cron;
+use BuddyBot\Advisor\Jobs\CronQueue;
+use BuddyBot\Advisor\Jobs\Piggyback;
+use BuddyBot\Advisor\Rest\RunnerController;
+use BuddyBot\Advisor\Triggers\PostHooks;
 
 /**
  * Context wiring of WP-12 (JOB-200..207, TST-041): every context gets the cron handlers, post hooks
@@ -64,9 +64,9 @@ class ContextHooksTest extends \WP_UnitTestCase {
 		Bootstrap::reset_for_tests();
 		Bootstrap::run( 'cli' );
 		$c = Bootstrap::container();
-		$this->assertInstanceOf( \DPWAP\AIAdvisor\Jobs\Runner::class, $c->get( 'runner' ) );
-		$this->assertInstanceOf( \DPWAP\AIAdvisor\Jobs\Daily_Dispatcher::class, $c->get( 'daily' ) );
-		$this->assertInstanceOf( \DPWAP\AIAdvisor\Contracts\JobQueue::class, $c->get( 'jobs.queue' ) );
+		$this->assertInstanceOf( \BuddyBot\Advisor\Jobs\Runner::class, $c->get( 'runner' ) );
+		$this->assertInstanceOf( \BuddyBot\Advisor\Jobs\Daily_Dispatcher::class, $c->get( 'daily' ) );
+		$this->assertInstanceOf( \BuddyBot\Advisor\Contracts\JobQueue::class, $c->get( 'jobs.queue' ) );
 		$this->assertNotNull( $c->get( 'jobs.handlers' )->get( 'collect' ) );
 	}
 }

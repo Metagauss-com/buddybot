@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Licensing\UsageRepository;
-use DPWAP\AIAdvisor\Licensing\Windows;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
-use DPWAP\AIAdvisor\Storage\Repository\SuggestionRepository;
+use BuddyBot\Advisor\Licensing\UsageRepository;
+use BuddyBot\Advisor\Licensing\Windows;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\RunRepository;
+use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 
 /**
  * Real rows across month/week boundaries in a non-UTC timezone; one query per count.

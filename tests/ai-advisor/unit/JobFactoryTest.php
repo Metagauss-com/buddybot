@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Pipeline\Job_Factory;
-use DPWAP\AIAdvisor\Pipeline\Stage_Registry;
+use BuddyBot\Advisor\Pipeline\Job_Factory;
+use BuddyBot\Advisor\Pipeline\Stage_Registry;
 
 /**
  * Canonical JSON and input hashes.

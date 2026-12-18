@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Jobs\Lock;
-use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
+use BuddyBot\Advisor\Jobs\Lock;
+use BuddyBot\Advisor\Storage\Repository\LockRepository;
 
 /**
  * Two OS processes race a lock (JOB-130/131; the A-06-14 scenario).

@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\SuggestionRepository;
-use DPWAP\AIAdvisor\Support\Clock;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
+use BuddyBot\Advisor\Support\Clock;
 
 class SuggestionTransitionTest extends RealTablesTestCase {
 

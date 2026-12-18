@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Tests\NetworkBlockedException;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Tests\NetworkBlockedException;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 class NetworkGuardTest extends TestCase {
 

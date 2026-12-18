@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/LoggerIntegrationTestCase.php';
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Schema;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Schema;
 
 /**
  * @covers-req LOG-020

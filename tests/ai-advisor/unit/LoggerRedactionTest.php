@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 require_once __DIR__ . '/LoggerTestCase.php';
 
-use DPWAP\AIAdvisor\Logging\DebugWindow;
-use DPWAP\AIAdvisor\Support\Redactor;
+use BuddyBot\Advisor\Logging\DebugWindow;
+use BuddyBot\Advisor\Support\Redactor;
 
 /**
  * AC-10-L vectors through the logger (debug window active).

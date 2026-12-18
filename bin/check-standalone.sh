@@ -4,7 +4,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 SLUG="buddybot-ai-custom-ai-assistant-and-chat-agent"
-BRIDGE="app/AIAdvisor/Support/CoreBridge.php"
+BRIDGE="app/Advisor/Support/CoreBridge.php"
 fail=0
 report() { echo "FAIL: $1"; fail=1; }
 

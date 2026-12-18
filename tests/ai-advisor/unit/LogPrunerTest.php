@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Logging\LogPruner;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
+use BuddyBot\Advisor\Logging\LogPruner;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\LogRepository;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 require_once dirname( __DIR__ ) . '/Doubles/FakeWpdb.php';

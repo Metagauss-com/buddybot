@@ -1,16 +1,16 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/Fake_Hosted_Provider.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Hosted_Provider;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
-use DPWAP\AIAdvisor\Tests\Doubles\Fake_Hosted_Provider;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Hosted_Provider;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\Doubles\Fake_Hosted_Provider;
 
 /**
  * Hosted service seam: inert stub, own consent id, credits unit through the fake double.
@@ -30,7 +30,7 @@ class HostedSeamTest extends ProviderTestCase {
 	public function test_stub_is_not_configured_and_makes_no_call() {
 		$fx   = json_decode( file_get_contents( dirname( __DIR__ ) . '/fixtures/ai/hosted/stub/stub_not_configured.json' ), true );
 		$kit  = new AdapterKit( 'openai', array() );
-		$stub = new Hosted_Provider( new \DPWAP\AIAdvisor\Providers\Catalogue(), $kit->transport, new \DPWAP\AIAdvisor\Providers\Budget_Guard( $this->repo, new \DPWAP\AIAdvisor\Providers\Catalogue() ), new \DPWAP\AIAdvisor\Providers\Ledger_Writer( $this->repo, new \DPWAP\AIAdvisor\Providers\Catalogue() ), $kit->logger, new \DPWAP\AIAdvisor\Providers\Circuit_Breaker() );
+		$stub = new Hosted_Provider( new \BuddyBot\Advisor\Providers\Catalogue(), $kit->transport, new \BuddyBot\Advisor\Providers\Budget_Guard( $this->repo, new \BuddyBot\Advisor\Providers\Catalogue() ), new \BuddyBot\Advisor\Providers\Ledger_Writer( $this->repo, new \BuddyBot\Advisor\Providers\Catalogue() ), $kit->logger, new \BuddyBot\Advisor\Providers\Circuit_Breaker() );
 		$req  = Request::from_array( $fx['request'] );
 		$out  = $stub->complete( $req );
 		$this->assertSame( $fx['expect']['error_code'], $out->get_error_code() );

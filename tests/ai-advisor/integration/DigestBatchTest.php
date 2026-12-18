@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/PipelineTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/BatchFakeProvider.php';
 
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\Doubles\BatchFakeProvider;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\Doubles\BatchFakeProvider;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Economy mode: digests go through the WP-12 batch driver; an invalid batch result repairs as a

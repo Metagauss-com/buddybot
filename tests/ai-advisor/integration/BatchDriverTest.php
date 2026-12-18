@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Jobs\Step_Context;
-use DPWAP\AIAdvisor\Tests\Doubles\NullLogger;
-use DPWAP\AIAdvisor\Providers\Batch_Handle;
-use DPWAP\AIAdvisor\Providers\Batch_Status;
+use BuddyBot\Advisor\Jobs\Step_Context;
+use BuddyBot\Advisor\Tests\Doubles\NullLogger;
+use BuddyBot\Advisor\Providers\Batch_Handle;
+use BuddyBot\Advisor\Providers\Batch_Status;
 
 /**
  * Batch driver: submit, poll, settle through the submitting handler (D-093), fallback to split.

@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Contracts\JobQueue;
+use BuddyBot\Advisor\Contracts\JobQueue;
 
 /**
  * Records scheduling calls (dev only).

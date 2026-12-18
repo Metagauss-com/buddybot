@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Providers\Budget_Guard;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Cost_Estimate;
-use DPWAP\AIAdvisor\Providers\Ledger_Writer;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
+use BuddyBot\Advisor\Providers\Budget_Guard;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Cost_Estimate;
+use BuddyBot\Advisor\Providers\Ledger_Writer;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
 
 /**
  * Day/month periods in the site timezone and auto-resume rules (AIP-110, AIP-111 rule 5, A-06-12).

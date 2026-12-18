@@ -19,7 +19,7 @@ foreach ( $GLOBALS['dpwap_test_hooks'] as $h ) {
 		$cb = ( is_object( $cb[0] ) ? get_class( $cb[0] ) : $cb[0] ) . '::' . $cb[1];
 	}
 	$hooks[] = $h[0] . ':' . ( is_string( $h[1] ) ? basename( $h[1] ) : '' ) . ':' . ( is_string( $cb ) ? $cb : '' );
-	if ( 'plugins_loaded' === $h[1] && 'DPWAP\AIAdvisor\Loader::boot' === $cb ) {
+	if ( 'plugins_loaded' === $h[1] && 'BuddyBot\Advisor\Loader::boot' === $cb ) {
 		$loader = true;
 	}
 }

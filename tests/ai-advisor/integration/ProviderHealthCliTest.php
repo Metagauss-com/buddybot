@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 
-use DPWAP\AIAdvisor\Cli\Commands;
-use DPWAP\AIAdvisor\Health\HealthCheck;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Health\Budget_Check;
-use DPWAP\AIAdvisor\Providers\Health\Catalogue_Check;
-use DPWAP\AIAdvisor\Storage\Options;
+use BuddyBot\Advisor\Cli\Commands;
+use BuddyBot\Advisor\Health\HealthCheck;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Health\Budget_Check;
+use BuddyBot\Advisor\Providers\Health\Catalogue_Check;
+use BuddyBot\Advisor\Storage\Options;
 
 /**
  * Budget and catalogue health checks (AIP-091, AIP-111 rule 4) and the WP-06 CLI data.

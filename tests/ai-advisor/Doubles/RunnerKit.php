@@ -1,20 +1,20 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Jobs\Backoff;
-use DPWAP\AIAdvisor\Jobs\Batch_Driver;
-use DPWAP\AIAdvisor\Jobs\Exec_Mode;
-use DPWAP\AIAdvisor\Jobs\Handler_Registry;
-use DPWAP\AIAdvisor\Jobs\HostProfile;
-use DPWAP\AIAdvisor\Jobs\Lock;
-use DPWAP\AIAdvisor\Jobs\Run_Factory;
-use DPWAP\AIAdvisor\Jobs\Runner;
-use DPWAP\AIAdvisor\Jobs\StageAdvancer;
-use DPWAP\AIAdvisor\Jobs\Throttle_Gate;
-use DPWAP\AIAdvisor\Providers\Circuit_Breaker;
-use DPWAP\AIAdvisor\Storage\Repository\JobRepository;
-use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
-use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
+use BuddyBot\Advisor\Jobs\Backoff;
+use BuddyBot\Advisor\Jobs\Batch_Driver;
+use BuddyBot\Advisor\Jobs\Exec_Mode;
+use BuddyBot\Advisor\Jobs\Handler_Registry;
+use BuddyBot\Advisor\Jobs\HostProfile;
+use BuddyBot\Advisor\Jobs\Lock;
+use BuddyBot\Advisor\Jobs\Run_Factory;
+use BuddyBot\Advisor\Jobs\Runner;
+use BuddyBot\Advisor\Jobs\StageAdvancer;
+use BuddyBot\Advisor\Jobs\Throttle_Gate;
+use BuddyBot\Advisor\Providers\Circuit_Breaker;
+use BuddyBot\Advisor\Storage\Repository\JobRepository;
+use BuddyBot\Advisor\Storage\Repository\LockRepository;
+use BuddyBot\Advisor\Storage\Repository\RunRepository;
 
 require_once __DIR__ . '/FakeClock.php';
 require_once __DIR__ . '/FakeStepHandler.php';

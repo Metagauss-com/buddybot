@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/PipelineTestCase.php';
 
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Digest stage: sync, repair, truncation, refusal, attempts, ledger, injection, send mode.

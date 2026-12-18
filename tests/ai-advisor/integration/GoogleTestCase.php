@@ -1,22 +1,22 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 require_once dirname( __DIR__ ) . '/Doubles/NullLogger.php';
 require_once dirname( __DIR__ ) . '/Doubles/FakeSitekitRest.php';
 
-use DPWAP\AIAdvisor\Google\Google_Transport;
-use DPWAP\AIAdvisor\Google\Service_Account_Source;
-use DPWAP\AIAdvisor\Google\Sitekit_Source;
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Support\Secret_Store;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
-use DPWAP\AIAdvisor\Tests\Doubles\NullLogger;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Google\Google_Transport;
+use BuddyBot\Advisor\Google\Service_Account_Source;
+use BuddyBot\Advisor\Google\Sitekit_Source;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Support\Secret_Store;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\Doubles\NullLogger;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * Real tables, Google consent, replay transport and a run-time RSA key (A-09-16; never written to the repo).
@@ -52,7 +52,7 @@ abstract class GoogleTestCase extends RealTablesTestCase {
 	public function tear_down() {
 		$this->assertSame( array(), NetworkGuard::blocked_calls(), 'no outbound call' );
 		Sitekit_Source::override_detection_for_tests( null );
-		\DPWAP\AIAdvisor\Google\Jwt::override_openssl_check_for_tests( null );
+		\BuddyBot\Advisor\Google\Jwt::override_openssl_check_for_tests( null );
 		parent::tear_down();
 	}
 

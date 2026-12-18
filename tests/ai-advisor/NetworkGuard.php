@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests;
+namespace BuddyBot\Advisor\Tests;
 
 require_once __DIR__ . '/NetworkBlockedException.php';
 

@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/NullLogger.php';
 require_once dirname( __DIR__ ) . '/Doubles/FakeProvider.php';
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Provider_Log;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Provider_Log;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
 
 /**
  * Real tables, consent for every AI provider id (WP-08), UTC site time (provider-layer tests).

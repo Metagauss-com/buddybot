@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Cost_Calculator;
-use DPWAP\AIAdvisor\Providers\Model_Info;
-use DPWAP\AIAdvisor\Providers\Usage;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Cost_Calculator;
+use BuddyBot\Advisor\Providers\Model_Info;
+use BuddyBot\Advisor\Providers\Usage;
 
 /**
  * Golden numbers (micros = ceil( sum( tokens x price per 1M ) / 1e6 )):

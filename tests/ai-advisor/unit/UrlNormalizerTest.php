@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Support\UrlNormalizer;
+use BuddyBot\Advisor\Support\UrlNormalizer;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 class UrlNormalizerTest extends TestCase {

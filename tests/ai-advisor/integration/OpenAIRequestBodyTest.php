@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/AnthropicRequestBodyTest.php';
 
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
 
 /**
  * Golden request body for the OpenAI Responses adapter.
@@ -84,7 +84,7 @@ class OpenAIRequestBodyTest extends ProviderTestCase {
 				),
 			)
 		);
-		\DPWAP\AIAdvisor\Providers\Catalogue::reset_cache();
+		\BuddyBot\Advisor\Providers\Catalogue::reset_cache();
 		$kit = new AdapterKit( 'openai', array( $this->ok() ) );
 		$kit->provider->complete( AnthropicRequestBodyTest::request( false ) );
 		$body = $kit->body();

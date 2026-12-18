@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Jobs\CronQueue;
-use DPWAP\AIAdvisor\Storage\Repository\DigestRepository;
-use DPWAP\AIAdvisor\Triggers\PostHooks;
+use BuddyBot\Advisor\Jobs\CronQueue;
+use BuddyBot\Advisor\Storage\Repository\DigestRepository;
+use BuddyBot\Advisor\Triggers\PostHooks;
 
 /**
  * Post hooks (JOB-030..033 acceptance, JOB-040 debounce).

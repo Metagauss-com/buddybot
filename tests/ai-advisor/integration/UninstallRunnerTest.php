@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Jobs\CronQueue;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Uninstaller;
+use BuddyBot\Advisor\Jobs\CronQueue;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Uninstaller;
 
 /**
  * Uninstall removes runner state, lock and circuit options, the old circuit transient and all four

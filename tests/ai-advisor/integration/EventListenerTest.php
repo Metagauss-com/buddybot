@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/LoggerIntegrationTestCase.php';
 
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Http\ConsentRequired;
-use DPWAP\AIAdvisor\Logging\DebugWindow;
-use DPWAP\AIAdvisor\Support\Capabilities;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Http\ConsentRequired;
+use BuddyBot\Advisor\Logging\DebugWindow;
+use BuddyBot\Advisor\Support\Capabilities;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * @covers-req LOG-063

@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
 require_once __DIR__ . '/FakeProvider.php';
 
-use DPWAP\AIAdvisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Catalogue;
 
 /**
  * Hosted-service test double (AIP-154): the scripted FakeProvider flow under id `hosted`, over a

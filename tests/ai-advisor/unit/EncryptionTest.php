@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Support\Encryption;
-use DPWAP\AIAdvisor\Support\Encryption_Unavailable;
+use BuddyBot\Advisor\Support\Encryption;
+use BuddyBot\Advisor\Support\Encryption_Unavailable;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

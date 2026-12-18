@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Support\Hasher;
+use BuddyBot\Advisor\Support\Hasher;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 class HasherTest extends TestCase {

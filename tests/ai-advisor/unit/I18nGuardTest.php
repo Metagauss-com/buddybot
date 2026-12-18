@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Support\I18nGuard;
+use BuddyBot\Advisor\Support\I18nGuard;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
@@ -12,7 +12,7 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 class I18nGuardTest extends TestCase {
 
 	public function test_module_has_no_violations() {
-		$this->assertSame( array(), I18nGuard::scan( dirname( __DIR__, 3 ) . '/app/AIAdvisor' ) );
+		$this->assertSame( array(), I18nGuard::scan( dirname( __DIR__, 3 ) . '/app/Advisor' ) );
 	}
 
 	public function test_fixture_violations_detected() {

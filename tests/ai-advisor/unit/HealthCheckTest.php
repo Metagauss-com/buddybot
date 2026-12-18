@@ -1,16 +1,16 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Health\Check;
-use DPWAP\AIAdvisor\Health\Checks\CronCheck;
-use DPWAP\AIAdvisor\Health\Checks\LogFailuresCheck;
-use DPWAP\AIAdvisor\Health\Checks\RevisionsCheck;
-use DPWAP\AIAdvisor\Health\Checks\StorageLogCheck;
-use DPWAP\AIAdvisor\Health\Checks\TablesCheck;
-use DPWAP\AIAdvisor\Health\HealthCheck;
-use DPWAP\AIAdvisor\Health\Result;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Clock;
+use BuddyBot\Advisor\Health\Check;
+use BuddyBot\Advisor\Health\Checks\CronCheck;
+use BuddyBot\Advisor\Health\Checks\LogFailuresCheck;
+use BuddyBot\Advisor\Health\Checks\RevisionsCheck;
+use BuddyBot\Advisor\Health\Checks\StorageLogCheck;
+use BuddyBot\Advisor\Health\Checks\TablesCheck;
+use BuddyBot\Advisor\Health\HealthCheck;
+use BuddyBot\Advisor\Health\Result;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Clock;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
@@ -121,7 +121,7 @@ class HealthCheckTest extends TestCase {
 	}
 
 	public function test_no_secret_reads_in_health() {
-		foreach ( glob( dirname( __DIR__, 3 ) . '/app/AIAdvisor/Health/{,Checks/}*.php', GLOB_BRACE ) as $f ) {
+		foreach ( glob( dirname( __DIR__, 3 ) . '/app/Advisor/Health/{,Checks/}*.php', GLOB_BRACE ) as $f ) {
 			$src = file_get_contents( $f );
 			$this->assertStringNotContainsString( 'Secret_Store', $src, $f );
 			$this->assertStringNotContainsString( "'secrets'", $src, $f );

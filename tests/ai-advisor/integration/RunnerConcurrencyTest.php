@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Jobs\Runner;
+use BuddyBot\Advisor\Jobs\Runner;
 
 /**
  * One runner at a time (JOB-030): a held runner lock makes a second tick a no-op; an expired one is taken over.

@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Support\Redactor;
+use BuddyBot\Advisor\Support\Redactor;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

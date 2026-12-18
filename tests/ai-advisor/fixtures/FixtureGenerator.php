@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Fixtures;
+namespace BuddyBot\Advisor\Tests\Fixtures;
 
 /**
  * Deterministic synthetic site fixtures (TST-090, TST-091). Uses only mt_srand/mt_rand.

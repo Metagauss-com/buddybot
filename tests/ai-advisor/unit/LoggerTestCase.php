@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Logging\DebugWindow;
-use DPWAP\AIAdvisor\Logging\Failures;
-use DPWAP\AIAdvisor\Logging\Logger;
-use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Support\Redactor;
-use DPWAP\AIAdvisor\Tests\Doubles\SpySink;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Logging\DebugWindow;
+use BuddyBot\Advisor\Logging\Failures;
+use BuddyBot\Advisor\Logging\Logger;
+use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Support\Redactor;
+use BuddyBot\Advisor\Tests\Doubles\SpySink;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Catalogue;
 
 /**
  * Release check: the bundled catalogue must be younger than 90 days (AIP-092).

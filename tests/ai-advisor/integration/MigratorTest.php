@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Schema;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Schema;
 
 class MigratorTest extends RealTablesTestCase {
 
@@ -100,7 +100,7 @@ class MigratorTest extends RealTablesTestCase {
 	}
 
 	public function test_step_class_name() {
-		$this->assertSame( 'DPWAP\\AIAdvisor\\Storage\\Migrations\\Migration_0001', Migrator::step_class( 1 ) );
+		$this->assertSame( 'BuddyBot\\Advisor\\Storage\\Migrations\\Migration_0001', Migrator::step_class( 1 ) );
 		$this->assertTrue( class_exists( Migrator::step_class( 1 ) ) );
 		$this->assertTrue( class_exists( Migrator::step_class( 2 ) ) );
 	}

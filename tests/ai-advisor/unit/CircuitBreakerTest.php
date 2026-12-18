@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Providers\Circuit_Breaker;
+use BuddyBot\Advisor\Providers\Circuit_Breaker;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

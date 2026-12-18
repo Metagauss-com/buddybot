@@ -65,11 +65,11 @@ require __DIR__ . '/stubs.php';
 // Module classes (PSR-4, same mapping the Download Plugin Composer autoloader used for app/).
 spl_autoload_register(
 	function ( $class ) {
-		$prefix = 'DPWAP\\AIAdvisor\\';
+		$prefix = 'BuddyBot\\Advisor\\';
 		if ( 0 !== strpos( $class, $prefix ) || 0 === strpos( $class, $prefix . 'Tests\\' ) ) {
 			return;
 		}
-		$file = dirname( __DIR__, 2 ) . '/app/AIAdvisor/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+		$file = dirname( __DIR__, 2 ) . '/app/Advisor/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
 		if ( is_readable( $file ) ) {
 			require_once $file;
 		}
@@ -83,7 +83,7 @@ require_once __DIR__ . '/NetworkGuard.php';
 
 spl_autoload_register(
 	function ( $class ) {
-		$prefix = 'DPWAP\\AIAdvisor\\Tests\\';
+		$prefix = 'BuddyBot\\Advisor\\Tests\\';
 		if ( 0 !== strpos( $class, $prefix ) ) {
 			return;
 		}
@@ -94,4 +94,4 @@ spl_autoload_register(
 	}
 );
 
-\DPWAP\AIAdvisor\Tests\NetworkGuard::install();
+\BuddyBot\Advisor\Tests\NetworkGuard::install();

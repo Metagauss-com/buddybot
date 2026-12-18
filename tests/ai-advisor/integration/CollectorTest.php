@@ -1,19 +1,19 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/PipelineKit.php';
 
-use DPWAP\AIAdvisor\Jobs\Step_Context;
-use DPWAP\AIAdvisor\Jobs\Step_Result;
-use DPWAP\AIAdvisor\Pipeline\Collector;
-use DPWAP\AIAdvisor\Pipeline\Orchestrator;
-use DPWAP\AIAdvisor\Pipeline\Stages\Collect_Stage;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\DigestRepository;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeStepHandler;
-use DPWAP\AIAdvisor\Tests\Doubles\NullLogger;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Jobs\Step_Context;
+use BuddyBot\Advisor\Jobs\Step_Result;
+use BuddyBot\Advisor\Pipeline\Collector;
+use BuddyBot\Advisor\Pipeline\Orchestrator;
+use BuddyBot\Advisor\Pipeline\Stages\Collect_Stage;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\DigestRepository;
+use BuddyBot\Advisor\Tests\Doubles\FakeStepHandler;
+use BuddyBot\Advisor\Tests\Doubles\NullLogger;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Collect stage: paging with spawn, stats, empty sites, fetch delegation; orchestrator order and

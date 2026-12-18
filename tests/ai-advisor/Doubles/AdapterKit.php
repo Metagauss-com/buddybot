@@ -1,23 +1,23 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
 require_once __DIR__ . '/NullLogger.php';
 
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Providers\Anthropic_Provider;
-use DPWAP\AIAdvisor\Providers\Budget_Guard;
-use DPWAP\AIAdvisor\Providers\Budget_Lock;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Circuit_Breaker;
-use DPWAP\AIAdvisor\Providers\Gemini_Provider;
-use DPWAP\AIAdvisor\Providers\OpenAI_Compatible_Provider;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Providers\Ledger_Writer;
-use DPWAP\AIAdvisor\Providers\OpenAI_Provider;
-use DPWAP\AIAdvisor\Providers\Prompt_Renderer;
-use DPWAP\AIAdvisor\Providers\Transport;
-use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
-use DPWAP\AIAdvisor\Support\Secret_Store;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Providers\Anthropic_Provider;
+use BuddyBot\Advisor\Providers\Budget_Guard;
+use BuddyBot\Advisor\Providers\Budget_Lock;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Circuit_Breaker;
+use BuddyBot\Advisor\Providers\Gemini_Provider;
+use BuddyBot\Advisor\Providers\OpenAI_Compatible_Provider;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Providers\Ledger_Writer;
+use BuddyBot\Advisor\Providers\OpenAI_Provider;
+use BuddyBot\Advisor\Providers\Prompt_Renderer;
+use BuddyBot\Advisor\Providers\Transport;
+use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
+use BuddyBot\Advisor\Support\Secret_Store;
 
 /**
  * Builds real adapters over a replay transport (no network; NetworkGuard stays armed).
@@ -60,7 +60,7 @@ final class AdapterKit {
 	/** @var NullLogger */
 	public $logger;
 
-	/** @var \DPWAP\AIAdvisor\Providers\Http_Adapter */
+	/** @var \BuddyBot\Advisor\Providers\Http_Adapter */
 	public $provider;
 
 	/** @var Transport */

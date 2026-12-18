@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Http\ConsentRequired;
-use DPWAP\AIAdvisor\Http\Http_Error;
-use DPWAP\AIAdvisor\Tests\NetworkBlockedException;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Http\ConsentRequired;
+use BuddyBot\Advisor\Http\Http_Error;
+use BuddyBot\Advisor\Tests\NetworkBlockedException;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

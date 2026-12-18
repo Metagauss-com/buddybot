@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Schema;
-use DPWAP\AIAdvisor\Support\Privacy;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Schema;
+use BuddyBot\Advisor\Support\Privacy;
 
 /**
  * Rows are inserted directly (dev test only) so the test does not depend on repository write shapes.

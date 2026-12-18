@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
-use DPWAP\AIAdvisor\Support\Clock;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\RunRepository;
+use BuddyBot\Advisor\Support\Clock;
 
 class RunCreateTest extends RealTablesTestCase {
 

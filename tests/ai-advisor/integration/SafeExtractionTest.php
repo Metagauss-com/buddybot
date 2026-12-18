@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/PipelineKit.php';
 
-use DPWAP\AIAdvisor\Pipeline\Block_Index;
-use DPWAP\AIAdvisor\Pipeline\Text_Extractor;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Pipeline\Block_Index;
+use BuddyBot\Advisor\Pipeline\Text_Extractor;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Safe extraction never renders shortcodes, embeds or dynamic blocks (TST-170).

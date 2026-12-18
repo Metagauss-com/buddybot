@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
+use BuddyBot\Advisor\Http\ConsentGate;
 
 /**
  * Error mapping: budget pauses and their resume rules, circuit, consent, rate limits, throttle (JOB-141, JOB-150..153).

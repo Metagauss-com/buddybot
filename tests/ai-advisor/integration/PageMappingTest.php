@@ -1,18 +1,18 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/PllStub.php';
 
-use DPWAP\AIAdvisor\Analytics\PageResolver;
-use DPWAP\AIAdvisor\Analytics\Redirects\RankMath_Adapter;
-use DPWAP\AIAdvisor\Analytics\Redirects\Redirect_Adapter;
-use DPWAP\AIAdvisor\Analytics\Redirects\Redirection_Adapter;
-use DPWAP\AIAdvisor\Analytics\Redirects\YoastPremium_Adapter;
-use DPWAP\AIAdvisor\Google\Page_Mapper;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\PageMapRepository;
-use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Support\UrlNormalizer;
+use BuddyBot\Advisor\Analytics\PageResolver;
+use BuddyBot\Advisor\Analytics\Redirects\RankMath_Adapter;
+use BuddyBot\Advisor\Analytics\Redirects\Redirect_Adapter;
+use BuddyBot\Advisor\Analytics\Redirects\Redirection_Adapter;
+use BuddyBot\Advisor\Analytics\Redirects\YoastPremium_Adapter;
+use BuddyBot\Advisor\Google\Page_Mapper;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\PageMapRepository;
+use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Support\UrlNormalizer;
 
 /**
  * 30-URL fixture through Page_Mapper and PageResolver.

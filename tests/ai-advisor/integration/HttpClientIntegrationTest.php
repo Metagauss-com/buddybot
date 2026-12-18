@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Http\ConsentRequired;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Http\ConsentRequired;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * Uses a TEST-NET-1 IP literal (192.0.2.10) so wp_http_validate_url() needs no DNS lookup; WP 7.2 rejects

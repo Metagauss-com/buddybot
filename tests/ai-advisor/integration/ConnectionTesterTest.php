@@ -1,21 +1,21 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 require_once dirname( __DIR__ ) . '/Doubles/FakeWpAiClientBuilder.php';
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Providers\Anthropic_Provider;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Connection_Tester;
-use DPWAP\AIAdvisor\Providers\OpenAI_Provider;
-use DPWAP\AIAdvisor\Providers\Provider_Registry;
-use DPWAP\AIAdvisor\Support\Secret_Store;
-use DPWAP\AIAdvisor\Providers\OpenAI_Compatible_Provider;
-use DPWAP\AIAdvisor\Providers\WP_Client_Provider;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeWpAiClientBuilder;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Providers\Anthropic_Provider;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Connection_Tester;
+use BuddyBot\Advisor\Providers\OpenAI_Provider;
+use BuddyBot\Advisor\Providers\Provider_Registry;
+use BuddyBot\Advisor\Support\Secret_Store;
+use BuddyBot\Advisor\Providers\OpenAI_Compatible_Provider;
+use BuddyBot\Advisor\Providers\WP_Client_Provider;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\Doubles\FakeWpAiClientBuilder;
 
 /**
  * @covers-req AIP-080

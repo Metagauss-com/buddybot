@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Bootstrap;
+use BuddyBot\Advisor\Bootstrap;
 
 /**
  * TST-041 guard for WP-11: a front-end boot constructs none of the licensing services.

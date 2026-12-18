@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 require_once __DIR__ . '/LoggerTestCase.php';
 
-use DPWAP\AIAdvisor\Logging\DebugWindow;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Clock;
+use BuddyBot\Advisor\Logging\DebugWindow;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Clock;
 
 /**
  * @covers-req LOG-030

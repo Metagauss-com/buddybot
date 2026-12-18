@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Transport;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Transport;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

@@ -18,11 +18,11 @@ require getenv( 'WP_PHPUNIT__TESTS_CONFIG' );
 require ABSPATH . 'wp-settings.php';
 
 $root = dirname( __DIR__, 3 );
-require_once $root . '/app/AIAdvisor/Autoloader.php';
-\DPWAP\AIAdvisor\Autoloader::register( $root . '/app/AIAdvisor' );
+require_once $root . '/app/Advisor/Autoloader.php';
+\BuddyBot\Advisor\Autoloader::register( $root . '/app/Advisor' );
 
-use DPWAP\AIAdvisor\Jobs\Lock;
-use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
+use BuddyBot\Advisor\Jobs\Lock;
+use BuddyBot\Advisor\Storage\Repository\LockRepository;
 
 $start = (float) getenv( 'DPWAP_START' );
 $wait  = (int) max( 0, ( $start - microtime( true ) ) * 1000000 );

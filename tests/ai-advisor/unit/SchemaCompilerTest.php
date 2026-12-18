@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Providers\Schema_Compiler;
+use BuddyBot\Advisor\Providers\Schema_Compiler;
 
 /**
  * @covers-req AIP-040

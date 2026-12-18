@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Licensing\Capability_Registry;
-use DPWAP\AIAdvisor\Licensing\Entitlements;
-use DPWAP\AIAdvisor\Licensing\LimitConfig;
-use DPWAP\AIAdvisor\Licensing\SnapshotStore;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeUsageRepository;
-use DPWAP\AIAdvisor\Tests\Doubles\NullLogger;
+use BuddyBot\Advisor\Licensing\Capability_Registry;
+use BuddyBot\Advisor\Licensing\Entitlements;
+use BuddyBot\Advisor\Licensing\LimitConfig;
+use BuddyBot\Advisor\Licensing\SnapshotStore;
+use BuddyBot\Advisor\Tests\Doubles\FakeUsageRepository;
+use BuddyBot\Advisor\Tests\Doubles\NullLogger;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
@@ -122,7 +122,7 @@ class EntitlementsThrottleTest extends TestCase {
 	}
 
 	public function test_unlimited() {
-		$c = require dirname( __DIR__, 3 ) . '/app/AIAdvisor/Licensing/plans.php';
+		$c = require dirname( __DIR__, 3 ) . '/app/Advisor/Licensing/plans.php';
 		foreach ( array( 'suggestions_per_month', 'suggestions_per_week_pace', 'suggestions_per_run', 'new_posts_per_month', 'runs_min_interval_hours' ) as $k ) {
 			$c['plans']['free']['limits'][ $k ] = -1;
 		}

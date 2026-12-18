@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/LoggerIntegrationTestCase.php';
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Loader;
-use DPWAP\AIAdvisor\Support\CoreBridge;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Loader;
+use BuddyBot\Advisor\Support\CoreBridge;
 
 /**
  * BuddyBot boots and reports correctly with Download Plugin absent (D-076; ARC-111, ARC-112).

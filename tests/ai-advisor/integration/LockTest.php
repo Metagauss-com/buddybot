@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Jobs\Lock;
-use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
+use BuddyBot\Advisor\Jobs\Lock;
+use BuddyBot\Advisor\Storage\Repository\LockRepository;
 
 /**
  * CAS option locks (JOB-130..133, A-06-14).
@@ -61,7 +61,7 @@ class LockTest extends RealTablesTestCase {
 	public function test_non_owner_release_is_noop() {
 		$l     = $this->lock();
 		$h     = $l->try_acquire( 'migrate', 30 );
-		$other = new \DPWAP\AIAdvisor\Jobs\Lock_Handle( 'migrate', str_repeat( 'a', 32 ), '{"owner":"x"}', 0 );
+		$other = new \BuddyBot\Advisor\Jobs\Lock_Handle( 'migrate', str_repeat( 'a', 32 ), '{"owner":"x"}', 0 );
 		$this->assertFalse( $l->release( $other ) );
 		$this->assertNotNull( $this->raw( 'migrate' ) );
 		$this->assertTrue( $l->release( $h ) );

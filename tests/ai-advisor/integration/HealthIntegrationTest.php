@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Health\Checks\TablesCheck;
-use DPWAP\AIAdvisor\Health\HealthCheck;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Schema;
+use BuddyBot\Advisor\Health\Checks\TablesCheck;
+use BuddyBot\Advisor\Health\HealthCheck;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Schema;
 
 /**
  * @covers-req LOG-080

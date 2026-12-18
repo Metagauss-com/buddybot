@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/PipelineTestCase.php';
 
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * TST-014 part (S0-S2): a 20-post site through collect -> digest -> profile with zero HTTP.

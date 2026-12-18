@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Jobs\Runner;
-use DPWAP\AIAdvisor\Rest\RunnerController;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Jobs\Runner;
+use BuddyBot\Advisor\Rest\RunnerController;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * Admin step route (TST-045, JOB-133, JOB-170..172).

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MOD="app/AIAdvisor"
+MOD="app/Advisor"
 if [ ! -d "$MOD" ]; then
 	echo "check-ignores: no module yet, PASS"
 	exit 0

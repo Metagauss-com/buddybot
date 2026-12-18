@@ -77,8 +77,8 @@ else
 fi
 
 # 6
-if [ -f app/AIAdvisor/assets/package.json ]; then
-	if npm --prefix app/AIAdvisor/assets test -- --watchAll=false > "$TMP/js.txt" 2>&1; then record js pass "npm test"; else record js fail "npm test failed"; tail -20 "$TMP/js.txt"; fi
+if [ -f app/Advisor/assets/package.json ]; then
+	if npm --prefix app/Advisor/assets test -- --watchAll=false > "$TMP/js.txt" 2>&1; then record js pass "npm test"; else record js fail "npm test failed"; tail -20 "$TMP/js.txt"; fi
 else
 	record js skipped "no JS yet"
 fi
@@ -89,13 +89,13 @@ PHPCS_FILES="$TMP/phpcs-a.json"
 "$PHPCS" --standard=.phpcs.xml.dist --report=json --basepath=. -q > "$TMP/phpcs-a.json" 2>/dev/null
 A="$(phpcs_totals "$TMP/phpcs-a.json")"
 B_JSON='{}'; C_JSON='{}'
-if [ -f app/AIAdvisor/Loader.php ]; then
-	lf=(buddybot.php uninstall.php app/AIAdvisor/Loader.php app/AIAdvisor/Uninstaller.php)
+if [ -f app/Advisor/Loader.php ]; then
+	lf=(buddybot.php uninstall.php app/Advisor/Loader.php app/Advisor/Uninstaller.php)
 	"$PHPCS" --standard=PHPCompatibilityWP --runtime-set testVersion 5.6- --report=json --basepath=. -q "${lf[@]}" > "$TMP/phpcs-b.json" 2>/dev/null
 	PHPCS_FILES="$PHPCS_FILES,$TMP/phpcs-b.json"; B_JSON="$(phpcs_totals "$TMP/phpcs-b.json")"
 fi
-if [ -d app/AIAdvisor ]; then
-	"$PHPCS" --standard=PHPCompatibilityWP --runtime-set testVersion 7.4- --report=json --basepath=. -q --extensions=php '--ignore=*/Loader.php,*/Uninstaller.php,*/assets/*' app/AIAdvisor > "$TMP/phpcs-c.json" 2>/dev/null
+if [ -d app/Advisor ]; then
+	"$PHPCS" --standard=PHPCompatibilityWP --runtime-set testVersion 7.4- --report=json --basepath=. -q --extensions=php '--ignore=*/Loader.php,*/Uninstaller.php,*/assets/*' app/Advisor > "$TMP/phpcs-c.json" 2>/dev/null
 	PHPCS_FILES="$PHPCS_FILES,$TMP/phpcs-c.json"; C_JSON="$(phpcs_totals "$TMP/phpcs-c.json")"
 fi
 record phpcs pass "informational; gate decides" "{\"ruleset\":$A,\"loader_5_6\":$B_JSON,\"module_7_4\":$C_JSON}"

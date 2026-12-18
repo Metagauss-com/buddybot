@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Pipeline\Stage_Registry;
-use DPWAP\AIAdvisor\Providers\Schema_Compiler;
+use BuddyBot\Advisor\Pipeline\Stage_Registry;
+use BuddyBot\Advisor\Providers\Schema_Compiler;
 
 /**
  * Provider schema snapshots (TST-112). Set DPWAP_UPDATE_GOLDENS=1 to rewrite after a schema bump.

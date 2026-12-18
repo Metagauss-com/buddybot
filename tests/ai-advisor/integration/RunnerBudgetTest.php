@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
@@ -98,7 +98,7 @@ class RunnerBudgetTest extends RunnerTestCase {
 		$this->assertSame( 'locked', $r->status() );
 		$kit->lock->release( $other );
 		$kit->runner->tick( 'cron' );
-		$st = \DPWAP\AIAdvisor\Jobs\Runner_State::get();
+		$st = \BuddyBot\Advisor\Jobs\Runner_State::get();
 		$this->assertSame( 'cron', $st['last_trigger'] );
 		$this->assertSame( 1, $st['ticks'] );
 	}

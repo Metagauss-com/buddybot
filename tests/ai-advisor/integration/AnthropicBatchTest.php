@@ -1,18 +1,18 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 
-use DPWAP\AIAdvisor\Providers\Batch\Anthropic_Batch;
-use DPWAP\AIAdvisor\Providers\Batch_Handle;
-use DPWAP\AIAdvisor\Providers\Batch_Status;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Ledger_Writer;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Providers\Batch\Anthropic_Batch;
+use BuddyBot\Advisor\Providers\Batch_Handle;
+use BuddyBot\Advisor\Providers\Batch_Status;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Ledger_Writer;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * Anthropic Message Batches over recorded-shape http_sequence fixtures.
@@ -161,7 +161,7 @@ class AnthropicBatchTest extends ProviderTestCase {
 		$settled = $repo->find( (int) $h->custom_ids['r1'][0] );
 		$this->assertSame( 5, (int) $settled['cost_micros'] );
 		// A fresh batch reservation survives void_stale (AIP-144: kept 48 h).
-		( new Ledger_Writer( $repo, new \DPWAP\AIAdvisor\Providers\Catalogue() ) )->void_stale( time() + 3600 );
+		( new Ledger_Writer( $repo, new \BuddyBot\Advisor\Providers\Catalogue() ) )->void_stale( time() + 3600 );
 		$this->assertSame( 'reserved', $repo->find( (int) $h->custom_ids['r6'][0] )['status'] );
 	}
 

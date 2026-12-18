@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Google\Page_Mapper;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Google\Page_Mapper;
 
 /**
  * TST-041 guard for WP-10: a front-end boot constructs none of the fetch, mapping, pruning or

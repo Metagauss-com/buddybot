@@ -1,15 +1,15 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Http\ConsentRequired;
-use DPWAP\AIAdvisor\Http\Http_Error;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Providers\Tiers;
-use DPWAP\AIAdvisor\Providers\Usage;
-use DPWAP\AIAdvisor\Support\ErrorCatalogue;
+use BuddyBot\Advisor\Http\ConsentRequired;
+use BuddyBot\Advisor\Http\Http_Error;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Providers\Tiers;
+use BuddyBot\Advisor\Providers\Usage;
+use BuddyBot\Advisor\Support\ErrorCatalogue;
 
 /**
  * @covers-req AIP-002

@@ -1,15 +1,15 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 
-use DPWAP\AIAdvisor\Providers\Budget_Guard;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Cost_Calculator;
-use DPWAP\AIAdvisor\Providers\Estimator;
-use DPWAP\AIAdvisor\Providers\Run_Plan;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\RunRepository;
+use BuddyBot\Advisor\Providers\Budget_Guard;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Cost_Calculator;
+use BuddyBot\Advisor\Providers\Estimator;
+use BuddyBot\Advisor\Providers\Run_Plan;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\RunRepository;
 
 /**
  * @covers-req AIP-130

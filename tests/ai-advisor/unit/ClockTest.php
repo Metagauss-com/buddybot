@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Support\Clock;
+use BuddyBot\Advisor\Support\Clock;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 class ClockTest extends TestCase {

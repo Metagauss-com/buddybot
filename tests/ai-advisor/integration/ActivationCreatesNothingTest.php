@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 class ActivationCreatesNothingTest extends RealTablesTestCase {
 
@@ -38,7 +38,7 @@ class ActivationCreatesNothingTest extends RealTablesTestCase {
 		$ran = 0;
 		foreach ( $GLOBALS['wp_filter']['admin_init']->callbacks as $callbacks ) {
 			foreach ( $callbacks as $cb ) {
-				if ( is_array( $cb['function'] ) && is_string( $cb['function'][0] ) && 0 === strpos( $cb['function'][0], 'DPWAP\\AIAdvisor\\' ) ) {
+				if ( is_array( $cb['function'] ) && is_string( $cb['function'][0] ) && 0 === strpos( $cb['function'][0], 'BuddyBot\\Advisor\\' ) ) {
 					call_user_func( $cb['function'] );
 					++$ran;
 				}

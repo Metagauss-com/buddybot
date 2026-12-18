@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/AnthropicRequestBodyTest.php';
 
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Model_Info;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Model_Info;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
 
 /**
  * Golden request body for the Gemini adapter: key only in the x-goog-api-key header, schema under

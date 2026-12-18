@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Uninstaller;
+use BuddyBot\Advisor\Uninstaller;
 
 /**
  * D-088(4) / A-11-11: the plan snapshot is a cache and goes on every uninstall; old BuddyBot data stays.

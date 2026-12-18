@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/NullLogger.php';
 
-use DPWAP\AIAdvisor\Jobs\Handler_Registry;
-use DPWAP\AIAdvisor\Jobs\Handlers\Collect_Handler;
-use DPWAP\AIAdvisor\Jobs\Step_Context;
-use DPWAP\AIAdvisor\Jobs\Step_Result;
-use DPWAP\AIAdvisor\Tests\Doubles\NullLogger;
+use BuddyBot\Advisor\Jobs\Handler_Registry;
+use BuddyBot\Advisor\Jobs\Handlers\Collect_Handler;
+use BuddyBot\Advisor\Jobs\Step_Context;
+use BuddyBot\Advisor\Jobs\Step_Result;
+use BuddyBot\Advisor\Tests\Doubles\NullLogger;
 
 /**
  * Collect handler over the WP-10 fetch job (fake fetch object) and the handler registry.
@@ -62,8 +62,8 @@ class CollectHandlerTest extends \WP_UnitTestCase {
 		$this->assertSame( array( array( 'item_key' => 'fetch:1' ) ), $h->next_items( array( 'mode' => 'refresh' ), '', 100 )['items'] );
 		$this->assertSame( array(), $h->next_items( array( 'mode' => 'analysis' ), '', 100 )['items'] );
 		$seen = null;
-		$wired = has_filter( 'dpwap_ai_step_handlers', array( \DPWAP\AIAdvisor\Bootstrap::class, 'pipeline_handlers' ) );
-		remove_filter( 'dpwap_ai_step_handlers', array( \DPWAP\AIAdvisor\Bootstrap::class, 'pipeline_handlers' ) ); // WP-13a stages are tested in PipelineWiringTest.
+		$wired = has_filter( 'dpwap_ai_step_handlers', array( \BuddyBot\Advisor\Bootstrap::class, 'pipeline_handlers' ) );
+		remove_filter( 'dpwap_ai_step_handlers', array( \BuddyBot\Advisor\Bootstrap::class, 'pipeline_handlers' ) ); // WP-13a stages are tested in PipelineWiringTest.
 		add_filter(
 			'dpwap_ai_step_handlers',
 			function ( $reg ) use ( &$seen ) {
@@ -77,7 +77,7 @@ class CollectHandlerTest extends \WP_UnitTestCase {
 		$this->assertNull( $reg->get( 'digest' ) );
 		remove_all_filters( 'dpwap_ai_step_handlers' );
 		if ( false !== $wired ) {
-			add_filter( 'dpwap_ai_step_handlers', array( \DPWAP\AIAdvisor\Bootstrap::class, 'pipeline_handlers' ) );
+			add_filter( 'dpwap_ai_step_handlers', array( \BuddyBot\Advisor\Bootstrap::class, 'pipeline_handlers' ) );
 		}
 	}
 }

@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/PipelineTestCase.php';
 
-use DPWAP\AIAdvisor\Pipeline\Voice_Profile;
-use DPWAP\AIAdvisor\Storage\Repository\DigestRepository;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Pipeline\Voice_Profile;
+use BuddyBot\Advisor\Storage\Repository\DigestRepository;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Voice profile storage: locks, reset, refresh rules, autoload, render.

@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Jobs\Runner_State;
-use DPWAP\AIAdvisor\Jobs\Throttle_Gate;
+use BuddyBot\Advisor\Jobs\Runner_State;
+use BuddyBot\Advisor\Jobs\Throttle_Gate;
 
 /**
  * Throttle wiring: runs meter at creation, suggestions grant per run, D-096 run_started_gmt.

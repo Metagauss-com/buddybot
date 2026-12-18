@@ -1,15 +1,15 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Jobs\Cron_Health;
-use DPWAP\AIAdvisor\Jobs\CronQueue;
-use DPWAP\AIAdvisor\Jobs\Health\Loopback_Check;
-use DPWAP\AIAdvisor\Jobs\Piggyback;
-use DPWAP\AIAdvisor\Jobs\Runner_State;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Jobs\Cron_Health;
+use BuddyBot\Advisor\Jobs\CronQueue;
+use BuddyBot\Advisor\Jobs\Health\Loopback_Check;
+use BuddyBot\Advisor\Jobs\Piggyback;
+use BuddyBot\Advisor\Jobs\Runner_State;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * Cron staleness, loopback check and admin piggyback (JOB-155, JOB-162, JOB-014).

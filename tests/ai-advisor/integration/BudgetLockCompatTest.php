@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Jobs\Lock;
-use DPWAP\AIAdvisor\Providers\Budget_Lock;
-use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
+use BuddyBot\Advisor\Jobs\Lock;
+use BuddyBot\Advisor\Providers\Budget_Lock;
+use BuddyBot\Advisor\Storage\Repository\LockRepository;
 
 /**
  * Budget_Lock public API unchanged on the CAS lock (A-06-14, A-12-3).

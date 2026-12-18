@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Contracts\Entitlement;
-use DPWAP\AIAdvisor\Licensing\ThrottleDecision;
-use DPWAP\AIAdvisor\Licensing\Usage;
+use BuddyBot\Advisor\Contracts\Entitlement;
+use BuddyBot\Advisor\Licensing\ThrottleDecision;
+use BuddyBot\Advisor\Licensing\Usage;
 
 /**
  * Scripted entitlements (dev only): grants per meter, records reserve contexts.

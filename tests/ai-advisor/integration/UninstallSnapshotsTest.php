@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Storage\Schema;
-use DPWAP\AIAdvisor\Jobs\Lock;
-use DPWAP\AIAdvisor\Storage\Repository\LockRepository;
-use DPWAP\AIAdvisor\Uninstaller;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Storage\Schema;
+use BuddyBot\Advisor\Jobs\Lock;
+use BuddyBot\Advisor\Storage\Repository\LockRepository;
+use BuddyBot\Advisor\Uninstaller;
 
 /**
  * WP-10 names on uninstall: flag 0 keeps snapshots and settings but removes the fetch state, the

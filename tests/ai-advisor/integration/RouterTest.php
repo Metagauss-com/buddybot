@@ -1,17 +1,17 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/FakeProviderB.php';
 
-use DPWAP\AIAdvisor\Contracts\Provider_Router;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Provider_Registry;
-use DPWAP\AIAdvisor\Providers\Single_Provider_Router;
-use DPWAP\AIAdvisor\Providers\Tiers;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeProvider;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeProviderB;
+use BuddyBot\Advisor\Contracts\Provider_Router;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Provider_Registry;
+use BuddyBot\Advisor\Providers\Single_Provider_Router;
+use BuddyBot\Advisor\Providers\Tiers;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\Doubles\FakeProvider;
+use BuddyBot\Advisor\Tests\Doubles\FakeProviderB;
 
 /**
  * @covers-req TST-189
@@ -82,7 +82,7 @@ class RouterTest extends ProviderTestCase {
 
 	public function test_filter_may_replace_router() {
 		$custom = new class() implements Provider_Router {
-			public function for_tier( string $tier ): ?\DPWAP\AIAdvisor\Contracts\AiProvider {
+			public function for_tier( string $tier ): ?\BuddyBot\Advisor\Contracts\AiProvider {
 				return null;
 			}
 		};

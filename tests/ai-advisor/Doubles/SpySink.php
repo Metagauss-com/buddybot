@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Logging\Sink;
+use BuddyBot\Advisor\Logging\Sink;
 
 /**
  * Records every batch; optionally throws or emits a PHP warning.

@@ -1,11 +1,11 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/PipelineTestCase.php';
 
-use DPWAP\AIAdvisor\Pipeline\Validation_Outcome;
-use DPWAP\AIAdvisor\Providers\Model_Info;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeProvider;
+use BuddyBot\Advisor\Pipeline\Validation_Outcome;
+use BuddyBot\Advisor\Providers\Model_Info;
+use BuddyBot\Advisor\Tests\Doubles\FakeProvider;
 
 /**
  * Replay library (TST-113): recorded outputs per stage give the expected verdict.

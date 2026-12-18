@@ -1,17 +1,17 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 
-use DPWAP\AIAdvisor\Analytics\SnapshotWriter;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Pruner;
-use DPWAP\AIAdvisor\Storage\Repository\DiscardRepository;
-use DPWAP\AIAdvisor\Storage\Repository\PageMapRepository;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Support\Hasher;
-use DPWAP\AIAdvisor\Support\Settings;
+use BuddyBot\Advisor\Analytics\SnapshotWriter;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Pruner;
+use BuddyBot\Advisor\Storage\Repository\DiscardRepository;
+use BuddyBot\Advisor\Storage\Repository\PageMapRepository;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Support\Hasher;
+use BuddyBot\Advisor\Support\Settings;
 
 /**
  * @covers-req DAT-022
@@ -174,7 +174,7 @@ class PrunerTest extends RealTablesTestCase {
 			$rows[]            = $m;
 		}
 		$this->snaps->upsert_many( $rows );
-		$log = new class() implements \DPWAP\AIAdvisor\Contracts\Logger {
+		$log = new class() implements \BuddyBot\Advisor\Contracts\Logger {
 			public $warnings = 0;
 			public function error( $message, array $context = array() ): void {}
 			public function warning( $message, array $context = array() ): void {
@@ -254,7 +254,7 @@ class PrunerTest extends RealTablesTestCase {
 		$this->snaps->upsert_many( array( $this->week( '2024-01-01', 1, 'page', '', 10 ) ) );
 		$this->pruner()->prune( 20 );
 		$this->assertNotNull( $d->find( $id ) );
-		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/AIAdvisor/Storage/Pruner.php' );
+		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/Advisor/Storage/Pruner.php' );
 		$this->assertDoesNotMatchRegularExpression( '/Discard|Suggestion|RunRepository|Ledger|\$wpdb/', $src );
 	}
 }

@@ -1,16 +1,16 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 
-use DPWAP\AIAdvisor\Providers\Batch_Handle;
-use DPWAP\AIAdvisor\Providers\Budget_Lock;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Cost_Estimate;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Ledger_Writer;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Providers\Batch_Handle;
+use BuddyBot\Advisor\Providers\Budget_Lock;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Cost_Estimate;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Ledger_Writer;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
 
 /**
  * Batch budget block under the run's budget lock with one confirm (D-089 item 4, AIP-143).
@@ -94,7 +94,7 @@ class AnthropicBatchLockTest extends ProviderTestCase {
 		foreach ( $rows as $row ) {
 			$this->assertSame( 'void', $row['status'] );
 		}
-		$this->assertNull( ( new \DPWAP\AIAdvisor\Storage\Repository\LockRepository() )->read_fresh( Budget_Lock::name( 31 ) ), 'lock released' );
+		$this->assertNull( ( new \BuddyBot\Advisor\Storage\Repository\LockRepository() )->read_fresh( Budget_Lock::name( 31 ) ), 'lock released' );
 	}
 
 	public function test_success_path_unchanged_and_lock_released() {
@@ -103,7 +103,7 @@ class AnthropicBatchLockTest extends ProviderTestCase {
 		$h   = $kit->provider->submit_batch( $this->requests( $fx ) );
 		$this->assertInstanceOf( Batch_Handle::class, $h );
 		$this->assertCount( 2, $this->rows( 31 ) );
-		$this->assertNull( ( new \DPWAP\AIAdvisor\Storage\Repository\LockRepository() )->read_fresh( Budget_Lock::name( 31 ) ) );
+		$this->assertNull( ( new \BuddyBot\Advisor\Storage\Repository\LockRepository() )->read_fresh( Budget_Lock::name( 31 ) ) );
 		$this->assertEquals( $h, Batch_Handle::from_array( $h->to_array() ) );
 	}
 }

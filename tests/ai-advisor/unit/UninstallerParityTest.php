@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Schema;
-use DPWAP\AIAdvisor\Uninstaller;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Schema;
+use BuddyBot\Advisor\Uninstaller;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 class UninstallerParityTest extends TestCase {
@@ -25,7 +25,7 @@ class UninstallerParityTest extends TestCase {
 	}
 
 	public function test_uninstaller_has_no_module_dependency() {
-		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/AIAdvisor/Uninstaller.php' );
+		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/Advisor/Uninstaller.php' );
 		$this->assertDoesNotMatchRegularExpression( '/\buse DPWAP|Storage\\\\|Support\\\\|Autoloader|wp_remote_|wp_safe_remote/', $src );
 	}
 }

@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Licensing\FreemiusSource;
-use DPWAP\AIAdvisor\Licensing\SnapshotStore;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeLicenseClient;
-use DPWAP\AIAdvisor\Tests\Doubles\NullLogger;
+use BuddyBot\Advisor\Licensing\FreemiusSource;
+use BuddyBot\Advisor\Licensing\SnapshotStore;
+use BuddyBot\Advisor\Tests\Doubles\FakeLicenseClient;
+use BuddyBot\Advisor\Tests\Doubles\NullLogger;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

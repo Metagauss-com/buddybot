@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Google\Query_Filter;
+use BuddyBot\Advisor\Google\Query_Filter;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

@@ -1,17 +1,17 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/GoogleTestCase.php';
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Google\Csv_Importer;
-use DPWAP\AIAdvisor\Google\Search_Logger;
-use DPWAP\AIAdvisor\Google\Service_Account_Source;
-use DPWAP\AIAdvisor\Google\Source_Manager;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Support\Secret_Store;
-use DPWAP\AIAdvisor\Uninstaller;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Google\Csv_Importer;
+use BuddyBot\Advisor\Google\Search_Logger;
+use BuddyBot\Advisor\Google\Service_Account_Source;
+use BuddyBot\Advisor\Google\Source_Manager;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Support\Secret_Store;
+use BuddyBot\Advisor\Uninstaller;
 
 /**
  * REST routes, zero network, front boot, uninstall.

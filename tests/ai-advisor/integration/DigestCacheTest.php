@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/PipelineTestCase.php';
 
-use DPWAP\AIAdvisor\Pipeline\Job_Factory;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Pipeline\Job_Factory;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Digest cache: fresh key, cross-post copy, input_hash reuse, version bump.

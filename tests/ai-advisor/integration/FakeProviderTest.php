@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 
-use DPWAP\AIAdvisor\Contracts\AiProvider;
-use DPWAP\AIAdvisor\Providers\Provider_Base;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeProvider;
+use BuddyBot\Advisor\Contracts\AiProvider;
+use BuddyBot\Advisor\Providers\Provider_Base;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Tests\Doubles\FakeProvider;
 
 /**
  * The double goes through the real Provider_Base flow (moved from unit: it needs the ledger tables).

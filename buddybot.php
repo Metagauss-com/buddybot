@@ -14,10 +14,10 @@
  *
  * PHP 5.6-SAFE FILE (ARC-120): sites below the minimum versions must reach the gate notice, not a parse error.
  *
- * @package DPWAP\AIAdvisor
+ * @package BuddyBot\Advisor
  */
 
 defined( 'ABSPATH' ) || exit;
 defined( 'DPWAP_AI_PLUGIN_FILE' ) || define( 'DPWAP_AI_PLUGIN_FILE', __FILE__ );
-require_once __DIR__ . '/app/AIAdvisor/Loader.php';
-\DPWAP\AIAdvisor\Loader::register();
+require_once __DIR__ . '/app/Advisor/Loader.php';
+\BuddyBot\Advisor\Loader::register();

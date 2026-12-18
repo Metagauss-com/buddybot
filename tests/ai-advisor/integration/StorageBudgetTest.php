@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Schema;
-use DPWAP\AIAdvisor\Storage\Repository\DigestRepository;
-use DPWAP\AIAdvisor\Storage\Repository\DiscardRepository;
-use DPWAP\AIAdvisor\Storage\Repository\PageMapRepository;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Schema;
+use BuddyBot\Advisor\Storage\Repository\DigestRepository;
+use BuddyBot\Advisor\Storage\Repository\DiscardRepository;
+use BuddyBot\Advisor\Storage\Repository\PageMapRepository;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
 
 /**
  * TST-057 part: measured table sizes for 200 posts (SRS 03 section 5 shape).

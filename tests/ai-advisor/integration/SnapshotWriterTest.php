@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Analytics\SnapshotWriter;
-use DPWAP\AIAdvisor\Google\Query_Filter;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Support\Clock;
-use DPWAP\AIAdvisor\Support\Hasher;
+use BuddyBot\Advisor\Analytics\SnapshotWriter;
+use BuddyBot\Advisor\Google\Query_Filter;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Support\Hasher;
 
 /**
  * @covers-req DAT-020

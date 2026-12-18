@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Cli\Commands;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Schema;
+use BuddyBot\Advisor\Cli\Commands;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Schema;
 
 /**
  * WP-CLI classes are not loaded under PHPUnit: the command logic is tested through status_data();
@@ -38,8 +38,8 @@ class CliCommandsTest extends RealTablesTestCase {
 	 */
 	public function test_secrets_status_data() {
 		$data = Commands::secrets_status_data();
-		$this->assertSame( array_fill_keys( \DPWAP\AIAdvisor\Support\Secret_Store::IDS, 'missing' ), $data );
-		( new \DPWAP\AIAdvisor\Support\Secret_Store() )->set( 'provider:openai', 'sk-TEST-cli-0000000000000001' );
+		$this->assertSame( array_fill_keys( \BuddyBot\Advisor\Support\Secret_Store::IDS, 'missing' ), $data );
+		( new \BuddyBot\Advisor\Support\Secret_Store() )->set( 'provider:openai', 'sk-TEST-cli-0000000000000001' );
 		$data = Commands::secrets_status_data();
 		$this->assertSame( 'stored', $data['provider:openai'] );
 		$this->assertStringNotContainsString( 'sk-TEST', wp_json_encode( $data ) );

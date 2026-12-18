@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
 /**
  * Fake REST dispatcher for Sitekit_Source (WP-09). Answers from fixture `rest` entries by method + route;

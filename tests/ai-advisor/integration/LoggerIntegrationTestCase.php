@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Logging\DbSink;
-use DPWAP\AIAdvisor\Logging\DebugWindow;
-use DPWAP\AIAdvisor\Logging\Failures;
-use DPWAP\AIAdvisor\Logging\Logger;
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
-use DPWAP\AIAdvisor\Support\Redactor;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Logging\DbSink;
+use BuddyBot\Advisor\Logging\DebugWindow;
+use BuddyBot\Advisor\Logging\Failures;
+use BuddyBot\Advisor\Logging\Logger;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Repository\LogRepository;
+use BuddyBot\Advisor\Support\Redactor;
 
 /**
  * Real tables plus a fresh container logger per test.

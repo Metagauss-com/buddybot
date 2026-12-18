@@ -1,15 +1,15 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once __DIR__ . '/AnthropicRequestBodyTest.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\LogRepository;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\LogRepository;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
 
 /**
  * Size and encode guards before sending; no key or model/prompt text in any log line.

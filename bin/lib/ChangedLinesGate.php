@@ -169,7 +169,7 @@ final class ChangedLinesGate {
 
 	/**
 	 * Plugin Check prints some files as absolute paths that omit the plugin directory
-	 * (`.../wp-content/plugins/app/AIAdvisor/Loader.php`) and others relative to the plugin root.
+	 * (`.../wp-content/plugins/app/Advisor/Loader.php`) and others relative to the plugin root.
 	 * Reduce both to a plugin-relative path.
 	 */
 	private static function plugin_check_path( string $path ): string {

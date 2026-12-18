@@ -1,14 +1,14 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Providers\OpenAI_Compatible_Provider;
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Providers\OpenAI_Compatible_Provider;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * Response matrix over every recorded-shape adapter fixture (finish reason or error code,

@@ -1,19 +1,19 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
 require_once __DIR__ . '/NullLogger.php';
 
-use DPWAP\AIAdvisor\Providers\Budget_Guard;
-use DPWAP\AIAdvisor\Providers\Budget_Lock;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Circuit_Breaker;
-use DPWAP\AIAdvisor\Providers\Ledger_Writer;
-use DPWAP\AIAdvisor\Providers\Prompt_Renderer;
-use DPWAP\AIAdvisor\Providers\Transport;
-use DPWAP\AIAdvisor\Providers\WP_Client_Provider;
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
+use BuddyBot\Advisor\Providers\Budget_Guard;
+use BuddyBot\Advisor\Providers\Budget_Lock;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Circuit_Breaker;
+use BuddyBot\Advisor\Providers\Ledger_Writer;
+use BuddyBot\Advisor\Providers\Prompt_Renderer;
+use BuddyBot\Advisor\Providers\Transport;
+use BuddyBot\Advisor\Providers\WP_Client_Provider;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
 
 /**
  * Fake of core's WP_AI_Client_Prompt_Builder (WP 7.x method names, dev-site core 7.2). Records every

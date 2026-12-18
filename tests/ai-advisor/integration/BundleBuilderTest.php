@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/LoggerIntegrationTestCase.php';
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Diagnostics\BundleBuilder;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Secret_Store;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Diagnostics\BundleBuilder;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Secret_Store;
 
 /**
  * Runs against real WordPress (the builder reads core APIs); covers the unit cases of the prompt.
@@ -71,7 +71,7 @@ class BundleBuilderTest extends LoggerIntegrationTestCase {
 	}
 
 	public function test_without_install_and_without_plugins() {
-		\DPWAP\AIAdvisor\Storage\Schema::drop_all();
+		\BuddyBot\Advisor\Storage\Schema::drop_all();
 		delete_option( Options::DB_VERSION );
 		$bundle = $this->builder()->build( array( 'plugins' => false ) );
 		$this->assertSame( array( 'included' => false ), $bundle['plugins'] );

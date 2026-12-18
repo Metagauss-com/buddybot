@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Contracts\Logger;
+use BuddyBot\Advisor\Contracts\Logger;
 
 /**
  * Logger that records lines in memory (tests).

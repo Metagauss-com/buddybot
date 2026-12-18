@@ -20,5 +20,5 @@ if ( ! is_dir( $dir ) && ! mkdir( $dir, 0777, true ) ) {
 }
 
 $file = sprintf( '%s/site-seed%d-posts%d.json', $dir, $seed, $posts );
-file_put_contents( $file, json_encode( \DPWAP\AIAdvisor\Tests\Fixtures\FixtureGenerator::site( $seed, $posts ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n" );
+file_put_contents( $file, json_encode( \BuddyBot\Advisor\Tests\Fixtures\FixtureGenerator::site( $seed, $posts ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n" );
 echo $file . "\n";

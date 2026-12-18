@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Licensing\UsageRepository;
+use BuddyBot\Advisor\Licensing\UsageRepository;
 
 /**
  * In-memory usage counts for unit tests (the SQL rules are covered by UsageCountingTest).

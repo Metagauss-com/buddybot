@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/PipelineKit.php';
 
-use DPWAP\AIAdvisor\Pipeline\Eligibility;
-use DPWAP\AIAdvisor\Providers\Prompt_Renderer;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Pipeline\Eligibility;
+use BuddyBot\Advisor\Providers\Prompt_Renderer;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Eligibility matrix and the renderer gate.

@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Pipeline\Schema_Validator;
-use DPWAP\AIAdvisor\Pipeline\Stage_Registry;
-use DPWAP\AIAdvisor\Providers\Schema_Compiler;
+use BuddyBot\Advisor\Pipeline\Schema_Validator;
+use BuddyBot\Advisor\Pipeline\Stage_Registry;
+use BuddyBot\Advisor\Providers\Schema_Compiler;
 
 /**
  * Own subset validator: every rule, description limits of both schemas, enum normalisation.

@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Support\Capabilities;
+use BuddyBot\Advisor\Support\Capabilities;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
@@ -71,7 +71,7 @@ class CapabilitiesTest extends TestCase {
 	}
 
 	public function test_no_role_writes_in_module() {
-		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 3 ) . '/app/AIAdvisor', \FilesystemIterator::SKIP_DOTS ) );
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 3 ) . '/app/Advisor', \FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $it as $f ) {
 			if ( 'php' !== $f->getExtension() ) {
 				continue;

@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Jobs\Exec_Mode;
-use DPWAP\AIAdvisor\Jobs\HostProfile;
+use BuddyBot\Advisor\Jobs\Exec_Mode;
+use BuddyBot\Advisor\Jobs\HostProfile;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

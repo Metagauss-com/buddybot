@@ -1,8 +1,8 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Loader;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Loader;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 class LoaderTest extends TestCase {
@@ -179,7 +179,7 @@ class LoaderTest extends TestCase {
 		$this->assertTrue( defined( 'DPWAP_AI_LOADED' ) );
 		$this->assertSame( '2.0.0', DPWAP_AI_VERSION );
 		$this->assertSame( 'admin', Bootstrap::context() );
-		$this->assertInstanceOf( 'DPWAP\AIAdvisor\Container', Bootstrap::container() );
+		$this->assertInstanceOf( 'BuddyBot\Advisor\Container', Bootstrap::container() );
 		$this->assertFalse( get_transient( Loader::GATE_TRANSIENT ) );
 	}
 

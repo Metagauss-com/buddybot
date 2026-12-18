@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
 /**
  * Pipeline fixtures (dev only): synthetic post bodies, valid model outputs, post factory.
@@ -175,11 +175,11 @@ class PipelineKit {
 			)
 		);
 		$p  = get_post( $id );
-		( null === $digests ? new \DPWAP\AIAdvisor\Storage\Repository\DigestRepository() : $digests )->save(
+		( null === $digests ? new \BuddyBot\Advisor\Storage\Repository\DigestRepository() : $digests )->save(
 			$id,
 			array(
 				'status'            => 'fresh',
-				'content_hash'      => \DPWAP\AIAdvisor\Support\Hasher::content_hash( (string) $p->post_title, (string) $p->post_content ),
+				'content_hash'      => \BuddyBot\Advisor\Support\Hasher::content_hash( (string) $p->post_title, (string) $p->post_content ),
 				'digest_version'    => '1.1',
 				'digest_json'       => array( 'language' => 'en' ),
 				'word_count'        => 560,

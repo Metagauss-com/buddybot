@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/Doubles/PipelineKit.php';
 
-use DPWAP\AIAdvisor\Pipeline\Block_Index;
-use DPWAP\AIAdvisor\Pipeline\Builder_Detector;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Pipeline\Block_Index;
+use BuddyBot\Advisor\Pipeline\Builder_Detector;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Leaf index: nested leaves, KEEP tokens, tables, classic split; builder detection.

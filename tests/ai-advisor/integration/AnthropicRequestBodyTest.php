@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
 
 /**
  * Golden request body for the Anthropic adapter.

@@ -1,13 +1,13 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/PipelineTestCase.php';
 
-use DPWAP\AIAdvisor\Bootstrap;
-use DPWAP\AIAdvisor\Cli\Commands;
-use DPWAP\AIAdvisor\Jobs\Handler_Registry;
-use DPWAP\AIAdvisor\Pipeline\Eligibility;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Cli\Commands;
+use BuddyBot\Advisor\Jobs\Handler_Registry;
+use BuddyBot\Advisor\Pipeline\Eligibility;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
 
 /**
  * Bootstrap wiring (lazy container ids, seams) and the pipeline/voice CLI bodies.

@@ -1,18 +1,18 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/GoogleTestCase.php';
 
-use DPWAP\AIAdvisor\Google\Errors;
-use DPWAP\AIAdvisor\Google\Ga4_Query;
-use DPWAP\AIAdvisor\Google\Jwt;
-use DPWAP\AIAdvisor\Google\Row_Set;
-use DPWAP\AIAdvisor\Google\Service_Account_Source;
-use DPWAP\AIAdvisor\Google\Source_Manager;
-use DPWAP\AIAdvisor\Google\Window;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Secret_Store;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Google\Errors;
+use BuddyBot\Advisor\Google\Ga4_Query;
+use BuddyBot\Advisor\Google\Jwt;
+use BuddyBot\Advisor\Google\Row_Set;
+use BuddyBot\Advisor\Google\Service_Account_Source;
+use BuddyBot\Advisor\Google\Source_Manager;
+use BuddyBot\Advisor\Google\Window;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Secret_Store;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
 
 /**
  * @covers-req GOO-020

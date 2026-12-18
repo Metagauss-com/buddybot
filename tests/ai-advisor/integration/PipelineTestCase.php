@@ -1,18 +1,18 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/PipelineStack.php';
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Pipeline\Block_Index;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Provider_Log;
-use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeProvider;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineKit;
-use DPWAP\AIAdvisor\Tests\Doubles\PipelineStack;
-use DPWAP\AIAdvisor\Tests\Doubles\RunnerKit;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Pipeline\Block_Index;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Provider_Log;
+use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
+use BuddyBot\Advisor\Tests\Doubles\FakeProvider;
+use BuddyBot\Advisor\Tests\Doubles\PipelineKit;
+use BuddyBot\Advisor\Tests\Doubles\PipelineStack;
+use BuddyBot\Advisor\Tests\Doubles\RunnerKit;
 
 /**
  * Base for pipeline tests: real tables, fake clock, FakeProvider, consent `excerpts` (dev only).

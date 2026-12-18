@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Support\Clock;
+use BuddyBot\Advisor\Support\Clock;
 
 /**
  * Fake clock for runner tests (dev only): one source for the int `now` seam, the float

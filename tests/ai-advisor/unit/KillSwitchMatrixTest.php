@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
@@ -74,7 +74,7 @@ class KillSwitchMatrixTest extends TestCase {
 	public function test_commented_register_line_plugin_file_still_loads() {
 		$dir  = $this->copy_plugin();
 		$file = $dir . '/buddybot.php';
-		$line = '\\DPWAP\\AIAdvisor\\Loader::register();';
+		$line = '\\BuddyBot\\Advisor\\Loader::register();';
 		$src  = file_get_contents( $file );
 		$this->assertSame( 1, substr_count( $src, $line ) );
 		file_put_contents( $file, str_replace( $line, '// ' . $line, $src ) );

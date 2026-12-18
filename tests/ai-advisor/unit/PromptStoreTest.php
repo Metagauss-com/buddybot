@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
-use DPWAP\AIAdvisor\Pipeline\Prompt_Store;
-use DPWAP\AIAdvisor\Pipeline\Stage_Registry;
+use BuddyBot\Advisor\Pipeline\Prompt_Store;
+use BuddyBot\Advisor\Pipeline\Stage_Registry;
 
 /**
  * Prompt store: front matter, sections, placeholders, preamble.

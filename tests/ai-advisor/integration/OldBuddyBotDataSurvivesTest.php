@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Uninstaller;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Uninstaller;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * BuddyBot 2.0 uninstall never touches data left by BuddyBot 1.x (D-076(6)).

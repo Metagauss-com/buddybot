@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Encryption;
-use DPWAP\AIAdvisor\Support\Redactor;
-use DPWAP\AIAdvisor\Support\Secret_Store;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Encryption;
+use BuddyBot\Advisor\Support\Redactor;
+use BuddyBot\Advisor\Support\Secret_Store;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

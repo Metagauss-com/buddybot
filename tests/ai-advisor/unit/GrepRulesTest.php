@@ -1,5 +1,5 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
@@ -13,7 +13,7 @@ class GrepRulesTest extends TestCase {
 	}
 
 	private function module_files() {
-		$it  = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $this->root() . '/app/AIAdvisor', \FilesystemIterator::SKIP_DOTS ) );
+		$it  = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $this->root() . '/app/Advisor', \FilesystemIterator::SKIP_DOTS ) );
 		$out = array();
 		foreach ( $it as $f ) {
 			if ( 'php' === $f->getExtension() ) {
@@ -25,7 +25,7 @@ class GrepRulesTest extends TestCase {
 	}
 
 	private static function db_allowed( $rel ) {
-		return 0 === strpos( $rel, 'app/AIAdvisor/Storage/Repository/' ) || 'app/AIAdvisor/Storage/Schema.php' === $rel || 'app/AIAdvisor/Uninstaller.php' === $rel;
+		return 0 === strpos( $rel, 'app/Advisor/Storage/Repository/' ) || 'app/Advisor/Storage/Schema.php' === $rel || 'app/Advisor/Uninstaller.php' === $rel;
 	}
 
 	/**
@@ -51,7 +51,7 @@ class GrepRulesTest extends TestCase {
 	 */
 	public function test_table_interpolation_comes_from_schema() {
 		foreach ( $this->module_files() as $rel ) {
-			if ( 0 !== strpos( $rel, 'app/AIAdvisor/Storage/Repository/' ) ) {
+			if ( 0 !== strpos( $rel, 'app/Advisor/Storage/Repository/' ) ) {
 				continue;
 			}
 			$src = file_get_contents( $this->root() . '/' . $rel );
@@ -70,7 +70,7 @@ class GrepRulesTest extends TestCase {
 	 * WP-10: the only third-party table reader interpolates names from its allow-list helper only.
 	 */
 	public function test_third_party_tables_only_from_allow_list() {
-		$rel = 'app/AIAdvisor/Storage/Repository/ThirdPartyRedirects.php';
+		$rel = 'app/Advisor/Storage/Repository/ThirdPartyRedirects.php';
 		$src = file_get_contents( $this->root() . '/' . $rel );
 		preg_match_all( '/\{\$(\w+)\}/', $src, $m );
 		$this->assertSame( array( 'tp' ), array_values( array_unique( $m[1] ) ) );
@@ -85,6 +85,6 @@ class GrepRulesTest extends TestCase {
 		// BuddyBot requires WP 6.6, so %i would be available; the %i ban above is kept by choice.
 		preg_match( '/Requires at least:\s*([0-9.]+)/', file_get_contents( $this->root() . '/buddybot.php' ), $m );
 		$this->assertNotEmpty( $m );
-		$this->assertSame( \DPWAP\AIAdvisor\Loader::MIN_WP, $m[1] );
+		$this->assertSame( \BuddyBot\Advisor\Loader::MIN_WP, $m[1] );
 	}
 }

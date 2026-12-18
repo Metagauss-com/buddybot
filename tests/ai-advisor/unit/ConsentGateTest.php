@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Http\ConsentGate;
-use DPWAP\AIAdvisor\Http\ConsentRequired;
-use DPWAP\AIAdvisor\Storage\Options;
+use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Http\ConsentRequired;
+use BuddyBot\Advisor\Storage\Options;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**

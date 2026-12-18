@@ -1,17 +1,17 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
 /**
  * A second registrable provider class (registry/router tests): FakeProvider with id openai.
  */
-final class FakeProviderB extends \DPWAP\AIAdvisor\Providers\Provider_Base {
+final class FakeProviderB extends \BuddyBot\Advisor\Providers\Provider_Base {
 
 	/** @var FakeProvider */
 	private $inner;
 
 	public function __construct() {
 		$this->inner = new FakeProvider( array(), array( 'id' => 'openai' ) );
-		parent::__construct( new \DPWAP\AIAdvisor\Providers\Catalogue(), new \DPWAP\AIAdvisor\Providers\Transport( new \DPWAP\AIAdvisor\Http\Client() ), new \DPWAP\AIAdvisor\Providers\Budget_Guard( new \DPWAP\AIAdvisor\Storage\Repository\LedgerRepository(), new \DPWAP\AIAdvisor\Providers\Catalogue() ), new \DPWAP\AIAdvisor\Providers\Ledger_Writer( new \DPWAP\AIAdvisor\Storage\Repository\LedgerRepository(), new \DPWAP\AIAdvisor\Providers\Catalogue() ), new NullLogger(), new \DPWAP\AIAdvisor\Providers\Circuit_Breaker() );
+		parent::__construct( new \BuddyBot\Advisor\Providers\Catalogue(), new \BuddyBot\Advisor\Providers\Transport( new \BuddyBot\Advisor\Http\Client() ), new \BuddyBot\Advisor\Providers\Budget_Guard( new \BuddyBot\Advisor\Storage\Repository\LedgerRepository(), new \BuddyBot\Advisor\Providers\Catalogue() ), new \BuddyBot\Advisor\Providers\Ledger_Writer( new \BuddyBot\Advisor\Storage\Repository\LedgerRepository(), new \BuddyBot\Advisor\Providers\Catalogue() ), new NullLogger(), new \BuddyBot\Advisor\Providers\Circuit_Breaker() );
 	}
 
 	public function id(): string {
@@ -22,7 +22,7 @@ final class FakeProviderB extends \DPWAP\AIAdvisor\Providers\Provider_Base {
 		return 'Fake B';
 	}
 
-	public function capabilities(): \DPWAP\AIAdvisor\Providers\Capabilities {
+	public function capabilities(): \BuddyBot\Advisor\Providers\Capabilities {
 		return $this->inner->capabilities();
 	}
 
@@ -34,8 +34,8 @@ final class FakeProviderB extends \DPWAP\AIAdvisor\Providers\Provider_Base {
 		return true;
 	}
 
-	protected function do_complete( \DPWAP\AIAdvisor\Providers\Request $request, \DPWAP\AIAdvisor\Providers\Model_Info $model ) {
+	protected function do_complete( \BuddyBot\Advisor\Providers\Request $request, \BuddyBot\Advisor\Providers\Model_Info $model ) {
 		unset( $request, $model );
-		return new \DPWAP\AIAdvisor\Providers\Result();
+		return new \BuddyBot\Advisor\Providers\Result();
 	}
 }

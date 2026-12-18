@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
 require_once __DIR__ . '/LoggerTestCase.php';
 
-use DPWAP\AIAdvisor\Logging\Logger;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Tests\Doubles\CountingString;
-use DPWAP\AIAdvisor\Tests\Doubles\SpySink;
+use BuddyBot\Advisor\Logging\Logger;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Tests\Doubles\CountingString;
+use BuddyBot\Advisor\Tests\Doubles\SpySink;
 
 /**
  * @covers-req TST-026

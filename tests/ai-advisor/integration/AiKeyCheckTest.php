@@ -1,16 +1,16 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/ProviderTestCase.php';
 require_once dirname( __DIR__ ) . '/Doubles/AdapterKit.php';
 
-use DPWAP\AIAdvisor\Health\HealthCheck;
-use DPWAP\AIAdvisor\Providers\Health\Ai_Key_Check;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Support\Redactor;
-use DPWAP\AIAdvisor\Support\Secret_Store;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Health\HealthCheck;
+use BuddyBot\Advisor\Providers\Health\Ai_Key_Check;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Redactor;
+use BuddyBot\Advisor\Support\Secret_Store;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * Passive `ai_key` health check: never decrypts the key, never calls the network.

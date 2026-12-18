@@ -1,22 +1,22 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once dirname( __DIR__ ) . '/fixtures/FixtureGenerator.php';
 
-use DPWAP\AIAdvisor\Analytics\SnapshotWriter;
-use DPWAP\AIAdvisor\Google\Fetch_Job;
-use DPWAP\AIAdvisor\Google\Page_Mapper;
-use DPWAP\AIAdvisor\Google\Query_Filter;
-use DPWAP\AIAdvisor\Google\Source_Manager;
-use DPWAP\AIAdvisor\Pipeline\Detectors\Detector_Context;
-use DPWAP\AIAdvisor\Pipeline\Detectors\Registry;
-use DPWAP\AIAdvisor\Signals\Engine;
-use DPWAP\AIAdvisor\Signals\Window_Aggregator;
-use DPWAP\AIAdvisor\Storage\Repository\PageMapRepository;
-use DPWAP\AIAdvisor\Storage\Repository\SnapshotRepository;
-use DPWAP\AIAdvisor\Support\UrlNormalizer;
-use DPWAP\AIAdvisor\Tests\Doubles\FakeGoogleSource;
-use DPWAP\AIAdvisor\Tests\Fixtures\FixtureGenerator;
+use BuddyBot\Advisor\Analytics\SnapshotWriter;
+use BuddyBot\Advisor\Google\Fetch_Job;
+use BuddyBot\Advisor\Google\Page_Mapper;
+use BuddyBot\Advisor\Google\Query_Filter;
+use BuddyBot\Advisor\Google\Source_Manager;
+use BuddyBot\Advisor\Pipeline\Detectors\Detector_Context;
+use BuddyBot\Advisor\Pipeline\Detectors\Registry;
+use BuddyBot\Advisor\Signals\Engine;
+use BuddyBot\Advisor\Signals\Window_Aggregator;
+use BuddyBot\Advisor\Storage\Repository\PageMapRepository;
+use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
+use BuddyBot\Advisor\Support\UrlNormalizer;
+use BuddyBot\Advisor\Tests\Doubles\FakeGoogleSource;
+use BuddyBot\Advisor\Tests\Fixtures\FixtureGenerator;
 
 /**
  * 5,000-post cycle (TST-058, NFR-096): fetch + map + signals over many real-clock step() calls; no

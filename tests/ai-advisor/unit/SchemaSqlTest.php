@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Storage\Schema;
+use BuddyBot\Advisor\Storage\Schema;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 class SchemaSqlTest extends TestCase {

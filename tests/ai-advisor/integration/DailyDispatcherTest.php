@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/RunnerTestCase.php';
 
-use DPWAP\AIAdvisor\Health\Checks\CronCheck;
-use DPWAP\AIAdvisor\Jobs\Daily_Dispatcher;
-use DPWAP\AIAdvisor\Jobs\Runner_State;
-use DPWAP\AIAdvisor\Storage\Options;
+use BuddyBot\Advisor\Health\Checks\CronCheck;
+use BuddyBot\Advisor\Jobs\Daily_Dispatcher;
+use BuddyBot\Advisor\Jobs\Runner_State;
+use BuddyBot\Advisor\Storage\Options;
 
 /**
  * Daily dispatcher (TST-059, JOB-011; D-094 missing-week re-plan).

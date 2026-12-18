@@ -1,9 +1,9 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Unit;
+namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\AIAdvisor\Licensing\LimitConfig;
-use DPWAP\AIAdvisor\Pipeline\Detectors\Registry;
-use DPWAP\AIAdvisor\Tests\Doubles\NullLogger;
+use BuddyBot\Advisor\Licensing\LimitConfig;
+use BuddyBot\Advisor\Pipeline\Detectors\Registry;
+use BuddyBot\Advisor\Tests\Doubles\NullLogger;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
@@ -27,7 +27,7 @@ class LimitConfigTest extends TestCase {
 	}
 
 	private function shipped(): array {
-		return require dirname( __DIR__, 3 ) . '/app/AIAdvisor/Licensing/plans.php';
+		return require dirname( __DIR__, 3 ) . '/app/Advisor/Licensing/plans.php';
 	}
 
 	public function test_shipped_file_validates_clean() {
@@ -71,7 +71,7 @@ class LimitConfigTest extends TestCase {
 	 * D-088: plans matched by slug, no Freemius plan IDs in code.
 	 */
 	public function test_no_plan_ids_and_labels_are_keys() {
-		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/AIAdvisor/Licensing/plans.php' );
+		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/Advisor/Licensing/plans.php' );
 		$this->assertStringNotContainsString( 'freemius_plan_id', $src );
 		$this->assertDoesNotMatchRegularExpression( '/\b86(342|347|349|351)\b|48886/', $src );
 		$this->assertStringNotContainsString( '__(', $src );

@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Bootstrap;
+use BuddyBot\Advisor\Bootstrap;
 
 /**
  * TST-041 guard: a front-end request with no module event builds no logger and runs no log query.

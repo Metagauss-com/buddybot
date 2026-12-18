@@ -1,7 +1,7 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Providers\OpenAI_Compatible_Provider;
+use BuddyBot\Advisor\Providers\OpenAI_Compatible_Provider;
 
 /**
  * Base URL rules of the OpenAI-compatible adapter (AIP-011; A-08-3).

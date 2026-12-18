@@ -1,22 +1,22 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Doubles;
+namespace BuddyBot\Advisor\Tests\Doubles;
 
-use DPWAP\AIAdvisor\Contracts\Logger;
-use DPWAP\AIAdvisor\Http\Client;
-use DPWAP\AIAdvisor\Providers\Budget_Guard;
-use DPWAP\AIAdvisor\Providers\Budget_Lock;
-use DPWAP\AIAdvisor\Providers\Capabilities;
-use DPWAP\AIAdvisor\Providers\Catalogue;
-use DPWAP\AIAdvisor\Providers\Circuit_Breaker;
-use DPWAP\AIAdvisor\Providers\Errors;
-use DPWAP\AIAdvisor\Providers\Ledger_Writer;
-use DPWAP\AIAdvisor\Providers\Model_Info;
-use DPWAP\AIAdvisor\Providers\Provider_Base;
-use DPWAP\AIAdvisor\Providers\Request;
-use DPWAP\AIAdvisor\Providers\Result;
-use DPWAP\AIAdvisor\Providers\Transport;
-use DPWAP\AIAdvisor\Providers\Usage;
-use DPWAP\AIAdvisor\Storage\Repository\LedgerRepository;
+use BuddyBot\Advisor\Contracts\Logger;
+use BuddyBot\Advisor\Http\Client;
+use BuddyBot\Advisor\Providers\Budget_Guard;
+use BuddyBot\Advisor\Providers\Budget_Lock;
+use BuddyBot\Advisor\Providers\Capabilities;
+use BuddyBot\Advisor\Providers\Catalogue;
+use BuddyBot\Advisor\Providers\Circuit_Breaker;
+use BuddyBot\Advisor\Providers\Errors;
+use BuddyBot\Advisor\Providers\Ledger_Writer;
+use BuddyBot\Advisor\Providers\Model_Info;
+use BuddyBot\Advisor\Providers\Provider_Base;
+use BuddyBot\Advisor\Providers\Request;
+use BuddyBot\Advisor\Providers\Result;
+use BuddyBot\Advisor\Providers\Transport;
+use BuddyBot\Advisor\Providers\Usage;
+use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
 
 /**
  * Scripted provider double that goes through Provider_Base::complete() (consent, circuit,

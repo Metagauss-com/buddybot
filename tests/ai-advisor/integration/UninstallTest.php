@@ -1,12 +1,12 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
-use DPWAP\AIAdvisor\Storage\Migrator;
-use DPWAP\AIAdvisor\Storage\Options;
-use DPWAP\AIAdvisor\Storage\Schema;
-use DPWAP\AIAdvisor\Storage\Repository;
-use DPWAP\AIAdvisor\Uninstaller;
-use DPWAP\AIAdvisor\Tests\NetworkGuard;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Storage\Schema;
+use BuddyBot\Advisor\Storage\Repository;
+use BuddyBot\Advisor\Uninstaller;
+use BuddyBot\Advisor\Tests\NetworkGuard;
 
 class UninstallTest extends RealTablesTestCase {
 

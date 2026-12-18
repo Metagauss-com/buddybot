@@ -1,10 +1,10 @@
 <?php
-namespace DPWAP\AIAdvisor\Tests\Integration;
+namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/AnthropicRequestBodyTest.php';
 
-use DPWAP\AIAdvisor\Providers\OpenAI_Compatible_Provider;
-use DPWAP\AIAdvisor\Tests\Doubles\AdapterKit;
+use BuddyBot\Advisor\Providers\OpenAI_Compatible_Provider;
+use BuddyBot\Advisor\Tests\Doubles\AdapterKit;
 
 /**
  * Golden request bodies for the OpenAI-compatible adapter in all three schema modes; extra headers
@@ -126,8 +126,8 @@ class CompatRequestBodyTest extends ProviderTestCase {
 		update_option( 'dpwap_ai_provider_settings', $all );
 		update_option( 'dpwap_ai_tier_models', array( 'compat' => array( 'triage' => 'priced-model' ) ) );
 		add_filter( 'dpwap_ai_model_catalogue', array( OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
-		\DPWAP\AIAdvisor\Providers\Catalogue::reset_cache();
-		$m = ( new \DPWAP\AIAdvisor\Providers\Catalogue() )->model( 'compat', 'priced-model' );
+		\BuddyBot\Advisor\Providers\Catalogue::reset_cache();
+		$m = ( new \BuddyBot\Advisor\Providers\Catalogue() )->model( 'compat', 'priced-model' );
 		remove_filter( 'dpwap_ai_model_catalogue', array( OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
 		$this->assertNotNull( $m );
 		$this->assertTrue( $m->price_known );
