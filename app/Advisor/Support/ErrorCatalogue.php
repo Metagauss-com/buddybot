@@ -244,6 +244,11 @@ final class ErrorCatalogue {
 			'relay_unavailable'         => 'AI-GOO-013',
 			'relay_state_mismatch'      => 'AI-GOO-009',
 			'openssl_missing'           => 'AI-SYS-016',
+			'target_hash_unknown'       => 'AI-SUG-002', // WP-14: op target hash not issued (PIP-111).
+			'disallowed_markup'         => 'AI-SUG-006', // WP-14: generated HTML outside the allow-list (PIP-112).
+			'duplicate_topic'           => 'AI-SUG-011', // WP-14: differentiation gate (PIP-131).
+			'reasoning_missing'         => 'AI-SUG-001', // WP-14: no usable reasoning (PIP-160).
+			'builder_managed'           => 'AI-SUG-012', // WP-14: page-builder post gets a manual task (PIP-200).
 			// Core REST code used by module routes.
 			'rest_forbidden'            => 'AI-SYS-014',
 			// WP-05 internal codes (08 section 5.4 "Internal codes").
