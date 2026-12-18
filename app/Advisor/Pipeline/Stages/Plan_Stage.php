@@ -149,14 +149,22 @@ final class Plan_Stage implements StepHandler {
 	}
 
 	/**
-	 * PIP-201 outcomes block: none until WP-15 stores outcomes (A-13b-10).
+	 * PIP-201 outcomes block (WP-16c): aggregate lines from OutcomeSummary, null below 3 outcomes.
 	 *
 	 * @param array $run Run.
 	 * @return array|null
 	 */
 	public function outcomes_block( array $run ): ?array {
 		unset( $run );
-		return null;
+		$lines = ( new \BuddyBot\Advisor\Outcomes\OutcomeSummary( $this->s['suggestions'] ) )->lines();
+		if ( array() === $lines ) {
+			return null;
+		}
+		return array(
+			'label'     => 'OUTCOMES',
+			'text'      => implode( "\n", $lines ),
+			'untrusted' => false,
+		);
 	}
 
 	/**
@@ -432,6 +440,10 @@ final class Plan_Stage implements StepHandler {
 				'text'      => implode( "\n", array_slice( $lines, 0, 20 ) ),
 				'untrusted' => true,
 			);
+		}
+		$outcomes = $this->outcomes_block( array() );
+		if ( null !== $outcomes ) {
+			$r->user_blocks[] = $outcomes;
 		}
 		$trunc                = 'truncation_retry' === $state['next'] || in_array( 'truncation_retry', $state['used'], true );
 		$r->user_blocks[]     = array(
