@@ -507,4 +507,31 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( 'SensitiveTopicRules::new_post_allowed', $files['app/Advisor/Apply/NewPostCreator.php'] );
 		$this->assertStringContainsString( 'SensitiveTopicRules::new_post_allowed', $files['app/Advisor/Pipeline/Stages/Plan_Stage.php'] );
 	}
+
+	/**
+	 * WP-17a: REST never writes posts, meta or SQL itself, never trusts a body post_id, every
+	 * permission check goes through Rest\Permissions / BaseController::guard().
+	 *
+	 * @covers-req JOB-300
+	 * @covers-req JOB-402
+	 * @covers-req JOB-415
+	 */
+	public function test_wp17a_rest_rules() {
+		$files = $this->files();
+		foreach ( array( 'BaseController', 'Permissions', 'Schema', 'SuggestionsController' ) as $name ) {
+			$this->assertArrayHasKey( 'app/Advisor/Rest/' . $name . '.php', $files );
+		}
+		foreach ( $files as $rel => $src ) {
+			if ( 0 !== strpos( $rel, 'app/Advisor/Rest/' ) ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/\b(wp_update_post|wp_insert_post|update_post_meta|add_post_meta|delete_post_meta|wp_delete_post|wp_restore_post_revision)\s*\(|\$wpdb|__return_true|dpwap|DPWAP|AIAdvisor|wp_remote_/', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/X-WP-Nonce[^\n]*wp_verify_nonce|wp_verify_nonce[^\n]*X-WP-Nonce/', 'app/Advisor/Rest/Permissions.php' === $rel ? '' : $src, $rel ); // One cookie check.
+			$this->assertDoesNotMatchRegularExpression( "/\\\$(body|params)\[\s*'post_id'\s*\]/", $src, $rel ); // JOB-415.
+		}
+		$ctl = $files['app/Advisor/Rest/SuggestionsController.php'];
+		$this->assertStringContainsString( 'Permissions::review_post( $row )', $ctl );
+		$this->assertStringContainsString( "'rest_request_before_callbacks', array( Rest\\BaseController::class, 'permission_first' )", $files['app/Advisor/Bootstrap.php'] );
+		$this->assertDoesNotMatchRegularExpression( '/bulk[_-]?accept|bulk[_-]?apply/i', $ctl ); // D-032.
+	}
 }

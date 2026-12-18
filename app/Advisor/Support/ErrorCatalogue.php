@@ -287,6 +287,7 @@ final class ErrorCatalogue {
 			'insert_failed'             => 'AI-APL-021', // WP-16a: wp_insert_post failed, nothing created.
 			// Core REST code used by module routes.
 			'rest_forbidden'            => 'AI-SYS-014',
+			'rest_not_logged_in'        => 'AI-SYS-014', // WP-17a: BaseController::guard() step 2 (401).
 			// WP-05 internal codes (08 section 5.4 "Internal codes").
 			'bad_method'                => 'AI-SYS-018',
 			'bad_url'                   => 'AI-SYS-018',
