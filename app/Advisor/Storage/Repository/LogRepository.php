@@ -229,6 +229,66 @@ final class LogRepository extends BaseRepository {
 	}
 
 	/**
+	 * Log viewer page (WP-17c, LOG-042; additive): level (minimum), channel, code, run_id, search
+	 * (message LIKE), from, to (created_gmt), since (viewer window start). Newest first.
+	 *
+	 * @param array $filters Filters.
+	 * @param int   $limit   Page size (1..200).
+	 * @param int   $offset  Offset.
+	 * @return array[]
+	 */
+	public function search( array $filters, int $limit, int $offset ): array {
+		list( $where, $args ) = $this->search_where( $filters );
+		$table                = $this->table();
+		$args[]               = self::limit( $limit );
+		$args[]               = max( 0, $offset );
+		return $this->rows( "SELECT * FROM {$table} WHERE {$where} ORDER BY id DESC LIMIT %d OFFSET %d", $args );
+	}
+
+	/**
+	 * Row count for search() (WP-17c; additive).
+	 *
+	 * @param array $filters Filters.
+	 * @return int
+	 */
+	public function search_count( array $filters ): int {
+		list( $where, $args ) = $this->search_where( $filters );
+		$table                = $this->table();
+		return (int) $this->value( "SELECT COUNT(*) FROM {$table} WHERE {$where}", $args );
+	}
+
+	/**
+	 * WHERE clause for search().
+	 *
+	 * @param array $f Filters.
+	 * @return array{0:string,1:array}
+	 */
+	private function search_where( array $f ): array {
+		$where = array( '1=1' );
+		$args  = array();
+		$map   = array(
+			'level'   => array( 'level >= %d', 'int' ),
+			'channel' => array( 'channel = %s', 'str' ),
+			'code'    => array( 'code = %s', 'str' ),
+			'run_id'  => array( 'run_id = %d', 'int' ),
+			'from'    => array( 'created_gmt >= %s', 'str' ),
+			'to'      => array( 'created_gmt <= %s', 'str' ),
+			'since'   => array( 'created_gmt >= %s', 'str' ),
+		);
+		foreach ( $map as $key => $sql ) {
+			if ( isset( $f[ $key ] ) && '' !== (string) $f[ $key ] ) {
+				$where[] = $sql[0];
+				$args[]  = 'int' === $sql[1] ? (int) $f[ $key ] : (string) $f[ $key ];
+			}
+		}
+		if ( isset( $f['search'] ) && '' !== (string) $f['search'] ) {
+			$where[] = 'message LIKE %s';
+			$args[]  = '%' . $this->db->esc_like( (string) $f['search'] ) . '%';
+		}
+		return array( implode( ' AND ', $where ), $args );
+	}
+
+	/**
 	 * Multibyte-safe cut.
 	 *
 	 * @param string $s   Text.

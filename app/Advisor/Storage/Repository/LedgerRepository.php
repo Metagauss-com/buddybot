@@ -313,6 +313,31 @@ final class LedgerRepository extends BaseRepository {
 	}
 
 	/**
+	 * Counted cost per run between two usage dates (WP-17c `/ledger?group_by=run`; additive).
+	 *
+	 * @param string $from_date Y-m-d.
+	 * @param string $to_date   Y-m-d.
+	 * @return array[] key (run id), unit, calls, tokens_in, tokens_out, cost_micros.
+	 */
+	public function sum_by_run( string $from_date, string $to_date ): array {
+		$table = $this->table();
+		$in    = $this->placeholders( self::COUNTED, '%s' );
+		$sql   = "SELECT run_id AS group_key, unit, COUNT(*) AS calls, COALESCE(SUM(tokens_in), 0) AS tokens_in, COALESCE(SUM(tokens_out), 0) AS tokens_out, COALESCE(SUM(cost_micros), 0) AS cost_micros FROM {$table} WHERE usage_date >= %s AND usage_date <= %s AND status IN ({$in}) GROUP BY run_id, unit ORDER BY run_id ASC";
+		$out   = array();
+		foreach ( $this->rows( $sql, array_merge( array( $from_date, $to_date ), self::COUNTED ) ) as $r ) {
+			$out[] = array(
+				'key'         => (string) (int) $r['group_key'],
+				'unit'        => (string) $r['unit'],
+				'calls'       => (int) $r['calls'],
+				'tokens_in'   => (int) $r['tokens_in'],
+				'tokens_out'  => (int) $r['tokens_out'],
+				'cost_micros' => (int) $r['cost_micros'],
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * Run/day/month cost sums of counted rows with id <= $max_id (post-reserve confirmation, AIP-112).
 	 * Rows reserved concurrently with a higher id are not counted, so the earlier reservation wins.
 	 *
