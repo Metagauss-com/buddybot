@@ -7,6 +7,7 @@ import Overview from '../Screen';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 expect.extend( toHaveNoViolations );
+window.scrollTo = jest.fn();
 
 const DONE = onboarding( {
 	consent: true,
