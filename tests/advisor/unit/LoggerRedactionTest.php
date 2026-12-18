@@ -68,4 +68,40 @@ class LoggerRedactionTest extends LoggerTestCase {
 		$this->assertStringNotContainsString( 'example.org', wp_json_encode( $r ) );
 		$this->assertArrayNotHasKey( 'redact_context', (array) $r['context'] );
 	}
+
+	/**
+	 * D-120: text-bearing context keys are dropped on write; ids, codes and counts stay.
+	 */
+	public function test_text_keys_never_stored() {
+		DebugWindow::start( '1h', 1 );
+		$this->logger->reset_threshold();
+		$this->logger->debug(
+			'step',
+			array(
+				'prompt'       => 'PROMPT-TEXT-D120',
+				'post_id'      => 7,
+				'tokens_in'    => 12,
+				'request'      => array(
+					'system'   => 'SYSTEM-TEXT-D120',
+					'messages' => array( array( 'content' => 'MSG-TEXT-D120' ) ),
+					'model'    => 'm1',
+				),
+				'post_content' => 'POST-TEXT-D120',
+			)
+		);
+		$this->logger->flush();
+		$json = wp_json_encode( $this->sink->records() ) . wp_json_encode( $this->written() );
+		foreach ( array( 'PROMPT-TEXT-D120', 'SYSTEM-TEXT-D120', 'MSG-TEXT-D120', 'POST-TEXT-D120' ) as $t ) {
+			$this->assertStringNotContainsString( $t, $json, $t );
+		}
+		$debug = null;
+		foreach ( $this->sink->records() as $r ) {
+			if ( 100 === $r['level'] ) {
+				$debug = $r;
+			}
+		}
+		$this->assertSame( 7, $debug['context']['post_id'] );
+		$this->assertSame( 12, $debug['context']['tokens_in'] );
+		$this->assertSame( array( 'model' => 'm1' ), $debug['context']['request'] );
+	}
 }

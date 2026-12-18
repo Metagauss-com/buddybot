@@ -78,4 +78,45 @@ class BundleBuilderTest extends LoggerIntegrationTestCase {
 		$this->assertFalse( $bundle['storage']['installed'] );
 		$this->assertSame( array(), $bundle['log'] );
 	}
+
+	/**
+	 * D-120: rows stored before the write-side scrub still leave the bundle without text keys
+	 * (the CLI / non-REST path calls build() directly).
+	 */
+	public function test_bundle_drops_text_keys_from_stored_rows() {
+		$this->log->insert_many(
+			array(
+				array(
+					'level'   => 400,
+					'channel' => 'runner',
+					'code'    => 'AI-AIP-002',
+					'message' => 'old row',
+					'context' => array(
+						'prompt'  => 'PROMPT-TEXT-D120',
+						'run_id2' => 5,
+						'nested'  => array(
+							'system'       => 'SYSTEM-TEXT-D120',
+							'post_content' => 'POST-TEXT-D120',
+							'count'        => 3,
+						),
+					),
+				),
+			)
+		);
+		$b      = $this->builder();
+		$bundle = $b->build();
+		$json   = $b->to_json( $bundle );
+		foreach ( array( 'PROMPT-TEXT-D120', 'SYSTEM-TEXT-D120', 'POST-TEXT-D120' ) as $t ) {
+			$this->assertStringNotContainsString( $t, $json, $t );
+		}
+		$row = null;
+		foreach ( $bundle['log'] as $r ) {
+			if ( 'old row' === $r['message'] ) {
+				$row = $r;
+			}
+		}
+		$this->assertNotNull( $row );
+		$this->assertSame( 5, $row['context']['run_id2'] );
+		$this->assertSame( array( 'count' => 3 ), $row['context']['nested'] );
+	}
 }

@@ -12,6 +12,7 @@ use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Logging\DebugWindow;
 use BuddyBot\Advisor\Logging\FileSink;
 use BuddyBot\Advisor\Logging\LogPruner;
+use BuddyBot\Advisor\Logging\TextKeys;
 use BuddyBot\Advisor\Storage\Migrator;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\LogRepository;
@@ -344,7 +345,7 @@ final class BundleBuilder {
 				'channel'     => (string) $r['channel'],
 				'code'        => (string) $r['code'],
 				'message'     => (string) $r['message'],
-				'context'     => $r['context'],
+				'context'     => TextKeys::strip( $r['context'] ), // D-120: rows stored before the write-side scrub.
 				'run_id'      => (int) $r['run_id'],
 			);
 		}

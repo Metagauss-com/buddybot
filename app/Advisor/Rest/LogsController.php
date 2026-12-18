@@ -11,6 +11,7 @@ namespace BuddyBot\Advisor\Rest;
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Logging\DebugWindow;
 use BuddyBot\Advisor\Logging\LogPruner;
+use BuddyBot\Advisor\Logging\TextKeys;
 use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
 use BuddyBot\Advisor\Storage\Repository\LogRepository;
 use BuddyBot\Advisor\Support\Capabilities;
@@ -29,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class LogsController {
 
 	public const CLIENT_MAX = 300;
-	public const TEXT_KEYS  = '/^(prompt|prompt_text|system|system_prompt|messages|instructions|post_content|content|body|html|new_html|old_html)$/i';
+	public const TEXT_KEYS  = TextKeys::PATTERN;
 	public const GROUPS     = array(
 		'day'   => 'usage_date',
 		'model' => 'model',
@@ -378,17 +379,7 @@ final class LogsController {
 	 * @return mixed
 	 */
 	public static function hide_text( $ctx ) {
-		if ( ! is_array( $ctx ) ) {
-			return $ctx;
-		}
-		foreach ( $ctx as $k => $v ) {
-			if ( is_string( $k ) && preg_match( self::TEXT_KEYS, $k ) ) {
-				unset( $ctx[ $k ] );
-			} elseif ( is_array( $v ) ) {
-				$ctx[ $k ] = self::hide_text( $v );
-			}
-		}
-		return $ctx;
+		return TextKeys::strip( $ctx );
 	}
 
 	/**

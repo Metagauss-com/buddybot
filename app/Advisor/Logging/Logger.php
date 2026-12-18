@@ -358,6 +358,7 @@ final class Logger implements \BuddyBot\Advisor\Contracts\Logger {
 			);
 		}
 
+		$context = TextKeys::strip( $context ); // D-120: no prompt or post text is ever stored.
 		$message = $this->redactor->redact_string( $message, $level, $rctx );
 		$context = $this->redactor->redact( $context, $level, $rctx );
 		$context = is_array( $context ) ? $context : array();
