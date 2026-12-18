@@ -260,4 +260,38 @@ final class SuggestionRepository extends BaseRepository {
 		}
 		return array_keys( $out );
 	}
+
+	/**
+	 * Recent new-post payload facts (archetype, headings, intro; PIP-171/172/218 c), newest first.
+	 *
+	 * @param int $limit Max rows (1..200).
+	 * @return array[] {id, archetype, headings, intro}
+	 */
+	public function recent_new_post_payloads( int $limit = 20 ): array {
+		$table = $this->table();
+		$out   = array();
+		foreach ( $this->rows( "SELECT id, payload FROM {$table} WHERE type = 'new_post' ORDER BY id DESC LIMIT %d", array( self::limit( $limit ) ) ) as $r ) {
+			$p     = is_array( $r['payload'] ?? null ) ? $r['payload'] : array();
+			$out[] = array(
+				'id'        => (int) $r['id'],
+				'archetype' => (string) ( $p['archetype'] ?? '' ),
+				'headings'  => array_map( 'strval', (array) ( $p['headings'] ?? array() ) ),
+				'intro'     => (string) ( $p['intro'] ?? '' ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Row of a run's plan item (finalize idempotency).
+	 *
+	 * @param int    $run_id Run id.
+	 * @param string $key    plan_item_key.
+	 * @return array|null
+	 */
+	public function find_by_plan_item( int $run_id, string $key ): ?array {
+		$table = $this->table();
+		$rows  = $this->rows( "SELECT * FROM {$table} WHERE run_id = %d AND plan_item_key = %s ORDER BY id ASC LIMIT 1", array( $run_id, $key ) );
+		return $rows[0] ?? null;
+	}
 }

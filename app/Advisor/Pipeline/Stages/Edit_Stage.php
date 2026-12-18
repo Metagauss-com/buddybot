@@ -364,9 +364,10 @@ final class Edit_Stage {
 	 * @param string $cid    Candidate id.
 	 * @param array  $in     Job input.
 	 * @param int    $job_id Draft job.
+	 * @param string $kind   edit | new_post.
 	 * @return void
 	 */
-	private function enqueue_verify( int $run_id, string $cid, array $in, int $job_id ): void {
+	public function enqueue_verify( int $run_id, string $cid, array $in, int $job_id, string $kind = 'edit' ): void {
 		$round = max( 1, (int) ( $in['round'] ?? 1 ) );
 		$this->s['jobs']->enqueue_many(
 			$run_id,
@@ -378,7 +379,7 @@ final class Edit_Stage {
 					'item_id'          => (int) ( $in['post_id'] ?? 0 ),
 					'input_json'       => array(
 						'candidate_id' => $cid,
-						'kind'         => 'edit',
+						'kind'         => $kind,
 						'draft_job'    => $job_id,
 						'round'        => $round,
 					),

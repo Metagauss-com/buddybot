@@ -38,6 +38,8 @@ class PipelineStack {
 	public $gen;
 	public $edit;
 	public $execute;
+	public $outline;
+	public $section;
 
 	public function __construct( RunnerKit $kit, $provider, $with_voice = true, $part2 = false, $registry_factory = null, $part3 = false ) {
 		$this->kit       = $kit;
@@ -86,6 +88,10 @@ class PipelineStack {
 					$this->gen     = new \BuddyBot\Advisor\Pipeline\Generation_Inputs( $this->kit->runs, $this->digests, new \BuddyBot\Advisor\Pipeline\Voice_Profile( $this->digests ) );
 					$this->edit    = new \BuddyBot\Advisor\Pipeline\Stages\Edit_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, $this->gen, $router );
 					$this->execute = new \BuddyBot\Advisor\Pipeline\Stages\Execute_Stage( $this->kit->jobs, $this->gen, $this->edit, $router, $this->kit->throttle );
+					$this->outline = new \BuddyBot\Advisor\Pipeline\Stages\Outline_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $this->edit, $this->gen, new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), $router );
+					$this->section = new \BuddyBot\Advisor\Pipeline\Stages\Section_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->edit, $this->gen, $router );
+					$this->execute->add_worker( 'section', $this->section );
+					$this->execute->add_worker( 'outline', $this->outline, array( $this->outline, 'item' ) );
 					$out[]         = $this->execute;
 				}
 				return $out;
