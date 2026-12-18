@@ -1,0 +1,34 @@
+{
+	"item": {
+		"json": {
+			"opportunities": [
+				{
+					"candidate_id": "c1-1",
+					"action": "edit",
+					"target_post_id": 5,
+					"working_title": "Widget care refresh",
+					"primary_query": "widget care",
+					"secondary_queries": [],
+					"search_intent": "informational",
+					"rationale": "This post gets steady impressions every week but sits just off the first page for its main query [E1].",
+					"evidence_refs": [
+						"E1"
+					],
+					"expected_impact": "medium",
+					"priority": 1,
+					"overlap_post_ids": [],
+					"merge_into_post_id": 0,
+					"needs_user_input_hints": [],
+					"skip_reason": "",
+					"change_kind": "add_section",
+					"unique_angle": ""
+				}
+			],
+			"cannibalisation_findings": [],
+			"admin_summary": "Start with the widget care post.",
+			"injection_suspected": false
+		}
+	},
+	"expect": "accept",
+	"injection": false
+}
