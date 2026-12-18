@@ -231,7 +231,7 @@ final class NewPostCreator {
 			'post_content' => $content,
 		) + $tax;
 		$slug    = sanitize_title( $in['slug'] );
-		if ( '' !== $slug && wp_unique_post_slug( $slug, 0, 'publish', $in['post_type'], 0 ) === $slug ) {
+		if ( '' !== $slug && wp_unique_post_slug( $slug, 0, 'private', $in['post_type'], 0 ) === $slug ) {
 			$postarr['post_name'] = $slug;
 		}
 		$force = static function ( $data ) {

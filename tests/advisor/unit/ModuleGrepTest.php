@@ -383,7 +383,9 @@ class ModuleGrepTest extends TestCase {
 		$writers = array( 'app/Advisor/Apply/ApplyService.php', 'app/Advisor/Apply/UndoService.php' );
 		foreach ( $files as $rel => $src ) {
 			if ( 0 === strpos( $rel, 'app/Advisor/Apply/' ) ) {
-				$this->assertDoesNotMatchRegularExpression( '/\bwp_insert_post\s*\(/', $src, $rel );
+				if ( 'app/Advisor/Apply/NewPostCreator.php' !== $rel ) { // WP-16a: the one draft creator.
+					$this->assertDoesNotMatchRegularExpression( '/\bwp_insert_post\s*\(/', $src, $rel );
+				}
 				$this->assertDoesNotMatchRegularExpression( '/\b(render_block|do_shortcode|do_blocks|wp_oembed_get|error_log|eval|unserialize|kses_remove_filters)\s*\(|the_content|\$wpdb|wp_remote_|curl_/', $src, $rel );
 				$this->assertDoesNotMatchRegularExpression( "/'publish'/", $src, $rel );
 				preg_match_all( '/wp_update_post\((.*?)\btrue\s*\)/s', $src, $calls );
@@ -402,5 +404,41 @@ class ModuleGrepTest extends TestCase {
 		}
 		$this->assertStringContainsString( "ALLOWED_NEW_STATUSES = array( 'draft' )", $files['app/Advisor/Apply/ApplyService.php'] );
 		$this->assertSame( 2, preg_match_all( '/wp_update_post\(/', $files['app/Advisor/Apply/ApplyService.php'] ) );
+	}
+
+	/**
+	 * @covers-req SUG-060
+	 * @covers-req SUG-120
+	 * @covers-req SUG-140
+	 * @covers-req SUG-143
+	 */
+	public function test_wp16a_new_post_rules() {
+		$files = $this->files();
+		foreach ( array( 'Apply/NewPostCreator', 'Authoring/AuthorResolver', 'Authoring/DisclosureMeta', 'Images/ImageBrief' ) as $name ) {
+			$this->assertArrayHasKey( 'app/Advisor/' . $name . '.php', $files );
+		}
+		$inserters = array();
+		foreach ( $files as $rel => $src ) {
+			if ( 0 !== strpos( $rel, 'app/Advisor/' ) ) {
+				continue;
+			}
+			if ( preg_match( '/\bwp_insert_post\s*\(/', $src ) ) {
+				$inserters[] = $rel;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/\b(wp_insert_user|wp_create_user|register_new_user)\s*\(|\badd_role\s*\(|->set_role\s*\(|->add_cap\s*\(/', $src, $rel );
+			if ( 1 === preg_match( '#^app/Advisor/(Apply|Authoring|Images)/#', $rel ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/media_handle_sideload|media_sideload_image|download_url\s*\(|_thumbnail_id|<svg|<canvas/', $src, $rel );
+				$this->assertDoesNotMatchRegularExpression( "/'post_status'\s*=>\s*'publish'|'(free|plus|pro|agency)'|dpwap|DPWAP/", $src, $rel );
+				$this->assertDoesNotMatchRegularExpression( '/\$wpdb|wp_remote_|error_log\s*\(|\beval\s*\(|unserialize\s*\(/', $src, $rel );
+			}
+			if ( 1 === preg_match( '#^app/Advisor/(Jobs|Pipeline|Triggers|Cli)/#', $rel ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/NewPostCreator/', $src, $rel );
+			}
+		}
+		$this->assertSame( array( 'app/Advisor/Apply/NewPostCreator.php' ), $inserters );
+		$this->assertSame( 1, preg_match_all( '/wp_insert_post\(/', $files['app/Advisor/Apply/NewPostCreator.php'] ) );
+		$this->assertStringContainsString( 'ApplyService::ALLOWED_NEW_STATUSES[0]', $files['app/Advisor/Apply/NewPostCreator.php'] );
+		$this->assertDoesNotMatchRegularExpression( "/'post_author'/", $files['app/Advisor/Apply/ApplyService.php'] ); // Edits never touch the author.
+		$this->assertDoesNotMatchRegularExpression( "/'post_author'/", $files['app/Advisor/Apply/UndoService.php'] );
 	}
 }
