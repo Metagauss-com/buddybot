@@ -594,4 +594,19 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( 'TextKeys::strip( $context )', $files['app/Advisor/Logging/Logger.php'] );
 		$this->assertStringContainsString( "TextKeys::strip( \$r['context'] )", $files['app/Advisor/Diagnostics/BundleBuilder.php'] );
 	}
+
+	public function test_wp17e_notification_rules() {
+		$files = $this->files();
+		$new   = array( 'app/Advisor/Notifications/Types.php', 'app/Advisor/Notifications/NoticeService.php', 'app/Advisor/Notifications/Center.php', 'app/Advisor/Rest/NoticesController.php' );
+		foreach ( $new as $rel ) {
+			$this->assertArrayHasKey( $rel, $files );
+			$this->assertDoesNotMatchRegularExpression( '/wp_mail|\$wpdb|wp_remote_|wp_safe_remote_|post_content|wp_update_post|wp_insert_post|__return_true|dpwap|DPWAP|AIAdvisor|X-DPWAP/', $files[ $rel ], $rel );
+		}
+		$this->assertDoesNotMatchRegularExpression( '/emailed_gmt/', $files['app/Advisor/Notifications/NoticeService.php'] . $files['app/Advisor/Notifications/Center.php'], 'email is WP-17f' );
+		$this->assertStringContainsString( "do_action( 'bbai_notice_created', \$stored )", $files['app/Advisor/Notifications/NoticeService.php'] );
+		$this->assertStringContainsString( "wp_validate_redirect(", $files['app/Advisor/Notifications/NoticeService.php'] );
+		$this->assertStringContainsString( "'X-BBAI-Unread'", $files['app/Advisor/Rest/NoticesController.php'] );
+		$this->assertStringContainsString( "array( Rest\\NoticesController::class, 'register_routes' )", $files['app/Advisor/Bootstrap.php'] );
+		$this->assertStringContainsString( 'Notifications\\Center::register();', $files['app/Advisor/Bootstrap.php'] );
+	}
 }
