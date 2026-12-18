@@ -140,7 +140,8 @@ final class Finalize_Stage implements StepHandler {
 			$gen->record( $run_id, 'failed', 'finalize_missing', $cid );
 			return Step_Result::failed( 'internal', 'Draft or review not found.' );
 		}
-		$row = $this->row( $run_id, $c, (string) ( $in['kind'] ?? 'edit' ), $draft, $verify, (int) ( $in['round'] ?? 1 ) );
+		$regen = $c['run']['settings_json']['regenerate'] ?? array();
+		$row   = $this->row( $run_id, $c, (string) ( $in['kind'] ?? 'edit' ), $draft, $verify, (int) ( $in['round'] ?? 1 ), is_array( $regen ) ? $regen : array() );
 		if ( is_string( $row ) ) {
 			$gen->record( $run_id, 'blocked_by_memory' === $row ? 'blocked_by_memory' : 'dropped', $row, $cid );
 			if ( 'blocked_by_memory' === $row ) {
@@ -170,16 +171,17 @@ final class Finalize_Stage implements StepHandler {
 	 * @param array  $draft  Draft job.
 	 * @param array  $verify Verify job.
 	 * @param int    $round  Cycle.
+	 * @param array  $regen  settings_json.regenerate of a regenerate run (WP-15b), else empty.
 	 * @return array|string
 	 */
-	public function row( int $run_id, array $c, string $kind, array $draft, array $verify, int $round ) {
+	public function row( int $run_id, array $c, string $kind, array $draft, array $verify, int $round, array $regen = array() ) {
 		$item   = $c['item'];
 		$action = (string) ( $item['action'] ?? ( 'new_post' === $kind ? 'new_post' : 'edit' ) );
 		$pid    = 'new_post' === $kind ? 0 : (int) ( $item['target_post_id'] ?? 0 );
 		$lang   = $this->s['gen']->lang_for( $pid );
 		$type   = self::TYPES[ $action ] ?? 'edit_existing';
 		$fp     = Fingerprinter::for_item( $item, $lang );
-		if ( null !== $this->s['discards']->blocks( $fp, $pid, $type, $lang ) ) {
+		if ( array() === $regen && null !== $this->s['discards']->blocks( $fp, $pid, $type, $lang ) ) {
 			return 'blocked_by_memory';
 		}
 		$out   = $draft['output_json'];
@@ -262,7 +264,7 @@ final class Finalize_Stage implements StepHandler {
 		}
 		$cost = $this->cost( $run_id, (string) $item['candidate_id'] );
 		$now  = Clock::now_gmt();
-		return array(
+		$row  = array(
 			'run_id'            => $run_id,
 			'plan_item_key'     => (string) $item['candidate_id'],
 			'origin'            => 'generation',
@@ -299,6 +301,36 @@ final class Finalize_Stage implements StepHandler {
 			'ops_total'         => $ops_n,
 			'ready_gmt'         => $now,
 		);
+		return array() === $regen ? $row : $this->regenerated( $row, $regen );
+	}
+
+	/**
+	 * Regenerate branch (WP-15b, SUG-091): origin regenerate, parent_id, version + 1,
+	 * regen_count + 1 and the parent's input values carried over.
+	 *
+	 * @param array $row   New row.
+	 * @param array $regen Regenerate settings.
+	 * @return array
+	 */
+	private function regenerated( array $row, array $regen ): array {
+		$parent = $this->s['suggestions']->find( (int) ( $regen['suggestion_id'] ?? 0 ) );
+		if ( null === $parent ) {
+			return $row;
+		}
+		$values              = is_array( $regen['input_values'] ?? null ) ? $regen['input_values'] : array();
+		$row['origin']       = 'regenerate';
+		$row['parent_id']    = (int) $parent['id'];
+		$row['version']      = (int) $parent['version'] + 1;
+		$row['regen_count']  = (int) $parent['regen_count'] + 1;
+		$row['input_values'] = $values;
+		$missing             = false;
+		foreach ( (array) $row['needs_input'] as $n ) {
+			if ( ! empty( $n['required'] ) && '' === trim( (string) ( $values[ (string) ( $n['id'] ?? '' ) ] ?? '' ) ) ) {
+				$missing = true;
+			}
+		}
+		$row['status'] = $missing ? 'needs_input' : 'proposed';
+		return $row;
 	}
 
 	/**

@@ -394,4 +394,15 @@ final class SuggestionRepository extends BaseRepository {
 		$table = $this->table();
 		return $this->rows( "SELECT * FROM {$table} WHERE parent_id = %d ORDER BY version ASC, id ASC LIMIT 50", array( $parent_id ) );
 	}
+
+	/**
+	 * Rows in regenerate_requested decided by a user (WP-15b queue limit).
+	 *
+	 * @param int $user_id User.
+	 * @return array[]
+	 */
+	public function regenerating_by( int $user_id ): array {
+		$table = $this->table();
+		return $this->rows( "SELECT * FROM {$table} WHERE status = 'regenerate_requested' AND decided_by = %d ORDER BY id DESC LIMIT 50", array( $user_id ) );
+	}
 }

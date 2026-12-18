@@ -35,6 +35,11 @@ final class Orchestrator {
 	);
 
 	/**
+	 * Stage order of a `post` run with settings_json.regenerate (WP-15b, SUG-091).
+	 */
+	public const REGENERATE_ORDER = array( 'execute', 'verify', 'finalize' );
+
+	/**
 	 * Collector.
 	 *
 	 * @var Collector
@@ -70,14 +75,23 @@ final class Orchestrator {
 	private array $handlers = array();
 
 	/**
+	 * Regenerate seed (WP-15b).
+	 *
+	 * @var callable|null
+	 */
+	private $regen;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Collector     $collector Collector.
 	 * @param RunRepository $runs      Runs.
 	 * @param Logger        $logger    Logger.
 	 * @param callable|null $stages    fn( Orchestrator ): StepHandler[] for digest/profile.
+	 * @param callable|null $regen     fn( array $run ): int, seeds the execute job of a regenerate run (WP-15b).
 	 */
-	public function __construct( Collector $collector, RunRepository $runs, Logger $logger, ?callable $stages = null ) {
+	public function __construct( Collector $collector, RunRepository $runs, Logger $logger, ?callable $stages = null, ?callable $regen = null ) {
+		$this->regen     = $regen;
 		$this->collector = $collector;
 		$this->runs      = $runs;
 		$this->logger    = $logger;
@@ -97,6 +111,9 @@ final class Orchestrator {
 		$extra                     = null === $this->stages ? array() : (array) call_user_func( $this->stages, $this );
 		foreach ( $extra as $h ) {
 			if ( $h instanceof StepHandler ) {
+				if ( null !== $this->regen && 'execute' === $h->stage() ) {
+					$h = self::with_regenerate_seed( $h, $this->regen );
+				}
 				$r->register( $h );
 				$this->handlers[ $h->stage() ] = $h;
 			}
@@ -119,11 +136,121 @@ final class Orchestrator {
 	/**
 	 * Stage order of a run mode.
 	 *
-	 * @param string $mode runs.mode.
+	 * @param string $mode     runs.mode.
+	 * @param array  $settings runs.settings_json (a regenerate run gets REGENERATE_ORDER, WP-15b).
 	 * @return string[]
 	 */
-	public static function stage_order( string $mode ): array {
+	public static function stage_order( string $mode, array $settings = array() ): array {
+		if ( 'post' === $mode && is_array( $settings['regenerate'] ?? null ) ) {
+			return self::REGENERATE_ORDER;
+		}
 		return self::ORDER[ $mode ] ?? array();
+	}
+
+	/**
+	 * Wraps the execute handler: for a regenerate run the seed enqueues the feedback job first,
+	 * then Execute_Stage grants the unit and sets the provider as for any post run (WP-15b).
+	 *
+	 * @param StepHandler $h    Execute handler.
+	 * @param callable    $seed fn( array $run ): int.
+	 * @return StepHandler
+	 */
+	public static function with_regenerate_seed( StepHandler $h, callable $seed ): StepHandler {
+		return new class( $h, $seed ) implements StepHandler {
+
+			/**
+			 * Inner handler.
+			 *
+			 * @var StepHandler
+			 */
+			private StepHandler $inner;
+
+			/**
+			 * Seed.
+			 *
+			 * @var callable
+			 */
+			private $seed;
+
+			/**
+			 * Constructor.
+			 *
+			 * @param StepHandler $inner Inner.
+			 * @param callable    $seed  Seed.
+			 */
+			public function __construct( StepHandler $inner, callable $seed ) {
+				$this->inner = $inner;
+				$this->seed  = $seed;
+			}
+
+			/**
+			 * Stage.
+			 *
+			 * @return string
+			 */
+			public function stage(): string {
+				return $this->inner->stage();
+			}
+
+			/**
+			 * Seconds.
+			 *
+			 * @param array                               $job Job.
+			 * @param \BuddyBot\Advisor\Jobs\Step_Context $ctx Context.
+			 * @return int
+			 */
+			public function expected_seconds( array $job, \BuddyBot\Advisor\Jobs\Step_Context $ctx ): int {
+				return $this->inner->expected_seconds( $job, $ctx );
+			}
+
+			/**
+			 * Step.
+			 *
+			 * @param array                               $job Job.
+			 * @param \BuddyBot\Advisor\Jobs\Step_Context $ctx Context.
+			 * @return \BuddyBot\Advisor\Jobs\Step_Result
+			 */
+			public function handle( array $job, \BuddyBot\Advisor\Jobs\Step_Context $ctx ): \BuddyBot\Advisor\Jobs\Step_Result {
+				return $this->inner->handle( $job, $ctx );
+			}
+
+			/**
+			 * Split.
+			 *
+			 * @param array                               $job Job.
+			 * @param \BuddyBot\Advisor\Jobs\Step_Context $ctx Context.
+			 * @return array
+			 */
+			public function split( array $job, \BuddyBot\Advisor\Jobs\Step_Context $ctx ): array {
+				return $this->inner->split( $job, $ctx );
+			}
+
+			/**
+			 * Items: seed first for regenerate runs.
+			 *
+			 * @param array  $run    Run.
+			 * @param string $cursor Cursor.
+			 * @param int    $limit  Limit.
+			 * @return array
+			 */
+			public function next_items( array $run, string $cursor, int $limit ): array {
+				if ( '' === $cursor && is_array( $run['settings_json']['regenerate'] ?? null ) ) {
+					call_user_func( $this->seed, $run );
+				}
+				return $this->inner->next_items( $run, $cursor, $limit );
+			}
+
+			/**
+			 * Batch request.
+			 *
+			 * @param array                               $job Job.
+			 * @param \BuddyBot\Advisor\Jobs\Step_Context $ctx Context.
+			 * @return \BuddyBot\Advisor\Providers\Request|null
+			 */
+			public function batch_request( array $job, \BuddyBot\Advisor\Jobs\Step_Context $ctx ): ?\BuddyBot\Advisor\Providers\Request {
+				return $this->inner->batch_request( $job, $ctx );
+			}
+		};
 	}
 
 	/**
