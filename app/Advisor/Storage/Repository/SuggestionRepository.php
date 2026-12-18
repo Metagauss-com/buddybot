@@ -533,4 +533,85 @@ final class SuggestionRepository extends BaseRepository {
 		$table = $this->table();
 		return $this->rows( "SELECT * FROM {$table} WHERE status = 'regenerate_requested' AND decided_by = %d ORDER BY id DESC LIMIT 50", array( $user_id ) );
 	}
+
+	/**
+	 * Summary columns of the REST list (no payload, WP-17a).
+	 */
+	public const SUMMARY_COLUMNS = array( 'id', 'run_id', 'post_id', 'related_post_id', 'parent_id', 'version', 'origin', 'type', 'status', 'priority', 'title', 'ops_total', 'needs_recheck', 'created_gmt', 'updated_gmt', 'expires_gmt' );
+
+	/**
+	 * REST list page (WP-17a): filters status[], type[], post_id, run_id, search (title); summary columns only.
+	 *
+	 * @param array  $filters Filters.
+	 * @param string $orderby One of ORDERBY.
+	 * @param string $order   ASC|DESC.
+	 * @param int    $limit   Page size.
+	 * @param int    $offset  Offset.
+	 * @return array[]
+	 */
+	public function search( array $filters, string $orderby, string $order, int $limit, int $offset ): array {
+		$where = $this->search_where( $filters );
+		if ( null === $where ) {
+			return array();
+		}
+		$table  = $this->table();
+		$cols   = implode( ', ', self::SUMMARY_COLUMNS );
+		$col    = self::orderby( $orderby, self::ORDERBY, 'priority' );
+		$dir    = self::order( $order );
+		$args   = $where[1];
+		$args[] = self::limit( $limit );
+		$args[] = max( 0, $offset );
+		return $this->rows( "SELECT {$cols} FROM {$table} WHERE {$where[0]} ORDER BY {$col} {$dir}, id {$dir} LIMIT %d OFFSET %d", $args );
+	}
+
+	/**
+	 * Row count for search() filters.
+	 *
+	 * @param array $filters Filters.
+	 * @return int
+	 */
+	public function search_count( array $filters ): int {
+		$where = $this->search_where( $filters );
+		if ( null === $where ) {
+			return 0;
+		}
+		$table = $this->table();
+		return (int) $this->value( "SELECT COUNT(*) FROM {$table} WHERE {$where[0]}", $where[1] );
+	}
+
+	/**
+	 * WHERE clause and values for search(); null when a filter can match nothing.
+	 *
+	 * @param array $filters Filters.
+	 * @return array{0:string,1:array}|null
+	 */
+	private function search_where( array $filters ): ?array {
+		$where = array( '1=1' );
+		$args  = array();
+		foreach ( array(
+			'status' => self::STATUSES,
+			'type'   => self::TYPES,
+		) as $col => $allowed ) {
+			if ( empty( $filters[ $col ] ) ) {
+				continue;
+			}
+			$values = array_values( array_intersect( (array) $filters[ $col ], $allowed ) );
+			if ( array() === $values ) {
+				return null;
+			}
+			$where[] = "{$col} IN (" . $this->placeholders( $values, '%s' ) . ')';
+			$args    = array_merge( $args, $values );
+		}
+		foreach ( array( 'post_id', 'run_id' ) as $col ) {
+			if ( isset( $filters[ $col ] ) ) {
+				$where[] = "{$col} = %d";
+				$args[]  = (int) $filters[ $col ];
+			}
+		}
+		if ( isset( $filters['search'] ) && '' !== (string) $filters['search'] ) {
+			$where[] = 'title LIKE %s';
+			$args[]  = '%' . $this->db->esc_like( (string) $filters['search'] ) . '%';
+		}
+		return array( implode( ' AND ', $where ), $args );
+	}
 }
