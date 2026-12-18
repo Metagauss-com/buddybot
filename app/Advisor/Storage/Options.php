@@ -69,6 +69,16 @@ final class Options {
 	public const USER_META_UI_STATE     = 'bbai_ui_state';
 	public const USER_META_NOTICE_STATE = 'bbai_notice_state';
 	public const USER_META_PREFS        = 'bbai_prefs';
+	public const USER_META_EMAIL_PREFS  = 'bbai_email_prefs'; // WP-17f: {digest: off|daily|weekly, critical: bool, hour?: 0..23} (NTF-101).
+	public const USER_META_EMAIL_STATE  = 'bbai_email_state'; // WP-17f: send history per recipient (caps, last digest, retry).
+
+	// Email (WP-17f, SRS 10 NTF-100..110).
+	public const EMAIL_MUTED_UNTIL    = 'bbai_email_muted_until'; // Unix time; set after 3 consecutive failures (NTF-107).
+	public const EMAIL_FAILURES       = 'bbai_email_failures'; // Consecutive wp_mail failures.
+	public const SET_EMAIL_RECIPIENTS = 'email_recipients'; // Settings key: user ids holding bbai_review.
+	public const SET_EMAIL_HTML       = 'email_html'; // Settings key: HTML alternative, default off.
+	public const SET_EMAIL_HOUR       = 'email_hour'; // Settings key: digest hour (site time), default 9.
+	public const CRON_DIGEST          = 'bbai_digest'; // Hourly digest check (NTF-102).
 
 	// Post meta.
 	public const POST_META_ASSISTED     = '_bbai_assisted';
@@ -111,7 +121,7 @@ final class Options {
 	// Network (site) option written by a time-boxed multisite uninstall (A-03-9).
 	public const SITE_UNINSTALL_INCOMPLETE = 'bbai_uninstall_incomplete';
 
-	public const CRON_HOOKS = array( 'bbai_daily', 'bbai_tick', 'bbai_process_dirty', 'bbai_notify_digest' );
+	public const CRON_HOOKS = array( 'bbai_daily', 'bbai_tick', 'bbai_process_dirty', 'bbai_notify_digest', 'bbai_digest' );
 
 	// Always purged on uninstall (ARC-172), whatever the delete-data flag says.
 	public const SECRET_OPTIONS        = array( self::PROVIDER_KEYS, self::GOOGLE_SA, self::GOOGLE_RELAY );

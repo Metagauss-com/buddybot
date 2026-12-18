@@ -305,6 +305,42 @@ final class NoticeRepository extends BaseRepository {
 		return $out;
 	}
 
+	// WP-17f additions (email digest, SRS 10 NTF-102): additive.
+
+	/**
+	 * Open rows of the given types never emailed (emailed_gmt NULL), broadcast or addressed to the user, oldest first.
+	 *
+	 * @param string[] $types   Types (code-built).
+	 * @param int      $user_id Recipient.
+	 * @param int      $limit   Max rows.
+	 * @return array[]
+	 */
+	public function digest_unsent( array $types, int $user_id, int $limit = 50 ): array {
+		$types = array_values( array_filter( array_map( 'strval', $types ) ) );
+		if ( array() === $types ) {
+			return array();
+		}
+		$table = $this->table();
+		$sql   = "SELECT id, type, title, user_id, created_gmt FROM {$table} WHERE emailed_gmt IS NULL AND done_gmt IS NULL AND dismissed_gmt IS NULL AND (user_id = 0 OR user_id = %d) AND type IN (" . $this->placeholders( $types, '%s' ) . ') ORDER BY id ASC LIMIT %d';
+		return $this->rows( $sql, array_merge( array( $user_id ), $types, array( self::limit( $limit ) ) ) );
+	}
+
+	/**
+	 * Sets emailed_gmt on rows not yet emailed (a notice is mailed once).
+	 *
+	 * @param int[]  $ids Ids.
+	 * @param string $gmt Time.
+	 * @return int Rows changed.
+	 */
+	public function mark_emailed( array $ids, string $gmt ): int {
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( array() === $ids ) {
+			return 0;
+		}
+		$table = $this->table();
+		return (int) $this->write( "UPDATE {$table} SET emailed_gmt = %s WHERE emailed_gmt IS NULL AND id IN (" . $this->placeholders( $ids, '%d' ) . ')', array_merge( array( $gmt ), $ids ) );
+	}
+
 	/**
 	 * Rows referencing a user (privacy exporter, WP-04): addressed rows and completed tasks.
 	 *

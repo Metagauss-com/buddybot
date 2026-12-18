@@ -22,7 +22,7 @@ final class Uninstaller {
 	const TABLES         = array( 'page_map', 'snapshots', 'digests', 'suggestions', 'discards', 'runs', 'jobs', 'ledger', 'notices', 'log' );
 	const SECRET_OPTIONS = array( 'bbai_provider_keys', 'bbai_google_sa', 'bbai_google_relay', 'bbai_consent' );
 	const STATE_OPTIONS  = array( 'bbai_fetch_state', 'bbai_prune_cursor', 'bbai_plan_snapshot' ); // Plan snapshot is a cache: purged always (D-088).
-	const CRON_HOOKS     = array( 'bbai_daily', 'bbai_tick', 'bbai_process_dirty', 'bbai_notify_digest' );
+	const CRON_HOOKS     = array( 'bbai_daily', 'bbai_tick', 'bbai_process_dirty', 'bbai_notify_digest', 'bbai_digest' );
 	const DELETE_DATA    = 'bbai_delete_data_on_uninstall';
 	const INCOMPLETE     = 'bbai_uninstall_incomplete';
 	const TIME_BOX       = 25;

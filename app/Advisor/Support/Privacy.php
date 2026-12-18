@@ -26,7 +26,7 @@ final class Privacy {
 
 	public const ID        = 'bbai';
 	public const PAGE_SIZE = 100;
-	public const USER_META = array( Options::USER_META_UI_STATE, Options::USER_META_NOTICE_STATE, Options::USER_META_PREFS );
+	public const USER_META = array( Options::USER_META_UI_STATE, Options::USER_META_NOTICE_STATE, Options::USER_META_PREFS, Options::USER_META_EMAIL_PREFS, Options::USER_META_EMAIL_STATE );
 
 	/**
 	 * Hooks (admin and ajax contexts).
@@ -201,6 +201,13 @@ final class Privacy {
 				if ( metadata_exists( 'user', $user_id, $key ) && delete_user_meta( $user_id, $key ) ) {
 					++$total;
 				}
+			}
+			$all = get_option( Options::SETTINGS, array() );
+			$ids = is_array( $all ) && is_array( $all[ Options::SET_EMAIL_RECIPIENTS ] ?? null ) ? array_map( 'intval', $all[ Options::SET_EMAIL_RECIPIENTS ] ) : array();
+			if ( in_array( $user_id, $ids, true ) ) { // WP-17f: the user leaves the email recipient list.
+				$all[ Options::SET_EMAIL_RECIPIENTS ] = array_values( array_diff( $ids, array( $user_id ) ) );
+				update_option( Options::SETTINGS, $all );
+				++$total;
 			}
 		}
 		return array(

@@ -161,6 +161,17 @@ final class Settings_Schema {
 				'store'   => 'settings',
 			),
 			'allow_external_clients'               => $bool(),
+			Options::SET_EMAIL_RECIPIENTS          => array(
+				'type'    => 'array',
+				'default' => array(),
+				'items'   => array(
+					'type'    => 'integer',
+					'minimum' => 1,
+				),
+				'store'   => 'settings',
+			),
+			Options::SET_EMAIL_HTML                => $bool(),
+			Options::SET_EMAIL_HOUR                => $int( 9, 0, 23 ),
 			'onboarding'                           => array(
 				'type'     => 'object',
 				'default'  => array(),
