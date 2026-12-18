@@ -12,7 +12,7 @@ OUT="${BBAI_HARNESS_OUT:-harness-result.json}"
 BASE="${BBAI_GATE_BASE:-bb-extract-base}"
 PHPUNIT="$TOOLS/vendor/bin/phpunit"
 PHPCS="$TOOLS/vendor/bin/phpcs"
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/dpwap-harness.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/bbai-harness.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 : > "$TMP/steps.tsv"

@@ -24,7 +24,7 @@ class MultisiteUninstallTest extends RealTablesTestCase {
 			switch_to_blog( $id );
 			$this->assertTrue( Migrator::ensure() );
 			update_option( Options::CONSENT, array( 'version' => 1, 'granted_by' => $i + 1 ), false );
-			update_option( Options::PROVIDER_KEYS, 'dpwap1:fake:' . $id, false );
+			update_option( Options::PROVIDER_KEYS, 'bbai1:fake:' . $id, false );
 			update_option( Options::SETTINGS, array( 'site' => $id ), false );
 			( new RunRepository() )->create( array( 'trigger_type' => 'manual', 'created_by' => $id ) );
 			restore_current_blog();

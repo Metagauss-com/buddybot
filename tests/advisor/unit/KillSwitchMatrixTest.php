@@ -28,7 +28,7 @@ class KillSwitchMatrixTest extends TestCase {
 	 * Copies the parts of the plugin that load at boot (buddybot.php, app/) to a temp dir.
 	 */
 	private function copy_plugin() {
-		$dir = sys_get_temp_dir() . '/dpwap-ks-' . uniqid( '', true );
+		$dir = sys_get_temp_dir() . '/bbai-ks-' . uniqid( '', true );
 		mkdir( $dir );
 		$this->tmp_dirs[] = $dir;
 		foreach ( array( 'buddybot.php', 'app' ) as $part ) {
@@ -42,7 +42,7 @@ class KillSwitchMatrixTest extends TestCase {
 	 * Runs the loader script; returns [ decoded json, stderr ].
 	 */
 	private function run_case( array $env ) {
-		$err_file = tempnam( sys_get_temp_dir(), 'dpwap-ks-err' );
+		$err_file = tempnam( sys_get_temp_dir(), 'bbai-ks-err' );
 		$prefix   = '';
 		foreach ( $env as $k => $v ) {
 			$prefix .= $k . '=' . escapeshellarg( $v ) . ' ';

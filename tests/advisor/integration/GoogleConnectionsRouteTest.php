@@ -158,7 +158,7 @@ class GoogleConnectionsRouteTest extends GoogleTestCase {
 
 	public function test_csv_413() {
 		wp_set_current_user( $this->admin );
-		$big = wp_tempnam( 'dpwap-big' );
+		$big = wp_tempnam( 'bbai-big' );
 		file_put_contents( $big, str_repeat( 'x', Csv_Importer::MAX_BYTES + 10 ) );
 		$res = $this->req(
 			'POST',

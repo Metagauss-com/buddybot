@@ -1,7 +1,7 @@
 <?php
 namespace BuddyBot\Advisor\Tests\Unit;
 
-use DPWAP\DevTools\ChangedLinesGate;
+use BuddyBot\DevTools\ChangedLinesGate;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 require_once dirname( __DIR__, 3 ) . '/bin/lib/ChangedLinesGate.php';

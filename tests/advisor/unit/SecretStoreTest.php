@@ -139,7 +139,7 @@ class SecretStoreTest extends TestCase {
 
 	public function test_rotate_reencrypts_openssl_to_sodium() {
 		$GLOBALS['bbai_test_options'][ Options::PROVIDER_KEYS ] = array( 'anthropic' => Encryption::encrypt( self::KEY, 'provider:anthropic', Encryption::METHOD_OPENSSL ) );
-		$GLOBALS['bbai_test_options'][ Options::GOOGLE_SA ]     = 'dpwap1:sodium:AAAA';
+		$GLOBALS['bbai_test_options'][ Options::GOOGLE_SA ]     = 'bbai1:sodium:AAAA';
 		$result = $this->store->rotate();
 		$this->assertSame( 'rotated', $result['provider:anthropic'] );
 		$this->assertSame( 'unreadable', $result['google:sa'] );
@@ -148,7 +148,7 @@ class SecretStoreTest extends TestCase {
 		$env = $GLOBALS['bbai_test_options'][ Options::PROVIDER_KEYS ]['anthropic'];
 		$this->assertSame( Encryption::METHOD_SODIUM, Encryption::method_of( $env ) );
 		$this->assertSame( self::KEY, $this->store->get( 'provider:anthropic' ) );
-		$this->assertSame( 'dpwap1:sodium:AAAA', $GLOBALS['bbai_test_options'][ Options::GOOGLE_SA ], 'unreadable kept' );
+		$this->assertSame( 'bbai1:sodium:AAAA', $GLOBALS['bbai_test_options'][ Options::GOOGLE_SA ], 'unreadable kept' );
 	}
 
 	/**
@@ -173,7 +173,7 @@ class SecretStoreTest extends TestCase {
 	 */
 	public function test_constant_override_nfr_spelling_and_google_constants() {
 		define( 'BBAI_KEY_OPENAI', 'sk-TEST-nfr-spelling-0000001' );
-		$file = sys_get_temp_dir() . '/dpwap-sa-test-' . getmypid() . '.json';
+		$file = sys_get_temp_dir() . '/bbai-sa-test-' . getmypid() . '.json';
 		file_put_contents( $file, '{"type":"service_account"}' );
 		define( 'BBAI_GOOGLE_SERVICE_ACCOUNT_FILE', $file );
 		$store = new Secret_Store();

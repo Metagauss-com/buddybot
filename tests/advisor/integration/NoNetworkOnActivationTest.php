@@ -30,7 +30,7 @@ class NoNetworkOnActivationTest extends RealTablesTestCase {
 			foreach ( $callbacks as $cb ) {
 				$fn    = $cb['function'];
 				$label = is_array( $fn ) ? ( is_object( $fn[0] ) ? get_class( $fn[0] ) : (string) $fn[0] ) : ( is_string( $fn ) ? $fn : '' );
-				if ( 0 === strpos( $label, 'DPWAP' ) || 0 === strpos( $label, 'dpwap' ) ) {
+				if ( 0 === strpos( $label, 'BuddyBot' ) || 0 === strpos( $label, 'bbai' ) ) {
 					call_user_func( $fn );
 				}
 			}

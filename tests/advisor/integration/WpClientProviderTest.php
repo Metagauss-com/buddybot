@@ -118,7 +118,7 @@ class WpClientProviderTest extends ProviderTestCase {
 		add_filter(
 			'bbai_wp_client_builder',
 			function () {
-				return 'dpwap_no_such_function_wp_ai_client';
+				return 'bbai_no_such_function_wp_ai_client';
 			}
 		);
 		list( $p ) = FakeWpAiClientBuilder::provider( $this->ok(), array( 'factory' => null ) );

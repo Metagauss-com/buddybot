@@ -64,7 +64,7 @@ class StorageBudgetTest extends RealTablesTestCase {
 				$snap_mb = $mb;
 			}
 		}
-		$file = getenv( 'BBAI_STORAGE_BUDGET_OUT' ) ? getenv( 'BBAI_STORAGE_BUDGET_OUT' ) : sys_get_temp_dir() . '/dpwap-storage-budget.md';
+		$file = getenv( 'BBAI_STORAGE_BUDGET_OUT' ) ? getenv( 'BBAI_STORAGE_BUDGET_OUT' ) : sys_get_temp_dir() . '/bbai-storage-budget.md';
 		file_put_contents( $file, $out );
 		fwrite( STDERR, "\n" . $out );
 		$this->assertLessThan( 20, $snap_mb, 'snapshots over the 20 MB budget for 200 posts' );

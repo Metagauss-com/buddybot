@@ -97,7 +97,7 @@ class CsvImporterTest extends GoogleTestCase {
 	public function test_zip_safety_and_size() {
 		$this->assertSame( 'traversal', $this->imp()->parse_upload( $this->file( 'traversal.zip' ), null )->get_error_data()['raw_code'] );
 		$this->assertSame( 'too_many_entries', $this->imp()->parse_upload( $this->file( 'too_many_entries.zip' ), null )->get_error_data()['raw_code'] );
-		$big          = wp_tempnam( 'dpwap-oversize' );
+		$big          = wp_tempnam( 'bbai-oversize' );
 		$this->tmp[]  = $big;
 		$fh           = fopen( $big, 'wb' );
 		fwrite( $fh, "Top queries,Clicks,Impressions,CTR,Position\n" );
@@ -112,7 +112,7 @@ class CsvImporterTest extends GoogleTestCase {
 	}
 
 	public function test_50k_rows_parse() {
-		$p           = wp_tempnam( 'dpwap-50k' );
+		$p           = wp_tempnam( 'bbai-50k' );
 		$this->tmp[] = $p;
 		$fh          = fopen( $p, 'wb' );
 		fwrite( $fh, "Top pages,Clicks,Impressions,CTR,Position\n" );

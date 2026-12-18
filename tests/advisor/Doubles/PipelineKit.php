@@ -79,7 +79,7 @@ class PipelineKit {
 	}
 
 	public static function hostile_blocks_post() {
-		return "<!-- wp:paragraph -->\n<p>Safe intro text.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:shortcode -->\n[gallery ids=\"1,2\"]\n<!-- /wp:shortcode -->\n\n<!-- wp:shortcode -->\n[dpwap_private_spy]\n<!-- /wp:shortcode -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=abc\",\"type\":\"video\",\"providerNameSlug\":\"youtube\"} -->\n<figure class=\"wp-block-embed\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=abc\n</div></figure>\n<!-- /wp:embed -->\n\n<!-- wp:latest-posts /-->\n\n<!-- wp:html -->\n<div>Raw html</div>\n<!-- /wp:html -->\n\n<!-- wp:block {\"ref\":12} /-->\n\n<!-- wp:acme/widget -->\n<div>Third party</div>\n<!-- /wp:acme/widget -->";
+		return "<!-- wp:paragraph -->\n<p>Safe intro text.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:shortcode -->\n[gallery ids=\"1,2\"]\n<!-- /wp:shortcode -->\n\n<!-- wp:shortcode -->\n[bbai_private_spy]\n<!-- /wp:shortcode -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=abc\",\"type\":\"video\",\"providerNameSlug\":\"youtube\"} -->\n<figure class=\"wp-block-embed\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=abc\n</div></figure>\n<!-- /wp:embed -->\n\n<!-- wp:latest-posts /-->\n\n<!-- wp:html -->\n<div>Raw html</div>\n<!-- /wp:html -->\n\n<!-- wp:block {\"ref\":12} /-->\n\n<!-- wp:acme/widget -->\n<div>Third party</div>\n<!-- /wp:acme/widget -->";
 	}
 
 	public static function table_post( $rows ) {

@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Encrypts and decrypts secret strings.
  *
- * Envelope: `dpwap1:<method>:<base64( payload )>` (AIP-070, A-04-1).
+ * Envelope: `bbai1:<method>:<base64( payload )>` (AIP-070, A-04-1).
  * - sodium:     payload = nonce(24) || secretbox ciphertext+tag.
  * - openssl:    payload = iv(12) || tag(16) || ciphertext (AES-256-GCM, AIP-072).
  * - opensslcbc: payload = iv(16) || hmac-sha256(32) || ciphertext (AES-256-CBC, encrypt-then-MAC over iv||ciphertext).
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Encryption {
 
-	public const PREFIX             = 'dpwap1';
+	public const PREFIX             = 'bbai1';
 	public const METHOD_SODIUM      = 'sodium';
 	public const METHOD_OPENSSL     = 'openssl';
 	public const METHOD_OPENSSL_CBC = 'opensslcbc';

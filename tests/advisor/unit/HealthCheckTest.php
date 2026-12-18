@@ -70,7 +70,7 @@ class HealthCheckTest extends TestCase {
 		$this->assertSame( 'skip', ( new StorageLogCheck() )->run()->status );
 		$GLOBALS['bbai_test_filter_returns']['bbai_log_file_enabled'] = true;
 		$GLOBALS['bbai_test_options'][ Options::LOG_DIR_KEY ]             = '0123456789abcdef';
-		$base = sys_get_temp_dir() . '/dpwap-health-' . bin2hex( random_bytes( 4 ) );
+		$base = sys_get_temp_dir() . '/bbai-health-' . bin2hex( random_bytes( 4 ) );
 		$r    = ( new StorageLogCheck( $base ) )->run();
 		$this->assertSame( array( 'fail', 'AI-SYS-006' ), array( $r->status, $r->code ) );
 		$dir = $base . '/bbai/logs-0123456789abcdef/';

@@ -62,7 +62,7 @@ class UninstallTest extends RealTablesTestCase {
 		( new Repository\LogRepository() )->insert( array( 'message' => 'x' ) );
 		foreach ( $this->option_names() as $name ) {
 			if ( Options::DB_VERSION !== $name ) {
-				update_option( $name, 'dpwap1:fake:' . $name, false );
+				update_option( $name, 'bbai1:fake:' . $name, false );
 			}
 		}
 		update_option( Options::VOICE_PREFIX . 'default', array( 'tone' => 'x' ), false );

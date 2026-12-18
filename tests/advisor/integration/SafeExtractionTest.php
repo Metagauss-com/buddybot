@@ -20,7 +20,7 @@ class SafeExtractionTest extends \WP_UnitTestCase {
 		$spy  = 0;
 		$http = 0;
 		add_shortcode(
-			'dpwap_private_spy',
+			'bbai_private_spy',
 			function () use ( &$spy ) {
 				++$spy;
 				return 'PRIVATE OUTPUT';
@@ -36,7 +36,7 @@ class SafeExtractionTest extends \WP_UnitTestCase {
 		$p     = get_post( PipelineKit::post( PipelineKit::hostile_blocks_post() ) );
 		$text  = Text_Extractor::post_text( $p );
 		remove_filter( 'pre_http_request', $count );
-		remove_shortcode( 'dpwap_private_spy' );
+		remove_shortcode( 'bbai_private_spy' );
 		$this->assertSame( 0, $spy, 'shortcode callback never runs' );
 		$this->assertSame( 0, $http, 'no HTTP (oEmbed)' );
 		$this->assertStringContainsString( 'Safe intro text.', $text );

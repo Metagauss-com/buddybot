@@ -16,14 +16,14 @@ class CapabilitiesTest extends TestCase {
 		parent::set_up();
 		$GLOBALS['bbai_test_filter_returns'] = array();
 		$GLOBALS['bbai_test_actions']        = array();
-		$GLOBALS['dpwap_caps']                = array();
-		$GLOBALS['dpwap_denied_ids']          = array();
+		$GLOBALS['bbai_caps']                = array();
+		$GLOBALS['bbai_denied_ids']          = array();
 	}
 
 	protected function tear_down() {
 		$GLOBALS['bbai_test_filter_returns'] = array();
-		$GLOBALS['dpwap_caps']                = array();
-		$GLOBALS['dpwap_denied_ids']          = array();
+		$GLOBALS['bbai_caps']                = array();
+		$GLOBALS['bbai_denied_ids']          = array();
 		parent::tear_down();
 	}
 
@@ -60,10 +60,10 @@ class CapabilitiesTest extends TestCase {
 	}
 
 	public function test_can_checks_post_caps() {
-		$GLOBALS['dpwap_caps'] = array( 'bbai_review' => true, 'edit_post' => true, 'read_post' => true );
+		$GLOBALS['bbai_caps'] = array( 'bbai_review' => true, 'edit_post' => true, 'read_post' => true );
 		$this->assertTrue( Capabilities::can( Capabilities::REVIEW ) );
 		$this->assertTrue( Capabilities::can( Capabilities::REVIEW, 7 ) );
-		$GLOBALS['dpwap_denied_ids']['edit_post:7'] = true;
+		$GLOBALS['bbai_denied_ids']['edit_post:7'] = true;
 		$this->assertFalse( Capabilities::can( Capabilities::REVIEW, 7 ) );
 		$this->assertTrue( Capabilities::can( Capabilities::REVIEW, 7, 'read' ) );
 		$this->assertFalse( Capabilities::can( Capabilities::MANAGE ) );

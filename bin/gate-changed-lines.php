@@ -7,7 +7,7 @@
 
 require __DIR__ . '/lib/ChangedLinesGate.php';
 
-use DPWAP\DevTools\ChangedLinesGate;
+use BuddyBot\DevTools\ChangedLinesGate;
 
 $opts = getopt( '', array( 'base:', 'phpcs:', 'plugin-check:', 'out:' ) );
 if ( empty( $opts['base'] ) ) {

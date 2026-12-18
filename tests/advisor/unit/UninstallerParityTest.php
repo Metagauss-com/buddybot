@@ -26,6 +26,6 @@ class UninstallerParityTest extends TestCase {
 
 	public function test_uninstaller_has_no_module_dependency() {
 		$src = file_get_contents( dirname( __DIR__, 3 ) . '/app/Advisor/Uninstaller.php' );
-		$this->assertDoesNotMatchRegularExpression( '/\buse DPWAP|Storage\\\\|Support\\\\|Autoloader|wp_remote_|wp_safe_remote/', $src );
+		$this->assertDoesNotMatchRegularExpression( '/\buse BuddyBot|Storage\\\\|Support\\\\|Autoloader|wp_remote_|wp_safe_remote/', $src );
 	}
 }

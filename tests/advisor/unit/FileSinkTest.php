@@ -22,7 +22,7 @@ class FileSinkTest extends LoggerTestCase {
 
 	protected function set_up() {
 		parent::set_up();
-		$this->base = sys_get_temp_dir() . '/dpwap-filesink-' . bin2hex( random_bytes( 4 ) );
+		$this->base = sys_get_temp_dir() . '/bbai-filesink-' . bin2hex( random_bytes( 4 ) );
 		mkdir( $this->base );
 	}
 

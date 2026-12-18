@@ -1,9 +1,8 @@
 # BuddyBot module (`app/Advisor/`)
 
 The whole of BuddyBot 2.0.0 (wordpress.org slug and text domain
-`buddybot-ai-custom-ai-assistant-and-chat-agent`, decision D-076). Extracted from Download Plugin on
-2026-12-16 (WP-05b, see `SOURCE.md`). Internal identifiers stay: namespace `BuddyBot\Advisor`, prefix
-`bbai_` / `BBAI_`, REST `bbai/v1`, CLI `wp bbai` (D-077(5)). Spec: SRS 02 (architecture),
+`buddybot-ai-custom-ai-assistant-and-chat-agent`, decision D-076). Origin: see `SOURCE.md`. Internal identifiers (D-100): namespace `BuddyBot\Advisor`, prefix
+`bbai_` / `BBAI_`, REST `bbai/v1`, CLI `wp bbai`. Spec: SRS 02 (architecture),
 03 sect. 13 (uninstall). Optional Download Plugin integration: `CORE-CONTRACT.md`. This file and
 `CORE-CONTRACT.md` are excluded from the wordpress.org build via `.distignore`.
 
@@ -98,7 +97,7 @@ routes on `rest_api_init` in the `front` context; no URL sniffing is done.
 
 ## Security core (WP-04)
 
-- Secrets: `Support\Secret_Store` is the only reader/writer of `bbai_provider_keys`, `bbai_google_sa`, `bbai_google_relay` (autoload no). Envelope `dpwap1:<sodium|openssl|opensslcbc>:<base64>`; key = salts + `BBAI_SECRET_KEY` pepper, bound to the secret id (A-04-1).
+- Secrets: `Support\Secret_Store` is the only reader/writer of `bbai_provider_keys`, `bbai_google_sa`, `bbai_google_relay` (autoload no). Envelope `bbai1:<sodium|openssl|opensslcbc>:<base64>`; key = salts + `BBAI_SECRET_KEY` pepper, bound to the secret id (A-04-1).
 - wp-config overrides, both spellings (A-04-2): `BBAI_<P>_KEY` then `BBAI_KEY_<P>` (P = ANTHROPIC, OPENAI, GEMINI, COMPAT); Google SA: `BBAI_GOOGLE_SA_JSON`, `BBAI_GOOGLE_SA_FILE`, `BBAI_GOOGLE_SERVICE_ACCOUNT_FILE` (file <= 16 KB).
 - Key rotation (A-04-3): changed salts/pepper make secrets `unreadable` (kept, never sent). Planned rotation: new `BBAI_SECRET_KEY` + old value in `BBAI_SECRET_KEY_PREVIOUS`; reads re-encrypt lazily, or run `wp bbai secrets rotate --yes`; then remove the previous constant. `rotate()` also upgrades openssl envelopes to sodium.
 - Outbound HTTP: `Http\Client::request()` is the only `wp_remote_request` call site; it calls `Http\ConsentGate::assert()` first (also refuses when the kill switch is on, A-04-8) and blocks top-level tool/browse/fetch keys in AI bodies.

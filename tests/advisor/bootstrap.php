@@ -21,15 +21,15 @@ if ( ! is_readable( $bbai_polyfills ) ) {
 }
 require_once $bbai_polyfills;
 
-define( 'ABSPATH', sys_get_temp_dir() . '/dpwap-abspath/' );
+define( 'ABSPATH', sys_get_temp_dir() . '/bbai-abspath/' );
 defined( 'DAY_IN_SECONDS' ) || define( 'DAY_IN_SECONDS', 86400 );
 
 class BbaiDie extends Exception {
 	public $response = 0;
 }
 
-$GLOBALS['dpwap_caps']       = array();   // cap => bool for the current user.
-$GLOBALS['dpwap_denied_ids'] = array();   // 'edit_post:5' => true when denied per object.
+$GLOBALS['bbai_caps']       = array();   // cap => bool for the current user.
+$GLOBALS['bbai_denied_ids'] = array();   // 'edit_post:5' => true when denied per object.
 $GLOBALS['bbai_test_hooks'] = array();
 
 function is_admin() { return '0' !== getenv( 'BBAI_TEST_IS_ADMIN' ); }
@@ -46,10 +46,10 @@ function __( $s ) { return $s; }
 function esc_html__( $s ) { return $s; }
 function absint( $v ) { return abs( (int) $v ); }
 function current_user_can( $cap, $id = null ) {
-	if ( null !== $id && ! empty( $GLOBALS['dpwap_denied_ids'][ $cap . ':' . $id ] ) ) {
+	if ( null !== $id && ! empty( $GLOBALS['bbai_denied_ids'][ $cap . ':' . $id ] ) ) {
 		return false;
 	}
-	return ! empty( $GLOBALS['dpwap_caps'][ $cap ] );
+	return ! empty( $GLOBALS['bbai_caps'][ $cap ] );
 }
 function wp_die( $msg = '', $title = '', $args = array() ) {
 	$e           = new BbaiDie( (string) $msg );
@@ -62,7 +62,7 @@ function admin_url( $p = '' ) { return 'http://example.test/wp-admin/' . $p; }
 
 require __DIR__ . '/stubs.php';
 
-// Module classes (PSR-4, same mapping the Download Plugin Composer autoloader used for app/).
+// Module classes (PSR-4 mapping for app/).
 spl_autoload_register(
 	function ( $class ) {
 		$prefix = 'BuddyBot\\Advisor\\';

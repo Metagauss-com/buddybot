@@ -21,7 +21,7 @@ class CliCommandsTest extends RealTablesTestCase {
 
 		$this->assertTrue( Migrator::ensure() );
 		update_option( Options::CONSENT, array( 'version' => 2, 'granted_gmt' => '2026-12-13 10:00:00', 'granted_by' => 1, 'scopes' => array( 'titles' ) ), false );
-		update_option( Options::PROVIDER_KEYS, 'dpwap1:secret-value', false );
+		update_option( Options::PROVIDER_KEYS, 'bbai1:secret-value', false );
 		$s = Commands::status_data();
 		$this->assertSame( Schema::VERSION, $s['schema_installed'] );
 		$this->assertSame( array(), $s['missing_tables'] );

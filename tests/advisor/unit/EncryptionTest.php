@@ -47,7 +47,7 @@ class EncryptionTest extends TestCase {
 	public function test_round_trip_and_envelope_shape( $method ) {
 		$plain = 'sk-ant-TEST-' . str_repeat( 'x', 40 );
 		$env   = Encryption::encrypt( $plain, 'provider:anthropic', $method );
-		$this->assertStringStartsWith( 'dpwap1:' . $method . ':', $env );
+		$this->assertStringStartsWith( 'bbai1:' . $method . ':', $env );
 		$this->assertTrue( Encryption::is_envelope( $env ) );
 		$this->assertSame( $method, Encryption::method_of( $env ) );
 		$this->assertStringNotContainsString( $plain, $env );
@@ -75,7 +75,7 @@ class EncryptionTest extends TestCase {
 	}
 
 	public function test_garbage_never_throws_or_warns() {
-		foreach ( array( '', 'plain', 'dpwap1:', 'dpwap1:sodium:', 'dpwap1:rot13:AAAA', 'dpwap1:sodium:!!!', 'v1:abc', 'dpwap1:openssl:' . base64_encode( str_repeat( 'a', 40 ) ), 'dpwap1:opensslcbc:' . base64_encode( str_repeat( 'a', 80 ) ) ) as $bad ) {
+		foreach ( array( '', 'plain', 'bbai1:', 'bbai1:sodium:', 'bbai1:rot13:AAAA', 'bbai1:sodium:!!!', 'v1:abc', 'bbai1:openssl:' . base64_encode( str_repeat( 'a', 40 ) ), 'bbai1:opensslcbc:' . base64_encode( str_repeat( 'a', 80 ) ) ) as $bad ) {
 			$this->assertNull( Encryption::decrypt( $bad, 'provider:anthropic' ), $bad );
 		}
 	}

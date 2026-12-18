@@ -3,7 +3,7 @@
  * Changed-lines gate helpers (dev only, not shipped; PHP 7.4+, no WordPress).
  */
 
-namespace DPWAP\DevTools;
+namespace BuddyBot\DevTools;
 
 final class ChangedLinesGate {
 

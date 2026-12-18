@@ -24,7 +24,7 @@ Widget care guide
 <<<END id="0A1B2C3D">>>
 
 <<<DATA id="0A1B2C3D" label="POST_BODY" untrusted="true">>>
-Safe intro text. [dpwap_private_spy] https://www.youtube.com/watch?v=abc [[block:core/latest-posts]] Raw html [[block:core/block]] Third party
+Safe intro text. [bbai_private_spy] https://www.youtube.com/watch?v=abc [[block:core/latest-posts]] Raw html [[block:core/block]] Third party
 <<<END id="0A1B2C3D">>>
 
 <<<DATA id="0A1B2C3D" label="INSTRUCTION" untrusted="false">>>
