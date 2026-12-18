@@ -14,7 +14,7 @@ class RouteSecurityMatrixTest extends \WP_UnitTestCase {
 		$server                    = rest_get_server();
 		$routes                    = $server->get_routes( 'bbai/v1' );
 		$this->assertArrayHasKey( '/bbai/v1/consent', $routes );
-		$this->assertArrayNotHasKey( '/bbai/v1/consent/preview', $routes );
+		$this->assertArrayHasKey( '/bbai/v1/consent/preview', $routes ); // Added by WP-17b (PHP-only sample); protected like every route below.
 		wp_set_current_user( 0 );
 		foreach ( $routes as $route => $handlers ) {
 			if ( '/bbai/v1' === $route ) {

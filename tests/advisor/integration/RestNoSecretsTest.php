@@ -46,4 +46,44 @@ class RestNoSecretsTest extends RestTestCase {
 		$this->assertCount( count( $calls ), $bodies );
 		$this->assertGreaterThan( 0, $pid );
 	}
+
+	/**
+	 * WP-17b routes: runs, settings, status and setup.
+	 */
+	public function test_wp17b_responses_carry_no_secrets_or_prompts() {
+		\BuddyBot\Advisor\Bootstrap::container()->get( 'secrets' )->set( 'provider:openai', 'sk-test-NOSECRET123456' );
+		update_option( 'bbai_consent', array( 'version' => 1, 'granted_gmt' => gmdate( 'Y-m-d H:i:s' ), 'granted_by' => $this->admin, 'providers' => array( 'openai' ), 'scopes' => array( 'titles' ), 'payload_level' => 'excerpts' ) );
+		$run = ( new \BuddyBot\Advisor\Storage\Repository\RunRepository() )->create( array( 'trigger_type' => 'manual', 'mode' => 'analysis', 'stats_json' => array( 'plan' => array( 'prompt' => 'SYSTEM PROMPT' ) ), 'estimate_json' => array( 'models' => array( 'analysis' => 'gpt-x' ) ) ) );
+		self::factory()->post->create( array( 'post_title' => 'Sample' ) );
+		$calls = array(
+			array( 'GET', '/runs', null ),
+			array( 'GET', '/runs/active', null ),
+			array( 'GET', '/runs/' . $run['id'], null ),
+			array( 'POST', '/runs', array( 'mode' => 'dry_run' ) ),
+			array( 'POST', '/runs/' . $run['id'] . '/pause', null ),
+			array( 'GET', '/settings', null ),
+			array( 'GET', '/settings/schema', null ),
+			array( 'POST', '/settings', array( 'bbai_max_candidates' => 10 ) ),
+			array( 'GET', '/status', null ),
+			array( 'GET', '/budget', null ),
+			array( 'GET', '/entitlements', null ),
+			array( 'GET', '/onboarding', null ),
+			array( 'GET', '/consent/preview', null ),
+			array( 'POST', '/estimate', array() ),
+			array( 'GET', '/insights', null ),
+			array( 'GET', '/dashboard', null ),
+			array( 'GET', '/connections', null ),
+			array( 'GET', '/ui-state', null ),
+		);
+		foreach ( $calls as list( $method, $path, $body ) ) {
+			$res  = $this->req( $method, $path, $body );
+			$json = (string) wp_json_encode( $res->get_data() );
+			$this->assertLessThan( 300, $res->get_status(), "$method $path" );
+			// The connection list names each provider by id by design (status per provider); every other rule applies.
+			$pattern = '/connections' === $path ? str_replace( '|provider|', '|', self::PATTERN ) : self::PATTERN;
+			$this->assertDoesNotMatchRegularExpression( $pattern, $json, "$method $path" );
+			$this->assertStringNotContainsString( 'NOSECRET', $json, "$method $path" );
+			$this->assertStringNotContainsString( 'gpt-x', $json, "$method $path" );
+		}
+	}
 }

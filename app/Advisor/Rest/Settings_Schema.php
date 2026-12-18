@@ -173,7 +173,7 @@ final class Settings_Schema {
 				'enum'    => self::LOG_LEVEL,
 				'store'   => 'log_level',
 			),
-			'payload_level'                        => array(
+			'consent.payload_level'                => array(
 				'type'     => 'string',
 				'default'  => 'titles_urls_metrics',
 				'enum'     => Options::PAYLOAD_LEVELS,

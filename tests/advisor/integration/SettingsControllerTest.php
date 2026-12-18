@@ -69,7 +69,7 @@ class SettingsControllerTest extends RestTestCase {
 			array( array( 'disclosure_scope' => 'all' ), 'disclosure_scope' ),
 			array( array( 'schedule' => array( 'cadence' => 'hourly' ) ), 'schedule' ),
 			array( array( 'schedule' => array( 'extra' => 1 ) ), 'schedule' ),
-			array( array( 'payload_level' => 'full_content' ), 'payload_level' ),
+			array( array( 'consent.payload_level' => 'full_content' ), 'consent.payload_level' ),
 			array( array( 'onboarding' => array() ), 'onboarding' ),
 			array( array( 'budget.currency' => 'EUR' ), 'budget.currency' ),
 			array( array( 'budget.bogus' => 1 ), 'budget.bogus' ),
@@ -126,7 +126,7 @@ class SettingsControllerTest extends RestTestCase {
 		}
 		$this->assertGreaterThanOrEqual( 5, $found );
 		$this->assertArrayHasKey( 'seo_adapter', $keys );
-		foreach ( array( 'payload_level', 'history_retention_days', 'log_level', 'budget.month_cap_micros', 'allow_external_clients' ) as $k ) {
+		foreach ( array( 'consent.payload_level', 'history_retention_days', 'log_level', 'budget.month_cap_micros', 'allow_external_clients' ) as $k ) {
 			$this->assertArrayHasKey( $k, $keys );
 		}
 		$schema = $this->req( 'GET', '/settings/schema' )->get_data()['keys'];
