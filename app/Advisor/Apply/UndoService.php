@@ -7,6 +7,7 @@
 
 namespace BuddyBot\Advisor\Apply;
 
+use BuddyBot\Advisor\Cache\CachePurger;
 use BuddyBot\Advisor\Contracts\Logger;
 use BuddyBot\Advisor\Jobs\Lock;
 use BuddyBot\Advisor\Seo\OpExecutors;
@@ -210,6 +211,7 @@ final class UndoService {
 				'post_id'       => $pid,
 				'restored_from' => $from,
 				'warnings'      => $extra['warnings'],
+				'cache_note'    => CachePurger::note( $pid ), // WP-16c (SUG-172).
 			);
 		} finally {
 			$this->lock->release( $handle );

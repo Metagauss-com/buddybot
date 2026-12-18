@@ -9,6 +9,7 @@
 namespace BuddyBot\Advisor\Apply;
 
 use BuddyBot\Advisor\Authoring\DisclosureMeta;
+use BuddyBot\Advisor\Cache\CachePurger;
 use BuddyBot\Advisor\Contracts\Logger;
 use BuddyBot\Advisor\Images\AltTextOp;
 use BuddyBot\Advisor\Jobs\Lock;
@@ -626,6 +627,7 @@ final class ApplyService {
 			'applied_revision_id'   => $applied,
 			'ops_applied'           => count( $picked['accepted'] ),
 			'warnings'              => $warnings,
+			'cache_note'            => CachePurger::note( $pid ), // WP-16c (SUG-172).
 		);
 	}
 

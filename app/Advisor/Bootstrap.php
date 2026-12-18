@@ -205,6 +205,9 @@ final class Bootstrap {
 		self::$container->set( 'seo.alt', fn() => Images\AltTextOp::class );
 		// WP-16c: outcome measurement (no AI call), plan summary, cache purge listener, decision history.
 		self::$container->set( 'outcomes.measurer', fn( $c ) => new Outcomes\OutcomeMeasurer( $c->get( 'repo.suggestions' ), $c->get( 'repo.snapshots' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'outcomes.summary', fn( $c ) => new Outcomes\OutcomeSummary( $c->get( 'repo.suggestions' ) ) );
+		self::$container->set( 'cache.purger', fn( $c ) => new Cache\CachePurger( $c->get( 'logger' ) ) );
+		self::$container->set( 'history', fn( $c ) => new Suggestions\HistoryQuery( $c->get( 'repo.suggestions' ), fn() => (int) $c->get( 'entitlements' )->limit( 'history_retention_days' ) ) );
 		self::$container->set( 'undo', fn( $c ) => new Apply\UndoService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ) ) );
 		self::$container->set(
 			'regenerate',
@@ -245,6 +248,7 @@ final class Bootstrap {
 		Suggestions\Stale_Watcher::register();
 		add_filter( 'bbai_daily_tasks', array( Suggestions\Upkeep_Tasks::class, 'add_tasks' ) );
 		add_filter( 'bbai_daily_tasks', array( Outcomes\OutcomeMeasurer::class, 'add_task' ) ); // WP-16c.
+		add_action( 'bbai_purge_post_cache', array( Cache\CachePurger::class, 'on_purge' ), 10, 2 ); // WP-16c (SUG-172).
 		// WP-16a: register the two post meta keys (no query).
 		add_action( 'init', array( Authoring\DisclosureMeta::class, 'register' ) );
 		// WP-13a seams (every context: REST saves boot as 'front'); callbacks resolve services lazily.
