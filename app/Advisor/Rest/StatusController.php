@@ -611,6 +611,15 @@ final class StatusController {
 	}
 
 	/**
+	 * Public reader of the pending review count for the admin menu badge (WP-18a).
+	 *
+	 * @return int
+	 */
+	public static function pending_review_count(): int {
+		return self::pending_review();
+	}
+
+	/**
 	 * Rows waiting for review (proposed + needs_input).
 	 *
 	 * @return int

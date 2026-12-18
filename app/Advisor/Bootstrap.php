@@ -1,6 +1,6 @@
 <?php
 /**
- * AI Content Automator module bootstrap (PHP 7.4+, loaded only after the gate passes).
+ * BuddyBot module bootstrap (PHP 7.4+, loaded only after the gate passes).
  *
  * @package BuddyBot\Advisor
  */
@@ -319,6 +319,7 @@ final class Bootstrap {
 				Support\Privacy::register();
 				add_action( 'init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
 				add_filter( 'display_post_states', array( Authoring\DisclosureMeta::class, 'post_states' ), 10, 2 );
+				Admin\Menu::register(); // WP-18a: menu, page frame, assets, admin bar bell.
 				break;
 			case 'ajax':
 				Support\Privacy::register();
