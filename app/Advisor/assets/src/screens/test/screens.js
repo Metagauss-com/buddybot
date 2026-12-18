@@ -6,7 +6,6 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import { store } from '../../store';
 import Shell from '../../shell/Shell';
 import Overview from '../overview/Screen';
-import Settings from '../settings/Screen';
 import Logs from '../logs/Screen';
 import Review from '../review/Screen';
 
@@ -30,7 +29,6 @@ function renderScreen( name, Screen, registry = createRegistry() ) {
 
 describe( 'screens', () => {
 	it.each( [
-		[ 'settings', Settings, /settings arrive/ ],
 		[ 'logs', Logs, /Logs and health checks/ ],
 		[ 'review', Review, /review workspace arrives/ ],
 	] )(

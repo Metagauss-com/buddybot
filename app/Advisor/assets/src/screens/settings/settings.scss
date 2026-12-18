@@ -1,0 +1,166 @@
+// Settings (WP-18d): master-detail, sticky save bar, 782px disclosure.
+// Logical properties only.
+.bbai-settings {
+	padding-block-end: 72px;
+
+	&__filter {
+		max-inline-size: 360px;
+		margin-block: 12px;
+	}
+
+	&__grid {
+		display: grid;
+		grid-template-columns: minmax(200px, 260px) 1fr;
+		gap: 24px;
+		align-items: start;
+	}
+
+	&__disclosure {
+		display: none;
+	}
+
+	&__tabs {
+		display: flex;
+		flex-direction: column;
+		background: #fff;
+		border: 1px solid #c3c4c7;
+	}
+
+	&__tab {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding-block: 10px;
+		padding-inline: 12px;
+		text-align: start;
+		background: transparent;
+		border: 0;
+		border-inline-start: 4px solid transparent;
+		cursor: pointer;
+		color: #1d2327;
+
+		small {
+			color: #50575e;
+		}
+
+		&.is-current {
+			border-inline-start-color: #2271b1;
+			background: #f0f6fc;
+			font-weight: 600;
+		}
+
+		&:focus {
+			outline: 2px solid #2271b1;
+			outline-offset: -2px;
+		}
+	}
+
+	&__panel {
+		background: #fff;
+		border: 1px solid #c3c4c7;
+		padding-block: 16px;
+		padding-inline: 20px;
+		min-inline-size: 0;
+	}
+
+	mark {
+		background: #fcf9e8;
+		color: inherit;
+		font-weight: 600;
+	}
+}
+
+.bbai-field {
+	margin-block-end: 16px;
+}
+
+.bbai-field-error {
+	color: #b32d2e;
+	margin-block: 4px;
+}
+
+.bbai-field-warning {
+	color: #8a6116;
+	margin-block: 4px;
+}
+
+.bbai-savebar {
+	position: sticky;
+	inset-block-end: 0;
+	z-index: 10;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+	margin-block-start: 16px;
+	padding-block: 10px;
+	padding-inline: 16px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+
+	&__text {
+		margin: 0;
+	}
+
+	&__actions {
+		display: flex;
+		gap: 8px;
+	}
+}
+
+.bbai-plan-table {
+	inline-size: 100%;
+}
+
+.bbai-settings-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		align-items: center;
+		justify-content: space-between;
+		padding-block: 8px;
+		border-block-end: 1px solid #f0f0f1;
+	}
+}
+
+@media (max-width: 782px) {
+
+	.bbai-settings {
+
+		&__grid {
+			grid-template-columns: 1fr;
+		}
+
+		&__disclosure {
+			display: inline-flex;
+		}
+
+		&__nav:not(.is-open) .bbai-settings__tabs {
+			display: none;
+		}
+	}
+
+	.bbai-plan-table {
+
+		thead {
+			display: none;
+		}
+
+		tr {
+			display: block;
+			margin-block-end: 8px;
+			border: 1px solid #c3c4c7;
+		}
+
+		td,
+		th {
+			display: block;
+		}
+	}
+}

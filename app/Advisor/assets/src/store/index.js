@@ -40,6 +40,11 @@ const DEFAULT_STATE = {
 	insights: EMPTY,
 	dashboard: EMPTY,
 	entitlements: EMPTY,
+	// Settings (WP-18d).
+	settings: EMPTY,
+	prefs: EMPTY,
+	budget: EMPTY,
+	discards: EMPTY,
 	// WP-18c: one unread value for bell, tab and admin bar (UIX-042).
 	unread: null,
 	notices: {
@@ -219,6 +224,13 @@ export const actions = {
 	fetchDashboard: () => load( 'dashboard', () => get( '/dashboard' ) ),
 	fetchEntitlements: () =>
 		load( 'entitlements', () => get( '/entitlements' ) ),
+	// Settings (WP-18d). Secrets never enter the store; no setting is a secret (Settings_Schema).
+	fetchSettings: () => load( 'settings', () => get( '/settings' ) ),
+	setSlice: ( slice, data ) => ( { type: 'SLICE_DONE', slice, data } ),
+	fetchPrefs: () => load( 'prefs', () => get( '/notifications/prefs' ) ),
+	fetchBudget: () => load( 'budget', () => get( '/budget' ) ),
+	fetchDiscards: () =>
+		load( 'discards', () => get( '/discards', { per_page: 50 } ) ),
 	runControl:
 		( id, op, data = {} ) =>
 		async ( { dispatch } ) => {
@@ -367,6 +379,10 @@ export const selectors = {
 	getInsights: ( state ) => state.insights,
 	getDashboard: ( state ) => state.dashboard,
 	getEntitlements: ( state ) => state.entitlements,
+	getSettings: ( state ) => state.settings,
+	getPrefs: ( state ) => state.prefs,
+	getBudget: ( state ) => state.budget,
+	getDiscards: ( state ) => state.discards,
 	getUnread: ( state ) => ( state.unread === null ? 0 : state.unread ),
 	hasUnread: ( state ) => state.unread !== null,
 	getNotices: ( state, list ) => state.notices[ list ] || LIST,
