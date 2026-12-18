@@ -96,15 +96,12 @@ export function DrawerBody( { onClose } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Button>
-				<Button
-					variant="tertiary"
-					icon="no-alt"
-					label={ __(
+				<Button variant="tertiary" onClick={ onClose }>
+					{ __(
 						'Close',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
-					onClick={ onClose }
-				/>
+				</Button>
 			</div>
 			<div className="bbai-drawer__body">
 				{ list.isLoading && ! list.items.length && (
