@@ -275,6 +275,7 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\SettingsController::class, 'register_routes' ) ); // WP-17b.
 		add_action( 'rest_api_init', array( Rest\StatusController::class, 'register_routes' ) ); // WP-17b.
 		add_action( 'rest_api_init', array( Rest\LogsController::class, 'register_routes' ) ); // WP-17c.
+		add_action( 'rest_api_init', array( Rest\DiagnosticsController::class, 'register_routes' ) ); // WP-17c.
 		add_filter( 'rest_request_before_callbacks', array( Rest\BaseController::class, 'permission_first' ), 10, 3 ); // WP-17a: 401/403 before 400 on bbai/v1.
 		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.
 		Jobs\Cron::register_handlers();

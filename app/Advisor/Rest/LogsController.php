@@ -417,6 +417,7 @@ final class LogsController {
 		$c = Bootstrap::container();
 		if ( null !== $c && $c->has( 'logger' ) ) {
 			$c->get( 'logger' )->audit( $message, array( 'channel' => 'rest' ) + $context );
+			$c->get( 'logger' )->flush();
 		}
 	}
 

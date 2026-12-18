@@ -74,6 +74,8 @@ abstract class BaseController {
 		'budget_exceeded'          => array( 'budget_exceeded', 409 ),
 		'circuit_open'             => array( 'circuit_open', 503 ),
 		'locked'                   => array( 'locked', 423 ),
+		// WP-17c: diagnostics bundle (AI-SYS-009).
+		'redaction_failed'         => array( 'redaction_failed', 500 ),
 	);
 
 	/**
