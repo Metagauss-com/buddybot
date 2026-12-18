@@ -40,7 +40,7 @@ class PromptStoreTest extends TestCase {
 		$this->assertStringContainsString( 'SECURITY RULES', $pre );
 		$e = $s->system( 'digest.v1', array() );
 		$this->assertInstanceOf( \WP_Error::class, $e );
-		$this->assertSame( 'dpwap_ai_internal', $e->get_error_code() );
+		$this->assertSame( 'bbai_internal', $e->get_error_code() );
 		$this->assertSame( 'prompt_placeholder', $e->get_error_data()['raw_code'] );
 		$this->assertSame( $a, $s->system( 'digest.v1', array( 'language' => 'en' ) ), 'pure function' );
 	}

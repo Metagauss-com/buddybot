@@ -67,7 +67,7 @@ class PiiFilterTest extends TestCase {
 		$out = PiiFilter::filter_rows( $rows, 3 );
 		$this->assertCount( 2, $out['rows'] );
 
-		$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_min_impressions'] = 20;
+		$GLOBALS['dpwap_test_filter_returns']['bbai_min_impressions'] = 20;
 		$out = PiiFilter::filter_rows( $rows );
 		$this->assertSame( array(), $out['rows'] );
 		$this->assertSame( 2, $out['dropped']['below_threshold'] );

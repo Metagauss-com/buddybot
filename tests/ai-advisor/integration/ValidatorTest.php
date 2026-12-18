@@ -39,7 +39,7 @@ class ValidatorTest extends \WP_UnitTestCase {
 		$bad['search_intent'] = 'nope';
 		$this->assertSame( Validation_Outcome::REPAIR, $v->check( 'digest', $this->result( $bad ) )->kind() );
 		$f = $v->check( 'digest', $this->result( $bad ), array( 'repaired' => true ) );
-		$this->assertSame( array( Validation_Outcome::FAIL, 'dpwap_ai_validation_failed' ), array( $f->kind(), $f->code() ) );
+		$this->assertSame( array( Validation_Outcome::FAIL, 'bbai_validation_failed' ), array( $f->kind(), $f->code() ) );
 		$this->assertNotEmpty( $f->errors() );
 		$this->assertSame( Validation_Outcome::TRUNCATION_RETRY, $v->check( 'digest', Errors::make( Errors::TRUNCATED, 'anthropic' ) )->kind() );
 		$this->assertSame( Validation_Outcome::FAIL, $v->check( 'digest', Errors::make( Errors::TRUNCATED, 'anthropic' ), array( 'truncation_retried' => true ) )->kind() );

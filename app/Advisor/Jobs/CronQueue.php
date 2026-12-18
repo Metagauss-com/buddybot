@@ -21,9 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class CronQueue implements JobQueue {
 
-	public const DAILY = 'dpwap_ai_daily';
-	public const TICK  = 'dpwap_ai_tick';
-	public const DIRTY = 'dpwap_ai_process_dirty';
+	public const DAILY = 'bbai_daily';
+	public const TICK  = 'bbai_tick';
+	public const DIRTY = 'bbai_process_dirty';
 	public const HOUR  = 3;
 
 	/**

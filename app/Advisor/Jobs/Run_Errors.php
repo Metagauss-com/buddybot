@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * `dpwap_ai_<code>` errors with the catalogue's translated admin message.
+ * `bbai_<code>` errors with the catalogue's translated admin message.
  */
 final class Run_Errors {
 
@@ -27,6 +27,6 @@ final class Run_Errors {
 	 */
 	public static function make( string $code, array $data = array() ): \WP_Error {
 		$entry = ErrorCatalogue::get( ErrorCatalogue::for_code( $code ) );
-		return new \WP_Error( 'dpwap_ai_' . $code, (string) ( $entry['admin_message'] ?? '' ), $data );
+		return new \WP_Error( 'bbai_' . $code, (string) ( $entry['admin_message'] ?? '' ), $data );
 	}
 }

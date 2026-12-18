@@ -39,7 +39,7 @@
   "body": "{\"error\": {\"message\": \"Credit balance exhausted.\", \"type\": \"insufficient_quota\", \"param\": null, \"code\": \"credit_balance_exhausted\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_spend_cap",
+  "error_code": "bbai_spend_cap",
   "raw_code": "credit_balance_exhausted"
  }
 }

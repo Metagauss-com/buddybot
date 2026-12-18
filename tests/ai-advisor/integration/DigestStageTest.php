@@ -85,7 +85,7 @@ class DigestStageTest extends PipelineTestCase {
 		$row = $st->digests->find( $id );
 		$this->assertSame( 'failed', $row['status'] );
 		$job = $this->job( $st, $run['id'], 'post:' . $id );
-		$this->assertSame( array( 'failed', 'dpwap_ai_validation_failed' ), array( $job['status'], $job['error_code'] ) );
+		$this->assertSame( array( 'failed', 'bbai_validation_failed' ), array( $job['status'], $job['error_code'] ) );
 		$this->assertNotEmpty( json_decode( $job['output_json'], true )['errors'] );
 		$this->assertSame( 1, $run['stats_json']['digests_failed'] );
 	}
@@ -102,7 +102,7 @@ class DigestStageTest extends PipelineTestCase {
 	public function test_refusal_fails_without_retry_and_attempts_capped() {
 		list( $st, $run, $id ) = $this->run_one( array( array( 'finish_reason' => 'refusal' ) ) );
 		$this->assertCount( 1, $st->provider->calls() );
-		$this->assertSame( 'dpwap_ai_refusal', $this->job( $st, $run['id'], 'post:' . $id )['error_code'] );
+		$this->assertSame( 'bbai_refusal', $this->job( $st, $run['id'], 'post:' . $id )['error_code'] );
 		$bad                   = $this->ok( array( 'language' => 'english' ) );
 		list( $st, $run, $id ) = $this->run_one( array( array( 'finish_reason' => 'max_tokens' ), $bad, $bad, $this->ok() ) );
 		$this->assertCount( 3, $st->provider->calls(), 'max 3 attempts incl. repair and truncation retry' );

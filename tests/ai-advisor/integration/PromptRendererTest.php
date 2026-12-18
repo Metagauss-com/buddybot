@@ -84,7 +84,7 @@ class PromptRendererTest extends \WP_UnitTestCase {
 				'text'  => 'x',
 			),
 		);
-		$this->assertSame( 'dpwap_ai_encode_failed', ( new Prompt_Renderer() )->render( $r )->get_error_code() );
+		$this->assertSame( 'bbai_encode_failed', ( new Prompt_Renderer() )->render( $r )->get_error_code() );
 	}
 
 	public function test_ineligible_post_excluded_without_partial_render() {
@@ -106,7 +106,7 @@ class PromptRendererTest extends \WP_UnitTestCase {
 		);
 		$out = ( new Prompt_Renderer() )->render( $r );
 		$this->assertInstanceOf( \WP_Error::class, $out );
-		$this->assertSame( 'dpwap_ai_excluded', $out->get_error_code() );
+		$this->assertSame( 'bbai_excluded', $out->get_error_code() );
 		$this->assertSame( 7, $out->get_error_data()['post_id'] );
 
 		$calls = array();

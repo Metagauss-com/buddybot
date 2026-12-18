@@ -53,7 +53,7 @@
   }
  ],
  "expect": {
-  "error_code": "dpwap_ai_bad_request",
+  "error_code": "bbai_bad_request",
   "raw_code": "schema_mode_rejected",
   "attempts": 2,
   "saved_mode": "json_object"

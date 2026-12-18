@@ -39,7 +39,7 @@
   "body": "{\"error\": {\"message\": \"The server had an error while processing your request\", \"type\": \"server_error\", \"param\": null, \"code\": null}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_overloaded",
+  "error_code": "bbai_overloaded",
   "raw_code": "server_error",
   "attempts": 3
  }

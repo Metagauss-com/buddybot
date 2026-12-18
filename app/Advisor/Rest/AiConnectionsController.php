@@ -127,7 +127,7 @@ final class AiConnectionsController {
 			$set = $secrets->set( $id, $key );
 			if ( ! $set->ok ) {
 				return new \WP_Error(
-					'dpwap_ai_invalid_param',
+					'bbai_invalid_param',
 					$set->message,
 					array(
 						'status' => 400,
@@ -253,7 +253,7 @@ final class AiConnectionsController {
 		}
 		$code = '';
 		if ( ! $sum['ok'] ) {
-			$code = null !== $auth && Connection_Tester::AUTH_FAIL_CODE === $auth->code ? 'dpwap_ai_provider_auth' : 'dpwap_ai_provider_error';
+			$code = null !== $auth && Connection_Tester::AUTH_FAIL_CODE === $auth->code ? 'bbai_provider_auth' : 'bbai_provider_error';
 		}
 		return rest_ensure_response(
 			array(
@@ -332,7 +332,7 @@ final class AiConnectionsController {
 			return self::invalid( 'api_key' );
 		}
 		if ( ! in_array( $provider, self::PROVIDERS, true ) || null === self::registry()->get( $provider ) ) {
-			return new \WP_Error( 'dpwap_ai_no_provider', __( 'This AI service is not available.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'bbai_no_provider', __( 'This AI service is not available.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
 		}
 		return null;
 	}
@@ -442,7 +442,7 @@ final class AiConnectionsController {
 	 */
 	private static function invalid( string $param ): \WP_Error {
 		return new \WP_Error(
-			'dpwap_ai_invalid_param',
+			'bbai_invalid_param',
 			/* translators: %s: request field name. */
 			sprintf( __( 'Invalid or unexpected field: %s', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), sanitize_key( $param ) ),
 			array(

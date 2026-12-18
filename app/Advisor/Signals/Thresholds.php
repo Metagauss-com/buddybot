@@ -108,7 +108,7 @@ final class Thresholds {
 	}
 
 	/**
-	 * Whether a signal is enabled (`dpwap_ai_signals_enabled`; absent = all registered).
+	 * Whether a signal is enabled (`bbai_signals_enabled`; absent = all registered).
 	 *
 	 * @param string $id Signal id.
 	 * @return bool

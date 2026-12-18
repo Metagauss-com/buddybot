@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use BuddyBot\Advisor\Storage\Options;
 
 /**
- * Runs registered checks; results are cached 5 minutes in transient dpwap_ai_health.
+ * Runs registered checks; results are cached 5 minutes in transient bbai_health.
  * Later work packages add checks (google, ai_key, site_kit, budget, license, loopback)
  * through the filter dpwap_ai_health_checks (A-05-7).
  */

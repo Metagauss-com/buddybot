@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Batched, time-boxed and resumable pruning. Scheduling belongs to WP-12 (dpwap_ai_daily).
+ * Batched, time-boxed and resumable pruning. Scheduling belongs to WP-12 (bbai_daily).
  */
 final class LogPruner {
 

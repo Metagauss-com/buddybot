@@ -72,7 +72,7 @@ final class Budget_Guard {
 	}
 
 	/**
-	 * Option dpwap_ai_budget merged over DEFAULTS and clamped.
+	 * Option bbai_budget merged over DEFAULTS and clamped.
 	 *
 	 * @return array
 	 */

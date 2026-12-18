@@ -103,10 +103,10 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		$this->assertSame( 403, $this->req( 'POST', 'anthropic', array() )->get_status() );
 		wp_set_current_user( $this->admin );
 		$res = $this->req( 'POST', 'anthropic', array(), false );
-		$this->assertSame( 'dpwap_ai_cookie_required', $res->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_cookie_required', $res->as_error()->get_error_code() );
 		$GLOBALS['wp_rest_application_password_status'] = wp_get_current_user();
 		$res = $this->req( 'POST', 'anthropic/test', array() );
-		$this->assertSame( 'dpwap_ai_cookie_required', $res->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_cookie_required', $res->as_error()->get_error_code() );
 		$this->assertSame( 403, $this->req( 'DELETE', 'anthropic' )->get_status() );
 		$this->assertFalse( ( new Secret_Store() )->status( 'provider:anthropic' ) === 'stored' );
 		$this->assertSame( 404, $this->req( 'POST', 'hosted', array() )->get_status(), 'hosted is never routable (WP-08)' );
@@ -151,7 +151,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		wp_set_current_user( $this->admin );
 		$res = $this->req( 'POST', 'anthropic', array(), true, array( 'api_key' => AdapterKit::KEYS['anthropic'] ) );
 		$this->assertSame( 400, $res->get_status() );
-		$this->assertSame( 'dpwap_ai_invalid_param', $res->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_invalid_param', $res->as_error()->get_error_code() );
 		$this->assertSame( 'missing', ( new Secret_Store() )->status( 'provider:anthropic' ) );
 	}
 
@@ -166,7 +166,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		) as $body ) {
 			$res = $this->req( 'POST', 'anthropic', $body );
 			$this->assertSame( 400, $res->get_status(), wp_json_encode( $body ) );
-			$this->assertSame( 'dpwap_ai_invalid_param', $res->as_error()->get_error_code() );
+			$this->assertSame( 'bbai_invalid_param', $res->as_error()->get_error_code() );
 		}
 	}
 
@@ -207,7 +207,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		$res = $this->req( 'POST', 'anthropic/test', array( 'generate' => false ) );
 		$this->assertSame( 200, $res->get_status() );
 		$this->assertFalse( $res->get_data()['ok'] );
-		$this->assertSame( 'dpwap_ai_provider_auth', $res->get_data()['code'] );
+		$this->assertSame( 'bbai_provider_auth', $res->get_data()['code'] );
 		$this->assertSame( 'AI-AIP-002', $res->get_data()['message'] );
 	}
 
@@ -218,7 +218,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		}
 		$res = $this->req( 'POST', 'anthropic/test', array() );
 		$this->assertSame( 429, $res->get_status() );
-		$this->assertSame( 'dpwap_ai_rate_limited', $res->get_data()['code'] );
+		$this->assertSame( 'bbai_rate_limited', $res->get_data()['code'] );
 		for ( $i = 0; $i < 12; $i++ ) {
 			$this->assertSame( 200, $this->req( 'POST', 'openai', array() )->get_status() );
 		}
@@ -329,7 +329,7 @@ class AiConnectionsRouteTest extends ProviderTestCase {
 		) {
 			$res = $this->req( 'POST', 'compat', $body );
 			$this->assertSame( 400, $res->get_status(), wp_json_encode( $body ) );
-			$this->assertSame( 'dpwap_ai_invalid_param', $res->as_error()->get_error_code() );
+			$this->assertSame( 'bbai_invalid_param', $res->as_error()->get_error_code() );
 		}
 		( new Secret_Store() )->delete( 'provider:compat' );
 		$res = $this->req(

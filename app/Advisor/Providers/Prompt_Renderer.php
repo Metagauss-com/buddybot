@@ -53,7 +53,7 @@ final class Prompt_Renderer {
 	 * Renders the request's text parts.
 	 *
 	 * @param Request $r Request.
-	 * @return array{system:string,prefix:string,user:string}|\WP_Error 'dpwap_ai_excluded' | 'dpwap_ai_encode_failed'.
+	 * @return array{system:string,prefix:string,user:string}|\WP_Error 'bbai_excluded' | 'bbai_encode_failed'.
 	 */
 	public function render( Request $r ) {
 		$prefix = $this->blocks( $r->prefix_blocks );

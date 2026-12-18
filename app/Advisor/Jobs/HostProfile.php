@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Option dpwap_ai_host_profile (autoload no) = { max_execution_time, set_time_limit_ok, memory_limit,
+ * Option bbai_host_profile (autoload no) = { max_execution_time, set_time_limit_ok, memory_limit,
  * cron_mode, web_budget_s, cron_budget_s, observed_ceiling_s, measured_gmt, profile }. Measuring
  * reads ini values and stored job durations only (no external call).
  */
@@ -64,7 +64,7 @@ final class HostProfile {
 	}
 
 	/**
-	 * Profile with defaults, after the dpwap_ai_host_profile filter.
+	 * Profile with defaults, after the bbai_host_profile filter.
 	 *
 	 * @return array
 	 */
@@ -83,7 +83,7 @@ final class HostProfile {
 			'measured_gmt'       => '',
 			'profile'            => 'normal',
 		);
-		$f      = apply_filters( 'dpwap_ai_host_profile', $p );
+		$f      = apply_filters( 'bbai_host_profile', $p );
 		return is_array( $f ) ? $f + $p : $p;
 	}
 

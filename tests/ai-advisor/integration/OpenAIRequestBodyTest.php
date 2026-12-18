@@ -75,7 +75,7 @@ class OpenAIRequestBodyTest extends ProviderTestCase {
 
 	public function test_temperature_omitted_for_no_temperature_and_cache_key_only_with_cache_prefix() {
 		update_option(
-			'dpwap_ai_catalogue_override',
+			'bbai_catalogue_override',
 			array(
 				array(
 					'provider'       => 'openai',
@@ -91,6 +91,6 @@ class OpenAIRequestBodyTest extends ProviderTestCase {
 		$this->assertArrayNotHasKey( 'temperature', $body );
 		$this->assertArrayNotHasKey( 'prompt_cache_key', $body );
 		$this->assertFalse( $body['store'] );
-		delete_option( 'dpwap_ai_catalogue_override' );
+		delete_option( 'bbai_catalogue_override' );
 	}
 }

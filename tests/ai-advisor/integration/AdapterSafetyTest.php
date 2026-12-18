@@ -41,7 +41,7 @@ class AdapterSafetyTest extends ProviderTestCase {
 		Catalogue::reset_cache();
 		$kit = new AdapterKit( 'anthropic', array() );
 		$out = $kit->provider->complete( AnthropicRequestBodyTest::request() );
-		$this->assertSame( 'dpwap_ai_context_too_long', $out->get_error_code() );
+		$this->assertSame( 'bbai_context_too_long', $out->get_error_code() );
 		$this->assertSame( array(), $kit->calls );
 		$this->assertSame( 'void', $this->rows( 31 )[0]['status'] );
 	}
@@ -52,7 +52,7 @@ class AdapterSafetyTest extends ProviderTestCase {
 		$r              = AnthropicRequestBodyTest::request();
 		$r->temperature = INF;
 		$out            = $kit->provider->complete( $r );
-		$this->assertSame( 'dpwap_ai_encode_failed', $out->get_error_code() );
+		$this->assertSame( 'bbai_encode_failed', $out->get_error_code() );
 		$this->assertSame( array(), $kit->calls );
 
 		$kit            = new AdapterKit( 'anthropic', array() );
@@ -68,7 +68,7 @@ class AdapterSafetyTest extends ProviderTestCase {
 				),
 			),
 		);
-		$this->assertSame( 'dpwap_ai_encode_failed', $kit->provider->complete( $r )->get_error_code() );
+		$this->assertSame( 'bbai_encode_failed', $kit->provider->complete( $r )->get_error_code() );
 		$this->assertSame( array(), $kit->calls );
 	}
 

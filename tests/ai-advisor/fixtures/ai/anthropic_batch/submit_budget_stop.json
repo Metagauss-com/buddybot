@@ -98,7 +98,7 @@
  ],
  "http_sequence": [],
  "expect": {
-  "error_code": "dpwap_ai_budget_exceeded",
+  "error_code": "bbai_budget_exceeded",
   "calls": 0,
   "ledger_rows": 0
  }

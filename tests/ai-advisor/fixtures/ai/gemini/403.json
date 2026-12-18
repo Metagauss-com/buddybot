@@ -38,7 +38,7 @@
   "body": "{\"error\": {\"code\": 403, \"message\": \"Your project has been denied access.\", \"status\": \"PERMISSION_DENIED\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_auth",
+  "error_code": "bbai_auth",
   "raw_code": "PERMISSION_DENIED"
  }
 }

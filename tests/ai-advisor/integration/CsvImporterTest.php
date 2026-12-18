@@ -104,7 +104,7 @@ class CsvImporterTest extends GoogleTestCase {
 		fwrite( $fh, str_repeat( 'x', Csv_Importer::MAX_BYTES ) );
 		fclose( $fh );
 		$e = $this->imp()->parse_upload( array( 'name' => 'big.csv', 'tmp_name' => $big, 'size' => filesize( $big ), 'error' => 0 ), null );
-		$this->assertSame( 'dpwap_ai_file_too_large', $e->get_error_code() );
+		$this->assertSame( 'bbai_file_too_large', $e->get_error_code() );
 		$this->assertSame( 413, $e->get_error_data()['status'] );
 		// Extension and content must agree; uploads must pass is_uploaded_file by default.
 		$this->assertSame( 'type', $this->imp()->parse_upload( array( 'name' => 'x.zip' ) + $this->file( 'queries_only.csv' ), null )->get_error_data()['raw_code'] );
@@ -153,6 +153,6 @@ class CsvImporterTest extends GoogleTestCase {
 		$this->assertSame( array( 'dummy query a', 'dummy query b' ), array_column( $set->rows, 'query' ) );
 		$this->assertSame( 'no_pair_data', $src->fetch_search_analytics( new Window( '2026-10-01', '2026-10-31' ), array( 'page', 'query' ), 100 )->meta['skipped'] );
 		$this->assertFalse( $src->status()->capabilities['query_page_pairs'] );
-		$this->assertSame( 'dpwap_ai_not_found', Csv_Importer::commit_preview( $user )->get_error_code() );
+		$this->assertSame( 'bbai_not_found', Csv_Importer::commit_preview( $user )->get_error_code() );
 	}
 }

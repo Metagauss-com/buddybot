@@ -31,7 +31,7 @@ class AnthropicBatchLockTest extends ProviderTestCase {
 
 	public function tear_down() {
 		remove_all_filters( 'query' );
-		delete_option( 'dpwap_ai_budget' );
+		delete_option( 'bbai_budget' );
 		parent::tear_down();
 	}
 
@@ -60,12 +60,12 @@ class AnthropicBatchLockTest extends ProviderTestCase {
 	}
 
 	public function test_confirm_failure_voids_every_batch_reservation() {
-		update_option( 'dpwap_ai_budget', array( 'day_cap_micros' => 100000000 ) );
+		update_option( 'bbai_budget', array( 'day_cap_micros' => 100000000 ) );
 		$done = false;
 		add_filter(
 			'query',
 			function ( $sql ) use ( &$done ) {
-				if ( ! $done && false !== strpos( $sql, 'INSERT' ) && false !== strpos( $sql, 'dpwap_ai_ledger' ) ) {
+				if ( ! $done && false !== strpos( $sql, 'INSERT' ) && false !== strpos( $sql, 'bbai_ledger' ) ) {
 					$done = true;
 					// A concurrent run reserves between our check and our confirm.
 					$cat                = new Catalogue();

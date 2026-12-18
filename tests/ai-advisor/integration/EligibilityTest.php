@@ -78,6 +78,6 @@ class EligibilityTest extends \WP_UnitTestCase {
 		);
 		$out = ( new Prompt_Renderer() )->render( $r );
 		$this->assertWPError( $out );
-		$this->assertSame( 'dpwap_ai_excluded', $out->get_error_code() );
+		$this->assertSame( 'bbai_excluded', $out->get_error_code() );
 	}
 }

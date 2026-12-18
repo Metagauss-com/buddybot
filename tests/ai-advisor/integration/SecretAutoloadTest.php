@@ -6,7 +6,7 @@ use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Support\Secret_Store;
 
 /**
- * TST-028 names `dpwap_ai_secret_*`; the SRS 03 option names are authoritative (A-04-14).
+ * TST-028 names `bbai_secret_*`; the SRS 03 option names are authoritative (A-04-14).
  *
  * @covers-req TST-028
  * @covers-req DAT-074
@@ -38,7 +38,7 @@ class SecretAutoloadTest extends RealTablesTestCase {
 		}
 
 		global $wpdb;
-		$rows = $wpdb->get_results( "SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE option_name LIKE 'dpwap\\_ai\\_%'", ARRAY_A );
+		$rows = $wpdb->get_results( "SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE option_name LIKE 'bbai\\_%'", ARRAY_A );
 		$this->assertNotEmpty( $rows );
 		foreach ( $rows as $row ) {
 			foreach ( $values as $v ) {

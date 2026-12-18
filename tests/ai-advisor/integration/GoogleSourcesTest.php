@@ -62,7 +62,7 @@ class GoogleSourcesTest extends GoogleTestCase {
 			$r = $s->fetch_search_analytics( $this->w(), array( 'page' ), 10 );
 			$this->assertTrue( $r instanceof Row_Set || $r instanceof \WP_Error, $id );
 		}
-		$this->assertSame( 'dpwap_ai_google_not_supported', $m->get( 'internal' )->fetch_search_analytics( $this->w(), array(), 1 )->get_error_code() );
+		$this->assertSame( 'bbai_google_not_supported', $m->get( 'internal' )->fetch_search_analytics( $this->w(), array(), 1 )->get_error_code() );
 	}
 
 	public function test_forced_exception_becomes_internal_error() {
@@ -73,8 +73,8 @@ class GoogleSourcesTest extends GoogleTestCase {
 		);
 		update_option( Options::GOOGLE_SOURCES, array( 'gsc' => 'internal' ), false );
 		$r = $m->fetch_search_analytics( $this->w(), array( 'page' ), 1 );
-		$this->assertSame( 'dpwap_ai_google_internal', $r->get_error_code() );
-		$this->assertSame( 'AI-GOO-006', ErrorCatalogue::for_code( 'dpwap_ai_google_internal' ) );
+		$this->assertSame( 'bbai_google_internal', $r->get_error_code() );
+		$this->assertSame( 'AI-GOO-006', ErrorCatalogue::for_code( 'bbai_google_internal' ) );
 		$this->assertSame( 'AI-SYS-099', ErrorCatalogue::for_code( 'google_not_supported' ) );
 	}
 
@@ -136,7 +136,7 @@ class GoogleSourcesTest extends GoogleTestCase {
 		update_option( Options::GOOGLE_SOURCES, array( 'gsc' => 'service_account' ), false );
 		update_option( Options::GOOGLE_FALLBACK, 'csv', false );
 		$r = $m->fetch_search_analytics( $this->w(), array( 'page' ), 1 );
-		$this->assertSame( 'dpwap_ai_google_rate_limit', $r->get_error_code(), 'transient goes back to the caller' );
+		$this->assertSame( 'bbai_google_rate_limit', $r->get_error_code(), 'transient goes back to the caller' );
 		$this->assertSame( array( 'google_rate_limit' ), $calls );
 
 		$calls = array();
@@ -192,7 +192,7 @@ class GoogleSourcesTest extends GoogleTestCase {
 		);
 		$t    = $this->transport( array( $r503, $r503, $r503 ) );
 		$res  = $t->send( 'GET', 'https://www.googleapis.com/webmasters/v3/sites', array(), 'google_gsc', array( 'gsc' ) );
-		$this->assertSame( 'dpwap_ai_google_server', $res->get_error_code() );
+		$this->assertSame( 'bbai_google_server', $res->get_error_code() );
 		$this->assertCount( 2, $this->kit->calls );
 		$t   = $this->transport( array( array( 'http' => array( 'status' => 429, 'headers' => array( 'retry-after' => '30' ), 'body' => '{}' ) ) ) );
 		$res = $t->send( 'GET', 'https://www.googleapis.com/webmasters/v3/sites', array(), 'google_gsc', array( 'gsc' ) );
@@ -206,13 +206,13 @@ class GoogleSourcesTest extends GoogleTestCase {
 		foreach ( array( 'timeout', 'network' ) as $n ) {
 			$t   = $this->transport( \BuddyBot\Advisor\Tests\Doubles\AdapterKit::items( self::fx( $n ) ) );
 			$res = $t->send( 'GET', 'https://www.googleapis.com/webmasters/v3/sites', array(), 'google_gsc', array( 'gsc' ) );
-			$this->assertSame( 'dpwap_ai_google_server', $res->get_error_code() );
+			$this->assertSame( 'bbai_google_server', $res->get_error_code() );
 			$this->assertSame( 'network', $res->get_error_data()['raw_code'] );
 		}
 		delete_option( Options::CONSENT );
 		$t   = $this->transport( array( array( 'http' => array( 'status' => 200, 'body' => '{}' ) ) ) );
 		$res = $t->send( 'GET', 'https://www.googleapis.com/webmasters/v3/sites', array(), 'google_gsc', array( 'gsc' ) );
-		$this->assertSame( 'dpwap_ai_not_consented', $res->get_error_code() );
+		$this->assertSame( 'bbai_not_consented', $res->get_error_code() );
 		$this->assertCount( 0, $this->kit->calls, 'no transport call without consent' );
 	}
 

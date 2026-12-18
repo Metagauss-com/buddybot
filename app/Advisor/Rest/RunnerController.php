@@ -65,7 +65,7 @@ final class RunnerController {
 	}
 
 	/**
-	 * Capability dpwap_ai_manage, then cookie + nonce; Application Passwords refused.
+	 * Capability bbai_manage, then cookie + nonce; Application Passwords refused.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return bool|\WP_Error
@@ -76,7 +76,7 @@ final class RunnerController {
 		}
 		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
 		if ( ConsentController::app_password_used() || '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'dpwap_ai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'bbai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
 		}
 		return true;
 	}
@@ -95,16 +95,16 @@ final class RunnerController {
 		$runner = self::runner();
 		$runs   = self::runs();
 		if ( null === $runner || null === $runs ) {
-			return new \WP_Error( 'dpwap_ai_internal', __( 'The runner is not available.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 500 ) );
+			return new \WP_Error( 'bbai_internal', __( 'The runner is not available.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 500 ) );
 		}
 		$id  = (int) $request['id'];
 		$run = $runs->find( $id );
 		if ( null === $run ) {
-			return new \WP_Error( 'dpwap_ai_not_found', __( 'That run does not exist.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'bbai_not_found', __( 'That run does not exist.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
 		}
 		$active = $runs->active();
 		if ( null === $active || (int) $active['id'] !== $id ) {
-			return new \WP_Error( 'dpwap_ai_run_not_active', __( 'That run is not the active run.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'bbai_run_not_active', __( 'That run is not the active run.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
 		}
 		$host   = Bootstrap::container() && Bootstrap::container()->has( 'jobs.host' ) ? Bootstrap::container()->get( 'jobs.host' ) : null;
 		$budget = null === $host ? null : (float) $host->web_budget_s();
@@ -112,7 +112,7 @@ final class RunnerController {
 		if ( $t->lock_held() ) {
 			$r = new \WP_REST_Response(
 				array(
-					'code'    => 'dpwap_ai_locked',
+					'code'    => 'bbai_locked',
 					'message' => __( 'Another step is running. Try again in a few seconds.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'data'    => array( 'status' => 423 ),
 				),

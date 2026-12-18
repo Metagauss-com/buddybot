@@ -84,7 +84,7 @@ final class Collect_Handler implements StepHandler {
 		$budget = max( 1.0, min( (float) self::EXPECTED, $ctx->remaining_seconds() ) );
 		$out    = call_user_func( $this->fetch )->step( $budget );
 		if ( $out instanceof \WP_Error ) {
-			if ( in_array( $out->get_error_code(), array( 'fetch_locked', 'dpwap_ai_fetch_locked' ), true ) ) {
+			if ( in_array( $out->get_error_code(), array( 'fetch_locked', 'bbai_fetch_locked' ), true ) ) {
 				return Step_Result::retry( 60, 'fetch_locked' );
 			}
 			return Step_Result::error( $out );

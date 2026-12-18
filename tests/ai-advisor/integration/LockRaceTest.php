@@ -15,7 +15,7 @@ class LockRaceTest extends RealTablesTestCase {
 
 	public function tear_down() {
 		global $wpdb;
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'dpwap\\_ai\\_lock\\_race%'" );
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'bbai\\_lock\\_race%'" );
 		$wpdb->query( 'COMMIT' );
 		parent::tear_down();
 	}

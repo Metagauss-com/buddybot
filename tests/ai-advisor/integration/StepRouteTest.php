@@ -57,7 +57,7 @@ class StepRouteTest extends RunnerTestCase {
 		wp_set_current_user( $this->admin );
 		$res = $this->step( $run['id'], false );
 		$this->assertSame( 403, $res->get_status() );
-		$this->assertSame( 'dpwap_ai_cookie_required', $res->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_cookie_required', $res->as_error()->get_error_code() );
 		$GLOBALS['wp_rest_application_password_status'] = wp_get_current_user();
 		$this->assertSame( 403, $this->step( $run['id'] )->get_status(), 'application password refused' );
 	}
@@ -69,7 +69,7 @@ class StepRouteTest extends RunnerTestCase {
 		$old = $this->kit->runs->create( array( 'trigger_type' => 'manual', 'mode' => 'refresh', 'status' => 'completed' ) );
 		$res = $this->step( $old['id'] );
 		$this->assertSame( 409, $res->get_status() );
-		$this->assertSame( 'dpwap_ai_run_not_active', $res->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_run_not_active', $res->as_error()->get_error_code() );
 		$res = $this->step( $run['id'] );
 		$this->assertSame( 200, $res->get_status() );
 		$data = $res->get_data();
@@ -85,7 +85,7 @@ class StepRouteTest extends RunnerTestCase {
 		$h   = $this->kit->lock->try_acquire( Runner::LOCK, 60 );
 		$res = $this->step( $run['id'] );
 		$this->assertSame( 423, $res->get_status() );
-		$this->assertSame( 'dpwap_ai_locked', $res->get_data()['code'] );
+		$this->assertSame( 'bbai_locked', $res->get_data()['code'] );
 		$this->assertSame( '3', $res->get_headers()['Retry-After'] );
 		$this->kit->lock->release( $h );
 	}

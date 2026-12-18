@@ -502,7 +502,7 @@ final class Fetch_Job {
 			if ( $state['requeues'] > self::MAX_REQUEUES ) {
 				$state['requeues']   = 0;
 				$state['wait_until'] = 0;
-				$this->log( 'warning', 'Google fetch gave up on a week.', array( 'code' => 'dpwap_ai_retry_later' ) );
+				$this->log( 'warning', 'Google fetch gave up on a week.', array( 'code' => 'bbai_retry_later' ) );
 				return $this->mark( $state, $out, $u['key'], 'missing' );
 			}
 			$state['wait_until'] = $now + self::RETRY_LATER;
@@ -510,7 +510,7 @@ final class Fetch_Job {
 				'warning',
 				'Google fetch re-queued.',
 				array(
-					'code'     => 'dpwap_ai_retry_later',
+					'code'     => 'bbai_retry_later',
 					'requeues' => $state['requeues'],
 				)
 			);

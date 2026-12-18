@@ -121,10 +121,10 @@ class CompatRequestBodyTest extends ProviderTestCase {
 	}
 
 	public function test_admin_prices_become_catalogue_rows() {
-		$all           = get_option( 'dpwap_ai_provider_settings', array() );
+		$all           = get_option( 'bbai_provider_settings', array() );
 		$all['compat'] = array_merge( AdapterKit::COMPAT, array( 'prices' => array( 'in' => 500000, 'out' => 1500000 ) ) );
-		update_option( 'dpwap_ai_provider_settings', $all );
-		update_option( 'dpwap_ai_tier_models', array( 'compat' => array( 'triage' => 'priced-model' ) ) );
+		update_option( 'bbai_provider_settings', $all );
+		update_option( 'bbai_tier_models', array( 'compat' => array( 'triage' => 'priced-model' ) ) );
 		add_filter( 'dpwap_ai_model_catalogue', array( OpenAI_Compatible_Provider::class, 'add_price_rows' ) );
 		\BuddyBot\Advisor\Providers\Catalogue::reset_cache();
 		$m = ( new \BuddyBot\Advisor\Providers\Catalogue() )->model( 'compat', 'priced-model' );

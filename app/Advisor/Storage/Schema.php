@@ -38,7 +38,7 @@ final class Schema {
 			throw new \InvalidArgumentException( 'Unknown module table.' );
 		}
 		global $wpdb;
-		return $wpdb->prefix . 'dpwap_ai_' . $name;
+		return $wpdb->prefix . 'bbai_' . $name;
 	}
 
 	/**
@@ -85,7 +85,7 @@ final class Schema {
 	 */
 	public static function missing_tables(): array {
 		global $wpdb;
-		$like     = $wpdb->esc_like( $wpdb->prefix . 'dpwap_ai_' ) . '%';
+		$like     = $wpdb->esc_like( $wpdb->prefix . 'bbai_' ) . '%';
 		$existing = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- module install check, must read the live schema
 		$existing = array_map( 'strval', (array) $existing );
 		$missing  = array();
@@ -131,7 +131,7 @@ final class Schema {
 	 */
 	public static function table_sizes(): array {
 		global $wpdb;
-		$like = $wpdb->esc_like( $wpdb->prefix . 'dpwap_ai_' ) . '%';
+		$like = $wpdb->esc_like( $wpdb->prefix . 'bbai_' ) . '%';
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT TABLE_NAME AS t, DATA_LENGTH + INDEX_LENGTH AS b FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s', $like ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- diagnostics only, must read the live schema
 		$by   = array();
 		foreach ( (array) $rows as $r ) {
@@ -168,7 +168,7 @@ final class Schema {
 		$t = array();
 
 		$t['page_map'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_page_map (
+CREATE TABLE {$prefix}bbai_page_map (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   url_hash char(40) NOT NULL,
   url varchar(2048) NOT NULL,
@@ -192,7 +192,7 @@ CREATE TABLE {$prefix}dpwap_ai_page_map (
 SQL;
 
 		$t['snapshots'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_snapshots (
+CREATE TABLE {$prefix}bbai_snapshots (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   source varchar(12) NOT NULL,
   period_type varchar(8) NOT NULL DEFAULT 'week',
@@ -218,7 +218,7 @@ CREATE TABLE {$prefix}dpwap_ai_snapshots (
 SQL;
 
 		$t['digests'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_digests (
+CREATE TABLE {$prefix}bbai_digests (
   post_id bigint(20) unsigned NOT NULL,
   status varchar(24) NOT NULL DEFAULT 'dirty',
   content_hash char(64) NOT NULL DEFAULT '',
@@ -243,7 +243,7 @@ CREATE TABLE {$prefix}dpwap_ai_digests (
 SQL;
 
 		$t['suggestions'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_suggestions (
+CREATE TABLE {$prefix}bbai_suggestions (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   run_id bigint(20) unsigned NOT NULL DEFAULT 0,
   plan_item_key varchar(64) NOT NULL DEFAULT '',
@@ -315,7 +315,7 @@ CREATE TABLE {$prefix}dpwap_ai_suggestions (
 SQL;
 
 		$t['discards'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_discards (
+CREATE TABLE {$prefix}bbai_discards (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   scope varchar(12) NOT NULL,
   post_id bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -342,7 +342,7 @@ CREATE TABLE {$prefix}dpwap_ai_discards (
 SQL;
 
 		$t['runs'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_runs (
+CREATE TABLE {$prefix}bbai_runs (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   idempotency_key varchar(64) NOT NULL DEFAULT '',
   trigger_type varchar(16) NOT NULL,
@@ -377,7 +377,7 @@ CREATE TABLE {$prefix}dpwap_ai_runs (
 SQL;
 
 		$t['jobs'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_jobs (
+CREATE TABLE {$prefix}bbai_jobs (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   run_id bigint(20) unsigned NOT NULL,
   stage varchar(16) NOT NULL,
@@ -420,7 +420,7 @@ CREATE TABLE {$prefix}dpwap_ai_jobs (
 SQL;
 
 		$t['ledger'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_ledger (
+CREATE TABLE {$prefix}bbai_ledger (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   run_id bigint(20) unsigned NOT NULL DEFAULT 0,
   job_id bigint(20) unsigned DEFAULT NULL,
@@ -453,7 +453,7 @@ CREATE TABLE {$prefix}dpwap_ai_ledger (
 SQL;
 
 		$t['notices'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_notices (
+CREATE TABLE {$prefix}bbai_notices (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   user_id bigint(20) unsigned NOT NULL DEFAULT 0,
   type varchar(24) NOT NULL DEFAULT '',
@@ -485,7 +485,7 @@ CREATE TABLE {$prefix}dpwap_ai_notices (
 SQL;
 
 		$t['log'] = <<<'SQL'
-CREATE TABLE {$prefix}dpwap_ai_log (
+CREATE TABLE {$prefix}bbai_log (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   created_gmt datetime NOT NULL,
   level smallint(5) unsigned NOT NULL DEFAULT 200,

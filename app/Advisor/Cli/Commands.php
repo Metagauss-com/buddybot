@@ -713,7 +713,7 @@ final class Commands {
 	public static function google_import_csv_data( string $path, string $start, string $end, bool $commit ) {
 		$range = '' === $start && '' === $end ? null : Window::try_make( $start, $end );
 		if ( ( '' !== $start || '' !== $end ) && null === $range ) {
-			return new \WP_Error( 'dpwap_ai_invalid_param', __( 'Invalid date range.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'raw_code' => 'range' ) );
+			return new \WP_Error( 'bbai_invalid_param', __( 'Invalid date range.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'raw_code' => 'range' ) );
 		}
 		$imp = new Csv_Importer( 'is_readable' );
 		$res = $imp->parse_upload(

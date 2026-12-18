@@ -117,7 +117,7 @@ final class Language {
 	}
 
 	/**
-	 * Option name `dpwap_ai_voice_<key>`.
+	 * Option name `bbai_voice_<key>`.
 	 *
 	 * @param string $lang Language.
 	 * @return string

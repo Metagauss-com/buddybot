@@ -306,7 +306,7 @@ final class Page_Mapper {
 	 * @return void
 	 */
 	private static function guarded( callable $work ): void {
-		if ( ! get_option( 'dpwap_ai_db_version' ) ) {
+		if ( ! get_option( 'bbai_db_version' ) ) {
 			return;
 		}
 		try {

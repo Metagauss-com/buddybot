@@ -1,6 +1,6 @@
 <?php
 /**
- * Read access to module settings keys stored in `dpwap_ai_settings` (SRS 03 section 4; WP-10 2.4).
+ * Read access to module settings keys stored in `bbai_settings` (SRS 03 section 4; WP-10 2.4).
  *
  * @package BuddyBot\Advisor
  */
@@ -18,11 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Settings {
 
-	public const SNAPSHOT_TOP_N      = 'dpwap_ai_snapshot_top_n';
-	public const MIN_IMPRESSIONS     = 'dpwap_ai_min_impressions';
-	public const RETENTION_SNAPSHOTS = 'dpwap_ai_retention_snapshots_days';
+	public const SNAPSHOT_TOP_N      = 'bbai_snapshot_top_n';
+	public const MIN_IMPRESSIONS     = 'bbai_min_impressions';
+	public const RETENTION_SNAPSHOTS = 'bbai_retention_snapshots_days';
 	public const SNAPSHOT_MAX_ROWS   = 'snapshot_max_rows';
-	public const SIGNALS_ENABLED     = 'dpwap_ai_signals_enabled';
+	public const SIGNALS_ENABLED     = 'bbai_signals_enabled';
 	public const RETENTION_MAX_DAYS  = 485;
 	public const DEFAULT_TOP_N       = 25;
 	public const DEFAULT_RETENTION   = 180;
@@ -42,27 +42,27 @@ final class Settings {
 	}
 
 	/**
-	 * Top N queries per page per week (DAT-021), 1..1000, filter `dpwap_ai_snapshot_top_n`.
+	 * Top N queries per page per week (DAT-021), 1..1000, filter `bbai_snapshot_top_n`.
 	 *
 	 * @return int
 	 */
 	public static function top_n(): int {
-		$v = (int) apply_filters( 'dpwap_ai_snapshot_top_n', (int) self::get( self::SNAPSHOT_TOP_N, self::DEFAULT_TOP_N ) );
+		$v = (int) apply_filters( 'bbai_snapshot_top_n', (int) self::get( self::SNAPSHOT_TOP_N, self::DEFAULT_TOP_N ) );
 		return max( 1, min( 1000, $v ) );
 	}
 
 	/**
-	 * Minimum impressions per week (DAT-021), >= 0, filter `dpwap_ai_min_impressions`.
+	 * Minimum impressions per week (DAT-021), >= 0, filter `bbai_min_impressions`.
 	 *
 	 * @return int
 	 */
 	public static function min_impressions(): int {
-		return max( 0, (int) apply_filters( 'dpwap_ai_min_impressions', (int) self::get( self::MIN_IMPRESSIONS, self::DEFAULT_MIN_IMPRESS ) ) );
+		return max( 0, (int) apply_filters( 'bbai_min_impressions', (int) self::get( self::MIN_IMPRESSIONS, self::DEFAULT_MIN_IMPRESS ) ) );
 	}
 
 	/**
 	 * Snapshot retention days (DAT-023): setting, then `dpwap_ai_retention['snapshots']`, then
-	 * filter `dpwap_ai_retention_snapshots_days`; clamped to 1..485 in code.
+	 * filter `bbai_retention_snapshots_days`; clamped to 1..485 in code.
 	 *
 	 * @return int
 	 */
@@ -72,7 +72,7 @@ final class Settings {
 		if ( is_array( $all ) && isset( $all['snapshots'] ) && is_numeric( $all['snapshots'] ) ) {
 			$v = (int) $all['snapshots'];
 		}
-		$v = (int) apply_filters( 'dpwap_ai_retention_snapshots_days', $v );
+		$v = (int) apply_filters( 'bbai_retention_snapshots_days', $v );
 		return max( 1, min( self::RETENTION_MAX_DAYS, $v ) );
 	}
 

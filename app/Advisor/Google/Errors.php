@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Builds `dpwap_ai_<code>` errors with data {source, status, retryable, retry_after, raw_code}. Never a body, token or query.
+ * Builds `bbai_<code>` errors with data {source, status, retryable, retry_after, raw_code}. Never a body, token or query.
  */
 final class Errors {
 
@@ -34,7 +34,7 @@ final class Errors {
 	public static function make( string $code, string $source, int $status = 0, int $retry_after = 0, string $raw_code = '', array $extra = array() ): \WP_Error {
 		$entry = ErrorCatalogue::get( ErrorCatalogue::for_code( $code ) );
 		return new \WP_Error(
-			'dpwap_ai_' . $code,
+			'bbai_' . $code,
 			(string) $entry['admin_message'],
 			array(
 				'source'      => $source,
@@ -54,7 +54,7 @@ final class Errors {
 	 */
 	public static function code( \WP_Error $e ): string {
 		$c = (string) $e->get_error_code();
-		return 0 === strpos( $c, 'dpwap_ai_' ) ? substr( $c, 9 ) : $c;
+		return 0 === strpos( $c, 'bbai_' ) ? substr( $c, 5 ) : $c;
 	}
 
 	/**

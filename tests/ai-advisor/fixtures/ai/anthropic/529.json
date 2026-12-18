@@ -39,7 +39,7 @@
   "body": "{\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\", \"message\": \"Overloaded\"}, \"request_id\": \"req_TEST0001\"}"
  },
  "expect": {
-  "error_code": "dpwap_ai_overloaded",
+  "error_code": "bbai_overloaded",
   "raw_code": "overloaded_error",
   "attempts": 3
  }

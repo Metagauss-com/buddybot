@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 interface Provider_Router {
 
 	/**
-	 * Provider for a tier; null when nothing is configured (callers return dpwap_ai_not_configured, A-06-5).
+	 * Provider for a tier; null when nothing is configured (callers return bbai_not_configured, A-06-5).
 	 *
 	 * @param string $tier Tier.
 	 * @return AiProvider|null

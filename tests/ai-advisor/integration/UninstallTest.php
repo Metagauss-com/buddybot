@@ -41,7 +41,7 @@ class UninstallTest extends RealTablesTestCase {
 	private function option_names() {
 		$out = array();
 		foreach ( ( new \ReflectionClass( Options::class ) )->getConstants() as $name => $value ) {
-			if ( is_string( $value ) && 0 === strpos( $value, 'dpwap_ai_' ) && ! preg_match( '/_PREFIX$|^USER_META|^TRANSIENT|^SITE_/', $name ) ) {
+			if ( is_string( $value ) && 0 === strpos( $value, 'bbai_' ) && ! preg_match( '/_PREFIX$|^USER_META|^TRANSIENT|^SITE_/', $name ) ) {
 				$out[] = $value;
 			}
 		}
@@ -78,8 +78,8 @@ class UninstallTest extends RealTablesTestCase {
 		set_transient( Options::TRANSIENT_LOG_FAILURES, 2, DAY_IN_SECONDS );
 		set_transient( Options::TRANSIENT_HEALTH, array( 'x' => 1 ), 300 );
 		set_transient( Options::CIRCUIT_PREFIX . 'anthropic', array( 'failures' => 2 ), 600 ); // WP-06.
-		wp_schedule_event( time() + 60, 'daily', 'dpwap_ai_daily' );
-		wp_schedule_single_event( time() + 60, 'dpwap_ai_custom_hook', array( 5 ) );
+		wp_schedule_event( time() + 60, 'daily', 'bbai_daily' );
+		wp_schedule_single_event( time() + 60, 'bbai_custom_hook', array( 5 ) );
 		wp_mkdir_p( $this->folder() );
 		file_put_contents( $this->folder() . 'log.txt', 'x' );
 		global $wpdb;
@@ -147,8 +147,8 @@ class UninstallTest extends RealTablesTestCase {
 		}
 		$this->assertFalse( get_transient( Options::TRANSIENT_LOG_FAILURES ) );
 		$this->assertFalse( get_transient( Options::TRANSIENT_HEALTH ) );
-		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key LIKE 'dpwap\\_ai\\_%'" ) );
-		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_dpwap\\_ai\\_%'" ) );
+		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key LIKE 'bbai\\_%'" ) );
+		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_bbai\\_%'" ) );
 		$this->assertFalse( get_transient( Options::CIRCUIT_PREFIX . 'anthropic' ) );
 		$this->assertFalse( get_option( Options::BUDGET_WARNED ) );
 		$this->assertSame( 10, Uninstaller::last_report()['tables'] );

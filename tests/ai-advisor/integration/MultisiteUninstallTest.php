@@ -61,7 +61,7 @@ class MultisiteUninstallTest extends RealTablesTestCase {
 		list( $a, $b ) = $this->blogs;
 		$ta = $this->on( $a, function () { return Schema::table( 'runs' ); } );
 		$tb = $this->on( $b, function () { return Schema::table( 'runs' ); } );
-		$this->assertStringContainsString( '_' . $a . '_dpwap_ai_runs', $ta );
+		$this->assertStringContainsString( '_' . $a . '_bbai_runs', $ta );
 		$this->assertNotSame( $ta, $tb );
 		$this->assertNotSame(
 			$this->on( $a, function () { return get_option( Options::PROVIDER_KEYS ); } ),

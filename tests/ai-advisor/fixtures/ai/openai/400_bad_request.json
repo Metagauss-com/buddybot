@@ -39,7 +39,7 @@
   "body": "{\"error\": {\"message\": \"Unsupported parameter.\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"unsupported_parameter\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_bad_request",
+  "error_code": "bbai_bad_request",
   "raw_code": "unsupported_parameter"
  }
 }

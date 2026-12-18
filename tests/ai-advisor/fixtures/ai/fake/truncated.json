@@ -18,7 +18,7 @@
   "body": "{\"text\": \"Half\", \"usage\": {\"input\": 100, \"output\": 400}, \"finish_reason\": \"max_tokens\"}"
  },
  "expect": {
-  "error_code": "dpwap_ai_truncated",
+  "error_code": "bbai_truncated",
   "ledger_status": "failed"
  }
 }

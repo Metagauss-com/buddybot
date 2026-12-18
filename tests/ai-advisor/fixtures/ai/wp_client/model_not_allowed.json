@@ -44,7 +44,7 @@
   }
  },
  "expect": {
-  "error_code": "dpwap_ai_model_not_allowed",
+  "error_code": "bbai_model_not_allowed",
   "raw_code": "some-other-model",
   "ledger_status": "failed"
  }

@@ -13,13 +13,13 @@ class UninstallPlanSnapshotTest extends RealTablesTestCase {
 
 	public function test_flag_off_and_on_remove_snapshot_keep_old_data() {
 		foreach ( array( false, true ) as $flag ) {
-			update_option( 'dpwap_ai_plan_snapshot', array( 'plan' => 'pro', 'source' => 'freemius' ), false );
-			update_option( 'dpwap_ai_settings', array( 'x' => 1 ) );
+			update_option( 'bbai_plan_snapshot', array( 'plan' => 'pro', 'source' => 'freemius' ), false );
+			update_option( 'bbai_settings', array( 'x' => 1 ) );
 			update_option( 'buddybot_settings', array( 'old' => 1 ) );
 			Uninstaller::purge_site( $flag );
-			$this->assertFalse( get_option( 'dpwap_ai_plan_snapshot' ), 'flag ' . (int) $flag );
+			$this->assertFalse( get_option( 'bbai_plan_snapshot' ), 'flag ' . (int) $flag );
 			$this->assertSame( array( 'old' => 1 ), get_option( 'buddybot_settings' ) );
-			$this->assertSame( $flag ? false : array( 'x' => 1 ), get_option( 'dpwap_ai_settings' ) );
+			$this->assertSame( $flag ? false : array( 'x' => 1 ), get_option( 'bbai_settings' ) );
 		}
 		delete_option( 'buddybot_settings' );
 	}

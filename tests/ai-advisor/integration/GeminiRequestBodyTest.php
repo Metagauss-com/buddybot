@@ -68,7 +68,7 @@ class GeminiRequestBodyTest extends ProviderTestCase {
 
 	public function test_schema_field_from_catalogue_and_no_temperature() {
 		update_option(
-			'dpwap_ai_catalogue_override',
+			'bbai_catalogue_override',
 			array(
 				array(
 					'provider'       => 'gemini',
@@ -85,18 +85,18 @@ class GeminiRequestBodyTest extends ProviderTestCase {
 		$this->assertArrayHasKey( 'responseSchema', $cfg );
 		$this->assertArrayNotHasKey( 'responseJsonSchema', $cfg );
 		$this->assertArrayNotHasKey( 'temperature', $cfg );
-		delete_option( 'dpwap_ai_catalogue_override' );
+		delete_option( 'bbai_catalogue_override' );
 	}
 
 	public function test_model_id_with_path_characters_is_refused_before_transport() {
 		$tm = array( 'gemini' => array( 'triage' => '../../v1/files' ) );
-		update_option( 'dpwap_ai_tier_models', $tm );
+		update_option( 'bbai_tier_models', $tm );
 		$kit = new AdapterKit( 'gemini', array( $this->ok() ) );
 		$out = $kit->provider->complete( AnthropicRequestBodyTest::request() );
 		$this->assertSame( Errors::BAD_REQUEST, $out->get_error_code() );
 		$this->assertSame( 'bad_model_id', $out->get_error_data()['raw_code'] );
 		$this->assertCount( 0, $kit->calls );
-		delete_option( 'dpwap_ai_tier_models' );
+		delete_option( 'bbai_tier_models' );
 	}
 
 	public function test_model_list_strips_models_prefix() {

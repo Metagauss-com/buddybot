@@ -73,7 +73,7 @@ final class Throttle_Gate {
 	}
 
 	/**
-	 * Runs meter at creation. Null = admitted; WP_Error dpwap_ai_throttled with the decision.
+	 * Runs meter at creation. Null = admitted; WP_Error bbai_throttled with the decision.
 	 *
 	 * @param string      $mode            Run mode.
 	 * @param string      $trigger_type    Trigger type.

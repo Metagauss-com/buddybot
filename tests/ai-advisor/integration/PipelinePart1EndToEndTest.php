@@ -60,7 +60,7 @@ class PipelinePart1EndToEndTest extends PipelineTestCase {
 		$this->assertSame( 20, $run['stats_json']['eligible'] );
 		$this->assertSame( 'model', $run['stats_json']['voice'] );
 		$this->assertCount( 21, $this->ledger( $run['id'] ) );
-		$profile = get_option( 'dpwap_ai_voice_default' );
+		$profile = get_option( 'bbai_voice_default' );
 		$this->assertSame( 12, count( $profile['sample_post_ids'] ) );
 		$stages = array_unique( array_column( $st->kit->job_rows( $run['id'] ), 'stage' ) );
 		$this->assertSame( array( 'collect', 'digest', 'profile' ), array_values( $stages ) );

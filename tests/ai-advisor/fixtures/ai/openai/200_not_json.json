@@ -39,7 +39,7 @@
   "body": "<html>proxy</html>"
  },
  "expect": {
-  "error_code": "dpwap_ai_bad_request",
+  "error_code": "bbai_bad_request",
   "raw_code": "bad_response"
  }
 }

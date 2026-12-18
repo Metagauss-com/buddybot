@@ -49,7 +49,7 @@ class ThrottleGateTest extends RunnerTestCase {
 		$kit->entitlement->grant['runs'] = 0;
 		$err = $kit->factory->create( 'manual', 'analysis' );
 		$this->assertWPError( $err );
-		$this->assertSame( 'dpwap_ai_throttled', $err->get_error_code() );
+		$this->assertSame( 'bbai_throttled', $err->get_error_code() );
 		$this->assertSame( '', (string) ( Runner_State::get()['deferred_reason'] ?? '' ) );
 
 		$err2 = $kit->factory->create( 'schedule', 'analysis' );

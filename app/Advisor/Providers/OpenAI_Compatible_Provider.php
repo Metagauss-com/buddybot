@@ -85,7 +85,7 @@ final class OpenAI_Compatible_Provider extends Http_Adapter {
 	 *
 	 * @param string $url          Base URL.
 	 * @param bool   $local_server Local server flag.
-	 * @return true|\WP_Error dpwap_ai_bad_request with raw_code = reason.
+	 * @return true|\WP_Error bbai_bad_request with raw_code = reason.
 	 */
 	public static function validate_base_url( string $url, bool $local_server ) {
 		$reason = self::url_problem( $url, $local_server );

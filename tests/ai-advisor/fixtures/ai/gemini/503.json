@@ -38,7 +38,7 @@
   "body": "{\"error\": {\"code\": 503, \"message\": \"The model is overloaded. Please try again later.\", \"status\": \"UNAVAILABLE\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_overloaded",
+  "error_code": "bbai_overloaded",
   "raw_code": "UNAVAILABLE",
   "attempts": 3
  }

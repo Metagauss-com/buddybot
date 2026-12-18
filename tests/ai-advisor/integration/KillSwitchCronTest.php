@@ -61,6 +61,6 @@ class KillSwitchCronTest extends RunnerTestCase {
 		$this->assertCount( 1, CronQueue::events( CronQueue::DAILY ), 'daily stays' );
 		$this->assertSame( array(), CronQueue::events( CronQueue::TICK ) );
 		unset( $run );
-		$this->assertSame( 'dpwap_ai_lock_', Options::LOCK_PREFIX );
+		$this->assertSame( 'bbai_lock_', Options::LOCK_PREFIX );
 	}
 }

@@ -11,6 +11,6 @@ class SmokeTest extends \WP_UnitTestCase {
 	public function test_http_is_blocked_without_fixture() {
 		$result = wp_remote_get( 'https://example.com' );
 		$this->assertInstanceOf( \WP_Error::class, $result );
-		$this->assertSame( 'dpwap_ai_test_network_blocked', $result->get_error_code() );
+		$this->assertSame( 'bbai_test_network_blocked', $result->get_error_code() );
 	}
 }

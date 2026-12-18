@@ -50,7 +50,7 @@ class LockTest extends RealTablesTestCase {
 		$this->lock()->try_acquire( 'prune', 30 );
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", Lock::option( 'prune' ) ) );
 		$this->assertContains( $row->autoload, array( 'no', 'off' ) );
-		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_dpwap\\_ai\\_lock%'" ) );
+		$this->assertSame( '0', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_bbai\\_lock%'" ) );
 	}
 
 	public function test_bad_name_refused() {
@@ -114,10 +114,10 @@ class LockTest extends RealTablesTestCase {
 		$l = $this->lock();
 		$l->try_acquire( 'runner', 5 );
 		$l->try_acquire( 'prune', 500 );
-		$this->assertCount( 2, ( new LockRepository() )->list_prefixed( 'dpwap_ai_lock_' ) );
+		$this->assertCount( 2, ( new LockRepository() )->list_prefixed( 'bbai_lock_' ) );
 		$this->now += 5 + Lock::GRACE + 1;
 		$this->assertTrue( $l->reap( 'runner' ) );
 		$this->assertFalse( $l->reap( 'prune' ) );
-		$this->assertCount( 1, ( new LockRepository() )->list_prefixed( 'dpwap_ai_lock_' ) );
+		$this->assertCount( 1, ( new LockRepository() )->list_prefixed( 'bbai_lock_' ) );
 	}
 }

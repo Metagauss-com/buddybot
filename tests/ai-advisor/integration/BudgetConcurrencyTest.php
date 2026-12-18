@@ -78,7 +78,7 @@ class BudgetConcurrencyTest extends RealTablesTestCase {
 		$this->assertNull( $a['error'] );
 		$this->assertGreaterThan( 0, $a['reservation'] );
 		$b = $g->admit( $this->req( 2 ), $model, 'anthropic', $this->estimate( 3000 ) );
-		$this->assertSame( 'dpwap_ai_budget_exceeded', $b['error']->get_error_code() );
+		$this->assertSame( 'bbai_budget_exceeded', $b['error']->get_error_code() );
 		$this->assertSame( 'budget_run', $b['error']->get_error_data()['raw_code'] );
 		$this->assertSame( 0, $b['reservation'] );
 		$this->assertFalse( get_option( Budget_Lock::name( $this->run ) ), 'lock released' );
@@ -97,7 +97,7 @@ class BudgetConcurrencyTest extends RealTablesTestCase {
 		);
 		$model = ( new Catalogue() )->model( 'anthropic', 'claude-haiku-5-5' );
 		$out   = $g->admit( $this->req( 1 ), $model, 'anthropic', $this->estimate( 10 ) );
-		$this->assertSame( 'dpwap_ai_rate_limit', $out['error']->get_error_code() );
+		$this->assertSame( 'bbai_rate_limit', $out['error']->get_error_code() );
 		$this->assertSame( 'budget_locked', $out['error']->get_error_data()['raw_code'] );
 		$this->assertSame( Budget_Lock::WAIT_MS * 1000, $slept, 'waits through the injected sleeper only' );
 		$this->assertSame( 0, $this->repo->sum_for_run( $this->run, 'usd_micros' ) );
@@ -188,7 +188,7 @@ class BudgetConcurrencyTest extends RealTablesTestCase {
 		$this->assertCount( 1, $ok, wp_json_encode( $res ) );
 		$this->assertCount( 1, $stop, wp_json_encode( $res ) );
 		$this->assertGreaterThan( 0, $ok[0]['reservation'] );
-		$this->assertSame( array( 'dpwap_ai_budget_exceeded', 'budget_run' ), array( $stop[0]['error'], $stop[0]['raw'] ) );
+		$this->assertSame( array( 'bbai_budget_exceeded', 'budget_run' ), array( $stop[0]['error'], $stop[0]['raw'] ) );
 		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$this->repo->table()} WHERE run_id = %d AND status = 'reserved'", $this->run ) );
 		$this->assertSame( array( (string) $ok[0]['reservation'] ), $ids );
 	}

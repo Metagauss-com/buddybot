@@ -258,11 +258,11 @@
  "expect": {
   "results": {
    "r1": "settled",
-   "r2": "dpwap_ai_bad_request",
-   "r3": "dpwap_ai_not_supported",
-   "r4": "dpwap_ai_not_supported",
-   "r5": "dpwap_ai_bad_request",
-   "r6": "dpwap_ai_internal"
+   "r2": "bbai_bad_request",
+   "r3": "bbai_not_supported",
+   "r4": "bbai_not_supported",
+   "r5": "bbai_bad_request",
+   "r6": "bbai_internal"
   },
   "ledger": {
    "r1": "settled",

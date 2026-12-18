@@ -57,7 +57,7 @@ class ServiceAccountSourceTest extends GoogleTestCase {
 				return false;
 			}
 		);
-		$this->assertSame( 'dpwap_ai_openssl_missing', Jwt::sign( $claims, 'x' )->get_error_code() );
+		$this->assertSame( 'bbai_openssl_missing', Jwt::sign( $claims, 'x' )->get_error_code() );
 	}
 
 	public function test_validate_json_cases() {
@@ -69,7 +69,7 @@ class ServiceAccountSourceTest extends GoogleTestCase {
 		$this->assertStringNotContainsString( 'private_key_id', $extra );
 		foreach ( array( 'sa_wrong_token_uri' => 'token_uri', 'sa_not_service_account' => 'type', 'sa_oversize' => 'too_long' ) as $f => $why ) {
 			$e = Service_Account_Source::validate_json( $this->sa_json( $f ) );
-			$this->assertSame( 'dpwap_ai_sa_invalid', $e->get_error_code(), $f );
+			$this->assertSame( 'bbai_sa_invalid', $e->get_error_code(), $f );
 			$this->assertSame( $why, $e->get_error_data()['raw_code'] );
 			$this->assert_no_secret( $e->get_error_data(), $f );
 		}
@@ -124,7 +124,7 @@ class ServiceAccountSourceTest extends GoogleTestCase {
 		$this->assertInstanceOf( Row_Set::class, $r );
 		$this->assertTrue( $r->truncated );
 		$src = $this->sa_source( AdapterKit::items( self::fx( 'sa_query_empty' ) ) );
-		$this->assertSame( 'dpwap_ai_no_data', $src->fetch_search_analytics( $this->w(), array( 'page' ), 10 )->get_error_code() );
+		$this->assertSame( 'bbai_no_data', $src->fetch_search_analytics( $this->w(), array( 'page' ), 10 )->get_error_code() );
 	}
 
 	public function test_error_fixtures() {
@@ -230,7 +230,7 @@ class ServiceAccountSourceTest extends GoogleTestCase {
 	public function test_no_consent_no_call() {
 		delete_option( Options::CONSENT );
 		$src = $this->sa_source( AdapterKit::items( self::fx( 'sa_query_ok' ) ) );
-		$this->assertSame( 'dpwap_ai_not_consented', $src->fetch_search_analytics( $this->w(), array( 'page' ), 10 )->get_error_code() );
+		$this->assertSame( 'bbai_not_consented', $src->fetch_search_analytics( $this->w(), array( 'page' ), 10 )->get_error_code() );
 		$this->assertCount( 0, $this->kit->calls );
 	}
 }

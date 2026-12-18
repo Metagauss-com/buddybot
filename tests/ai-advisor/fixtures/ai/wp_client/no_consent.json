@@ -45,7 +45,7 @@
   }
  },
  "expect": {
-  "error_code": "dpwap_ai_not_consented",
+  "error_code": "bbai_not_consented",
   "ledger_rows": 0,
   "builder_calls": 0
  }

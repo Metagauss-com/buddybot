@@ -125,7 +125,7 @@ class LimitConfigTest extends TestCase {
 			$res  = $cfg->validate( $case['config'] );
 			if ( 'error' === $case['expect'] ) {
 				$this->assertInstanceOf( \WP_Error::class, $res, basename( $f ) );
-				$this->assertSame( 'dpwap_ai_plan_config_invalid', $res->get_error_code() );
+				$this->assertSame( 'bbai_plan_config_invalid', $res->get_error_code() );
 				continue;
 			}
 			$this->assertIsArray( $res, basename( $f ) );

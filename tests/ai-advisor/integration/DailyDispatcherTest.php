@@ -146,7 +146,7 @@ class DailyDispatcherTest extends RunnerTestCase {
 		$r = $d->task_google_refresh();
 		$this->finish( (int) substr( $r['created'], 4 ) );
 		$this->kit->entitlement->grant['runs'] = 0;
-		$this->assertSame( 'dpwap_ai_throttled', $d->task_cadence() );
+		$this->assertSame( 'bbai_throttled', $d->task_cadence() );
 		$this->assertSame( 'deferred', $d->task_cadence() );
 		$this->assertNull( $this->kit->runs->active() );
 	}

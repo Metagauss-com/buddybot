@@ -56,13 +56,13 @@ class HealthCheckTest extends TestCase {
 
 	public function test_cron_states() {
 		$this->assertSame( 'skip', ( new CronCheck() )->run()->status );
-		$GLOBALS['dpwap_test_next_scheduled']['dpwap_ai_daily'] = 1800000000 + 600;
+		$GLOBALS['dpwap_test_next_scheduled']['bbai_daily'] = 1800000000 + 600;
 		$ok = ( new CronCheck( function () { return 1800000000 - 3600; } ) )->run();
 		$this->assertSame( 'ok', $ok->status );
 		$this->assertArrayHasKey( 'disable_wp_cron', $ok->data );
 		$late = ( new CronCheck( function () { return 1800000000 - 40 * 3600; } ) )->run();
 		$this->assertSame( array( 'warn', 'AI-SYS-004' ), array( $late->status, $late->code ) );
-		unset( $GLOBALS['dpwap_test_next_scheduled']['dpwap_ai_daily'] );
+		unset( $GLOBALS['dpwap_test_next_scheduled']['bbai_daily'] );
 		$this->assertSame( 'warn', ( new CronCheck( function () { return 1800000000 - 60; } ) )->run()->status );
 	}
 

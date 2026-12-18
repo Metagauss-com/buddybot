@@ -84,7 +84,7 @@ interface AiProvider {
 	public function complete( Request $request );
 
 	/**
-	 * Submits a batch; may return WP_Error dpwap_ai_not_supported.
+	 * Submits a batch; may return WP_Error bbai_not_supported.
 	 *
 	 * @param Request[] $requests Requests.
 	 * @return Batch_Handle|\WP_Error

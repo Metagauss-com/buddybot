@@ -112,7 +112,7 @@ class EntitlementsCronRestTest extends RealTablesTestCase {
 		$d = Commands::plan_reserve_data( 'suggestions', 5, 2 );
 		$this->assertSame( 3, $d['granted'] );
 		$this->assertSame( 'license client unavailable', Commands::plan_refresh_data() );
-		$this->assertFalse( get_option( 'dpwap_ai_plan_snapshot' ) );
+		$this->assertFalse( get_option( 'bbai_plan_snapshot' ) );
 		Bootstrap::reset_for_tests();
 		Bootstrap::run( 'front' );
 	}

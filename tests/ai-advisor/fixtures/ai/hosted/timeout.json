@@ -14,7 +14,7 @@
  },
  "throw": "cURL error 28: Operation timed out after 110000 milliseconds",
  "expect": {
-  "error_code": "dpwap_ai_timeout",
+  "error_code": "bbai_timeout",
   "http_calls": 2
  }
 }

@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - opensslcbc: payload = iv(16) || hmac-sha256(32) || ciphertext (AES-256-CBC, encrypt-then-MAC over iv||ciphertext).
  *
  * Key material = wp_salt( 'auth' ) . wp_salt( 'secure_auth' ) . pepper, where pepper is the
- * BBAI_SECRET_KEY constant (non-empty string) or 'dpwap_ai_v1' (AIP-071). Every key is bound to a
+ * BBAI_SECRET_KEY constant (non-empty string) or 'bbai_v1' (AIP-071). Every key is bound to a
  * per-secret context string `dpwap_ai:v1:<context>` (NFR-013), so an envelope copied into another
  * option does not decrypt. BBAI_SECRET_KEY_PREVIOUS (A-04-3, D-067) is tried only when the
  * current key fails.
@@ -31,7 +31,7 @@ final class Encryption {
 	public const METHOD_SODIUM      = 'sodium';
 	public const METHOD_OPENSSL     = 'openssl';
 	public const METHOD_OPENSSL_CBC = 'opensslcbc';
-	public const DEFAULT_PEPPER     = 'dpwap_ai_v1';
+	public const DEFAULT_PEPPER     = 'bbai_v1';
 
 	/**
 	 * Method availability override.

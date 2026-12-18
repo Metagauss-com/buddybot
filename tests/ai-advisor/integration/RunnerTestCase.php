@@ -22,7 +22,7 @@ abstract class RunnerTestCase extends RealTablesTestCase {
 	public function tear_down() {
 		remove_all_filters( 'dpwap_ai_time_budget' );
 		remove_all_filters( 'dpwap_ai_slice_max_items' );
-		remove_all_filters( 'dpwap_ai_host_profile' );
+		remove_all_filters( 'bbai_host_profile' );
 		parent::tear_down();
 	}
 

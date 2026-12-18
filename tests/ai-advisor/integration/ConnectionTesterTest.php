@@ -183,7 +183,7 @@ class ConnectionTesterTest extends ProviderTestCase {
 		$cached = $t->cached( 'anthropic' );
 		$this->assertSame( '2026-12-17 12:00:00', $cached['checked_gmt'] );
 		$this->assertCount( 6, $cached['checks'] );
-		$json = wp_json_encode( get_transient( 'dpwap_ai_conn_test_anthropic' ) );
+		$json = wp_json_encode( get_transient( 'bbai_conn_test_anthropic' ) );
 		$this->assertStringNotContainsString( AdapterKit::KEYS['anthropic'], $json );
 		$this->assertStringNotContainsString( 'Return ok true', $json );
 		$this->assertStringNotContainsString( '"note":"fine"', $json );

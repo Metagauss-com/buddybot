@@ -10,7 +10,7 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
  * The static scan reads app/Advisor (except ErrorCatalogue.php) for:
  * - `new Http_Error( '<code>'`
  * - `new Secret_Result( <bool>, '<status>'` (except `stored`)
- * - `WP_Error( 'dpwap_ai_<code>'` and `'code' => 'dpwap_ai_<code>'`
+ * - `WP_Error( 'bbai_<code>'` and `'code' => 'bbai_<code>'`
  * - `'dpwap_ai_security_event', '<code>'` (also across a line break)
  * - `return '<reason>';` inside Http/ConsentGate.php (ConsentRequired reasons)
  * - every `'code' => '<literal>'` (logger calls): must be mapped or an existing catalogue code.
@@ -24,7 +24,7 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
  */
 class ErrorCatalogueTest extends TestCase {
 
-	/** REST codes of SRS 08 section 5.4 (without the dpwap_ai_ prefix). */
+	/** REST codes of SRS 08 section 5.4 (without the bbai_ prefix). */
 	const REST_CODES = array( 'module_disabled', 'safe_mode', 'forbidden', 'forbidden_post', 'cookie_required', 'consent_required', 'no_provider', 'no_data_source', 'entitlement_required', 'throttled', 'invalid_param', 'not_found', 'invalid_transition', 'run_active', 'run_not_active', 'locked', 'rate_limited', 'budget_exceeded', 'circuit_open', 'stale_suggestion', 'post_locked', 'missing_input', 'no_op_accepted', 'revisions_disabled', 'confirm_required', 'undo_expired', 'regen_limit', 'apply_failed', 'provider_error', 'provider_auth', 'google_unavailable', 'google_auth', 'file_too_large', 'not_available', 'post_changed_since_apply' );
 
 	/** Internal codes of SRS 08 section 5.4 "Internal codes". */
@@ -75,8 +75,8 @@ class ErrorCatalogueTest extends TestCase {
 		$this->assertSame( 'AI-SYS-099', ErrorCatalogue::get( 'AI-SYS-998' )['code'] );
 		$this->assertSame( ErrorCatalogue::UNKNOWN, ErrorCatalogue::for_code( 'what_is_this' ) );
 		$this->assertSame( ErrorCatalogue::UNKNOWN, ErrorCatalogue::for_code( 'AI-SYS-998' ) );
-		$this->assertSame( 'AI-SYS-011', ErrorCatalogue::for_code( 'dpwap_ai_rate_limited' ) );
-		$this->assertSame( ErrorCatalogue::for_code( 'dpwap_ai_rate_limited' ), ErrorCatalogue::for_code( 'rate_limited' ) );
+		$this->assertSame( 'AI-SYS-011', ErrorCatalogue::for_code( 'bbai_rate_limited' ) );
+		$this->assertSame( ErrorCatalogue::for_code( 'bbai_rate_limited' ), ErrorCatalogue::for_code( 'rate_limited' ) );
 		$this->assertSame( 'AI-SYS-003', ErrorCatalogue::for_code( 'AI-SYS-003' ) );
 		$this->assertSame( 'AI-SET-006', ErrorCatalogue::for_code( 'cannot_encrypt' ) );
 		// D-086(3): key security events have their own info codes.
@@ -103,8 +103,8 @@ class ErrorCatalogueTest extends TestCase {
 			$res = array(
 				'/new\s+Http_Error\(\s*\'(\w+)\'/',
 				'/new\s+Secret_Result\(\s*\w+,\s*\'(\w+)\'/',
-				'/WP_Error\(\s*\'dpwap_ai_(\w+)\'/',
-				'/\'code\'\s*=>\s*\'dpwap_ai_(\w+)\'/',
+				'/WP_Error\(\s*\'bbai_(\w+)\'/',
+				'/\'code\'\s*=>\s*\'bbai_(\w+)\'/',
 				'/\'dpwap_ai_security_event\',\s*\'(\w+)\'/',
 				'/\'code\'\s*=>\s*\'([A-Za-z][\w-]*)\'/',
 			);
@@ -124,7 +124,7 @@ class ErrorCatalogueTest extends TestCase {
 		$this->assertArrayHasKey( 'cannot_encrypt', $found );
 		$this->assertArrayHasKey( 'missing', $found );
 		foreach ( $found as $code => $file ) {
-			$bare = 0 === strpos( $code, 'dpwap_ai_' ) ? substr( $code, 9 ) : $code;
+			$bare = 0 === strpos( $code, 'bbai_' ) ? substr( $code, 5 ) : $code;
 			$this->assertTrue( array_key_exists( $bare, ErrorCatalogue::map() ) || ErrorCatalogue::exists( $code ), $code . ' in ' . $file );
 		}
 	}

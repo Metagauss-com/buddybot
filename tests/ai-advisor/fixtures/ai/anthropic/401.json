@@ -39,7 +39,7 @@
   "body": "{\"type\": \"error\", \"error\": {\"type\": \"authentication_error\", \"message\": \"invalid x-api-key\"}, \"request_id\": \"req_TEST0001\"}"
  },
  "expect": {
-  "error_code": "dpwap_ai_auth",
+  "error_code": "bbai_auth",
   "raw_code": "authentication_error",
   "request_id": "req_TEST0001"
  }

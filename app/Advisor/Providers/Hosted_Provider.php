@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Registered only when wp-config defines BBAI_HOSTED_ENABLED true. Makes no network call in v1:
  * do_complete() always returns not_supported. Future contract (AIP-151, not built): POST /auth/token,
  * POST /complete, POST /estimate, GET /models, GET /usage, POST /batch, GET /batch/{id}; extra error
- * code dpwap_ai_credits_exhausted; ledger unit credit_micros (AIP-152); own consent entry (AIP-153).
+ * code bbai_credits_exhausted; ledger unit credit_micros (AIP-152); own consent entry (AIP-153).
  */
 final class Hosted_Provider extends Provider_Base {
 

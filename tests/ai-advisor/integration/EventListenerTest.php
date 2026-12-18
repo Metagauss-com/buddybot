@@ -39,7 +39,7 @@ class EventListenerTest extends LoggerIntegrationTestCase {
 	public function test_invalid_capability_filter_logged() {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$bad   = function () {
-			return 'dpwap_ai_manage';
+			return 'bbai_manage';
 		};
 		add_filter( 'dpwap_ai_capability', $bad );
 		user_can( $admin, Capabilities::MANAGE );

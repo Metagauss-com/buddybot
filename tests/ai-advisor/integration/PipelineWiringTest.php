@@ -66,7 +66,7 @@ class PipelineWiringTest extends PipelineTestCase {
 		$out = call_user_func( $p, 1.0 );
 		$this->assertSame( 0, $out['processed'] );
 		$id = PipelineKit::post( PipelineKit::block_post() );
-		update_post_meta( $id, '_dpwap_ai_exclude', '1' );
+		update_post_meta( $id, '_bbai_exclude', '1' );
 		$this->assertFalse( apply_filters( 'dpwap_ai_post_eligible', true, get_post( $id ) ) );
 	}
 

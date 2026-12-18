@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Time-boxed, resumable: tier-2 merge, retention, row cap, page map. Touches only `snapshots` and
  * `page_map`, through repository methods, at most 1,000 rows per statement. The phase is kept in
- * `dpwap_ai_prune_cursor` so an interrupted pass resumes. WP-12 calls prune() from `dpwap_ai_daily`.
+ * `bbai_prune_cursor` so an interrupted pass resumes. WP-12 calls prune() from `bbai_daily`.
  */
 final class Pruner {
 

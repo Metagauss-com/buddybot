@@ -67,7 +67,7 @@ class LoggerTest extends LoggerTestCase {
 	public function test_missing_or_unknown_code_and_channel() {
 		$this->logger->warning( 'no code' );
 		$this->logger->warning( 'bad', array( 'code' => 'weird_thing', 'channel' => 'system' ) );
-		$this->logger->warning( 'mapped', array( 'code' => 'dpwap_ai_rate_limited' ) );
+		$this->logger->warning( 'mapped', array( 'code' => 'bbai_rate_limited' ) );
 		$this->logger->flush();
 		$r = $this->sink->records();
 		$this->assertSame( 'AI-SYS-099', $r[0]['code'] );
@@ -76,7 +76,7 @@ class LoggerTest extends LoggerTestCase {
 		$this->assertSame( 'weird_thing', $r[1]['context']['original_code'] );
 		$this->assertSame( 'runner', $r[1]['channel'] );
 		$this->assertSame( 'system', $r[1]['context']['original_channel'] );
-		$this->assertSame( 'dpwap_ai_rate_limited', $r[2]['code'], 'internal/REST codes are stored as given' );
+		$this->assertSame( 'bbai_rate_limited', $r[2]['code'], 'internal/REST codes are stored as given' );
 	}
 
 	public function test_volume_cap() {

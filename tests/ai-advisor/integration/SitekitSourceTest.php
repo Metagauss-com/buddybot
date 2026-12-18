@@ -60,7 +60,7 @@ class SitekitSourceTest extends GoogleTestCase {
 		delete_option( Options::CONSENT );
 		$fake = FakeSitekitRest::load( 'searchanalytics_ok' );
 		$r    = ( new Sitekit_Source( $fake ) )->fetch_search_analytics( $this->w(), array( 'page' ), 10 );
-		$this->assertSame( 'dpwap_ai_not_consented', $r->get_error_code() );
+		$this->assertSame( 'bbai_not_consented', $r->get_error_code() );
 		$this->assertCount( 0, $fake->calls );
 	}
 
@@ -76,7 +76,7 @@ class SitekitSourceTest extends GoogleTestCase {
 		$this->assertSame( 'dummy query a', $r->rows[0]['query'] );
 		$fake->throw = true;
 		$r           = ( new Sitekit_Source( $fake ) )->fetch_search_analytics( $this->w(), array( 'page' ), 10 );
-		$this->assertSame( 'dpwap_ai_google_internal', $r->get_error_code() );
+		$this->assertSame( 'bbai_google_internal', $r->get_error_code() );
 		$this->assertSame( $me, get_current_user_id(), 'restored after exception' );
 	}
 
@@ -88,18 +88,18 @@ class SitekitSourceTest extends GoogleTestCase {
 		wp_cache_delete( 'sitekit_probe', 'dpwap_ai' );
 		Sitekit_Source::set_owner( $this->owner );
 		$r = ( new Sitekit_Source( FakeSitekitRest::load( 'searchanalytics_403_owner_lost' ) ) )->fetch_search_analytics( $this->w(), array( 'page' ), 10 );
-		$this->assertSame( 'dpwap_ai_sitekit_permission', $r->get_error_code() );
+		$this->assertSame( 'bbai_sitekit_permission', $r->get_error_code() );
 	}
 
 	public function test_incompatible_cooldown_and_manager_skips() {
 		foreach ( array( 'searchanalytics_404', 'searchanalytics_unexpected_shape' ) as $f ) {
 			delete_transient( Options::TRANSIENT_SITEKIT_INCOMPATIBLE );
 			$r = ( new Sitekit_Source( FakeSitekitRest::load( $f ) ) )->fetch_search_analytics( $this->w(), array( 'page' ), 10 );
-			$this->assertSame( 'dpwap_ai_sitekit_incompatible', $r->get_error_code(), $f );
+			$this->assertSame( 'bbai_sitekit_incompatible', $r->get_error_code(), $f );
 			$t = get_transient( Options::TRANSIENT_SITEKIT_INCOMPATIBLE );
 			$this->assertSame( '1.170.0', $t['version'] );
 			global $wpdb;
-			$exp = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = '_transient_timeout_dpwap_ai_sitekit_incompatible'" );
+			$exp = (int) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = '_transient_timeout_bbai_sitekit_incompatible'" );
 			$this->assertGreaterThan( time() + DAY_IN_SECONDS - 60, $exp );
 		}
 		$fake = FakeSitekitRest::load( 'modules_list_connected', 'searchanalytics_ok' );
@@ -117,7 +117,7 @@ class SitekitSourceTest extends GoogleTestCase {
 
 	public function test_rest_blocked_and_no_pairs() {
 		$r = ( new Sitekit_Source( FakeSitekitRest::load( 'rest_forbidden_security_plugin' ) ) )->fetch_search_analytics( $this->w(), array( 'page' ), 10 );
-		$this->assertSame( 'dpwap_ai_rest_blocked', $r->get_error_code() );
+		$this->assertSame( 'bbai_rest_blocked', $r->get_error_code() );
 		$r = ( new Sitekit_Source( FakeSitekitRest::load( 'searchanalytics_no_pairs' ) ) )->fetch_search_analytics( $this->w(), array( 'page', 'query' ), 10 );
 		$this->assertInstanceOf( Row_Set::class, $r );
 		$this->assertSame( 'no_pair_data', $r->meta['skipped'] );
@@ -127,7 +127,7 @@ class SitekitSourceTest extends GoogleTestCase {
 	public function test_properties_ga4_not_supported_and_disconnect() {
 		$s = new Sitekit_Source( FakeSitekitRest::load( 'gsc_settings', 'ga4_settings' ) );
 		$this->assertSame( array( 'sc-domain:example.test', '123456789' ), array_column( $s->list_properties(), 'id' ) );
-		$this->assertSame( 'dpwap_ai_google_not_supported', $s->fetch_ga4_report( $this->w(), new Ga4_Query() )->get_error_code() );
+		$this->assertSame( 'bbai_google_not_supported', $s->fetch_ga4_report( $this->w(), new Ga4_Query() )->get_error_code() );
 		update_option( Options::GOOGLE_SOURCES, array( 'gsc' => 'sitekit' ), false );
 		$s->disconnect();
 		$this->assertFalse( get_option( Options::SITEKIT_OWNER ) );

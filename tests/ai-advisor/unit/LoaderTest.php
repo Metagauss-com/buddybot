@@ -75,7 +75,7 @@ class LoaderTest extends TestCase {
 	}
 
 	public function test_option_zero_disables_module() {
-		$GLOBALS['dpwap_test_options']['dpwap_ai_module_enabled'] = '0';
+		$GLOBALS['dpwap_test_options']['bbai_module_enabled'] = '0';
 		Loader::register();
 		$this->assertCount( 0, $this->boot_hooks() );
 		$state = Loader::state();
@@ -92,7 +92,7 @@ class LoaderTest extends TestCase {
 
 	public function test_filter_beats_option() {
 		$GLOBALS['dpwap_test_filter_returns']['bbai_enabled'] = false;
-		$GLOBALS['dpwap_test_options']['dpwap_ai_module_enabled'] = '0';
+		$GLOBALS['dpwap_test_options']['bbai_module_enabled'] = '0';
 		Loader::register();
 		$state = Loader::state();
 		$this->assertSame( 'filter', $state['switch'] );

@@ -81,7 +81,7 @@ class SchemaCompilerTest extends TestCase {
 		$this->assertContains( $expected, $v, implode( ' | ', $v ) );
 		$err = Schema_Compiler::for_provider( $schema, 'openai' );
 		$this->assertInstanceOf( \WP_Error::class, $err );
-		$this->assertSame( 'dpwap_ai_bad_request', $err->get_error_code() );
+		$this->assertSame( 'bbai_bad_request', $err->get_error_code() );
 		$this->assertContains( $expected, $err->get_error_data()['violations'] );
 	}
 

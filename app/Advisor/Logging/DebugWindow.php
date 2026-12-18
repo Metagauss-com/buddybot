@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Debug window stored in option dpwap_ai_debug_until; expiry is checked lazily (no cron, AC-10-M).
+ * Debug window stored in option bbai_debug_until; expiry is checked lazily (no cron, AC-10-M).
  */
 final class DebugWindow {
 

@@ -45,7 +45,7 @@ class VoiceProfileTest extends PipelineTestCase {
 		$rec = $v->save_detected( 'default', PipelineKit::voice(), $this->sample( array() ), 'model' );
 		$this->assertSame( array( 1, 'model', 3 ), array( $rec['version'], $rec['source'], count( $rec['anchors'] ) ) );
 		global $wpdb;
-		$this->assertContains( $wpdb->get_var( "SELECT autoload FROM {$wpdb->options} WHERE option_name = 'dpwap_ai_voice_default'" ), array( 'no', 'off' ) );
+		$this->assertContains( $wpdb->get_var( "SELECT autoload FROM {$wpdb->options} WHERE option_name = 'bbai_voice_default'" ), array( 'no', 'off' ) );
 		$this->assertInstanceOf( \WP_Error::class, $v->update_fields( 'default', array( 'formality' => 'shouty' ), array(), 1 ) );
 		$this->assertInstanceOf( \WP_Error::class, $v->update_fields( 'default', array( 'nope' => 'x' ), array(), 1 ) );
 		$edit = $v->update_fields( 'default', array( 'formality' => 'formal' ), array( 'formality', 'bogus' ), 7 );

@@ -165,7 +165,7 @@ final class Service_Account_Source implements GoogleSource {
 	public function save( string $json ) {
 		if ( 'constant' === $this->secrets->status( self::SECRET_ID ) ) {
 			return new \WP_Error(
-				'dpwap_ai_invalid_param',
+				'bbai_invalid_param',
 				__( 'This secret is set in wp-config.php and cannot be changed here.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 				array(
 					'status' => 400,
@@ -182,7 +182,7 @@ final class Service_Account_Source implements GoogleSource {
 		unset( $clean );
 		if ( ! $res->ok ) {
 			return new \WP_Error(
-				'dpwap_ai_invalid_param',
+				'bbai_invalid_param',
 				$res->message,
 				array(
 					'status' => 400,

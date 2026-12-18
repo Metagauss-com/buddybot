@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Counts come from `dpwap_ai_suggestions` / `dpwap_ai_runs` rows, never from counters, so clock or
+ * Counts come from `bbai_suggestions` / `bbai_runs` rows, never from counters, so clock or
  * timezone changes cannot create units. Every later writer must set type, status and created_gmt.
  */
 class UsageRepository {

@@ -50,7 +50,7 @@ class FrontEndNoProviderTest extends \WP_UnitTestCase {
 			$this->assertFalse( class_exists( 'BuddyBot\\Advisor\\Providers\\' . $cls, false ) && ! $this->loaded_before( $cls ), $cls );
 		}
 		foreach ( $this->queries as $q ) {
-			$this->assertStringNotContainsString( 'dpwap_ai_ledger', $q );
+			$this->assertStringNotContainsString( 'bbai_ledger', $q );
 		}
 		Bootstrap::reset_for_tests();
 		Bootstrap::run( 'front' );

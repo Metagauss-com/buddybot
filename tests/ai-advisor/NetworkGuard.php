@@ -64,6 +64,6 @@ final class NetworkGuard {
 			}
 		}
 		self::record( $url );
-		return new \WP_Error( 'dpwap_ai_test_network_blocked', 'Network call blocked in tests: ' . $url );
+		return new \WP_Error( 'bbai_test_network_blocked', 'Network call blocked in tests: ' . $url );
 	}
 }

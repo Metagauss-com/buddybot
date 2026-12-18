@@ -79,7 +79,7 @@ class AnthropicBatchTest extends ProviderTestCase {
 	public function test_budget_stop_submits_nothing() {
 		$fx = $this->fx( 'submit_budget_stop' );
 		update_option(
-			'dpwap_ai_budget',
+			'bbai_budget',
 			array(
 				'run_cap_micros'   => 1,
 				'day_cap_micros'   => 1,
@@ -91,7 +91,7 @@ class AnthropicBatchTest extends ProviderTestCase {
 		$this->assertSame( Errors::BUDGET_EXCEEDED, $out->get_error_code() );
 		$this->assertCount( 0, $kit->calls );
 		$this->assertCount( 0, $this->rows( 31 ) );
-		delete_option( 'dpwap_ai_budget' );
+		delete_option( 'bbai_budget' );
 	}
 
 	public function test_refusals_before_any_call() {

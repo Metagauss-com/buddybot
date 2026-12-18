@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Gates (consent + AI connection + data source; refresh runs need only a data source), one active
  * run (JOB-052), idempotency keys (JOB-021), throttle (runs meter), settings copy (JOB-022), then
  * the first slice is scheduled. A throttled scheduled run is not created (info AI-RUN-004, the
- * deferral is kept in the runner state); a throttled manual run answers dpwap_ai_throttled.
+ * deferral is kept in the runner state); a throttled manual run answers bbai_throttled.
  */
 final class Run_Factory {
 

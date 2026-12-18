@@ -167,11 +167,11 @@ class FetchJobTest extends FetchTestCase {
 		$this->assertNotNull( $owner );
 		$e     = $this->job()->step( 20 );
 		$this->assertWPError( $e );
-		$this->assertSame( 'dpwap_ai_fetch_locked', $e->get_error_code() );
+		$this->assertSame( 'bbai_fetch_locked', $e->get_error_code() );
 		$lock->release( $owner );
 		$this->job()->step( 20 );
-		$this->assertFalse( get_option( 'dpwap_ai_lock_fetch' ) );
-		$this->assertSame( 'dpwap_ai_lock_fetch', Lock::option( 'fetch' ) );
+		$this->assertFalse( get_option( 'bbai_lock_fetch' ) );
+		$this->assertSame( 'bbai_lock_fetch', Lock::option( 'fetch' ) );
 		$this->assertSame( Options::LOCK_FETCH, Lock::option( 'fetch' ) );
 	}
 

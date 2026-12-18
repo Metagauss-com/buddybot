@@ -24,7 +24,7 @@ final class Cron {
 	public const MODES = array( 'cron', 'admin', 'both' );
 
 	/**
-	 * Adds the three handlers (dpwap_ai_notify_digest belongs to WP-17).
+	 * Adds the three handlers (bbai_notify_digest belongs to WP-17).
 	 *
 	 * @return void
 	 */
@@ -91,7 +91,7 @@ final class Cron {
 	}
 
 	/**
-	 * Exactly one dpwap_ai_daily (admin, cron and CLI only).
+	 * Exactly one bbai_daily (admin, cron and CLI only).
 	 *
 	 * @return bool
 	 */

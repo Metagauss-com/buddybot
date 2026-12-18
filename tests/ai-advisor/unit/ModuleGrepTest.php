@@ -39,7 +39,7 @@ class ModuleGrepTest extends TestCase {
 			if ( in_array( $rel, array( 'app/Advisor/Support/Secret_Store.php', 'app/Advisor/Uninstaller.php', 'app/Advisor/Storage/Options.php' ), true ) ) {
 				continue;
 			}
-			$this->assertDoesNotMatchRegularExpression( '/get_option\(\s*(Options::(PROVIDER_KEYS|GOOGLE_SA|GOOGLE_RELAY)\b|[\'"]dpwap_ai_(provider_keys|google_sa|google_relay)[\'"])/', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/get_option\(\s*(Options::(PROVIDER_KEYS|GOOGLE_SA|GOOGLE_RELAY)\b|[\'"]bbai_(provider_keys|google_sa|google_relay)[\'"])/', $src, $rel );
 		}
 	}
 
@@ -233,12 +233,12 @@ class ModuleGrepTest extends TestCase {
 				continue;
 			}
 			++$n;
-			$this->assertDoesNotMatchRegularExpression( '/wp_remote_|curl_|fs_dynamic_init|freemius\/start\.php|dpwap_ai_fs\(|is_plan\(|dpwap_is_pro_active|dpwap_pro_license|CoreBridge|eventprime|\$wpdb|download.plugin/i', $src, $rel );
+			$this->assertDoesNotMatchRegularExpression( '/wp_remote_|curl_|fs_dynamic_init|freemius\/start\.php|bbai_fs\(|is_plan\(|dpwap_is_pro_active|dpwap_pro_license|CoreBridge|eventprime|\$wpdb|download.plugin/i', $src, $rel );
 			if ( ! in_array( $rel, array( 'app/Advisor/Licensing/FreemiusSource.php', 'app/Advisor/Licensing/LicenseClient.php', 'app/Advisor/Licensing/plans.php' ), true ) ) {
 				$this->assertStringNotContainsString( 'Freemius', $src, $rel );
 			}
 			$this->assertStringNotContainsString( 'Filter_Source', $src, $rel );
-			$this->assertStringNotContainsString( 'dpwap_ai_entitlement_sources', $src, $rel );
+			$this->assertStringNotContainsString( 'bbai_entitlement_sources', $src, $rel );
 		}
 		$this->assertGreaterThanOrEqual( 12, $n );
 		$plans = $files['app/Advisor/Licensing/plans.php'];

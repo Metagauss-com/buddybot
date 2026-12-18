@@ -38,7 +38,7 @@
   "body": "{\"error\": {\"code\": 404, \"message\": \"models/gemini-3.5-flash-lite is not found for API version v1beta.\", \"status\": \"NOT_FOUND\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_model_unavailable",
+  "error_code": "bbai_model_unavailable",
   "raw_code": "NOT_FOUND"
  }
 }

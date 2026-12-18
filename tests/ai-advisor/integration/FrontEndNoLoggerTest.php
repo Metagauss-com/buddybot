@@ -34,7 +34,7 @@ class FrontEndNoLoggerTest extends \WP_UnitTestCase {
 		remove_filter( 'query', array( $this, 'capture' ) );
 		$this->assertSame( 0, $built );
 		foreach ( $this->queries as $q ) {
-			$this->assertStringNotContainsString( 'dpwap_ai_log', $q );
+			$this->assertStringNotContainsString( 'bbai_log', $q );
 		}
 		$this->assertNotFalse( has_action( 'dpwap_ai_security_event' ) );
 		$this->assertNotFalse( has_action( 'dpwap_ai_http_response' ) );

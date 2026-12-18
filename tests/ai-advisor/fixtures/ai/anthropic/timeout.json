@@ -32,7 +32,7 @@
  },
  "throw": "cURL error 28: Operation timed out after 110001 milliseconds with 0 bytes received",
  "expect": {
-  "error_code": "dpwap_ai_timeout",
+  "error_code": "bbai_timeout",
   "attempts": 2
  }
 }

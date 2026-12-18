@@ -61,7 +61,7 @@ final class ConsentController {
 		}
 		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
 		if ( self::app_password_used() || '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'dpwap_ai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'bbai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
 		}
 		return true;
 	}
@@ -92,7 +92,7 @@ final class ConsentController {
 			return rest_ensure_response( array( 'granted' => false ) );
 		}
 		if ( ! Migrator::ensure() ) {
-			return new \WP_Error( 'dpwap_ai_safe_mode', __( 'The AI Content Automator could not prepare its database tables. Check Tools > Site Health or run wp dpwap-ai status.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'bbai_safe_mode', __( 'The AI Content Automator could not prepare its database tables. Check Tools > Site Health or run wp dpwap-ai status.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
 		}
 		$previous = ConsentGate::record();
 		$record   = ConsentGate::save( $user_id, $valid['providers'], $valid['scopes'], $valid['payload_level'] );
@@ -203,7 +203,7 @@ final class ConsentController {
 	 */
 	private static function invalid( string $param ): \WP_Error {
 		return new \WP_Error(
-			'dpwap_ai_invalid_param',
+			'bbai_invalid_param',
 			/* translators: %s: request field name. */
 			sprintf( __( 'Invalid or unexpected field: %s', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), sanitize_key( $param ) ),
 			array(
@@ -224,7 +224,7 @@ final class ConsentController {
 	}
 
 	/**
-	 * Shared fixed-window limiter for the module's REST routes (transient dpwap_ai_rl_<bucket>_<user>).
+	 * Shared fixed-window limiter for the module's REST routes (transient bbai_rl_<bucket>_<user>).
 	 * Counted only after the permission callback passed, so refused requests never use another user's budget.
 	 *
 	 * @param string $bucket  Bucket name (a-z, _).
@@ -234,7 +234,7 @@ final class ConsentController {
 	 * @return \WP_REST_Response|null Error response, or null when allowed.
 	 */
 	public static function limit( string $bucket, int $user_id, int $max, int $window ) {
-		$key   = 'dpwap_ai_rl_' . $bucket . '_' . $user_id;
+		$key   = 'bbai_rl_' . $bucket . '_' . $user_id;
 		$now   = Clock::now();
 		$state = get_transient( $key );
 		if ( ! is_array( $state ) || ! isset( $state['start'], $state['count'] ) || $now - (int) $state['start'] >= $window ) {
@@ -247,7 +247,7 @@ final class ConsentController {
 			$retry    = max( 1, (int) $state['start'] + $window - $now );
 			$response = new \WP_REST_Response(
 				array(
-					'code'    => 'dpwap_ai_rate_limited',
+					'code'    => 'bbai_rate_limited',
 					'message' => __( 'Too many requests. Please wait and try again.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'data'    => array(
 						'status'      => 429,

@@ -58,7 +58,7 @@ class VoiceStageTest extends PipelineTestCase {
 		$this->assertGreaterThan( 0, $r->user_blocks[0]['post_id'] );
 		$this->assertFalse( $r->user_blocks[4]['untrusted'] );
 		$this->assertStringContainsString( 'TASK: VOICE PROFILE', $r->system );
-		$rec = $st->voice ? get_option( 'dpwap_ai_voice_default' ) : null;
+		$rec = $st->voice ? get_option( 'bbai_voice_default' ) : null;
 		$this->assertSame( array( 'model', 1 ), array( $rec['source'], $rec['version'] ) );
 		$this->assertSame( array( 'Widget' ), array_column( $rec['model']['preferred_terms'], 'term' ) );
 		$this->assertSame( array( "in today's world" ), $rec['model']['avoid_phrases'] );
@@ -74,15 +74,15 @@ class VoiceStageTest extends PipelineTestCase {
 		list( $st, $run ) = $this->analysis( array( $bad, $this->vok() ) );
 		$this->assertCount( 2, $st->provider->calls() );
 		$this->assertContains( 'VALIDATION_ERRORS', $this->labels( $st->provider->calls()[1] ) );
-		$this->assertSame( 'model', get_option( 'dpwap_ai_voice_default' )['source'] );
-		delete_option( 'dpwap_ai_voice_default' );
+		$this->assertSame( 'model', get_option( 'bbai_voice_default' )['source'] );
+		delete_option( 'bbai_voice_default' );
 		PipelineKit::wipe_posts();
 		list( $st, $run ) = $this->analysis( array( $bad, $bad ) );
 		$this->assertCount( 2, $st->provider->calls() );
 		$job = $this->profile_job( $st, $run );
 		$this->assertSame( 'succeeded', $job['status'] );
 		$this->assertSame( 'php_only', json_decode( $job['output_json'], true )['result']['source'] );
-		$this->assertSame( 'php_only', get_option( 'dpwap_ai_voice_default' )['source'] );
+		$this->assertSame( 'php_only', get_option( 'bbai_voice_default' )['source'] );
 		$this->assertSame( 'php_only', $run['stats_json']['voice'] );
 		$this->assertSame( 'completed', $run['status'] );
 	}
@@ -92,11 +92,11 @@ class VoiceStageTest extends PipelineTestCase {
 		$calls            = $st->provider->calls();
 		$this->assertCount( 2, $calls );
 		$this->assertStringContainsString( 'Keep preferred_terms to at most 5 items and structure_habits to at most 3.', end( $calls[1]->user_blocks )['text'] );
-		delete_option( 'dpwap_ai_voice_default' );
+		delete_option( 'bbai_voice_default' );
 		PipelineKit::wipe_posts();
 		list( $st, $run ) = $this->analysis( array(), 2 );
 		$this->assertCount( 0, $st->provider->calls() );
-		$this->assertSame( 'php_only', get_option( 'dpwap_ai_voice_default' )['source'] );
+		$this->assertSame( 'php_only', get_option( 'bbai_voice_default' )['source'] );
 		$this->assertSame( 'too_few_posts', json_decode( $this->profile_job( $st, $run )['output_json'], true )['result']['reason'] );
 	}
 
@@ -104,7 +104,7 @@ class VoiceStageTest extends PipelineTestCase {
 		$this->consent( 'titles_urls_metrics' );
 		list( $st, $run ) = $this->analysis( array() );
 		$this->assertCount( 0, $st->provider->calls() );
-		$this->assertSame( 'php_only', get_option( 'dpwap_ai_voice_default' )['source'] );
+		$this->assertSame( 'php_only', get_option( 'bbai_voice_default' )['source'] );
 		$run2 = $st->kit->runs->create( array( 'trigger_type' => 'manual', 'mode' => 'analysis', 'status' => 'queued' ) );
 		$run2 = $st->drain( (int) $run2['id'] );
 		$this->assertNull( $this->profile_job( $st, $run2 ), 'profile still fresh: no job' );

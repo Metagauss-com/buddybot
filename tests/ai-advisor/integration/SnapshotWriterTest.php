@@ -62,14 +62,14 @@ class SnapshotWriterTest extends RealTablesTestCase {
 	}
 
 	public function test_top_n_clicks_rule_and_other_row() {
-		add_filter( 'dpwap_ai_snapshot_top_n', fn() => 3 );
+		add_filter( 'bbai_snapshot_top_n', fn() => 3 );
 		$in = array();
 		for ( $i = 1; $i <= 20; $i++ ) {
 			$in[] = self::q( 1, sprintf( 'widget %02d', $i ), 100 - $i, $i >= 15 ? 1 : 0, 4.0 );
 		}
 		$in[] = self::q( 1, 'tiny widget', 4, 0, 9.0 );
 		$s    = $this->writer()->write_week( 'gsc', self::WS, self::WE, $in, 'f1' );
-		remove_all_filters( 'dpwap_ai_snapshot_top_n' );
+		remove_all_filters( 'bbai_snapshot_top_n' );
 		$kept = $this->rows( "row_kind = 'query'" );
 		// Top 3 by impressions plus clicked queries 15..20 (6 rows <= N + 10).
 		$this->assertCount( 9, $kept );

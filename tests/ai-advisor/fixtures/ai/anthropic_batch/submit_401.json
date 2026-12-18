@@ -109,7 +109,7 @@
   }
  ],
  "expect": {
-  "error_code": "dpwap_ai_auth",
+  "error_code": "bbai_auth",
   "ledger_status": "void"
  }
 }

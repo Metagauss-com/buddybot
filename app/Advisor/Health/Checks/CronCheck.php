@@ -16,7 +16,7 @@ use BuddyBot\Advisor\Health\Result;
 use BuddyBot\Advisor\Support\Clock;
 
 /**
- * Daily event dpwap_ai_daily scheduled in the future and last run within 36 h. The last run time is recorded by
+ * Daily event bbai_daily scheduled in the future and last run within 36 h. The last run time is recorded by
  * WP-12; until then the check is skip. WP-12 replaces it through dpwap_ai_health_checks.
  */
 final class CronCheck implements Check {
@@ -54,7 +54,7 @@ final class CronCheck implements Check {
 	 * @return Result
 	 */
 	public function run(): Result {
-		$next = wp_next_scheduled( 'dpwap_ai_daily' );
+		$next = wp_next_scheduled( 'bbai_daily' );
 		$last = null === $this->last_run ? 0 : (int) call_user_func( $this->last_run );
 		$now  = Clock::now();
 		$data = array(

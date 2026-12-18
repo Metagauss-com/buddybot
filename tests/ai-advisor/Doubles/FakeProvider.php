@@ -24,10 +24,10 @@ use BuddyBot\Advisor\Storage\Repository\LedgerRepository;
  *
  * Queued items, in order:
  * - array( 'text' => ..., 'json' => ..., 'usage' => array(...), 'finish_reason' => ..., 'model' => ..., 'request_id' => ... )
- * - array( 'error' => 'dpwap_ai_rate_limit', 'usage' => array(...)|null, 'status' => 429 )
+ * - array( 'error' => 'bbai_rate_limit', 'usage' => array(...)|null, 'status' => 429 )
  * - array( 'http' => array( 'status', 'headers', 'body' ) ) or array( 'throw' => 'message' ): sent through the
  *   real Transport and Http\Client with a fake transport; the body is JSON { text, json, usage, finish_reason, model }.
- * An empty queue throws inside do_complete(); complete() turns that into dpwap_ai_internal.
+ * An empty queue throws inside do_complete(); complete() turns that into bbai_internal.
  */
 class FakeProvider extends Provider_Base {
 

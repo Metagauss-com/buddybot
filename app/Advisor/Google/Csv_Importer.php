@@ -108,7 +108,7 @@ final class Csv_Importer {
 		$key  = Options::TRANSIENT_CSV_PREVIEW_PREFIX . $user_id;
 		$prev = get_transient( $key );
 		if ( ! is_array( $prev ) || ! isset( $prev['rows'], $prev['period'] ) ) {
-			return new \WP_Error( 'dpwap_ai_not_found', __( 'The preview has expired. Upload the file again.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'bbai_not_found', __( 'The preview has expired. Upload the file again.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
 		}
 		$n = self::commit( (array) $prev['rows'], (array) $prev['period'], $repo );
 		delete_transient( $key );

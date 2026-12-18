@@ -151,10 +151,10 @@ class AnthropicRequestBodyTest extends ProviderTestCase {
 	}
 
 	public function test_version_header_follows_catalogue_meta() {
-		update_option( 'dpwap_ai_catalogue_override', array( 'provider_meta' => array( 'anthropic' => array( 'version' => '2099-01-01' ) ) ) );
+		update_option( 'bbai_catalogue_override', array( 'provider_meta' => array( 'anthropic' => array( 'version' => '2099-01-01' ) ) ) );
 		$kit = new AdapterKit( 'anthropic', array( $this->ok() ) );
 		$kit->provider->complete( self::request() );
 		$this->assertSame( '2099-01-01', $kit->calls[0][1]['headers']['anthropic-version'] );
-		delete_option( 'dpwap_ai_catalogue_override' );
+		delete_option( 'bbai_catalogue_override' );
 	}
 }

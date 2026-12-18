@@ -95,9 +95,9 @@ class GoogleConnectionsRouteTest extends GoogleTestCase {
 			$this->assertSame( 403, $this->req( $r[0], $r[1], array() )->get_status(), $r[1] );
 		}
 		wp_set_current_user( $this->admin );
-		$this->assertSame( 'dpwap_ai_cookie_required', $this->req( 'POST', 'detect', array(), false )->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_cookie_required', $this->req( 'POST', 'detect', array(), false )->as_error()->get_error_code() );
 		$GLOBALS['wp_rest_application_password_status'] = wp_get_current_user();
-		$this->assertSame( 'dpwap_ai_cookie_required', $this->req( 'POST', 'service-account', array( 'json' => '{}' ) )->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_cookie_required', $this->req( 'POST', 'service-account', array( 'json' => '{}' ) )->as_error()->get_error_code() );
 		unset( $GLOBALS['wp_rest_application_password_status'] );
 		$this->assertSame( 404, $this->req( 'POST', 'relay/start', array() )->get_status(), 'relay/start not registered' );
 	}

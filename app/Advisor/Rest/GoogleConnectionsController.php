@@ -67,7 +67,7 @@ final class GoogleConnectionsController {
 	}
 
 	/**
-	 * `dpwap_ai_manage` plus the cookie/nonce rule of ConsentController::permission().
+	 * `bbai_manage` plus the cookie/nonce rule of ConsentController::permission().
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return bool|\WP_Error
@@ -81,7 +81,7 @@ final class GoogleConnectionsController {
 		}
 		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
 		if ( ConsentController::app_password_used() || '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'dpwap_ai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'bbai_cookie_required', __( 'This action needs a logged-in browser session.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
 		}
 		return true;
 	}
@@ -353,7 +353,7 @@ final class GoogleConnectionsController {
 		$method = (string) $request['method'];
 		$src    = self::manager()->get( $method );
 		if ( null === $src ) {
-			return new \WP_Error( 'dpwap_ai_not_found', __( 'This connection method is not available.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'bbai_not_found', __( 'This connection method is not available.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
 		}
 		$src->disconnect();
 		if ( 'service_account' === $method ) {
@@ -398,11 +398,11 @@ final class GoogleConnectionsController {
 		$code = Errors::code( $e );
 		$data = (array) $e->get_error_data();
 		if ( 'file_too_large' === $code ) {
-			return new \WP_Error( 'dpwap_ai_file_too_large', $e->get_error_message(), array( 'status' => 413 ) );
+			return new \WP_Error( 'bbai_file_too_large', $e->get_error_message(), array( 'status' => 413 ) );
 		}
 		if ( in_array( $code, array( 'sa_invalid', 'csv_invalid' ), true ) ) {
 			return new \WP_Error(
-				'dpwap_ai_invalid_param',
+				'bbai_invalid_param',
 				$e->get_error_message(),
 				array(
 					'status' => 400,
@@ -415,7 +415,7 @@ final class GoogleConnectionsController {
 		if ( 'invalid_param' === $code ) {
 			return $e;
 		}
-		return new \WP_Error( 'dpwap_ai_google_unavailable', $e->get_error_message(), array( 'status' => 502 ) );
+		return new \WP_Error( 'bbai_google_unavailable', $e->get_error_message(), array( 'status' => 502 ) );
 	}
 
 	/**
@@ -441,7 +441,7 @@ final class GoogleConnectionsController {
 	 */
 	private static function invalid( string $param ): \WP_Error {
 		return new \WP_Error(
-			'dpwap_ai_invalid_param',
+			'bbai_invalid_param',
 			/* translators: %s: request field name. */
 			sprintf( __( 'Invalid or unexpected field: %s', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), sanitize_key( $param ) ),
 			array(

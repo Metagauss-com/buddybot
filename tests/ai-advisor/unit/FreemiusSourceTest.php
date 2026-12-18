@@ -63,7 +63,7 @@ class FreemiusSourceTest extends TestCase {
 		$this->assertSame( '', $s['license_hash'] );
 		$this->assertSame( array(), $s['bridge'] );
 		$write = end( $GLOBALS['dpwap_test_option_writes'] );
-		$this->assertSame( 'dpwap_ai_plan_snapshot', $write[0] );
+		$this->assertSame( 'bbai_plan_snapshot', $write[0] );
 		$this->assertFalse( $write[2] );
 		$this->assertStringNotContainsString( 'sk_live', serialize( $GLOBALS['dpwap_test_options'] ) );
 		$store->clear();
@@ -158,23 +158,23 @@ class FreemiusSourceTest extends TestCase {
 
 	public function test_client_throws_keeps_last_snapshot_and_logs_lic_002() {
 		$this->source( $this->paid( 'pro' ) )->refresh();
-		$before = $GLOBALS['dpwap_test_options']['dpwap_ai_plan_snapshot'];
+		$before = $GLOBALS['dpwap_test_options']['bbai_plan_snapshot'];
 		$log    = new NullLogger();
 		$res    = $this->source( new FakeLicenseClient( array(), 'throw' ), $log )->refresh();
 		$this->assertInstanceOf( \WP_Error::class, $res );
-		$this->assertSame( 'dpwap_ai_license_unavailable', $res->get_error_code() );
-		$this->assertSame( $before, $GLOBALS['dpwap_test_options']['dpwap_ai_plan_snapshot'] );
+		$this->assertSame( 'bbai_license_unavailable', $res->get_error_code() );
+		$this->assertSame( $before, $GLOBALS['dpwap_test_options']['bbai_plan_snapshot'] );
 		$this->assertSame( 'warning', $log->lines[0][0] );
 		$this->assertSame( 'AI-LIC-002', $log->lines[0][2]['code'] );
 	}
 
 	public function test_null_or_unavailable_client_leaves_snapshot_untouched() {
 		$res = $this->source( null )->refresh();
-		$this->assertSame( 'dpwap_ai_license_unavailable', $res->get_error_code() );
-		$this->assertArrayNotHasKey( 'dpwap_ai_plan_snapshot', $GLOBALS['dpwap_test_options'] );
+		$this->assertSame( 'bbai_license_unavailable', $res->get_error_code() );
+		$this->assertArrayNotHasKey( 'bbai_plan_snapshot', $GLOBALS['dpwap_test_options'] );
 		$res = $this->source( new FakeLicenseClient( array( 'available' => false ) ) )->refresh();
-		$this->assertSame( 'dpwap_ai_license_unavailable', $res->get_error_code() );
-		$this->assertArrayNotHasKey( 'dpwap_ai_plan_snapshot', $GLOBALS['dpwap_test_options'] );
+		$this->assertSame( 'bbai_license_unavailable', $res->get_error_code() );
+		$this->assertArrayNotHasKey( 'bbai_plan_snapshot', $GLOBALS['dpwap_test_options'] );
 	}
 
 	public function test_not_registered_is_free() {

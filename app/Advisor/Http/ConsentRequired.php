@@ -12,11 +12,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * REST maps it to dpwap_ai_consent_required (HTTP 412, SRS 08 section 5.4).
+ * REST maps it to bbai_consent_required (HTTP 412, SRS 08 section 5.4).
  */
 final class ConsentRequired extends \RuntimeException {
 
-	public const REST_CODE = 'dpwap_ai_consent_required';
+	public const REST_CODE = 'bbai_consent_required';
 
 	/**
 	 * Reason: module_disabled | missing | stale_version | provider_not_consented | scope_not_consented | payload_level_exceeded.

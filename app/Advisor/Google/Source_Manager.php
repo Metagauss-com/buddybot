@@ -169,7 +169,7 @@ final class Source_Manager {
 	public function set_active( string $family, string $id ) {
 		$reg = $this->registry();
 		if ( ! in_array( $family, self::FAMILIES, true ) || ! isset( $reg[ $id ] ) || ( isset( self::SOURCE_FAMILIES[ $id ] ) && ! in_array( $family, self::SOURCE_FAMILIES[ $id ], true ) ) ) {
-			return new \WP_Error( 'dpwap_ai_invalid_param', __( 'This data source cannot be used for that kind of data.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'bbai_invalid_param', __( 'This data source cannot be used for that kind of data.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 400 ) );
 		}
 		$map            = self::active_map();
 		$map[ $family ] = $id;

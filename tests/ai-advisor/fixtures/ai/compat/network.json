@@ -32,7 +32,7 @@
  },
  "throw": "cURL error 7: Failed to connect to 8.8.8.8 port 443",
  "expect": {
-  "error_code": "dpwap_ai_network",
+  "error_code": "bbai_network",
   "attempts": 2
  }
 }

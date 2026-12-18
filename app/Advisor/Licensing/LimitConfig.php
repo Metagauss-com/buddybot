@@ -69,7 +69,7 @@ final class LimitConfig {
 		}
 		$raw      = $this->raw();
 		$filtered = apply_filters( 'dpwap_ai_plan_config', $raw );
-		$result   = is_array( $filtered ) ? $this->validate( $filtered, $raw ) : new \WP_Error( 'dpwap_ai_plan_config_invalid', 'Filtered plan config is not an array.' );
+		$result   = is_array( $filtered ) ? $this->validate( $filtered, $raw ) : new \WP_Error( 'bbai_plan_config_invalid', 'Filtered plan config is not an array.' );
 		if ( is_wp_error( $result ) ) {
 			$this->warn( 'Filtered plan config rejected; using the shipped config.', array( 'reason' => $result->get_error_message() ) );
 			$result = $this->validate( $raw, $raw );
@@ -104,15 +104,15 @@ final class LimitConfig {
 		$order    = isset( $c['order'] ) && is_array( $c['order'] ) ? array_values( $c['order'] ) : array();
 		$plans    = isset( $c['plans'] ) && is_array( $c['plans'] ) ? $c['plans'] : array();
 		if ( array() === $order || 'free' !== $order[0] ) {
-			return new \WP_Error( 'dpwap_ai_plan_config_invalid', 'order must start with free.' );
+			return new \WP_Error( 'bbai_plan_config_invalid', 'order must start with free.' );
 		}
 		if ( ! isset( $plans['free']['limits'] ) || ! is_array( $plans['free']['limits'] ) || array() === $plans['free']['limits'] ) {
-			return new \WP_Error( 'dpwap_ai_plan_config_invalid', 'free plan limits missing.' );
+			return new \WP_Error( 'bbai_plan_config_invalid', 'free plan limits missing.' );
 		}
 		$free_limits = array();
 		foreach ( $plans['free']['limits'] as $key => $v ) {
 			if ( ! is_int( $v ) && ! ( is_string( $v ) && is_numeric( $v ) ) ) {
-				return new \WP_Error( 'dpwap_ai_plan_config_invalid', 'free limit not numeric: ' . $key );
+				return new \WP_Error( 'bbai_plan_config_invalid', 'free limit not numeric: ' . $key );
 			}
 			$free_limits[ (string) $key ] = (int) $v;
 		}
@@ -124,12 +124,12 @@ final class LimitConfig {
 		foreach ( $order as $key ) {
 			$key = (string) $key;
 			if ( ! isset( $plans[ $key ] ) || ! is_array( $plans[ $key ] ) ) {
-				return new \WP_Error( 'dpwap_ai_plan_config_invalid', 'plan missing: ' . $key );
+				return new \WP_Error( 'bbai_plan_config_invalid', 'plan missing: ' . $key );
 			}
 			$p    = $plans[ $key ];
 			$rank = isset( $p['rank'] ) && is_numeric( $p['rank'] ) ? (int) $p['rank'] : -1;
 			if ( $rank <= $last ) {
-				return new \WP_Error( 'dpwap_ai_plan_config_invalid', 'ranks must strictly increase in order: ' . $key );
+				return new \WP_Error( 'bbai_plan_config_invalid', 'ranks must strictly increase in order: ' . $key );
 			}
 			$last   = $rank;
 			$limits = array();

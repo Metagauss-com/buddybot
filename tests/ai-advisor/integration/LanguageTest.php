@@ -52,9 +52,9 @@ class LanguageTest extends RealTablesTestCase {
 		$this->assertSame( 1.6, Language::token_factor( 'วิธีดูแลวิดเจ็ต' ) );
 		$this->assertSame( 1.3, Language::token_factor( 'Уход за виджетом' ) );
 		$this->assertSame( 1.3, Language::token_factor( 'שלום עולם' ) );
-		$this->assertSame( 'dpwap_ai_voice_en-gb', Language::option_key( 'en_GB' ) );
-		$this->assertSame( 'dpwap_ai_voice_default', Language::option_key( '' ) );
-		$this->assertSame( 'dpwap_ai_voice_dex', Language::option_key( "de'; x" ) );
+		$this->assertSame( 'bbai_voice_en-gb', Language::option_key( 'en_GB' ) );
+		$this->assertSame( 'bbai_voice_default', Language::option_key( '' ) );
+		$this->assertSame( 'bbai_voice_dex', Language::option_key( "de'; x" ) );
 		$this->assertSame( 'pt-BR', Language::bcp47( 'pt_BR' ) );
 	}
 }

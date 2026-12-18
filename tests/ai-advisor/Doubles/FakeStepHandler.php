@@ -10,7 +10,7 @@ use BuddyBot\Advisor\Providers\Request;
  * Scripted stage handler (dev only). Per item key a list of actions consumed one per handle():
  * 'ok' | array( 'retry', delay, code ) | array( 'fail', code ) | array( 'latency', seconds )
  * (advances the fake clock, then succeeds) | array( 'timeout', seconds ) (advances, then a
- * dpwap_ai_timeout error) | array( 'spawn', stage, items ) | array( 'error', code, data )
+ * bbai_timeout error) | array( 'spawn', stage, items ) | array( 'error', code, data )
  * | array( 'fatal' ) (throws). Missing script = 'ok'. Side effects are written by natural key.
  */
 class FakeStepHandler implements StepHandler {
@@ -64,7 +64,7 @@ class FakeStepHandler implements StepHandler {
 				break;
 			case 'timeout':
 				$this->clock->advance( $act[1] );
-				return Step_Result::error( new \WP_Error( 'dpwap_ai_timeout', 'timeout', array( 'provider' => 'anthropic' ) ) );
+				return Step_Result::error( new \WP_Error( 'bbai_timeout', 'timeout', array( 'provider' => 'anthropic' ) ) );
 			case 'spawn':
 				$this->effects[ $this->stage . ':' . $key ] = 1;
 				return Step_Result::spawn( $act[1], $act[2] );

@@ -149,6 +149,6 @@ final class Detector_Context {
 	 * @return \WP_Error
 	 */
 	public static function skip( string $reason ): \WP_Error {
-		return new \WP_Error( 'dpwap_ai_signal_skipped', $reason, array( 'reason' => $reason ) );
+		return new \WP_Error( 'bbai_signal_skipped', $reason, array( 'reason' => $reason ) );
 	}
 }

@@ -10,7 +10,7 @@ use BuddyBot\Advisor\Support\Clock;
  *
  * WP_UnitTestCase turns CREATE/DROP TABLE into TEMPORARY tables through its 'query' filter and
  * wraps each test in a transaction. DDL commits implicitly in MySQL, so these tests remove the
- * filters, never rely on rollback, and clean up module tables and dpwap_ai_* rows explicitly.
+ * filters, never rely on rollback, and clean up module tables and bbai_* rows explicitly.
  */
 abstract class RealTablesTestCase extends \WP_UnitTestCase {
 
@@ -33,22 +33,22 @@ abstract class RealTablesTestCase extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Removes every dpwap_ai_* option/transient, user meta, post meta and cron event.
+	 * Removes every bbai_* option/transient, user meta, post meta and cron event.
 	 */
 	public static function purge_module_rows() {
 		global $wpdb;
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%dpwap\\_ai\\_%'" );
-		$wpdb->query( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE 'dpwap\\_ai\\_%'" );
-		$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_dpwap\\_ai\\_%'" );
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%bbai\\_%'" );
+		$wpdb->query( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE 'bbai\\_%'" );
+		$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_bbai\\_%'" );
 		if ( is_multisite() ) {
-			$wpdb->query( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE '%dpwap\\_ai\\_%'" );
+			$wpdb->query( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE '%bbai\\_%'" );
 		}
 		wp_cache_flush();
 		$crons = _get_cron_array();
 		if ( is_array( $crons ) ) {
 			foreach ( $crons as $ts => $hooks ) {
 				foreach ( array_keys( (array) $hooks ) as $hook ) {
-					if ( 0 === strpos( $hook, 'dpwap_ai_' ) ) {
+					if ( 0 === strpos( $hook, 'bbai_' ) ) {
 						unset( $crons[ $ts ][ $hook ] );
 					}
 				}
@@ -67,7 +67,7 @@ abstract class RealTablesTestCase extends \WP_UnitTestCase {
 	 */
 	protected function existing_tables() {
 		global $wpdb;
-		return $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'dpwap_ai_' ) . '%' ) );
+		return $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'bbai_' ) . '%' ) );
 	}
 
 	/**
@@ -77,11 +77,11 @@ abstract class RealTablesTestCase extends \WP_UnitTestCase {
 	 */
 	protected function module_options() {
 		global $wpdb;
-		return $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%dpwap\\_ai\\_%'" );
+		return $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%bbai\\_%'" );
 	}
 
 	/**
-	 * Hooks of scheduled events starting with dpwap_ai_.
+	 * Hooks of scheduled events starting with bbai_.
 	 *
 	 * @return string[]
 	 */
@@ -89,7 +89,7 @@ abstract class RealTablesTestCase extends \WP_UnitTestCase {
 		$out = array();
 		foreach ( (array) _get_cron_array() as $hooks ) {
 			foreach ( array_keys( (array) $hooks ) as $hook ) {
-				if ( 0 === strpos( $hook, 'dpwap_ai_' ) ) {
+				if ( 0 === strpos( $hook, 'bbai_' ) ) {
 					$out[] = $hook;
 				}
 			}

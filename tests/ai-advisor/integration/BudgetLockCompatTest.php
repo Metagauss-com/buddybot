@@ -14,7 +14,7 @@ use BuddyBot\Advisor\Storage\Repository\LockRepository;
 class BudgetLockCompatTest extends RealTablesTestCase {
 
 	public function test_name_and_constants_unchanged() {
-		$this->assertSame( 'dpwap_ai_lock_budget_12', Budget_Lock::name( 12 ) );
+		$this->assertSame( 'bbai_lock_budget_12', Budget_Lock::name( 12 ) );
 		$this->assertSame( array( 30, 10, 3000, 50 ), array( Budget_Lock::TTL, Budget_Lock::GRACE, Budget_Lock::WAIT_MS, Budget_Lock::STEP_MS ) );
 	}
 

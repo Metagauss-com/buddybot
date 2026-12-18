@@ -21,8 +21,8 @@ final class Loader {
 
 	const MIN_PHP        = '7.4';
 	const MIN_WP         = '6.6';
-	const GATE_TRANSIENT = 'dpwap_ai_gate_reason';
-	const OPTION_ENABLED = 'dpwap_ai_module_enabled';
+	const GATE_TRANSIENT = 'bbai_gate_reason';
+	const OPTION_ENABLED = 'bbai_module_enabled';
 	const BOOT_PRIORITY  = 20;
 
 	/**

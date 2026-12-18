@@ -127,15 +127,15 @@ final class FreemiusSource implements Source {
 	/**
 	 * Re-reads the licence through the client and stores a new snapshot.
 	 *
-	 * @return array|\WP_Error The stored snapshot, or WP_Error `dpwap_ai_license_unavailable` (snapshot kept).
+	 * @return array|\WP_Error The stored snapshot, or WP_Error `bbai_license_unavailable` (snapshot kept).
 	 */
 	public function refresh() {
 		if ( null === $this->client ) {
-			return new \WP_Error( 'dpwap_ai_license_unavailable', 'Licence client unavailable.' );
+			return new \WP_Error( 'bbai_license_unavailable', 'Licence client unavailable.' );
 		}
 		try {
 			if ( ! $this->client->is_available() ) {
-				return new \WP_Error( 'dpwap_ai_license_unavailable', 'Licence client unavailable.' );
+				return new \WP_Error( 'bbai_license_unavailable', 'Licence client unavailable.' );
 			}
 			$now  = $this->now();
 			$snap = array(
@@ -165,7 +165,7 @@ final class FreemiusSource implements Source {
 			}
 		} catch ( \Throwable $e ) {
 			$this->warn( 'Licence refresh failed; last known plan kept.', array( 'error' => get_class( $e ) ) );
-			return new \WP_Error( 'dpwap_ai_license_unavailable', 'Licence refresh failed.' );
+			return new \WP_Error( 'bbai_license_unavailable', 'Licence refresh failed.' );
 		}
 		$this->store->put( $snap );
 		return $this->store->get();

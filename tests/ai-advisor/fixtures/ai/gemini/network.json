@@ -32,7 +32,7 @@
  },
  "throw": "cURL error 6: Could not resolve host: generativelanguage.googleapis.com",
  "expect": {
-  "error_code": "dpwap_ai_network",
+  "error_code": "bbai_network",
   "attempts": 2
  }
 }

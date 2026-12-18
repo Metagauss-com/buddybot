@@ -39,7 +39,7 @@
   "body": "{\"type\": \"error\", \"error\": {\"type\": \"rate_limit_error\", \"message\": \"You have reached your API usage limits: ...\", \"details\": {\"error_code\": \"enforced_spend_limit_reached\"}}, \"request_id\": \"req_TEST0001\"}"
  },
  "expect": {
-  "error_code": "dpwap_ai_spend_cap",
+  "error_code": "bbai_spend_cap",
   "raw_code": "enforced_spend_limit_reached"
  }
 }

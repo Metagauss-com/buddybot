@@ -62,7 +62,7 @@ class ConsentRouteTest extends RealTablesTestCase {
 		wp_set_current_user( $this->admin );
 		$res = $this->post( $this->grant(), false );
 		$this->assertSame( 403, $res->get_status() );
-		$this->assertSame( 'dpwap_ai_cookie_required', $res->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_cookie_required', $res->as_error()->get_error_code() );
 		$this->assertFalse( Migrator::is_installed() );
 	}
 
@@ -106,7 +106,7 @@ class ConsentRouteTest extends RealTablesTestCase {
 		) as $body ) {
 			$res = $this->post( $body );
 			$this->assertSame( 400, $res->get_status(), wp_json_encode( $body ) );
-			$this->assertSame( 'dpwap_ai_invalid_param', $res->as_error()->get_error_code() );
+			$this->assertSame( 'bbai_invalid_param', $res->as_error()->get_error_code() );
 		}
 		$this->assertNull( ConsentGate::record() );
 	}
@@ -118,7 +118,7 @@ class ConsentRouteTest extends RealTablesTestCase {
 		}
 		$res = $this->post( array( 'version' => 1, 'granted' => false ) );
 		$this->assertSame( 429, $res->get_status() );
-		$this->assertSame( 'dpwap_ai_rate_limited', $res->get_data()['code'] );
+		$this->assertSame( 'bbai_rate_limited', $res->get_data()['code'] );
 		$headers = $res->get_headers();
 		$this->assertArrayHasKey( 'Retry-After', $headers );
 		$this->assertGreaterThan( 0, (int) $headers['Retry-After'] );
@@ -128,7 +128,7 @@ class ConsentRouteTest extends RealTablesTestCase {
 		wp_set_current_user( $this->admin );
 		$GLOBALS['wp_rest_application_password_status'] = wp_get_current_user();
 		$res = $this->post( $this->grant() );
-		$this->assertSame( 'dpwap_ai_cookie_required', $res->as_error()->get_error_code() );
+		$this->assertSame( 'bbai_cookie_required', $res->as_error()->get_error_code() );
 		add_filter( 'dpwap_ai_allow_external_clients', '__return_true' );
 		$res = $this->post( $this->grant(), false );
 		remove_filter( 'dpwap_ai_allow_external_clients', '__return_true' );

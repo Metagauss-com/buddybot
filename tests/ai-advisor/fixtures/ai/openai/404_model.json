@@ -39,7 +39,7 @@
   "body": "{\"error\": {\"message\": \"The model does not exist or you do not have access to it.\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"model_not_found\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_model_unavailable",
+  "error_code": "bbai_model_unavailable",
   "raw_code": "model_not_found"
  }
 }

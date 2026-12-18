@@ -18,7 +18,7 @@
   "body": "<html>not json</html>"
  },
  "expect": {
-  "error_code": "dpwap_ai_json_invalid",
+  "error_code": "bbai_json_invalid",
   "ledger_status": "void"
  }
 }

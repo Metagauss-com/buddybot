@@ -33,7 +33,7 @@ class SchemaSqlTest extends TestCase {
 		$this->assertCount( 10, $sql );
 		$this->assertSame( Schema::NAMES, array_keys( $sql ) );
 		foreach ( $sql as $name => $stmt ) {
-			$this->assertStringStartsWith( "CREATE TABLE wp_dpwap_ai_{$name} (\n", $stmt );
+			$this->assertStringStartsWith( "CREATE TABLE wp_bbai_{$name} (\n", $stmt );
 			$this->assertStringContainsString( 'PRIMARY KEY  (', $stmt, $name );
 			$this->assertStringNotContainsString( '`', $stmt, $name );
 			$this->assertDoesNotMatchRegularExpression( '/\bENUM\b/i', $stmt, $name );
@@ -51,7 +51,7 @@ class SchemaSqlTest extends TestCase {
 	}
 
 	public function test_table_names() {
-		$this->assertSame( 'wp_dpwap_ai_jobs', Schema::table( 'jobs' ) );
+		$this->assertSame( 'wp_bbai_jobs', Schema::table( 'jobs' ) );
 		$this->assertCount( 10, Schema::tables() );
 		$this->expectException( \InvalidArgumentException::class );
 		Schema::table( 'nope' );

@@ -530,7 +530,7 @@ final class Runner {
 			}
 			return;
 		}
-		if ( in_array( $code, array( Errors::AUTH, 'dpwap_ai_provider_auth', Errors::SPEND_CAP ), true ) ) {
+		if ( in_array( $code, array( Errors::AUTH, 'bbai_provider_auth', Errors::SPEND_CAP ), true ) ) {
 			if ( '' !== $pid ) {
 				$this->s['circuit']->open_auth( $pid, Errors::SPEND_CAP === $code ? 'spend_cap' : 'auth' );
 			}
@@ -562,14 +562,14 @@ final class Runner {
 			);
 			return;
 		}
-		if ( in_array( $code, array( 'dpwap_ai_consent_required', Errors::NOT_CONSENTED ), true ) ) {
+		if ( in_array( $code, array( 'bbai_consent_required', Errors::NOT_CONSENTED ), true ) ) {
 			if ( $jid > 0 ) {
 				$jobs->unclaim( $jid, $token );
 			}
 			$this->pause( $run_id, 'consent_revoked' );
 			return;
 		}
-		if ( 'dpwap_ai_throttled' === $code ) {
+		if ( 'bbai_throttled' === $code ) {
 			if ( $jid > 0 && ! $this->generated( $run_id ) ) {
 				$jobs->unclaim( $jid, $token );
 				$this->pause( $run_id, 'throttled', array( 'resume_after' => (string) ( $data['deferred_until'] ?? '' ) ) );

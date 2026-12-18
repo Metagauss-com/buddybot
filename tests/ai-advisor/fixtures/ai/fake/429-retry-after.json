@@ -20,7 +20,7 @@
   "body": "{\"error\":\"rate\"}"
  },
  "expect": {
-  "error_code": "dpwap_ai_rate_limit",
+  "error_code": "bbai_rate_limit",
   "retry_after": 30,
   "http_calls": 1
  }

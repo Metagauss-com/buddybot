@@ -39,7 +39,7 @@
   "body": "{\"error\": {\"message\": \"You exceeded your current quota.\", \"type\": \"insufficient_quota\", \"param\": null, \"code\": \"insufficient_quota\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_spend_cap",
+  "error_code": "bbai_spend_cap",
   "raw_code": "insufficient_quota",
   "retry_after": null
  }

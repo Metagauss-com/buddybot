@@ -38,7 +38,7 @@ class UninstallSnapshotsTest extends RealTablesTestCase {
 		);
 		update_option( Options::FETCH_STATE, array( 'weeks' => array( 'gsc_page:2026-12-07' => 'done' ) ), false );
 		update_option( Options::PRUNE_CURSOR, array( 'phase' => 'cap' ), false );
-		update_option( Options::SETTINGS, array( 'dpwap_ai_snapshot_top_n' => 30 ) );
+		update_option( Options::SETTINGS, array( 'bbai_snapshot_top_n' => 30 ) );
 		$this->assertNotNull( ( new Lock( new LockRepository() ) )->try_acquire( 'fetch', 60 ) );
 		set_transient( Options::TRANSIENT_SNAPSHOT_WARNED, 1, DAY_IN_SECONDS );
 		update_option( 'buddybot_wp10_keep', 'x' );

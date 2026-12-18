@@ -155,7 +155,7 @@ final class ErrorCatalogue {
 	}
 
 	/**
-	 * Internal / REST code (without the `dpwap_ai_` prefix) => catalogue code (LOG-104).
+	 * Internal / REST code (without the `bbai_` prefix) => catalogue code (LOG-104).
 	 * Rows with two targets map to the first; callers pass the specific code directly (A-05-6).
 	 *
 	 * @return array<string,string>
@@ -279,7 +279,7 @@ final class ErrorCatalogue {
 	}
 
 	/**
-	 * Any code (REST with or without `dpwap_ai_`, internal, or AI-*) to its catalogue code.
+	 * Any code (REST with or without `bbai_`, internal, or AI-*) to its catalogue code.
 	 *
 	 * @param string $code Code.
 	 * @return string Catalogue code, or UNKNOWN.
@@ -288,8 +288,8 @@ final class ErrorCatalogue {
 		if ( self::is_catalogue_code( $code ) ) {
 			return self::exists( $code ) ? $code : self::UNKNOWN;
 		}
-		if ( 0 === strpos( $code, 'dpwap_ai_' ) ) {
-			$code = substr( $code, 9 );
+		if ( 0 === strpos( $code, 'bbai_' ) ) {
+			$code = substr( $code, 5 );
 		}
 		$map = self::map();
 		return isset( $map[ $code ] ) ? $map[ $code ] : self::UNKNOWN;
@@ -322,14 +322,14 @@ final class ErrorCatalogue {
 	}
 
 	/**
-	 * Whether an internal/REST code (with or without `dpwap_ai_`) is in map().
+	 * Whether an internal/REST code (with or without `bbai_`) is in map().
 	 *
 	 * @param string $code Code.
 	 * @return bool
 	 */
 	public static function is_mapped( string $code ): bool {
-		if ( 0 === strpos( $code, 'dpwap_ai_' ) ) {
-			$code = substr( $code, 9 );
+		if ( 0 === strpos( $code, 'bbai_' ) ) {
+			$code = substr( $code, 5 );
 		}
 		return array_key_exists( $code, self::map() );
 	}

@@ -39,7 +39,7 @@
   "body": "{\"error\": {\"message\": \"Rate limit reached for requests\", \"type\": \"requests\", \"param\": null, \"code\": \"rate_limit_exceeded\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_rate_limit",
+  "error_code": "bbai_rate_limit",
   "raw_code": "rate_limit_exceeded",
   "attempts": 3
  }

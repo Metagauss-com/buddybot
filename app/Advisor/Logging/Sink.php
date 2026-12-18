@@ -19,7 +19,7 @@ interface Sink {
 	/**
 	 * Writes a batch of records. May throw; the Logger catches.
 	 *
-	 * @param array[] $records Records (columns of dpwap_ai_log, context as array).
+	 * @param array[] $records Records (columns of bbai_log, context as array).
 	 * @return void
 	 */
 	public function write( array $records ): void;

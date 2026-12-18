@@ -159,7 +159,7 @@ final class BundleBuilder {
 			'Database: ' . ( $e['db_server'] ?? '' ) . ', charset ' . ( $e['db_charset'] ?? '' ),
 			'Memory limit: ' . ( $e['memory_limit'] ?? '' ) . ', max execution: ' . ( $e['max_execution_time'] ?? '' ) . ' s',
 			'Object cache: ' . ( ! empty( $e['object_cache'] ) ? 'yes' : 'no' ) . ', WP-Cron disabled: ' . ( ! empty( $e['disable_wp_cron'] ) ? 'yes' : 'no' ),
-			'Next daily run (UTC): ' . ( ! empty( $bundle['scheduler']['next']['dpwap_ai_daily'] ) ? gmdate( 'Y-m-d H:i:s', (int) $bundle['scheduler']['next']['dpwap_ai_daily'] ) : 'not scheduled' ),
+			'Next daily run (UTC): ' . ( ! empty( $bundle['scheduler']['next']['bbai_daily'] ) ? gmdate( 'Y-m-d H:i:s', (int) $bundle['scheduler']['next']['bbai_daily'] ) : 'not scheduled' ),
 			'Log level: ' . ( $bundle['settings']['log_level'] ?? '' ) . ', debug window: ' . ( ! empty( $bundle['settings']['debug_until'] ) ? 'on' : 'off' ),
 			'Health issues: ' . ( array() === $bad ? 'none' : implode( ', ', $bad ) ),
 			'Errors (30 days): ' . ( array() === $top ? 'none' : implode( ', ', $top ) ),

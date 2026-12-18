@@ -21,29 +21,29 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Errors {
 
-	public const NOT_CONFIGURED    = 'dpwap_ai_not_configured';
-	public const AUTH              = 'dpwap_ai_auth';
-	public const RATE_LIMIT        = 'dpwap_ai_rate_limit';
-	public const SPEND_CAP         = 'dpwap_ai_spend_cap';
-	public const OVERLOADED        = 'dpwap_ai_overloaded';
-	public const TIMEOUT           = 'dpwap_ai_timeout';
-	public const NETWORK           = 'dpwap_ai_network';
-	public const BAD_REQUEST       = 'dpwap_ai_bad_request';
-	public const CONTEXT_TOO_LONG  = 'dpwap_ai_context_too_long';
-	public const MODEL_UNAVAILABLE = 'dpwap_ai_model_unavailable';
-	public const MODEL_NOT_ALLOWED = 'dpwap_ai_model_not_allowed';
-	public const REFUSAL           = 'dpwap_ai_refusal';
-	public const FILTERED          = 'dpwap_ai_filtered';
-	public const TRUNCATED         = 'dpwap_ai_truncated';
-	public const JSON_INVALID      = 'dpwap_ai_json_invalid';
-	public const BLOCKED           = 'dpwap_ai_blocked';
-	public const BUDGET_EXCEEDED   = 'dpwap_ai_budget_exceeded';
-	public const NOT_SUPPORTED     = 'dpwap_ai_not_supported';
-	public const ENCODE_FAILED     = 'dpwap_ai_encode_failed';
-	public const INTERNAL          = 'dpwap_ai_internal';
-	public const NOT_CONSENTED     = 'dpwap_ai_not_consented';
-	public const EXCLUDED          = 'dpwap_ai_excluded';
-	public const PRICE_UNKNOWN     = 'dpwap_ai_price_unknown';
+	public const NOT_CONFIGURED    = 'bbai_not_configured';
+	public const AUTH              = 'bbai_auth';
+	public const RATE_LIMIT        = 'bbai_rate_limit';
+	public const SPEND_CAP         = 'bbai_spend_cap';
+	public const OVERLOADED        = 'bbai_overloaded';
+	public const TIMEOUT           = 'bbai_timeout';
+	public const NETWORK           = 'bbai_network';
+	public const BAD_REQUEST       = 'bbai_bad_request';
+	public const CONTEXT_TOO_LONG  = 'bbai_context_too_long';
+	public const MODEL_UNAVAILABLE = 'bbai_model_unavailable';
+	public const MODEL_NOT_ALLOWED = 'bbai_model_not_allowed';
+	public const REFUSAL           = 'bbai_refusal';
+	public const FILTERED          = 'bbai_filtered';
+	public const TRUNCATED         = 'bbai_truncated';
+	public const JSON_INVALID      = 'bbai_json_invalid';
+	public const BLOCKED           = 'bbai_blocked';
+	public const BUDGET_EXCEEDED   = 'bbai_budget_exceeded';
+	public const NOT_SUPPORTED     = 'bbai_not_supported';
+	public const ENCODE_FAILED     = 'bbai_encode_failed';
+	public const INTERNAL          = 'bbai_internal';
+	public const NOT_CONSENTED     = 'bbai_not_consented';
+	public const EXCLUDED          = 'bbai_excluded';
+	public const PRICE_UNKNOWN     = 'bbai_price_unknown';
 
 	public const ALL = array( self::NOT_CONFIGURED, self::AUTH, self::RATE_LIMIT, self::SPEND_CAP, self::OVERLOADED, self::TIMEOUT, self::NETWORK, self::BAD_REQUEST, self::CONTEXT_TOO_LONG, self::MODEL_UNAVAILABLE, self::MODEL_NOT_ALLOWED, self::REFUSAL, self::FILTERED, self::TRUNCATED, self::JSON_INVALID, self::BLOCKED, self::BUDGET_EXCEEDED, self::NOT_SUPPORTED, self::ENCODE_FAILED, self::INTERNAL, self::NOT_CONSENTED, self::EXCLUDED, self::PRICE_UNKNOWN );
 

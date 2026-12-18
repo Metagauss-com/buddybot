@@ -45,7 +45,7 @@ class CapabilitiesTest extends TestCase {
 	}
 
 	public function test_invalid_filter_values_fall_back() {
-		foreach ( array( '', 'dpwap_ai_manage', 'Edit Posts', 5, null ) as $bad ) {
+		foreach ( array( '', 'bbai_manage', 'Edit Posts', 5, null ) as $bad ) {
 			$GLOBALS['dpwap_test_actions']                               = array();
 			$GLOBALS['dpwap_test_filter_returns']['dpwap_ai_capability'] = $bad;
 			$this->assertSame( array( 'manage_options' ), Capabilities::map( array(), Capabilities::MANAGE, 1, array() ) );
@@ -56,11 +56,11 @@ class CapabilitiesTest extends TestCase {
 
 	public function test_unrelated_caps_unchanged() {
 		$this->assertSame( array( 'edit_posts' ), Capabilities::map( array( 'edit_posts' ), 'edit_post', 1, array( 5 ) ) );
-		$this->assertSame( array( 'do_not_allow' ), Capabilities::map( array( 'do_not_allow' ), 'dpwap_ai_other', 1, array() ) );
+		$this->assertSame( array( 'do_not_allow' ), Capabilities::map( array( 'do_not_allow' ), 'bbai_other', 1, array() ) );
 	}
 
 	public function test_can_checks_post_caps() {
-		$GLOBALS['dpwap_caps'] = array( 'dpwap_ai_review' => true, 'edit_post' => true, 'read_post' => true );
+		$GLOBALS['dpwap_caps'] = array( 'bbai_review' => true, 'edit_post' => true, 'read_post' => true );
 		$this->assertTrue( Capabilities::can( Capabilities::REVIEW ) );
 		$this->assertTrue( Capabilities::can( Capabilities::REVIEW, 7 ) );
 		$GLOBALS['dpwap_denied_ids']['edit_post:7'] = true;

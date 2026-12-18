@@ -12,13 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Three meta caps; no role is ever written. dpwap_ai_secrets is not filterable.
+ * Three meta caps; no role is ever written. bbai_secrets is not filterable.
  */
 final class Capabilities {
 
-	public const MANAGE   = 'dpwap_ai_manage';
-	public const REVIEW   = 'dpwap_ai_review';
-	public const SECRETS  = 'dpwap_ai_secrets';
+	public const MANAGE   = 'bbai_manage';
+	public const REVIEW   = 'bbai_review';
+	public const SECRETS  = 'bbai_secrets';
 	public const FALLBACK = 'manage_options';
 
 	/**
@@ -41,7 +41,7 @@ final class Capabilities {
 	 */
 	public static function map( array $caps, string $cap, int $user_id, array $args ): array {
 		unset( $user_id, $args ); // Part of the map_meta_cap signature; the module caps do not depend on them.
-		if ( 0 !== strpos( $cap, 'dpwap_ai_' ) ) {
+		if ( 0 !== strpos( $cap, 'bbai_' ) ) {
 			return $caps;
 		}
 		switch ( $cap ) {
@@ -103,7 +103,7 @@ final class Capabilities {
 	 */
 	private static function resolve( string $context, string $fallback ): string {
 		$value = apply_filters( 'dpwap_ai_capability', $fallback, $context );
-		if ( ! is_string( $value ) || ! preg_match( '/^[a-z0-9_]+$/', $value ) || 0 === strpos( $value, 'dpwap_ai_' ) ) {
+		if ( ! is_string( $value ) || ! preg_match( '/^[a-z0-9_]+$/', $value ) || 0 === strpos( $value, 'bbai_' ) ) {
 			do_action( 'dpwap_ai_security_event', 'capability_filter_invalid', array( 'context' => $context ) );
 			return self::FALLBACK;
 		}

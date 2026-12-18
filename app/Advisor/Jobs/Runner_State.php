@@ -1,6 +1,6 @@
 <?php
 /**
- * Runner state option (SRS 03 section 4 `dpwap_ai_runner_state`).
+ * Runner state option (SRS 03 section 4 `bbai_runner_state`).
  *
  * @package BuddyBot\Advisor
  */

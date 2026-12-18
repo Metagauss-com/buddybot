@@ -16,7 +16,7 @@ use BuddyBot\Advisor\Health\Result;
 use BuddyBot\Advisor\Logging\Failures;
 
 /**
- * Warn AI-SYS-007 when transient dpwap_ai_log_failures is above zero (LOG-021).
+ * Warn AI-SYS-007 when transient bbai_log_failures is above zero (LOG-021).
  */
 final class LogFailuresCheck implements Check {
 

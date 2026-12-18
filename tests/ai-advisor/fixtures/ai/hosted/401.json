@@ -18,7 +18,7 @@
   "body": "{\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key sk-ant-TESTKEY0123456789abcdef\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_auth",
+  "error_code": "bbai_auth",
   "http_calls": 1
  }
 }

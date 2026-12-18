@@ -71,8 +71,8 @@ class CircuitBreakerTest extends TestCase {
 		$this->assertTrue( $cb->failure( 'anthropic' ) );
 		$this->assertTrue( $cb->is_open( 'anthropic' ) );
 		$this->assertSame( 900, $cb->retry_in( 'anthropic' ) );
-		$this->assertArrayHasKey( 'dpwap_ai_circuit_anthropic', $GLOBALS['dpwap_test_options'] );
-		$this->assertArrayNotHasKey( 'dpwap_ai_circuit_anthropic', $GLOBALS['dpwap_test_transients'] );
+		$this->assertArrayHasKey( 'bbai_circuit_anthropic', $GLOBALS['dpwap_test_options'] );
+		$this->assertArrayNotHasKey( 'bbai_circuit_anthropic', $GLOBALS['dpwap_test_transients'] );
 		$this->assertCount( 1, $this->actions( 'dpwap_ai_circuit_opened' ) );
 		$this->now += 901;
 		$this->assertFalse( $cb->is_open( 'anthropic' ) );
@@ -140,11 +140,11 @@ class CircuitBreakerTest extends TestCase {
 		$cb->failure( 'google' );
 		$this->assertTrue( $cb->failure( 'google' ) );
 		$this->assertSame( 60, $cb->retry_in( 'google' ) );
-		$this->assertSame( 'dpwap_ai_circuit_google', Circuit_Breaker::key( 'google' ) );
+		$this->assertSame( 'bbai_circuit_google', Circuit_Breaker::key( 'google' ) );
 	}
 
 	public function test_old_transient_migrated_once() {
-		$GLOBALS['dpwap_test_transients']['dpwap_ai_circuit_openai'] = array(
+		$GLOBALS['dpwap_test_transients']['bbai_circuit_openai'] = array(
 			'failures'   => 0,
 			'first_gmt'  => $this->now - 100,
 			'open_until' => $this->now + 500,
@@ -153,8 +153,8 @@ class CircuitBreakerTest extends TestCase {
 		$cb = $this->cb();
 		$this->assertTrue( $cb->is_open( 'openai' ) );
 		$this->assertSame( 500, $cb->retry_in( 'openai' ) );
-		$this->assertArrayNotHasKey( 'dpwap_ai_circuit_openai', $GLOBALS['dpwap_test_transients'] );
-		$this->assertArrayHasKey( 'dpwap_ai_circuit_openai', $GLOBALS['dpwap_test_options'] );
+		$this->assertArrayNotHasKey( 'bbai_circuit_openai', $GLOBALS['dpwap_test_transients'] );
+		$this->assertArrayHasKey( 'bbai_circuit_openai', $GLOBALS['dpwap_test_options'] );
 	}
 
 	public function test_second_consecutive_pause_notifies() {

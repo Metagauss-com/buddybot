@@ -14,7 +14,7 @@
   "max_output_tokens": 400
  },
  "expect": {
-  "error_code": "dpwap_ai_not_configured",
+  "error_code": "bbai_not_configured",
   "ledger_rows": 0,
   "calls": 0
  }

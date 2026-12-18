@@ -23,7 +23,7 @@ class HostLimitTest extends RunnerTestCase {
 		$this->assertTrue( $kit->runner->on_shutdown( array( 'type' => E_ERROR, 'message' => 'Maximum execution time of 30 seconds exceeded' ) ) );
 		$row = $kit->jobs->find( $job['id'] );
 		$this->assertSame( array( 'pending', 'split', 'host_time_limit' ), array( $row['status'], $row['exec_mode'], $row['error_code'] ) );
-		$this->assertEquals( 24.0, get_option( 'dpwap_ai_host_profile' )['observed_ceiling_s'] );
+		$this->assertEquals( 24.0, get_option( 'bbai_host_profile' )['observed_ceiling_s'] );
 		$this->assertSame( 24, $kit->host->cron_budget_s() );
 	}
 
@@ -31,7 +31,7 @@ class HostLimitTest extends RunnerTestCase {
 		$kit = $this->kit( array( 'execute' => $this->items( 'e', 1 ) ) );
 		$kit->handlers->get( 'execute' )->expected = 90;
 		add_filter(
-			'dpwap_ai_host_profile',
+			'bbai_host_profile',
 			function ( $p ) {
 				$p['cron_budget_s'] = 50;
 				return $p;
@@ -51,9 +51,9 @@ class HostLimitTest extends RunnerTestCase {
 		);
 		$kit->runner->tick( 'cron' );
 		$this->assertSame( 'paused', $kit->runs->find( $run['id'] )['status'], 'stays paused at the same budget' );
-		remove_all_filters( 'dpwap_ai_host_profile' );
+		remove_all_filters( 'bbai_host_profile' );
 		add_filter(
-			'dpwap_ai_host_profile',
+			'bbai_host_profile',
 			function ( $p ) {
 				$p['cron_budget_s'] = 200;
 				return $p;

@@ -20,11 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Uninstaller {
 
 	const TABLES         = array( 'page_map', 'snapshots', 'digests', 'suggestions', 'discards', 'runs', 'jobs', 'ledger', 'notices', 'log' );
-	const SECRET_OPTIONS = array( 'dpwap_ai_provider_keys', 'dpwap_ai_google_sa', 'dpwap_ai_google_relay', 'dpwap_ai_consent' );
-	const STATE_OPTIONS  = array( 'dpwap_ai_fetch_state', 'dpwap_ai_prune_cursor', 'dpwap_ai_plan_snapshot' ); // Plan snapshot is a cache: purged always (D-088).
-	const CRON_HOOKS     = array( 'dpwap_ai_daily', 'dpwap_ai_tick', 'dpwap_ai_process_dirty', 'dpwap_ai_notify_digest' );
-	const DELETE_DATA    = 'dpwap_ai_delete_data_on_uninstall';
-	const INCOMPLETE     = 'dpwap_ai_uninstall_incomplete';
+	const SECRET_OPTIONS = array( 'bbai_provider_keys', 'bbai_google_sa', 'bbai_google_relay', 'bbai_consent' );
+	const STATE_OPTIONS  = array( 'bbai_fetch_state', 'bbai_prune_cursor', 'bbai_plan_snapshot' ); // Plan snapshot is a cache: purged always (D-088).
+	const CRON_HOOKS     = array( 'bbai_daily', 'bbai_tick', 'bbai_process_dirty', 'bbai_notify_digest' );
+	const DELETE_DATA    = 'bbai_delete_data_on_uninstall';
+	const INCOMPLETE     = 'bbai_uninstall_incomplete';
 	const TIME_BOX       = 25;
 
 	/**
@@ -142,7 +142,7 @@ final class Uninstaller {
 				++$counts['options'];
 			}
 		}
-		foreach ( array( 'dpwap_ai_lock_', 'dpwap_ai_circuit_' ) as $prefix ) {
+		foreach ( array( 'bbai_lock_', 'bbai_circuit_' ) as $prefix ) {
 			foreach ( self::option_names( $wpdb->esc_like( $prefix ) . '%' ) as $name ) {
 				if ( delete_option( $name ) ) {
 					++$counts['options'];
@@ -151,21 +151,21 @@ final class Uninstaller {
 		}
 
 		// Always: transients (and site transients stored in options or sitemeta).
-		foreach ( self::option_names( $wpdb->esc_like( '_transient_dpwap_ai_' ) . '%' ) as $name ) {
+		foreach ( self::option_names( $wpdb->esc_like( '_transient_bbai_' ) . '%' ) as $name ) {
 			if ( delete_transient( substr( $name, strlen( '_transient_' ) ) ) ) {
 				++$counts['transients'];
 			}
 		}
-		foreach ( self::option_names( $wpdb->esc_like( '_site_transient_dpwap_ai_' ) . '%' ) as $name ) {
+		foreach ( self::option_names( $wpdb->esc_like( '_site_transient_bbai_' ) . '%' ) as $name ) {
 			if ( delete_site_transient( substr( $name, strlen( '_site_transient_' ) ) ) ) {
 				++$counts['transients'];
 			}
 		}
-		foreach ( self::option_names( $wpdb->esc_like( '_transient_timeout_dpwap_ai_' ) . '%' ) as $name ) {
+		foreach ( self::option_names( $wpdb->esc_like( '_transient_timeout_bbai_' ) . '%' ) as $name ) {
 			delete_option( $name ); // Orphaned timeouts.
 		}
 		if ( is_multisite() ) {
-			$keys = $wpdb->get_col( $wpdb->prepare( "SELECT meta_key FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_site_transient_dpwap_ai_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall sweep by prefix, no WP API lists site transients
+			$keys = $wpdb->get_col( $wpdb->prepare( "SELECT meta_key FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_site_transient_bbai_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall sweep by prefix, no WP API lists site transients
 			foreach ( (array) $keys as $key ) {
 				if ( delete_site_transient( substr( $key, strlen( '_site_transient_' ) ) ) ) {
 					++$counts['transients'];
@@ -186,16 +186,16 @@ final class Uninstaller {
 
 		if ( $delete_data ) {
 			foreach ( self::TABLES as $name ) {
-				$table = $wpdb->prefix . 'dpwap_ai_' . $name;
+				$table = $wpdb->prefix . 'bbai_' . $name;
 				$wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- dbDelta/DROP on module-owned table during install/uninstall; identifier from Uninstaller::TABLES, not request data
 				++$counts['tables'];
 			}
-			foreach ( self::option_names( $wpdb->esc_like( 'dpwap_ai_' ) . '%' ) as $name ) {
+			foreach ( self::option_names( $wpdb->esc_like( 'bbai_' ) . '%' ) as $name ) {
 				if ( self::DELETE_DATA !== $name && delete_option( $name ) ) {
 					++$counts['options'];
 				}
 			}
-			$keys = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_dpwap_ai_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall sweep by prefix, deletion itself uses delete_post_meta_by_key()
+			$keys = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_bbai_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall sweep by prefix, deletion itself uses delete_post_meta_by_key()
 			foreach ( (array) $keys as $key ) {
 				if ( delete_post_meta_by_key( $key ) ) {
 					++$counts['postmeta'];
@@ -215,24 +215,24 @@ final class Uninstaller {
 	 */
 	public static function has_data() {
 		global $wpdb;
-		$like = '%' . $wpdb->esc_like( 'dpwap_ai_' ) . '%';
+		$like = '%' . $wpdb->esc_like( 'bbai_' ) . '%';
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->options} WHERE option_name LIKE %s LIMIT 1", $like ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall check by prefix, no WP API exists
 			return true;
 		}
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'dpwap_ai_' ) . '%' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall check of module-owned tables
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'bbai_' ) . '%' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall check of module-owned tables
 			return true;
 		}
-		if ( $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->usermeta} WHERE meta_key LIKE %s LIMIT 1", $wpdb->esc_like( 'dpwap_ai_' ) . '%' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall check by prefix, no WP API exists
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->usermeta} WHERE meta_key LIKE %s LIMIT 1", $wpdb->esc_like( 'bbai_' ) . '%' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall check by prefix, no WP API exists
 			return true;
 		}
-		return false !== wp_next_scheduled( 'dpwap_ai_daily' ) || false !== wp_next_scheduled( 'dpwap_ai_tick' );
+		return false !== wp_next_scheduled( 'bbai_daily' ) || false !== wp_next_scheduled( 'bbai_tick' );
 	}
 
 	/**
 	 * `wp dpwap-ai purge --yes`: same code path as uninstall.
 	 *
-	 * Honours option dpwap_ai_delete_data_on_uninstall. To drop tables and settings too, first run
-	 * `wp option update dpwap_ai_delete_data_on_uninstall 1`.
+	 * Honours option bbai_delete_data_on_uninstall. To drop tables and settings too, first run
+	 * `wp option update bbai_delete_data_on_uninstall 1`.
 	 *
 	 * ## OPTIONS
 	 *
@@ -242,7 +242,7 @@ final class Uninstaller {
 	 * ## EXAMPLES
 	 *
 	 *     wp dpwap-ai purge --yes
-	 *     wp option update dpwap_ai_delete_data_on_uninstall 1 && wp dpwap-ai purge --yes
+	 *     wp option update bbai_delete_data_on_uninstall 1 && wp dpwap-ai purge --yes
 	 *
 	 * @param array $args       Positional args.
 	 * @param array $assoc_args Flags.
@@ -310,13 +310,13 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Deletes every dpwap_ai_* user meta key through the metadata API (keeps caches right).
+	 * Deletes every bbai_* user meta key through the metadata API (keeps caches right).
 	 *
 	 * @return int Keys removed.
 	 */
 	private static function purge_user_meta() {
 		global $wpdb;
-		$keys = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $wpdb->esc_like( 'dpwap_ai_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall sweep by prefix, deletion itself uses delete_metadata()
+		$keys = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $wpdb->esc_like( 'bbai_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall sweep by prefix, deletion itself uses delete_metadata()
 		$n    = 0;
 		foreach ( (array) $keys as $key ) {
 			if ( delete_metadata( 'user', 0, $key, '', true ) ) {
@@ -327,7 +327,7 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Unschedules every dpwap_ai_* cron event (any args).
+	 * Unschedules every bbai_* cron event (any args).
 	 *
 	 * @return int Events removed.
 	 */
@@ -343,7 +343,7 @@ final class Uninstaller {
 		}
 		foreach ( $crons as $ts => $hooks ) {
 			foreach ( (array) $hooks as $hook => $events ) {
-				if ( 0 !== strpos( (string) $hook, 'dpwap_ai_' ) ) {
+				if ( 0 !== strpos( (string) $hook, 'bbai_' ) ) {
 					continue;
 				}
 				foreach ( (array) $events as $event ) {

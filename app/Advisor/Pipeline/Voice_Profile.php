@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Option `dpwap_ai_voice_<lang>` (autoload no): {model, detected, stats, anchors, locked_fields,
+ * Option `bbai_voice_<lang>` (autoload no): {model, detected, stats, anchors, locked_fields,
  * edited_by, language, version, sample_post_ids, content_hashes, detected_gmt, source, redetect}.
  * A refresh never overwrites locked fields; reset_to_detected() restores the last detected model.
  */

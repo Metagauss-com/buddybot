@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Result cached in post meta `_dpwap_ai_builder` = {builder, modified_gmt}; recomputed when
+ * Result cached in post meta `_bbai_builder` = {builder, modified_gmt}; recomputed when
  * post_modified_gmt changes. Builder posts are digested from safe text only (A-13a-9).
  */
 final class Builder_Detector {

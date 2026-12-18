@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Option `dpwap_ai_plan_snapshot` (autoload no). Holds a licence hash only, never an id or key.
+ * Option `bbai_plan_snapshot` (autoload no). Holds a licence hash only, never an id or key.
  * TTL 12 h before a soft refresh is due; the last good snapshot is honoured for 7 days.
  */
 final class SnapshotStore {

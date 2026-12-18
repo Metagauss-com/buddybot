@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Validator {
 
-	public const FAILED_CODE = 'dpwap_ai_validation_failed';
+	public const FAILED_CODE = 'bbai_validation_failed';
 
 	/**
 	 * Semantic checks: stage => fn( array $data, array $ctx ): array{data:array,errors:array}.

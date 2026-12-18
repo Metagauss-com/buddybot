@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Published, supported type (settings `post_types` first, then filter dpwap_ai_supported_post_types),
- * no password, no `_dpwap_ai_exclude`, not dpwap_ai_exclude_post, not quarantined, language selected
+ * no password, no `_bbai_exclude`, not dpwap_ai_exclude_post, not quarantined, language selected
  * (settings `languages`, empty = all). Hooked on dpwap_ai_post_eligible (AND) so the renderer's gate
  * and the post hooks use the same rule. No memo: post and meta reads hit the WP object cache.
  */

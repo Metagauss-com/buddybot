@@ -26,7 +26,7 @@ final class Schema_Compiler {
 	 *
 	 * @param array  $schema   Source schema.
 	 * @param string $provider Provider id.
-	 * @return array|\WP_Error 'dpwap_ai_bad_request' with data.violations on a non-conforming source.
+	 * @return array|\WP_Error 'bbai_bad_request' with data.violations on a non-conforming source.
 	 */
 	public static function for_provider( array $schema, string $provider ) {
 		$violations = self::check_subset( $schema );

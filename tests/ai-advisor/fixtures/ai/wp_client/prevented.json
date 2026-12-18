@@ -35,7 +35,7 @@
   "prevented": true
  },
  "expect": {
-  "error_code": "dpwap_ai_blocked",
+  "error_code": "bbai_blocked",
   "raw_code": "prompt_prevented"
  }
 }

@@ -39,7 +39,7 @@
   "body": "{\"error\": {\"message\": \"Country, region, or territory not supported\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"unsupported_country_region_territory\"}}"
  },
  "expect": {
-  "error_code": "dpwap_ai_auth",
+  "error_code": "bbai_auth",
   "raw_code": "unsupported_country_region_territory"
  }
 }

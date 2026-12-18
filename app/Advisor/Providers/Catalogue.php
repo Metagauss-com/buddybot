@@ -103,12 +103,12 @@ final class Catalogue {
 	}
 
 	/**
-	 * AIP-100: dpwap_ai_tier_models[provider][tier] > profile default > null.
+	 * AIP-100: bbai_tier_models[provider][tier] > profile default > null.
 	 * An override id missing from the catalogue gets a synthetic entry (price_known false).
 	 *
 	 * @param string $provider Provider.
 	 * @param string $tier     Tier.
-	 * @param string $profile  Profile ('' = option dpwap_ai_quality_profile).
+	 * @param string $profile  Profile ('' = option bbai_quality_profile).
 	 * @return Model_Info|null
 	 */
 	public function resolve( string $provider, string $tier, string $profile = '' ): ?Model_Info {

@@ -66,7 +66,7 @@ final class PiiFilter {
 	 */
 	public static function filter_rows( array $rows, ?int $min_impressions = null ): array {
 		if ( null === $min_impressions ) {
-			$min_impressions = (int) apply_filters( 'dpwap_ai_min_impressions', self::MIN_IMPRESSIONS );
+			$min_impressions = (int) apply_filters( 'bbai_min_impressions', self::MIN_IMPRESSIONS );
 		}
 		$kept    = array();
 		$dropped = array();
