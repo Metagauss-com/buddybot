@@ -86,4 +86,43 @@ class RestNoSecretsTest extends RestTestCase {
 			$this->assertStringNotContainsString( 'gpt-x', $json, "$method $path" );
 		}
 	}
+
+	public function test_wp17c_responses_carry_no_secrets_or_prompts() {
+		\BuddyBot\Advisor\Bootstrap::container()->get( 'secrets' )->set( 'provider:openai', 'sk-test-NOSECRET123456' );
+		$logger = \BuddyBot\Advisor\Bootstrap::container()->get( 'logger' );
+		$logger->warning( 'Bad key sk-test-NOSECRET123456', array( 'code' => 'AI-SYS-007', 'prompt' => 'SYSTEM PROMPT', 'post_content' => array( 'x' ), 'nested' => array( 'system' => 'SYSTEM PROMPT' ), 'authorization' => 'Bearer NOSECRET' ) );
+		$logger->flush();
+		list( , $id ) = $this->simple();
+		$calls = array(
+			array( 'GET', '/logs', null, true ),
+			array( 'GET', '/diagnostics/health', null, true ),
+			array( 'GET', '/outcomes', null, true ),
+			array( 'GET', '/history', null, true ),
+			array( 'GET', '/seo/status', null, true ),
+			array( 'GET', '/discards', null, true ),
+			array( 'POST', '/logs/client', array( 'message' => 'oops sk-test-NOSECRET123456', 'screen' => 'review' ), true ),
+			// Ledger rows and the bundle carry token counts, costs and model ids by design; secrets never.
+			array( 'GET', '/ledger', null, false ),
+			array( 'GET', '/diagnostics/bundle', null, false ),
+			array( 'GET', '/reports/export?kind=history', null, false ),
+		);
+		foreach ( $calls as list( $method, $path, $body, $strict ) ) {
+			$query = array();
+			if ( false !== strpos( $path, '?' ) ) {
+				list( $path, $qs ) = explode( '?', $path, 2 );
+				parse_str( $qs, $query );
+			}
+			$res  = $this->req( $method, $path, $body, true, $query );
+			$data = $res->get_data();
+			$json = is_string( $data ) ? $data : (string) wp_json_encode( $data );
+			$this->assertLessThan( 300, $res->get_status(), "$method $path" );
+			$this->assertStringNotContainsString( 'NOSECRET', $json, "$method $path" );
+			$this->assertStringNotContainsString( 'SYSTEM PROMPT', $json, "$method $path" );
+			$this->assertDoesNotMatchRegularExpression( '/sk-[A-Za-z0-9_-]{6,}|AIza[0-9A-Za-z_-]{10,}|-----BEGIN/', $json, "$method $path" );
+			if ( $strict ) {
+				$this->assertDoesNotMatchRegularExpression( self::PATTERN, $json, "$method $path" );
+			}
+		}
+		$this->assertGreaterThan( 0, $id );
+	}
 }

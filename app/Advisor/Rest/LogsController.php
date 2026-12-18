@@ -29,6 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class LogsController {
 
 	public const CLIENT_MAX = 300;
+	public const TEXT_KEYS  = '/^(prompt|prompt_text|system|system_prompt|messages|instructions|post_content|content|body|html|new_html|old_html)$/i';
 	public const GROUPS     = array(
 		'day'   => 'usage_date',
 		'model' => 'model',
@@ -363,10 +364,31 @@ final class LogsController {
 			'channel' => (string) $r['channel'],
 			'code'    => (string) $r['code'],
 			'message' => $red->redact_string( (string) $r['message'] ),
-			'context' => $red->redact( is_array( $r['context'] ) ? $r['context'] : array() ),
+			'context' => self::hide_text( $red->redact( is_array( $r['context'] ) ? $r['context'] : array() ) ),
 			'run_id'  => null === $r['run_id'] ? null : (int) $r['run_id'],
 			'job_id'  => null === $r['job_id'] ? null : (int) $r['job_id'],
 		);
+	}
+
+	/**
+	 * Drops prompt / content keys from a context array (the viewer never shows prompts or post
+	 * text, even when a debug window stored them).
+	 *
+	 * @param mixed $ctx Context.
+	 * @return mixed
+	 */
+	public static function hide_text( $ctx ) {
+		if ( ! is_array( $ctx ) ) {
+			return $ctx;
+		}
+		foreach ( $ctx as $k => $v ) {
+			if ( is_string( $k ) && preg_match( self::TEXT_KEYS, $k ) ) {
+				unset( $ctx[ $k ] );
+			} elseif ( is_array( $v ) ) {
+				$ctx[ $k ] = self::hide_text( $v );
+			}
+		}
+		return $ctx;
 	}
 
 	/**

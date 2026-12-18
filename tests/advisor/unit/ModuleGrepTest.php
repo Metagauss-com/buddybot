@@ -535,6 +535,29 @@ class ModuleGrepTest extends TestCase {
 		}
 	}
 
+	/**
+	 * WP-17c: log, diagnostics, report and discard routes never write files, never call out,
+	 * and CSV cells use the one escaper (HistoryQuery::csv_cell).
+	 *
+	 * @covers-req LOG-080
+	 * @covers-req SUG-175
+	 */
+	public function test_wp17c_logs_reports_rules() {
+		$files = $this->files();
+		$new   = array( 'app/Advisor/Rest/LogsController.php', 'app/Advisor/Rest/DiagnosticsController.php', 'app/Advisor/Rest/ReportsController.php', 'app/Advisor/Rest/DiscardsController.php', 'app/Advisor/Suggestions/ExportQuery.php', 'app/Advisor/Quarantine/QuarantineService.php' );
+		foreach ( $new as $rel ) {
+			$this->assertArrayHasKey( $rel, $files );
+			$this->assertDoesNotMatchRegularExpression( '/file_put_contents|fopen\(|fwrite\(|tmpfile\(|tempnam\(|wp_upload_bits|WP_Filesystem|wp_remote_|wp_safe_remote_|\$wpdb|__return_true|dpwap|DPWAP|AIAdvisor/', $files[ $rel ], $rel );
+		}
+		$export = $files['app/Advisor/Suggestions/ExportQuery.php'];
+		$this->assertStringContainsString( "array( HistoryQuery::class, 'csv_cell' )", $export );
+		$this->assertStringNotContainsString( '""', $export, 'no second CSV escaper' );
+		$this->assertStringContainsString( 'self::BOM', $files['app/Advisor/Rest/ReportsController.php'] );
+		foreach ( array( 'LogsController', 'DiagnosticsController', 'ReportsController', 'DiscardsController' ) as $c ) {
+			$this->assertStringContainsString( "array( Rest\\{$c}::class, 'register_routes' )", $files['app/Advisor/Bootstrap.php'], $c );
+		}
+	}
+
 	public function test_wp17a_rest_rules() {
 		$files = $this->files();
 		foreach ( array( 'BaseController', 'Permissions', 'Schema', 'SuggestionsController' ) as $name ) {

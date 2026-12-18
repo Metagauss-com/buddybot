@@ -141,7 +141,13 @@ final class DiagnosticsController {
 		unset( $request );
 		$builder = Bootstrap::container()->get( 'bundle' );
 		try {
-			$json = $builder->to_json( $builder->build() );
+			$bundle = $builder->build();
+			foreach ( (array) ( $bundle['log'] ?? array() ) as $i => $row ) {
+				if ( is_array( $row ) && isset( $row['context'] ) ) {
+					$bundle['log'][ $i ]['context'] = LogsController::hide_text( $row['context'] ); // No prompt or post text in the bundle (BundleBuilder keeps debug context).
+				}
+			}
+			$json = $builder->to_json( $bundle );
 		} catch ( \Throwable $e ) {
 			unset( $e );
 			return BaseController::error( 'redaction_failed' );
