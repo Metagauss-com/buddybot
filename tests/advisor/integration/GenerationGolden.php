@@ -24,7 +24,7 @@ trait GenerationGolden {
 		$this->assertIsArray( $out );
 		$text = "## system\n" . $out['system'] . "\n\n## user\n" . $out['user'] . "\n";
 		$text = (string) preg_replace( '/"(id|post_id|target_post_id|neighbours)":(\d+|\[[\d,]*\])/', '"$1":0', $text );
-		$text = (string) preg_replace( '/Widget guide \d+|widget topic\d+|widget model \d+|widget query \d+|Widgets \d+/', 'X', $text );
+		$text = (string) preg_replace( '/Widget guide (refresh )?\d+|widget topic\d+|widget model \d+|widget query \d+|Widgets \d+/', 'X', $text );
 		return (string) preg_replace( '/\b(gsc:W90:)\d+/', '$1 0', $text );
 	}
 

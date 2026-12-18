@@ -23,7 +23,7 @@ LANGUAGE: en
 
 ## user
 <<<DATA id="0A1B2C3D" label="OPPORTUNITY" untrusted="true">>>
-{"action":"edit","working_title":"Widget guide refresh 14","primary_query":"X","secondary_queries":[],"search_intent":"informational","rationale":"This post sits just off the first page for its main query and keeps getting impressions, so a focused update should help [E1].","change_kind":"add_section","unique_angle":"","needs_user_input_hints":[],"evidence":[{"key":"E1","text":"Query \"X\": position 11.4, 2,000 impressions, 0.5% CTR in the last 90 days."}]}
+{"action":"edit","working_title":"X","primary_query":"X","secondary_queries":[],"search_intent":"informational","rationale":"This post sits just off the first page for its main query and keeps getting impressions, so a focused update should help [E1].","change_kind":"add_section","unique_angle":"","needs_user_input_hints":[],"evidence":[{"key":"E1","text":"Query \"X\": position 11.4, 2,000 impressions, 0.5% CTR in the last 90 days."}]}
 <<<END id="0A1B2C3D">>>
 
 <<<DATA id="0A1B2C3D" label="EVIDENCE" untrusted="false">>>
