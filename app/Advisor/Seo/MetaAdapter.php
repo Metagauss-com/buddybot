@@ -50,6 +50,16 @@ abstract class MetaAdapter implements SeoAdapter {
 	abstract protected function detected(): bool;
 
 	/**
+	 * Fields stored as a comma list (focus keyphrase in Rank Math and SEOPress): get() returns the
+	 * first entry and set() replaces only the first, keeping the rest (A-16b-3, WP-16b2 M3).
+	 *
+	 * @return string[]
+	 */
+	protected function list_fields(): array {
+		return array();
+	}
+
+	/**
 	 * Active.
 	 *
 	 * @return bool
@@ -84,7 +94,8 @@ abstract class MetaAdapter implements SeoAdapter {
 			return '';
 		}
 		$v = get_post_meta( $post_id, $this->keys()[ $field ], true );
-		return is_scalar( $v ) ? (string) $v : '';
+		$v = is_scalar( $v ) ? (string) $v : '';
+		return in_array( $field, $this->list_fields(), true ) ? trim( explode( ',', $v )[0] ) : $v;
 	}
 
 	/**
@@ -102,6 +113,9 @@ abstract class MetaAdapter implements SeoAdapter {
 		try {
 			$key   = $this->keys()[ $field ];
 			$value = self::clean( $value );
+			if ( in_array( $field, $this->list_fields(), true ) ) {
+				return $this->set_first( $post_id, $key, $value );
+			}
 			if ( '' === $value ) {
 				delete_post_meta( $post_id, $key );
 				return '' === $this->get( $post_id, $field );
@@ -111,6 +125,29 @@ abstract class MetaAdapter implements SeoAdapter {
 		} catch ( \Throwable $e ) {
 			return false;
 		}
+	}
+
+	/**
+	 * Replaces the first entry of a comma-list meta value, keeping the rest.
+	 *
+	 * @param int    $post_id Post.
+	 * @param string $key     Meta key.
+	 * @param string $value   Clean value.
+	 * @return bool
+	 */
+	private function set_first( int $post_id, string $key, string $value ): bool {
+		$raw   = get_post_meta( $post_id, $key, true );
+		$list  = array_map( 'trim', explode( ',', is_scalar( $raw ) ? (string) $raw : '' ) );
+		$first = trim( str_replace( ',', ' ', $value ) );
+		$rest  = array_values( array_filter( array_slice( $list, 1 ), 'strlen' ) );
+		$all   = '' === $first ? $rest : array_merge( array( $first ), $rest );
+		$new   = implode( ',', $all );
+		if ( '' === $new ) {
+			delete_post_meta( $post_id, $key );
+			return '' === (string) get_post_meta( $post_id, $key, true );
+		}
+		update_post_meta( $post_id, $key, wp_slash( $new ) );
+		return (string) get_post_meta( $post_id, $key, true ) === $new;
 	}
 
 	/**

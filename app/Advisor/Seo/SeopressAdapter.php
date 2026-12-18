@@ -12,7 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * SEOPress post meta keys (V-R5-4: owner live check pending).
+ * SEOPress post meta keys (confirmed live on SEOPress 10.5.1, V-R5-4). The focus keyphrase is a comma
+ * list, handled like Rank Math's (WP-16b2 M3).
  */
 final class SeopressAdapter extends MetaAdapter {
 
@@ -45,5 +46,14 @@ final class SeopressAdapter extends MetaAdapter {
 	 */
 	protected function detected(): bool {
 		return defined( 'SEOPRESS_VERSION' );
+	}
+
+	/**
+	 * Comma-list fields.
+	 *
+	 * @return string[]
+	 */
+	protected function list_fields(): array {
+		return array( 'focus_keyphrase' );
 	}
 }

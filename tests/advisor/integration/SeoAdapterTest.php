@@ -76,6 +76,41 @@ class SeoAdapterTest extends \WP_UnitTestCase {
 		$this->assertSame( 'widget care,second,third', get_post_meta( $pid, 'rank_math_focus_keyword', true ) );
 	}
 
+	/** WP-16b2 M3: SEOPress focus keyphrase is a comma list; only the first entry changes. */
+	public function test_seopress_focus_keyword_first_entry_only() {
+		$a   = new \BuddyBot\Advisor\Seo\SeopressAdapter(
+			static function () {
+				return true;
+			}
+		);
+		$pid = self::factory()->post->create();
+		update_post_meta( $pid, '_seopress_analysis_target_kw', 'sp kw,second' );
+		$this->assertSame( 'sp kw', $a->get( $pid, 'focus_keyphrase' ) );
+		$this->assertTrue( $a->set( $pid, 'focus_keyphrase', 'new kw' ) );
+		$this->assertSame( 'new kw,second', get_post_meta( $pid, '_seopress_analysis_target_kw', true ) );
+		$this->assertTrue( $a->set( $pid, 'focus_keyphrase', 'sp kw' ) );
+		$this->assertSame( 'sp kw,second', get_post_meta( $pid, '_seopress_analysis_target_kw', true ) );
+	}
+
+	/** WP-16b2 M4: SEOPress noindex. */
+	public function test_noindex_seopress() {
+		$pid = self::factory()->post->create();
+		$this->assertFalse( SeoRegistry::noindex( $pid ) );
+		update_post_meta( $pid, '_seopress_robots_index', 'yes' );
+		$this->assertTrue( SeoRegistry::noindex( $pid ) );
+	}
+
+	/** WP-16b2 M5: AIOSEO noindex via the model (robots_default off, robots_noindex on). */
+	public function test_noindex_aioseo() {
+		$pid = self::factory()->post->create();
+		\AIOSEO\Plugin\Common\Models\Post::$rows[ $pid ] = array( 'post_id' => $pid, 'robots_default' => 1, 'robots_noindex' => 1 );
+		$this->assertFalse( SeoRegistry::noindex( $pid ) );
+		\AIOSEO\Plugin\Common\Models\Post::$rows[ $pid ] = array( 'post_id' => $pid, 'robots_default' => 0, 'robots_noindex' => 1 );
+		$this->assertTrue( SeoRegistry::noindex( $pid ) );
+		\AIOSEO\Plugin\Common\Models\Post::$rows[ $pid ]['robots_noindex'] = 0;
+		$this->assertFalse( SeoRegistry::noindex( $pid ) );
+	}
+
 	public function test_no_plugin_is_null_adapter_and_nothing_written() {
 		$this->assertInstanceOf( NullAdapter::class, SeoRegistry::active() );
 		$this->assertSame( array(), SeoRegistry::writable_fields() );

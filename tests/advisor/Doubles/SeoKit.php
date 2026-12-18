@@ -3,7 +3,10 @@ namespace AIOSEO\Plugin\Common\Models;
 
 if ( ! class_exists( __NAMESPACE__ . '\\Post', false ) ) {
 	/**
-	 * Stub of AIOSEO's post model (tests only): getPost() and save(), rows kept in memory.
+	 * Stub of AIOSEO 5.0.7's post model (tests only), rows kept in memory. Models what the live check
+	 * (V-R5-4) observed: focus_keyword is the canonical column, keyphrases JSON is legacy, savePost()
+	 * patches only the keys sent, sanitizes and mirrors title, description and focus_keyword to the
+	 * `_aioseo_*` post meta; robots_default / robots_noindex hold the per-post noindex.
 	 */
 	class Post {
 		public static $rows  = array();
@@ -12,6 +15,15 @@ if ( ! class_exists( __NAMESPACE__ . '\\Post', false ) ) {
 		public $title;
 		public $description;
 		public $keyphrases;
+		public $focus_keyword;
+		public $robots_default = 1;
+		public $robots_noindex = 0;
+
+		private const MIRROR = array(
+			'title'         => '_aioseo_title',
+			'description'   => '_aioseo_description',
+			'focus_keyword' => '_aioseo_focus_keyword',
+		);
 
 		public static function getPost( $post_id ) {
 			$m = new self();
@@ -21,14 +33,31 @@ if ( ! class_exists( __NAMESPACE__ . '\\Post', false ) ) {
 			return $m;
 		}
 
+		public static function savePost( $post_id, $data ) {
+			if ( empty( $data ) ) {
+				return false;
+			}
+			$m          = self::getPost( $post_id );
+			$m->post_id = $post_id;
+			foreach ( array( 'title', 'description', 'focus_keyword' ) as $col ) {
+				if ( array_key_exists( $col, $data ) ) {
+					$m->$col = ! empty( $data[ $col ] ) && is_string( $data[ $col ] ) ? sanitize_text_field( $data[ $col ] ) : null;
+				}
+			}
+			if ( array_key_exists( 'keyphrases', $data ) ) {
+				$m->keyphrases = ! empty( $data['keyphrases'] ) ? wp_json_encode( $data['keyphrases'] ) : null;
+			}
+			foreach ( self::MIRROR as $col => $key ) {
+				if ( array_key_exists( $col, $data ) ) {
+					update_post_meta( $post_id, $key, (string) $m->$col );
+				}
+			}
+			$m->save();
+		}
+
 		public function save() {
 			++self::$saves;
-			self::$rows[ (int) $this->post_id ] = array(
-				'post_id'     => $this->post_id,
-				'title'       => $this->title,
-				'description' => $this->description,
-				'keyphrases'  => $this->keyphrases,
-			);
+			self::$rows[ (int) $this->post_id ] = get_object_vars( $this );
 		}
 	}
 }

@@ -15,8 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * AIOSEO keeps its post data in its own table, so this adapter works only through AIOSEO's model
- * API (Models\Post::getPost() and save()); never SQL. Without the model API supports() is false.
- * Owner live check pending (V-R5-4).
+ * API (Models\Post::getPost() and savePost()); never SQL. Without the model API supports() is false.
+ * savePost() applies AIOSEO's sanitizers and mirrors title, description and focus keyword to the
+ * `_aioseo_*` post meta (WP-16b2 M2). The focus keyphrase lives in the `focus_keyword` column; the
+ * legacy `keyphrases.focus.keyphrase` JSON is read only when the column is empty and kept in sync
+ * when present (WP-16b2 M1, live check V-R5-4 on AIOSEO 5.0.7).
  */
 final class AioseoAdapter implements SeoAdapter {
 
@@ -84,7 +87,7 @@ final class AioseoAdapter implements SeoAdapter {
 		if ( ! isset( self::COLUMNS[ $field ] ) && 'focus_keyphrase' !== $field ) {
 			return false;
 		}
-		return class_exists( $this->model ) && method_exists( $this->model, 'getPost' ) && method_exists( $this->model, 'save' );
+		return class_exists( $this->model ) && method_exists( $this->model, 'getPost' ) && method_exists( $this->model, 'savePost' );
 	}
 
 	/**
@@ -100,6 +103,10 @@ final class AioseoAdapter implements SeoAdapter {
 			return '';
 		}
 		if ( 'focus_keyphrase' === $field ) {
+			$col = $m->focus_keyword ?? null;
+			if ( is_scalar( $col ) && '' !== (string) $col ) {
+				return (string) $col;
+			}
 			$k = self::keyphrases( $m );
 			return is_string( $k['focus']['keyphrase'] ?? null ) ? $k['focus']['keyphrase'] : '';
 		}
@@ -108,7 +115,8 @@ final class AioseoAdapter implements SeoAdapter {
 	}
 
 	/**
-	 * Writes through the model's save().
+	 * Writes through the model's savePost() (sanitizers and post-meta mirror apply), then reads back
+	 * the canonical location.
 	 *
 	 * @param int    $post_id Post.
 	 * @param string $field   Field.
@@ -122,18 +130,21 @@ final class AioseoAdapter implements SeoAdapter {
 		}
 		try {
 			$value = MetaAdapter::clean( $value );
-			if ( empty( $m->post_id ) ) {
-				$m->post_id = $post_id;
-			}
 			if ( 'focus_keyphrase' === $field ) {
-				$k                       = self::keyphrases( $m );
-				$k['focus']              = is_array( $k['focus'] ?? null ) ? $k['focus'] : array();
-				$k['focus']['keyphrase'] = $value;
-				$m->keyphrases           = wp_json_encode( $k );
+				$value = trim( function_exists( 'mb_substr' ) ? mb_substr( $value, 0, 255 ) : substr( $value, 0, 255 ) );
+				$data  = array( 'focus_keyword' => '' === $value ? null : $value );
+				$k     = self::keyphrases( $m );
+				if ( is_array( $k['focus'] ?? null ) ) {
+					$k['focus']['keyphrase'] = $value;
+					$data['keyphrases']      = $k;
+				}
 			} else {
-				$m->{self::COLUMNS[ $field ]} = '' === $value ? null : $value;
+				$data = array( self::COLUMNS[ $field ] => '' === $value ? null : $value );
 			}
-			$m->save();
+			$r = call_user_func( array( $this->model, 'savePost' ), $post_id, $data );
+			if ( is_string( $r ) && '' !== $r ) {
+				return false;
+			}
 			return $this->get( $post_id, $field ) === $value;
 		} catch ( \Throwable $e ) {
 			return false;

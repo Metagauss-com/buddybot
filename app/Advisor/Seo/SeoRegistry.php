@@ -92,8 +92,9 @@ final class SeoRegistry {
 	}
 
 	/**
-	 * Whether Yoast SEO or Rank Math post meta marks a post noindex (D-109 link targets; moved from
-	 * ApplyService in WP-16b, read only, independent of the active adapter).
+	 * Whether Yoast SEO, Rank Math, SEOPress or AIOSEO marks a post noindex (D-109 link targets; moved
+	 * from ApplyService in WP-16b, read only, independent of the active adapter). SEOPress stores
+	 * `_seopress_robots_index = 'yes'`; AIOSEO is read through its model API only (WP-16b2 M4, M5).
 	 *
 	 * @param int $post_id Post.
 	 * @return bool
@@ -103,7 +104,32 @@ final class SeoRegistry {
 			return true;
 		}
 		$rm = get_post_meta( $post_id, 'rank_math_robots', true );
-		return is_array( $rm ) && in_array( 'noindex', $rm, true );
+		if ( is_array( $rm ) && in_array( 'noindex', $rm, true ) ) {
+			return true;
+		}
+		if ( 'yes' === (string) get_post_meta( $post_id, '_seopress_robots_index', true ) ) {
+			return true;
+		}
+		return self::aioseo_noindex( $post_id );
+	}
+
+	/**
+	 * AIOSEO noindex via Models\Post::getPost(): robots_default off and robots_noindex on.
+	 *
+	 * @param int $post_id Post.
+	 * @return bool
+	 */
+	private static function aioseo_noindex( int $post_id ): bool {
+		$model = ltrim( AioseoAdapter::MODEL, '\\' );
+		if ( $post_id <= 0 || ! class_exists( $model ) || ! method_exists( $model, 'getPost' ) ) {
+			return false;
+		}
+		try {
+			$m = call_user_func( array( $model, 'getPost' ), $post_id );
+			return is_object( $m ) && empty( $m->robots_default ) && ! empty( $m->robots_noindex );
+		} catch ( \Throwable $e ) {
+			return false;
+		}
 	}
 
 	/**
