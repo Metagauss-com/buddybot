@@ -7,6 +7,7 @@
 
 namespace BuddyBot\Advisor\Cli;
 
+use BuddyBot\Advisor\Authoring\AuthorResolver;
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Ops\BlockLocator;
 use BuddyBot\Advisor\Ops\OpSchema;
@@ -134,5 +135,33 @@ final class Suggestion_Commands {
 			$out[] = sprintf( '%-8s %-24s %s', OpSchema::id( $op, $i ), OpSchema::key( $op ), $status );
 		}
 		return $out;
+	}
+
+	/**
+	 * `wp bbai authorship show`: mode and valid user ids only, read only (WP-16a).
+	 *
+	 * @param array $args       Positional.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function authorship_show( array $args, array $assoc_args ): void {
+		unset( $args, $assoc_args );
+		foreach ( self::authorship_data() as $line ) {
+			\WP_CLI::log( $line );
+		}
+	}
+
+	/**
+	 * Authorship lines (testable).
+	 *
+	 * @return string[]
+	 */
+	public static function authorship_data(): array {
+		$set   = AuthorResolver::setting();
+		$valid = array_values( array_filter( $set['user_ids'], array( AuthorResolver::class, 'valid' ) ) );
+		return array(
+			'mode: ' . $set['mode'],
+			'valid_user_ids: ' . ( array() === $valid ? '-' : implode( ',', $valid ) ),
+		);
 	}
 }

@@ -106,4 +106,16 @@ class AuthorResolverTest extends SuggestionsTestCase {
 		$r->advance();
 		$this->assertSame( $a, $r->resolve( $this->sugg(), 1 )['user_id'] );
 	}
+
+	public function test_cli_authorship_show_lists_mode_and_valid_ids_only() {
+		$a   = self::factory()->user->create( array( 'role' => 'author' ) );
+		$sub = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$this->set(
+			array(
+				'mode'     => 'round_robin',
+				'user_ids' => array( $a, $sub ),
+			)
+		);
+		$this->assertSame( array( 'mode: round_robin', 'valid_user_ids: ' . $a ), \BuddyBot\Advisor\Cli\Suggestion_Commands::authorship_data() );
+	}
 }
