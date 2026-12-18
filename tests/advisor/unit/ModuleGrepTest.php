@@ -467,4 +467,21 @@ class ModuleGrepTest extends TestCase {
 			}
 		}
 	}
+
+	public function test_wp16c_outcome_cache_history_rules() {
+		$files = $this->files();
+		foreach ( array( 'Outcomes/OutcomeMeasurer', 'Outcomes/OutcomeSummary', 'Cache/CachePurger', 'Suggestions/HistoryQuery' ) as $name ) {
+			$this->assertArrayHasKey( 'app/Advisor/' . $name . '.php', $files );
+		}
+		foreach ( $files as $rel => $src ) {
+			$own = 1 === preg_match( '#^app/Advisor/(Outcomes|Cache)/#', $rel ) || 'app/Advisor/Suggestions/HistoryQuery.php' === $rel;
+			if ( $own ) {
+				// No AI call, no post writes, no direct SQL, no plan-name checks (SUG-170/172/175).
+				$this->assertDoesNotMatchRegularExpression( "/Provider|Router|Ledger|wp_update_post|wp_insert_post|update_post_meta|wp_remote_|\\\$wpdb|'(free|plus|pro|agency)'|dpwap|DPWAP/", $src, $rel );
+			}
+			if ( 1 === preg_match( '#^app/Advisor/(Apply|Pipeline)/#', $rel ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/rocket_clean_post|w3tc_flush_post|wpsc_delete_post_cache|litespeed_purge_post/', $src, $rel ); // Purgers live in Cache/ only.
+			}
+		}
+	}
 }

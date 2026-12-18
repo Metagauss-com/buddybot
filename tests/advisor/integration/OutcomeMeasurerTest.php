@@ -274,4 +274,16 @@ class OutcomeMeasurerTest extends SuggestionsTestCase {
 		$tasks = OutcomeMeasurer::add_task( array( 'reap' => 'x' ) );
 		$this->assertSame( array( OutcomeMeasurer::class, 'run_task' ), $tasks['measure_outcomes'] );
 	}
+
+	public function test_cli_outcome_show() {
+		$pid = $this->post();
+		$id  = $this->applied_row( $pid );
+		$cli = '\\BuddyBot\\Advisor\\Cli\\Suggestion_Commands';
+		$this->assertSame( 'not_measured', $cli::outcome_show_data( $id )['verdict'] );
+		$this->measurer()->run();
+		$out = $cli::outcome_show_data( $id );
+		$this->assertSame( 'insufficient_data', $out['verdict'] );
+		$this->assertSame( 0, $out['queries'] );
+		$this->assertSame( 'not_found', $cli::outcome_show_data( 999999 )['error'] );
+	}
 }

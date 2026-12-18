@@ -135,4 +135,11 @@ class HistoryQueryTest extends SuggestionsTestCase {
 		$this->assertSame( '"\'+x"', HistoryQuery::csv_cell( '+x' ) );
 		$this->assertSame( '"a b"', HistoryQuery::csv_cell( "a\nb" ) );
 	}
+
+	public function test_cli_export_uses_the_same_csv() {
+		$this->row( array( 'decided_gmt' => '2027-01-14 00:00:00' ) );
+		$csv = \BuddyBot\Advisor\Cli\Suggestion_Commands::history_export_data( array( 'format' => 'csv' ) );
+		$this->assertStringStartsWith( '"id","decided_gmt","action"', $csv );
+		$this->assertStringNotContainsString( 'SECRET', $csv );
+	}
 }

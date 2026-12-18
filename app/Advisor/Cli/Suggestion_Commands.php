@@ -191,4 +191,85 @@ final class Suggestion_Commands {
 			'fields: ' . ( array() === $fields ? '-' : implode( ',', $fields ) ),
 		);
 	}
+
+	/**
+	 * `wp bbai outcome show <id>`: verdict and numbers of a measured outcome (WP-16c). Read only.
+	 *
+	 * @param array $args       Positional.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function outcome_show( array $args, array $assoc_args ): void {
+		unset( $assoc_args );
+		\WP_CLI::log( (string) wp_json_encode( self::outcome_show_data( (int) ( $args[0] ?? 0 ) ) ) );
+	}
+
+	/**
+	 * Outcome body (testable): numbers, verdict and confounders; no query text.
+	 *
+	 * @param int $id Suggestion id.
+	 * @return array
+	 */
+	public static function outcome_show_data( int $id ): array {
+		$row = Bootstrap::container()->get( 'repo.suggestions' )->find( $id );
+		if ( ! is_array( $row ) ) {
+			return array(
+				'suggestion_id' => $id,
+				'error'         => 'not_found',
+			);
+		}
+		$o = is_array( $row['outcome_json'] ) ? $row['outcome_json'] : array();
+		if ( array() === $o ) {
+			return array(
+				'suggestion_id'   => $id,
+				'verdict'         => 'not_measured',
+				'outcome_due_gmt' => (string) ( $row['outcome_due_gmt'] ?? '' ),
+			);
+		}
+		return array(
+			'suggestion_id'  => $id,
+			'verdict'        => (string) ( $o['verdict'] ?? '' ),
+			'change_kind'    => (string) ( $o['change_kind'] ?? '' ),
+			'before'         => $o['before'] ?? array(),
+			'after'          => $o['after'] ?? array(),
+			'site_trend_pct' => $o['site_trend_pct'] ?? 0,
+			'queries'        => count( (array) ( $o['queries'] ?? array() ) ),
+			'confounders'    => $o['confounders'] ?? array(),
+			'measured_gmt'   => (string) ( $o['measured_gmt'] ?? '' ),
+		);
+	}
+
+	/**
+	 * `wp bbai history export --format=csv [--from=] [--to=] [--user=] [--type=] [--verdict=] [--post=]`:
+	 * the SUG-175 CSV on stdout (same rules as the service). Read only.
+	 *
+	 * @param array $args       Positional.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function history_export( array $args, array $assoc_args ): void {
+		unset( $args );
+		if ( 'csv' !== (string) ( $assoc_args['format'] ?? 'csv' ) ) {
+			\WP_CLI::error( 'Only --format=csv is supported.' );
+		}
+		echo self::history_export_data( $assoc_args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI stdout CSV; cells are quoted and formula-guarded by HistoryQuery::csv_cell().
+	}
+
+	/**
+	 * CSV body (testable).
+	 *
+	 * @param array $assoc_args Flags.
+	 * @return string
+	 */
+	public static function history_export_data( array $assoc_args ): string {
+		$filters = array(
+			'from'    => (string) ( $assoc_args['from'] ?? '' ),
+			'to'      => (string) ( $assoc_args['to'] ?? '' ),
+			'user_id' => (int) ( $assoc_args['user'] ?? 0 ),
+			'type'    => (string) ( $assoc_args['type'] ?? '' ),
+			'verdict' => (string) ( $assoc_args['verdict'] ?? '' ),
+			'post_id' => (int) ( $assoc_args['post'] ?? 0 ),
+		);
+		return Bootstrap::container()->get( 'history' )->csv( $filters );
+	}
 }

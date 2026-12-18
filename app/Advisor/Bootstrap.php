@@ -353,6 +353,8 @@ final class Bootstrap {
 		\WP_CLI::add_command( 'bbai suggestion preview', array( Cli\Suggestion_Commands::class, 'preview' ) );
 		\WP_CLI::add_command( 'bbai authorship show', array( Cli\Suggestion_Commands::class, 'authorship_show' ) );
 		\WP_CLI::add_command( 'bbai seo status', array( Cli\Suggestion_Commands::class, 'seo_status' ) );
+		\WP_CLI::add_command( 'bbai outcome show', array( Cli\Suggestion_Commands::class, 'outcome_show' ) );
+		\WP_CLI::add_command( 'bbai history export', array( Cli\Suggestion_Commands::class, 'history_export' ) );
 	}
 
 	/**
