@@ -203,6 +203,8 @@ final class Bootstrap {
 		self::$container->set( 'apply.newpost', fn( $c ) => new Apply\NewPostCreator( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ), $c->get( 'authoring.resolver' ) ) );
 		self::$container->set( 'seo.registry', fn( $c ) => new Seo\SeoRegistry( $c->get( 'logger' ) ) ); // WP-16b.
 		self::$container->set( 'seo.alt', fn() => Images\AltTextOp::class );
+		// WP-16c: outcome measurement (no AI call), plan summary, cache purge listener, decision history.
+		self::$container->set( 'outcomes.measurer', fn( $c ) => new Outcomes\OutcomeMeasurer( $c->get( 'repo.suggestions' ), $c->get( 'repo.snapshots' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'undo', fn( $c ) => new Apply\UndoService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ) ) );
 		self::$container->set(
 			'regenerate',
@@ -242,6 +244,7 @@ final class Bootstrap {
 		// WP-15a: stale watcher and daily upkeep tasks; callbacks check the install flag and resolve services lazily.
 		Suggestions\Stale_Watcher::register();
 		add_filter( 'bbai_daily_tasks', array( Suggestions\Upkeep_Tasks::class, 'add_tasks' ) );
+		add_filter( 'bbai_daily_tasks', array( Outcomes\OutcomeMeasurer::class, 'add_task' ) ); // WP-16c.
 		// WP-16a: register the two post meta keys (no query).
 		add_action( 'init', array( Authoring\DisclosureMeta::class, 'register' ) );
 		// WP-13a seams (every context: REST saves boot as 'front'); callbacks resolve services lazily.

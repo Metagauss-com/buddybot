@@ -396,6 +396,118 @@ final class SuggestionRepository extends BaseRepository {
 	}
 
 	/**
+	 * Applied rows due for outcome measurement (WP-16c, SUG-170; additive): not undone, no outcome,
+	 * `outcome_due_gmt` passed, or a manual task marked done before $task_before (SUG-173).
+	 *
+	 * @param string $now_gmt     Now.
+	 * @param string $task_before Manual-task "Done" cutoff.
+	 * @param int    $after_id    Cursor.
+	 * @param int    $limit       Batch size.
+	 * @return array[]
+	 */
+	public function outcome_due( string $now_gmt, string $task_before, int $after_id, int $limit ): array {
+		$table = $this->table();
+		$sql   = "SELECT * FROM {$table} WHERE status = 'applied' AND undone_gmt IS NULL AND ( outcome_json IS NULL OR outcome_json = '' ) AND id > %d"
+			. " AND ( ( outcome_due_gmt IS NOT NULL AND outcome_due_gmt <= %s ) OR ( type = 'manual_task' AND outcome_due_gmt IS NULL AND decided_gmt IS NOT NULL AND decided_gmt <= %s ) )"
+			. ' ORDER BY id ASC LIMIT %d';
+		return $this->rows( $sql, array( $after_id, $now_gmt, $task_before, self::limit( $limit ) ) );
+	}
+
+	/**
+	 * Stores a measured outcome (WP-16c; not a status change).
+	 *
+	 * @param int   $id      Suggestion id.
+	 * @param array $outcome Outcome record.
+	 * @return bool
+	 */
+	public function set_outcome( int $id, array $outcome ): bool {
+		return $this->set_fields( $id, array( 'outcome_json' => $outcome ) );
+	}
+
+	/**
+	 * Measured, not undone outcomes, newest first (WP-16c summary and calibration; additive).
+	 *
+	 * @param int $limit Max rows.
+	 * @return array[] {id, type, outcome_json, impact_estimate}
+	 */
+	public function measured_outcomes( int $limit = 1000 ): array {
+		$table = $this->table();
+		$sql   = "SELECT id, type, outcome_json, impact_estimate FROM {$table} WHERE outcome_json IS NOT NULL AND outcome_json <> '' AND undone_gmt IS NULL ORDER BY id DESC LIMIT %d";
+		return $this->rows( $sql, array( max( 1, min( 5000, $limit ) ) ) );
+	}
+
+	/**
+	 * Decided rows for the history list (WP-16c, SUG-175; additive). Filters: from, to (decided_gmt),
+	 * user_id, type, verdict, post_id.
+	 *
+	 * @param array  $filters   Filters.
+	 * @param string $since_gmt Retention start.
+	 * @param int    $limit     Page size (1..5000).
+	 * @param int    $offset    Offset.
+	 * @return array[]
+	 */
+	public function history( array $filters, string $since_gmt, int $limit, int $offset ): array {
+		list( $where, $args ) = $this->history_where( $filters, $since_gmt );
+		$table                = $this->table();
+		$cols                 = 'id, type, status, post_id, created_post_id, decided_by, decided_gmt, applied_gmt, undone_gmt, ops_total, ops_applied, discard_mode, discard_reason, outcome_json';
+		$args[]               = max( 1, min( 5000, $limit ) );
+		$args[]               = max( 0, $offset );
+		return $this->rows( "SELECT {$cols} FROM {$table} WHERE {$where} ORDER BY decided_gmt DESC, id DESC LIMIT %d OFFSET %d", $args );
+	}
+
+	/**
+	 * History row count (same filters).
+	 *
+	 * @param array  $filters   Filters.
+	 * @param string $since_gmt Retention start.
+	 * @return int
+	 */
+	public function history_count( array $filters, string $since_gmt ): int {
+		list( $where, $args ) = $this->history_where( $filters, $since_gmt );
+		$table                = $this->table();
+		return (int) $this->value( "SELECT COUNT(*) FROM {$table} WHERE {$where}", $args );
+	}
+
+	/**
+	 * History WHERE clause.
+	 *
+	 * @param array  $filters   Filters.
+	 * @param string $since_gmt Retention start.
+	 * @return array{0:string,1:array}
+	 */
+	private function history_where( array $filters, string $since_gmt ): array {
+		$decided = array( 'applied', 'discarded_idea', 'discarded_permanent', 'superseded', 'regenerate_requested' );
+		$where   = array( 'decided_gmt IS NOT NULL', 'decided_gmt >= %s', '( status IN (' . $this->placeholders( $decided, '%s' ) . ') OR undone_gmt IS NOT NULL )' );
+		$args    = array_merge( array( $since_gmt ), $decided );
+		if ( ! empty( $filters['from'] ) ) {
+			$where[] = 'decided_gmt >= %s';
+			$args[]  = (string) $filters['from'];
+		}
+		if ( ! empty( $filters['to'] ) ) {
+			$where[] = 'decided_gmt <= %s';
+			$args[]  = (string) $filters['to'];
+		}
+		foreach ( array(
+			'user_id' => 'decided_by',
+			'post_id' => 'post_id',
+		) as $key => $col ) {
+			if ( isset( $filters[ $key ] ) && (int) $filters[ $key ] > 0 ) {
+				$where[] = "{$col} = %d";
+				$args[]  = (int) $filters[ $key ];
+			}
+		}
+		if ( ! empty( $filters['type'] ) ) {
+			$where[] = 'type = %s';
+			$args[]  = self::must_be( (string) $filters['type'], self::TYPES );
+		}
+		if ( ! empty( $filters['verdict'] ) ) {
+			$where[] = 'outcome_json LIKE %s';
+			$args[]  = '%' . $this->db->esc_like( '"verdict":"' . self::must_be( (string) $filters['verdict'], array( 'improved', 'flat', 'declined', 'insufficient_data' ) ) . '"' ) . '%';
+		}
+		return array( implode( ' AND ', $where ), $args );
+	}
+
+	/**
 	 * Rows in regenerate_requested decided by a user (WP-15b queue limit).
 	 *
 	 * @param int $user_id User.
