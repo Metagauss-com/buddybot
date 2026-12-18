@@ -237,6 +237,7 @@ final class Bootstrap {
 		self::$container->set( 'notifications', fn( $c ) => new Notifications\NoticeService( $c->get( 'repo.notices' ), $c->get( 'lock' ), fn() => $c->get( 'apply' ), fn( $sid ) => $c->get( 'repo.suggestions' )->find( (int) $sid ) ) ); // WP-17e; D-122.
 		self::$container->set( 'email.mailer', fn( $c ) => new Notifications\Mailer( $c->get( 'logger' ) ) ); // WP-17f.
 		self::$container->set( 'email.recipients', fn( $c ) => new Notifications\Email\Recipients( fn() => $c->get( 'entitlements' )->limit( Notifications\Email\Recipients::PLAN_KEY ) ) ); // WP-17f.
+		self::$container->set( 'email.digest', fn( $c ) => new Notifications\Email\DigestBuilder( $c->get( 'repo.suggestions' ), $c->get( 'repo.notices' ) ) ); // WP-17f.
 		self::$container->set( 'cache.purger', fn( $c ) => new Cache\CachePurger( $c->get( 'logger' ) ) );
 		self::$container->set( 'ops.post_type_rules', fn() => Ops\PostTypeRules::class ); // WP-16d: static rule source.
 		self::$container->set( 'suggestions.sensitive', fn() => Suggestions\SensitiveTopicRules::class );
@@ -270,6 +271,7 @@ final class Bootstrap {
 		add_filter( 'bbai_op_executors', array( Seo\OpExecutors::class, 'register' ) ); // WP-16b: title/SEO/alt executors.
 		Logging\EventListener::register();
 		Notifications\Center::register(); // WP-17e: notice listeners, daily watch/prune tasks, /status unread seam.
+		Notifications\Email\Scheduler::register(); // WP-17f: hourly bbai_digest tick, critical email listener.
 		add_filter( 'bbai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
