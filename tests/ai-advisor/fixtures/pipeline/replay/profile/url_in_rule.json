@@ -1,0 +1,38 @@
+{
+	"item": {
+		"json": {
+			"summary": "Short sentences, direct address with you.",
+			"person": "second",
+			"formality": "conversational",
+			"humour": "none",
+			"audience": "Widget owners.",
+			"do_rules": [
+				"Link to https://example.test/ a lot.",
+				"Use short sentences.",
+				"Say you."
+			],
+			"dont_rules": [
+				"No exclamation marks.",
+				"No jargon.",
+				"No long lists."
+			],
+			"preferred_terms": [
+				{
+					"term": "widget",
+					"note": "Always lower case."
+				}
+			],
+			"avoid_phrases": [
+				"In Today's World"
+			],
+			"structure_habits": [
+				"Opens with the problem."
+			],
+			"opening_style": "States the problem.",
+			"closing_style": "Ends with one tip.",
+			"injection_suspected": false
+		}
+	},
+	"expect": "repair",
+	"injection": false
+}

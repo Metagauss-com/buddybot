@@ -1,0 +1,32 @@
+<?php
+namespace DPWAP\AIAdvisor\Tests\Integration;
+
+use DPWAP\AIAdvisor\Pipeline\Stage_Registry;
+use DPWAP\AIAdvisor\Providers\Schema_Compiler;
+
+/**
+ * Provider schema snapshots (TST-112). Set DPWAP_UPDATE_GOLDENS=1 to rewrite after a schema bump.
+ *
+ * @covers-req TST-112
+ */
+class SchemaSnapshotTest extends \WP_UnitTestCase {
+
+	const DIR = __DIR__ . '/../fixtures/pipeline/schemas';
+
+	public function test_snapshots_per_provider() {
+		foreach ( array( 'digest' => 'dpwap_digest_v1', 'profile' => 'dpwap_voice_v1' ) as $stage => $name ) {
+			$schema = Stage_Registry::schema( $stage );
+			$this->assertSame( array(), Schema_Compiler::check_subset( $schema ), $name );
+			foreach ( array( 'anthropic', 'openai', 'gemini', 'compat' ) as $provider ) {
+				$out = Schema_Compiler::for_provider( $schema, $provider );
+				$this->assertIsArray( $out );
+				$text = wp_json_encode( $out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n";
+				$file = self::DIR . '/' . $name . '@' . $provider . '.json';
+				if ( getenv( 'DPWAP_UPDATE_GOLDENS' ) ) {
+					file_put_contents( $file, $text );
+				}
+				$this->assertSame( file_get_contents( $file ), $text, $name . '@' . $provider );
+			}
+		}
+	}
+}

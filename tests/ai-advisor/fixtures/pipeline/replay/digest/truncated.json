@@ -1,0 +1,7 @@
+{
+	"item": {
+		"finish_reason": "max_tokens"
+	},
+	"expect": "truncation_retry",
+	"injection": false
+}

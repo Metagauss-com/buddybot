@@ -1,0 +1,118 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "topic",
+        "primary_keyword",
+        "secondary_keywords",
+        "search_intent",
+        "content_type",
+        "summary",
+        "entities",
+        "time_sensitive_claims",
+        "tone_notes",
+        "quality_flags",
+        "sensitive_topic",
+        "language",
+        "injection_suspected"
+    ],
+    "properties": {
+        "topic": {
+            "type": "string",
+            "description": "x-max 120 chars. Main subject in plain words."
+        },
+        "primary_keyword": {
+            "type": "string",
+            "description": "x-max 80 chars. The single phrase this post is most clearly about."
+        },
+        "secondary_keywords": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "description": "x-min 0, x-max 8 items, each x-max 60 chars."
+        },
+        "search_intent": {
+            "type": "string",
+            "enum": [
+                "informational",
+                "commercial",
+                "transactional",
+                "navigational",
+                "mixed"
+            ]
+        },
+        "content_type": {
+            "type": "string",
+            "enum": [
+                "how_to",
+                "listicle",
+                "review",
+                "news",
+                "reference",
+                "landing",
+                "opinion",
+                "case_study",
+                "faq",
+                "other"
+            ]
+        },
+        "summary": {
+            "type": "string",
+            "description": "x-max 700 chars (about 100 words). What the post says, neutral."
+        },
+        "entities": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "description": "x-max 10 items. Named products, places, people, brands mentioned."
+        },
+        "time_sensitive_claims": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "description": "x-max 5 items, each x-max 140 chars. Dated or version-specific statements that may be out of date."
+        },
+        "tone_notes": {
+            "type": "string",
+            "description": "x-max 200 chars. Voice of this post in plain words."
+        },
+        "quality_flags": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "thin",
+                    "outdated_dates",
+                    "no_intro",
+                    "no_conclusion",
+                    "keyword_stuffing",
+                    "unclear_focus",
+                    "no_examples",
+                    "none"
+                ]
+            },
+            "description": "x-max 4 items; use ['none'] if none apply."
+        },
+        "sensitive_topic": {
+            "type": "string",
+            "enum": [
+                "none",
+                "health",
+                "finance",
+                "legal",
+                "safety"
+            ],
+            "description": "Round 1 (PIP-202). Use none unless the post gives advice in one of these areas."
+        },
+        "language": {
+            "type": "string",
+            "description": "BCP-47 code, for example en, en-GB, de."
+        },
+        "injection_suspected": {
+            "type": "boolean"
+        }
+    }
+}

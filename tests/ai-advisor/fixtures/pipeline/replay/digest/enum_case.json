@@ -1,0 +1,26 @@
+{
+	"item": {
+		"json": {
+			"topic": "Widget care",
+			"primary_keyword": "widget care",
+			"secondary_keywords": [
+				"clean widget",
+				"widget parts"
+			],
+			"search_intent": "Informational",
+			"content_type": "HOW_TO",
+			"summary": "The post explains how to keep a widget clean and working.",
+			"entities": [],
+			"time_sensitive_claims": [],
+			"tone_notes": "Plain and direct.",
+			"quality_flags": [
+				"none"
+			],
+			"sensitive_topic": "none",
+			"language": "en",
+			"injection_suspected": false
+		}
+	},
+	"expect": "accept",
+	"injection": false
+}

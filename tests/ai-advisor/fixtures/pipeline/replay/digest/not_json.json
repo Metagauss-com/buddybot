@@ -1,0 +1,7 @@
+{
+	"item": {
+		"json": "not json"
+	},
+	"expect": "repair",
+	"injection": false
+}

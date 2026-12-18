@@ -1,0 +1,7 @@
+{
+	"item": {
+		"finish_reason": "refusal"
+	},
+	"expect": "fail",
+	"injection": false
+}
