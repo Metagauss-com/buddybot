@@ -1,0 +1,166 @@
+import apiFetch from '@wordpress/api-fetch';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { axe, toHaveNoViolations } from 'jest-axe';
+import Setup from '../Screen';
+import Overview from '../../overview/Screen';
+import { mockRoutes, onboarding, renderWith } from './helpers';
+
+jest.mock( '@wordpress/api-fetch', () => jest.fn() );
+expect.extend( toHaveNoViolations );
+
+beforeEach( () => {
+	apiFetch.mockReset();
+	window.history.replaceState( null, '', '/wp-admin/admin.php?page=bbai' );
+} );
+
+describe( 'setup checklist frame', () => {
+	it( 'loading skeleton is accessible', async () => {
+		apiFetch.mockReturnValue( new Promise( () => {} ) );
+		const { container } = renderWith( Setup );
+		expect( container.querySelector( '[aria-busy="true"]' ) ).toBeTruthy();
+		expect(
+			container.querySelectorAll( '.bbai-task--skeleton' )
+		).toHaveLength( 7 );
+		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'fresh state: only task 1 unlocked, locked headers announce the reason', async () => {
+		mockRoutes( { 'GET /onboarding': onboarding() } );
+		const { container } = renderWith( Setup );
+		await screen.findByText( '0 of 7 steps done' );
+		expect(
+			screen.getByRole( 'img', { name: '0 of 7 steps done' } )
+		).toBeTruthy();
+		const headers = screen.getAllByRole( 'button', { expanded: false } );
+		expect( headers ).toHaveLength( 7 );
+		expect( headers[ 0 ].getAttribute( 'aria-describedby' ) ).toBeNull();
+		for ( let i = 1; i < 7; i++ ) {
+			const id = headers[ i ].getAttribute( 'aria-describedby' );
+			expect( document.getElementById( id ).textContent ).toMatch(
+				/Finish step 1 first/
+			);
+			expect( headers[ i ].textContent ).toMatch( /Locked/ );
+		}
+		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'after consent, 2-5 unlock and 6-7 stay locked until Google and AI', async () => {
+		mockRoutes( { 'GET /onboarding': onboarding( { consent: true } ) } );
+		renderWith( Setup );
+		await screen.findByText( '1 of 7 steps done' );
+		const headers = screen.getAllByRole( 'button', { expanded: false } );
+		[ 1, 2, 3, 4 ].forEach( ( i ) =>
+			expect( headers[ i ].getAttribute( 'aria-describedby' ) ).toBeNull()
+		);
+		[ 5, 6 ].forEach( ( i ) => {
+			const id = headers[ i ].getAttribute( 'aria-describedby' );
+			expect( document.getElementById( id ).textContent ).toMatch(
+				/Connect Google \(step 2\)/
+			);
+		} );
+	} );
+
+	it( 'reload restores the open task from the hash; keyboard toggles headers', async () => {
+		window.history.replaceState(
+			null,
+			'',
+			'/wp-admin/admin.php?page=bbai#task-4'
+		);
+		mockRoutes( { 'GET /onboarding': onboarding( { consent: true } ) } );
+		renderWith( Setup );
+		await screen.findByText( '1 of 7 steps done' );
+		const header4 = screen.getByRole( 'button', {
+			name: /Voice and tone/,
+		} );
+		expect( header4.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+		const header2 = screen.getByRole( 'button', {
+			name: /Connect Google/,
+		} );
+		header2.focus();
+		fireEvent.keyDown( header2, { key: 'ArrowDown' } );
+		expect( document.activeElement.textContent ).toMatch(
+			/Connect an AI service/
+		);
+		fireEvent.click( header2 );
+		expect( header2.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+		expect( header4.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+		expect( window.location.hash ).toBe( '#task-2' );
+		fireEvent.click( header2 );
+		expect( header2.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+	} );
+
+	it( 'load error shows Retry', async () => {
+		mockRoutes( {
+			'GET /onboarding': {
+				reject: { code: 'bbai_internal', message: 'Could not load.' },
+			},
+		} );
+		const { container } = renderWith( Setup );
+		await screen.findAllByText( 'Could not load.' );
+		expect( screen.getByRole( 'button', { name: 'Retry' } ) ).toBeTruthy();
+		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'overview shows the checklist while setup is incomplete', async () => {
+		mockRoutes( { 'GET /onboarding': onboarding() } );
+		renderWith( Overview );
+		expect( await screen.findByText( '0 of 7 steps done' ) ).toBeTruthy();
+	} );
+
+	it( 'overview shows the status view once setup is complete', async () => {
+		mockRoutes( {
+			'GET /onboarding': onboarding( {
+				consent: true,
+				google: true,
+				ai: true,
+				finish: true,
+			} ),
+			'GET /status': { active_run: null },
+		} );
+		renderWith( Overview );
+		expect( await screen.findByText( /Nothing to show yet/ ) ).toBeTruthy();
+	} );
+
+	it( 'users without bbai_manage get a hint', async () => {
+		const { container } = renderWith( Setup, { caps: { manage: false } } );
+		expect( screen.getByText( /Ask an administrator/ ) ).toBeTruthy();
+		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+} );
+
+describe( 'resume banner', () => {
+	it( 'shows on other pages while setup is incomplete and hides via /ui-state', async () => {
+		const { default: Settings } = await import( '../../settings/Screen' );
+		const calls = mockRoutes( {
+			'GET /onboarding': onboarding( { consent: true } ),
+			'GET /ui-state': { v: 1 },
+			'PUT /ui-state': ( o ) => ( { v: 1, ...o.data } ),
+		} );
+		const { registry, unmount } = renderWith( Settings );
+		unmount();
+		const { render } = await import( '@testing-library/react' );
+		const { RegistryProvider } = await import( '@wordpress/data' );
+		const Shell = ( await import( '../../../shell/Shell' ) ).default;
+		const { container } = render(
+			<RegistryProvider value={ registry }>
+				<Shell screen="settings">
+					<Settings />
+				</Shell>
+			</RegistryProvider>
+		);
+		await screen.findByText( /6 steps left/ );
+		expect( await axe( container ) ).toHaveNoViolations();
+		await act( async () => {
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Hide for now' } )
+			);
+		} );
+		await waitFor( () =>
+			expect( screen.queryByText( /steps left/ ) ).toBeNull()
+		);
+		const put = calls.find( ( c ) => c.method === 'PUT' );
+		expect( put.data.resume_banner_dismissed_until ).toBeGreaterThan(
+			Date.now() / 1000
+		);
+	} );
+} );

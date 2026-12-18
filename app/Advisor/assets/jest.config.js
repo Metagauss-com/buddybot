@@ -7,6 +7,10 @@ const base = require( '@wordpress/scripts/config/jest-unit.config.js' );
 module.exports = {
 	...base,
 	rootDir: __dirname,
-	testPathIgnorePatterns: [ '/node_modules/', '<rootDir>/build/' ],
+	testPathIgnorePatterns: [
+		'/node_modules/',
+		'<rootDir>/build/',
+		'/test/helpers\\.js$',
+	],
 	transformIgnorePatterns: [ '/node_modules/(?!uuid/)' ],
 };

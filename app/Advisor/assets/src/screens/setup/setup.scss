@@ -1,0 +1,201 @@
+// Setup checklist (SRS 09 4.1). Core look; logical properties only.
+.bbai-setup {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 24px;
+
+	@media (min-width: 1100px) {
+		grid-template-columns: minmax(0, 1fr) 280px;
+	}
+
+	&__hero {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		margin-block-end: 16px;
+
+		h2 {
+			margin-block: 0 4px;
+		}
+
+		@media (max-width: 782px) {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+
+	&__next {
+		align-self: start;
+		padding: 12px 16px;
+		background: #fff;
+		border: 1px solid #c3c4c7;
+
+		h2 {
+			font-size: 1.1em;
+			margin-block: 0 8px;
+		}
+	}
+}
+
+.bbai-ring {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+
+	&__track {
+		stroke: #dcdcde;
+	}
+
+	&__value {
+		stroke: #2271b1;
+	}
+
+	&__text {
+		font-weight: 600;
+	}
+}
+
+.bbai-tasks {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.bbai-task {
+	margin: 0 0 8px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+
+	&--skeleton {
+		block-size: 48px;
+		background: #f0f0f1;
+	}
+
+	&__heading {
+		margin: 0;
+		font-size: 1em;
+	}
+
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		inline-size: 100%;
+		min-block-size: 48px;
+		padding-block: 8px;
+		padding-inline: 16px;
+		background: transparent;
+		border: 0;
+		text-align: start;
+		font: inherit;
+		cursor: pointer;
+
+		&:focus {
+			box-shadow: 0 0 0 2px #2271b1;
+			outline: 2px solid transparent;
+		}
+	}
+
+	&__num {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		inline-size: 24px;
+		block-size: 24px;
+		border-radius: 50%;
+		background: #f0f0f1;
+		font-weight: 600;
+	}
+
+	&.is-done &__num {
+		background: #00a32a;
+		color: #fff;
+	}
+
+	&__title {
+		flex: 1;
+		font-weight: 600;
+	}
+
+	&__chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: #50575e;
+	}
+
+	&__reason {
+		margin: 0;
+		padding-block: 0 8px;
+		padding-inline: 52px 16px;
+		color: #50575e;
+	}
+
+	&__panel {
+		padding-block: 8px 16px;
+		padding-inline: 16px;
+		border-block-start: 1px solid #f0f0f1;
+	}
+}
+
+.bbai-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 8px;
+	border: 0;
+	margin: 0 0 12px;
+	padding: 0;
+
+	@media (max-width: 782px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.bbai-card {
+	display: block;
+	padding: 12px;
+	border: 1px solid #c3c4c7;
+	cursor: pointer;
+
+	&.is-selected {
+		border-color: #2271b1;
+		box-shadow: 0 0 0 1px #2271b1;
+	}
+
+	&__desc {
+		display: block;
+		color: #50575e;
+		margin-block-start: 4px;
+	}
+}
+
+.bbai-preview {
+	max-block-size: 50vh;
+	overflow: auto;
+	padding: 8px;
+	background: #f6f7f7;
+	white-space: pre-wrap;
+}
+
+.bbai-estimate-list {
+	display: none;
+}
+
+@media (max-width: 782px) {
+
+	.bbai-estimate-table {
+		display: none;
+	}
+
+	.bbai-estimate-list {
+		display: block;
+	}
+}
+
+.bbai-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block-start: 12px;
+}

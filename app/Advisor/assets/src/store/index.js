@@ -12,6 +12,11 @@ const DEFAULT_STATE = {
 	boot: {},
 	status: EMPTY,
 	uiState: EMPTY,
+	onboarding: EMPTY,
+	connections: EMPTY,
+	estimate: EMPTY,
+	voice: EMPTY,
+	health: EMPTY,
 	app: { sessionExpired: false, moduleOff: false },
 };
 
@@ -89,6 +94,17 @@ export const actions = {
 	fetchUiState: () => load( 'uiState', () => get( '/ui-state' ) ),
 	saveUiState: ( patch ) =>
 		load( 'uiState', () => put( '/ui-state', patch ) ),
+	// Setup (WP-18b). Secrets never enter the store: key fields stay in component state.
+	fetchOnboarding: () => load( 'onboarding', () => get( '/onboarding' ) ),
+	setOnboarding: ( data ) => ( {
+		type: 'SLICE_DONE',
+		slice: 'onboarding',
+		data,
+	} ),
+	fetchConnections: () => load( 'connections', () => get( '/connections' ) ),
+	fetchEstimate: () => load( 'estimate', () => post( '/estimate', {} ) ),
+	fetchVoice: () => load( 'voice', () => get( '/voice' ) ),
+	fetchHealth: () => load( 'health', () => get( '/diagnostics/health' ) ),
 	logClientError:
 		( message, screen ) =>
 		async ( { dispatch } ) => {
@@ -108,6 +124,11 @@ export const selectors = {
 	getStatus: ( state ) => state.status,
 	getUiState: ( state ) => state.uiState,
 	getApp: ( state ) => state.app,
+	getOnboarding: ( state ) => state.onboarding,
+	getConnections: ( state ) => state.connections,
+	getEstimate: ( state ) => state.estimate,
+	getVoice: ( state ) => state.voice,
+	getHealth: ( state ) => state.health,
 	isRunActive: ( state ) => {
 		const run = state.status.data && state.status.data.active_run;
 		return !! run;

@@ -7,6 +7,9 @@ import ErrorBoundary from './ErrorBoundary';
 import ModuleOff from './ModuleOff';
 import SessionExpired from './SessionExpired';
 import Toasts from './Toasts';
+import ResumeBanner from './ResumeBanner';
+
+const BANNER_SCREENS = [ 'review', 'settings', 'logs' ];
 
 export default function Shell( { screen, children } ) {
 	const app = useSelect( ( select ) => select( STORE_NAME ).getApp(), [] );
@@ -18,6 +21,9 @@ export default function Shell( { screen, children } ) {
 	return (
 		<div className={ `bbai-app bbai-app--${ screen }` }>
 			{ app.sessionExpired && <SessionExpired /> }
+			{ ! app.moduleOff && BANNER_SCREENS.includes( screen ) && (
+				<ResumeBanner />
+			) }
 			<ErrorBoundary
 				onLog={ ( message ) => logClientError( message, screen ) }
 			>

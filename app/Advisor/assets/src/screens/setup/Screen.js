@@ -1,24 +1,32 @@
 /**
- * setup screen placeholder (WP-18a); its content arrives in a later work package.
+ * setup screen (WP-18b): the checklist, or a hint for users without bbai_manage.
  */
+import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
+import { STORE_NAME } from '../../store';
 import { EmptyState } from '../../shell';
+import Checklist from './Checklist';
+import './setup.scss';
 
 export default function Screen() {
-	return (
-		<EmptyState
-			icon="admin-tools"
-			title={ __(
-				'Set up BuddyBot',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			) }
-		>
-			<p>
-				{ __(
-					'The setup checklist arrives in a later update.',
+	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
+	if ( boot && boot.caps && boot.caps.manage === false ) {
+		return (
+			<EmptyState
+				icon="admin-tools"
+				title={ __(
+					'Set up BuddyBot',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-			</p>
-		</EmptyState>
-	);
+			>
+				<p>
+					{ __(
+						'Ask an administrator to finish the BuddyBot setup.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			</EmptyState>
+		);
+	}
+	return <Checklist />;
 }

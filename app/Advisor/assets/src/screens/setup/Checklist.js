@@ -1,0 +1,341 @@
+/**
+ * Setup checklist (SRS 09 4.1, UIX-030..037; WP-18b): progress ring, accordion of seven
+ * independent tasks, locks with reasons, open task in the URL hash, live region.
+ */
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { Button, Icon, Notice } from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
+import { STORE_NAME } from '../../store';
+import ProgressRing from './ProgressRing';
+import PANELS from './tasks';
+import {
+	TASK_IDS,
+	lockReason,
+	taskFromHash,
+	taskNumber,
+	taskTitle,
+} from './util';
+
+/** Health row ids that belong to a task (UIX-032). */
+const HEALTH_TASK = { google: /google|gsc|ga4|sitekit/, ai: /provider|ai_/ };
+
+function attention( id, task, health ) {
+	if (
+		! task ||
+		! task.done ||
+		! HEALTH_TASK[ id ] ||
+		! Array.isArray( health )
+	) {
+		return false;
+	}
+	return health.some(
+		( row ) =>
+			row &&
+			row.status === 'fail' &&
+			HEALTH_TASK[ id ].test( String( row.id || '' ) )
+	);
+}
+
+function chip( task, needsAttention ) {
+	if ( task.locked ) {
+		return __( 'Locked', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+	}
+	if ( needsAttention ) {
+		return __(
+			'Needs attention',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		);
+	}
+	return task.done
+		? __( 'Done', 'buddybot-ai-custom-ai-assistant-and-chat-agent' )
+		: __( 'To do', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+}
+
+function chipIcon( task, needsAttention ) {
+	if ( task.locked ) {
+		return 'lock';
+	}
+	if ( needsAttention ) {
+		return 'warning';
+	}
+	return task.done ? 'yes-alt' : 'marker';
+}
+
+function LoadingRows() {
+	return (
+		<div className="bbai-setup bbai-setup--loading" aria-busy="true">
+			<ProgressRing busy />
+			<span className="screen-reader-text">
+				{ __(
+					'Loading…',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</span>
+			<ul className="bbai-tasks" aria-hidden="true">
+				{ TASK_IDS.map( ( id ) => (
+					<li key={ id } className="bbai-task bbai-task--skeleton" />
+				) ) }
+			</ul>
+		</div>
+	);
+}
+
+export default function Checklist() {
+	const onboarding = useSelect(
+		( select ) => select( STORE_NAME ).getOnboarding(),
+		[]
+	);
+	const health = useSelect(
+		( select ) => select( STORE_NAME ).getHealth().data,
+		[]
+	);
+	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
+	const { fetchOnboarding, fetchHealth } = useDispatch( STORE_NAME );
+	const [ open, setOpen ] = useState( () =>
+		taskFromHash( window.location.hash )
+	);
+	const [ live, setLive ] = useState( '' );
+	const headers = useRef( {} );
+	const panels = useRef( {} );
+	const focusPanel = useRef( false );
+
+	useEffect( () => {
+		fetchOnboarding();
+		if ( boot && boot.caps && boot.caps.manage ) {
+			fetchHealth();
+		}
+	}, [ fetchOnboarding, fetchHealth, boot ] );
+
+	useEffect( () => {
+		const onHash = () => setOpen( taskFromHash( window.location.hash ) );
+		window.addEventListener( 'hashchange', onHash );
+		return () => window.removeEventListener( 'hashchange', onHash );
+	}, [] );
+
+	useEffect( () => {
+		if ( ! focusPanel.current || ! open || ! panels.current[ open ] ) {
+			return;
+		}
+		focusPanel.current = false;
+		const first = panels.current[ open ].querySelector(
+			'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])'
+		);
+		if ( first ) {
+			first.focus();
+		}
+	}, [ open, onboarding.data ] );
+
+	const openTask = useCallback( ( id, focus = true ) => {
+		const url = new URL( window.location.href );
+		url.hash = id ? `task-${ taskNumber( id ) }` : '';
+		window.history.replaceState( null, '', url.toString() );
+		focusPanel.current = focus;
+		setOpen( id );
+	}, [] );
+
+	const onSaved = useCallback(
+		async ( id ) => {
+			setLive(
+				sprintf(
+					/* translators: %d: step number. */
+					__(
+						'Step %d saved',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					),
+					taskNumber( id )
+				)
+			);
+			await fetchOnboarding();
+		},
+		[ fetchOnboarding ]
+	);
+
+	const onKeyDown = ( event, index ) => {
+		const step = { ArrowDown: 1, ArrowUp: -1 }[ event.key ];
+		if ( ! step ) {
+			return;
+		}
+		event.preventDefault();
+		const next =
+			TASK_IDS[ ( index + step + TASK_IDS.length ) % TASK_IDS.length ];
+		if ( headers.current[ next ] ) {
+			headers.current[ next ].focus();
+		}
+	};
+
+	if ( ! onboarding.data && onboarding.error ) {
+		return (
+			<Notice status="error" isDismissible={ false }>
+				<p>{ onboarding.error.message }</p>
+				<Button variant="secondary" onClick={ () => fetchOnboarding() }>
+					{ __(
+						'Retry',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</Button>
+			</Notice>
+		);
+	}
+	if ( ! onboarding.data ) {
+		return <LoadingRows />;
+	}
+
+	const data = onboarding.data;
+	const byId = {};
+	( data.tasks || [] ).forEach( ( t ) => ( byId[ t.id ] = t ) );
+	const fresh = ! data.done;
+
+	return (
+		<div className="bbai-setup">
+			<div className="bbai-setup__main">
+				<div className="bbai-setup__hero">
+					<ProgressRing done={ data.done } total={ data.total } />
+					<div>
+						<h2>
+							{ __(
+								"Let's get you started",
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</h2>
+						<p>
+							{ __(
+								'Do the steps in any order. The estimate and the final step open once Google and an AI service are connected.',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</p>
+						{ fresh && ! open && (
+							<Button
+								variant="primary"
+								onClick={ () => openTask( 'consent' ) }
+							>
+								{ __(
+									'Start with step 1',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</Button>
+						) }
+					</div>
+				</div>
+				<ol className="bbai-tasks">
+					{ TASK_IDS.map( ( id, index ) => {
+						const task = byId[ id ] || {
+							id,
+							done: false,
+							locked: true,
+							reason: 'locked_consent',
+						};
+						const isOpen = open === id;
+						const warn = attention( id, task, health );
+						const n = taskNumber( id );
+						const Panel = PANELS[ id ];
+						return (
+							<li
+								key={ id }
+								className={ `bbai-task${
+									task.locked ? ' is-locked' : ''
+								}${ task.done ? ' is-done' : '' }` }
+							>
+								<h3 className="bbai-task__heading">
+									<button
+										type="button"
+										id={ `bbai-task-h-${ n }` }
+										className="bbai-task__header"
+										aria-expanded={ isOpen }
+										aria-controls={ `bbai-task-p-${ n }` }
+										aria-describedby={
+											task.locked
+												? `bbai-task-r-${ n }`
+												: undefined
+										}
+										ref={ ( el ) =>
+											( headers.current[ id ] = el )
+										}
+										onClick={ () =>
+											openTask( isOpen ? '' : id )
+										}
+										onKeyDown={ ( e ) =>
+											onKeyDown( e, index )
+										}
+									>
+										<span className="bbai-task__num">
+											{ n }
+										</span>
+										<span className="bbai-task__title">
+											{ taskTitle( id ) }
+										</span>
+										<span className="bbai-task__chip">
+											<Icon
+												icon={ chipIcon( task, warn ) }
+												size={ 16 }
+											/>
+											{ chip( task, warn ) }
+										</span>
+									</button>
+								</h3>
+								{ task.locked && (
+									<p
+										id={ `bbai-task-r-${ n }` }
+										className="bbai-task__reason"
+									>
+										{ lockReason( task.reason ) }
+									</p>
+								) }
+								<div
+									id={ `bbai-task-p-${ n }` }
+									role="region"
+									aria-labelledby={ `bbai-task-h-${ n }` }
+									className="bbai-task__panel"
+									hidden={ ! isOpen }
+									ref={ ( el ) =>
+										( panels.current[ id ] = el )
+									}
+								>
+									{ isOpen && ! task.locked && Panel && (
+										<Panel
+											task={ task }
+											onboarding={ data }
+											onSaved={ () => onSaved( id ) }
+											openTask={ openTask }
+										/>
+									) }
+								</div>
+							</li>
+						);
+					} ) }
+				</ol>
+			</div>
+			<aside className="bbai-setup__next">
+				<h2>
+					{ __(
+						'What happens next',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</h2>
+				<ol>
+					<li>
+						{ __(
+							'Connect Google and an AI service.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</li>
+					<li>
+						{ __(
+							'Check the estimate. It makes no AI calls.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</li>
+					<li>
+						{ __(
+							'Review every suggestion before anything changes.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</li>
+				</ol>
+			</aside>
+			<div className="screen-reader-text" aria-live="polite">
+				{ live }
+			</div>
+		</div>
+	);
+}
