@@ -1,0 +1,266 @@
+/**
+ * Overview after setup (SRS 09 4.2, WP-18c): setup line (UIX-130), failure banner, Google
+ * banners, run line, status cards, KPIs, opportunities, Needs you and competing pages.
+ */
+import { useEffect } from '@wordpress/element';
+import { Button, Notice } from '@wordpress/components';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { __, sprintf } from '@wordpress/i18n';
+import { STORE_NAME } from '../../store';
+import { EmptyState, Skeleton } from '../../shell';
+import { timeAgo } from '../notices/util';
+import { LastRunCard, NextRunCard, PendingCard, UsageCard } from './Cards';
+import { Competing, Kpis, NeedsYou, Opportunities } from './Insights';
+import RunLine, { FailureBanner } from './RunLine';
+import { adminPage } from './util';
+
+const BROKEN = [ 'needs_reauth', 'permission_denied', 'error' ];
+
+/**
+ * Google state from GET /connections (manage users only): broken, ga4 missing.
+ *
+ * @param {Object|null} conn Connections payload.
+ * @return {{broken:boolean,noGa4:boolean}} State.
+ */
+export function googleState( conn ) {
+	const rows = conn && Array.isArray( conn.google ) ? conn.google : [];
+	const active = rows.filter( ( r ) => r.active && r.active.length );
+	const broken = active.some( ( r ) => BROKEN.includes( r.status ) );
+	const fams = active.flatMap( ( r ) => r.active );
+	return {
+		broken,
+		noGa4: fams.includes( 'gsc' ) && ! fams.includes( 'ga4' ),
+	};
+}
+
+export function SetupLine( { setup, canManage, adminUrl } ) {
+	if ( ! setup || setup.setup_complete || ! ( setup.total > 0 ) ) {
+		return null;
+	}
+	return (
+		<p className="bbai-setupline">
+			{ sprintf(
+				/* translators: 1: tasks done, 2: tasks in total. */
+				__(
+					'Setup: %1$d of %2$d done.',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+				Number( setup.done ) || 0,
+				Number( setup.total ) || 0
+			) }{ ' ' }
+			{ canManage && (
+				<a
+					href={ adminPage( adminUrl, {
+						page: 'bbai',
+						view: 'setup',
+					} ) }
+				>
+					{ __(
+						'Continue',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</a>
+			) }
+		</p>
+	);
+}
+
+export default function Overview() {
+	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
+	const canManage = !! ( boot.caps && boot.caps.manage );
+	const { status, insights, dashboard, connections, entitlements } =
+		useSelect( ( select ) => {
+			const s = select( STORE_NAME );
+			return {
+				status: s.getStatus(),
+				insights: s.getInsights(),
+				dashboard: s.getDashboard(),
+				connections: s.getConnections(),
+				entitlements: s.getEntitlements(),
+			};
+		}, [] );
+	const d = useDispatch( STORE_NAME );
+	useEffect( () => {
+		d.fetchStatus();
+		d.fetchInsights();
+		d.fetchDashboard();
+		if ( canManage ) {
+			d.fetchConnections();
+			d.fetchEntitlements();
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ canManage ] );
+
+	if ( ! status.data && ! status.error ) {
+		return <Skeleton />;
+	}
+	if ( status.error && ! status.data ) {
+		return (
+			<Notice status="error" isDismissible={ false }>
+				<p>
+					{ __(
+						'Could not load the status.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+				<Button variant="secondary" onClick={ () => d.fetchStatus() }>
+					{ __(
+						'Try again',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</Button>
+			</Notice>
+		);
+	}
+	const st = status.data;
+	const dash = dashboard.data || {};
+	const lastRun = dash.status ? dash.status.last_run : null;
+	const ins = insights.data;
+	const g = googleState( connections.data );
+	const upgradeUrl =
+		entitlements.data && typeof entitlements.data.upgrade_url === 'string'
+			? entitlements.data.upgrade_url
+			: '';
+	const k = ( ins && ins.kpis ) || {};
+	const noData =
+		! lastRun &&
+		! (
+			Number( k.clicks_w0 ) ||
+			Number( k.impressions_w0 ) ||
+			Number( k.clicks_w1 )
+		);
+
+	return (
+		<div className="bbai-overview">
+			<SetupLine
+				setup={ st.setup }
+				canManage={ canManage }
+				adminUrl={ boot.adminUrl }
+			/>
+			<FailureBanner lastRun={ lastRun } canManage={ canManage } />
+			{ g.broken && (
+				<Notice status="error" isDismissible={ false }>
+					<p>
+						<strong>
+							{ __(
+								'Your Google connection stopped working, so no new data can be read.',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</strong>{ ' ' }
+						{ __(
+							'Connect Google again to keep daily data flowing. Runs pause if it lapses.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</p>
+					<p>
+						<a
+							href={ adminPage( boot.adminUrl, {
+								page: 'bbai-settings',
+								section: 'connections',
+							} ) }
+						>
+							{ __(
+								'Reconnect Google',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</a>
+					</p>
+				</Notice>
+			) }
+			<RunLine run={ st.active_run } canManage={ canManage } />
+			<div className="bbai-row bbai-row--status">
+				<PendingCard
+					pending={ Number( st.pending_review ) || 0 }
+					adminUrl={ boot.adminUrl }
+					canRun={ canManage }
+				/>
+				<LastRunCard
+					lastRun={ lastRun }
+					adminUrl={ boot.adminUrl }
+					canManage={ canManage }
+				/>
+				<NextRunCard
+					next={
+						st.active_run ? st.active_run.next_scheduled_gmt : null
+					}
+					adminUrl={ boot.adminUrl }
+					canManage={ canManage }
+				/>
+				<UsageCard usage={ st.usage } upgradeUrl={ upgradeUrl } />
+			</div>
+			{ ! ins && ! insights.error && <Skeleton /> }
+			{ insights.error && ! ins && (
+				<Notice status="error" isDismissible={ false }>
+					<p>
+						{ __(
+							'Could not load your Google numbers.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</p>
+					<Button
+						variant="secondary"
+						onClick={ () => d.fetchInsights() }
+					>
+						{ __(
+							'Try again',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</Button>
+				</Notice>
+			) }
+			{ ins && noData && (
+				<EmptyState
+					icon="chart-line"
+					title={ __(
+						'No Google data yet',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				>
+					<p>
+						{ __(
+							'Finish setup and run BuddyBot once. Your numbers appear here after the first run.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</p>
+				</EmptyState>
+			) }
+			{ ins && ! noData && (
+				<>
+					{ g.noGa4 && (
+						<Notice status="info" isDismissible={ false }>
+							<p>
+								{ __(
+									'Google Analytics 4 is not connected, so visit and engagement numbers are hidden. Search data still works.',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</p>
+						</Notice>
+					) }
+					<p className="bbai-age">
+						{ sprintf(
+							/* translators: %s: time since the data was read, such as "2 hours ago". */
+							__(
+								'Updated: %s',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+							timeAgo( ins.generated_gmt )
+						) }
+					</p>
+					<Kpis kpis={ ins.kpis } />
+					<div className="bbai-row bbai-row--main">
+						<Opportunities lists={ ins.lists } boot={ boot } />
+						<div className="bbai-side">
+							<NeedsYou />
+							<Competing
+								rows={
+									ins.lists ? ins.lists.competing_pages : []
+								}
+								boot={ boot }
+							/>
+						</div>
+					</div>
+				</>
+			) }
+		</div>
+	);
+}

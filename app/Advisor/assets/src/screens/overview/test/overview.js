@@ -1,0 +1,347 @@
+import apiFetch from '@wordpress/api-fetch';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { axe, toHaveNoViolations } from 'jest-axe';
+import { mockRoutes, onboarding, renderWith } from '../../setup/test/helpers';
+import { selectors } from '../../../store';
+import Overview from '../Screen';
+
+jest.mock( '@wordpress/api-fetch', () => jest.fn() );
+expect.extend( toHaveNoViolations );
+
+const DONE = onboarding( {
+	consent: true,
+	google: true,
+	ai: true,
+	finish: true,
+} );
+const IDLE = { id: 0, status: '', stage: '', next_scheduled_gmt: null };
+const BOOT = {
+	caps: { manage: true, review: true },
+	adminUrl: 'https://example.test/wp-admin/',
+	features: {},
+};
+
+function status( extra = {} ) {
+	return {
+		active_run: IDLE,
+		pending_review: 0,
+		usage: {
+			suggestions: {
+				used: 2,
+				limit: 10,
+				window_end_gmt: '2027-01-01 00:00:00',
+			},
+		},
+		setup: { setup_complete: true, done: 7, total: 7 },
+		...extra,
+	};
+}
+
+const INSIGHTS = {
+	kpis: {
+		clicks_w0: 120,
+		clicks_w1: 100,
+		impressions_w0: 5000,
+		impressions_w1: 4000,
+		applied_30d: 3,
+	},
+	lists: {
+		close_to_page_one: [
+			{
+				post_id: 5,
+				query: 'blue widgets',
+				position: 12.3,
+				impressions: 90,
+			},
+		],
+		losing_traffic: [ { post_id: 6, clicks_w0: 1, clicks_w1: 9 } ],
+		competing_pages: [ { query: 'secret phrase', post_ids: [ 5, 6 ] } ],
+	},
+	generated_gmt: '2026-12-18 10:00:00',
+};
+
+function routes( extra = {} ) {
+	return mockRoutes( {
+		'GET /onboarding': DONE,
+		'GET /status': status(),
+		'GET /insights': INSIGHTS,
+		'GET /dashboard': {
+			status: {
+				last_run: {
+					id: 4,
+					status: 'completed',
+					finished_gmt: '2026-12-17 10:00:00',
+				},
+			},
+		},
+		'GET /connections': {
+			google: [
+				{
+					method: 'sitekit',
+					status: 'connected',
+					active: [ 'gsc', 'ga4' ],
+				},
+			],
+		},
+		'GET /entitlements': { upgrade_url: '' },
+		'GET /notices/unread-count': { count: 0 },
+		'GET /notices': {
+			json: () => Promise.resolve( [] ),
+			headers: { get: () => null },
+		},
+		...extra,
+	} );
+}
+
+function primaries( container ) {
+	return container.querySelectorAll( '.is-primary' );
+}
+
+afterEach( () => {
+	jest.useRealTimers();
+	apiFetch.mockReset();
+} );
+
+describe( 'overview', () => {
+	it( 'has exactly one primary button: Review n suggestions', async () => {
+		routes( { 'GET /status': status( { pending_review: 3 } ) } );
+		const { container } = renderWith( Overview, BOOT );
+		await screen.findByText( 'Review 3 suggestions' );
+		await screen.findByText( 'blue widgets' );
+		expect( primaries( container ).length ).toBe( 1 );
+		expect(
+			screen
+				.getByText( 'Review 3 suggestions' )
+				.closest( 'a' )
+				.getAttribute( 'href' )
+		).toContain( 'page=bbai-review' );
+		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'zero pending: Run BuddyBot now is the one primary and runs after a dry-run confirm', async () => {
+		const calls = routes( {
+			'POST /runs': ( o ) =>
+				o.data.mode === 'dry_run'
+					? {
+							levels: {
+								balanced: {
+									low_micros: 1000000,
+									max_micros: 3000000,
+								},
+							},
+						}
+					: { id: 9 },
+		} );
+		const { container } = renderWith( Overview, BOOT );
+		const run = await screen.findByRole( 'button', {
+			name: 'Run BuddyBot now',
+		} );
+		await screen.findByText( 'blue widgets' );
+		expect( primaries( container ).length ).toBe( 1 );
+		fireEvent.click( run );
+		fireEvent.click(
+			await screen.findByRole( 'button', { name: 'Run now' } )
+		);
+		await waitFor( () =>
+			expect(
+				calls.some(
+					( c ) => c.route === '/runs' && c.data.mode === 'analysis'
+				)
+			).toBe( true )
+		);
+		expect( calls.find( ( c ) => c.route === '/runs' ).data.mode ).toBe(
+			'dry_run'
+		);
+	} );
+
+	it( 'gated sections show the sentence and no rows', async () => {
+		routes();
+		renderWith( Overview, BOOT );
+		await screen.findByText(
+			'Competing-page checks are part of the Pro plan.'
+		);
+		expect( screen.queryByText( /secret phrase/ ) ).toBeNull();
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Losing traffic' } )
+		);
+		await screen.findByText(
+			'Checks for pages losing traffic are part of the Plus plan.'
+		);
+		expect( screen.queryByText( /down from/ ) ).toBeNull();
+	} );
+
+	it( 'shows rows when the plan includes the features', async () => {
+		routes();
+		renderWith( Overview, {
+			...BOOT,
+			features: {
+				'detector.content_decay': true,
+				'detector.cannibalisation': true,
+			},
+		} );
+		await screen.findByText( /secret phrase/ );
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Losing traffic' } )
+		);
+		expect(
+			await screen.findByText( '1 clicks, down from 9' )
+		).toBeTruthy();
+	} );
+
+	it( 'sparkline has a text summary', async () => {
+		routes();
+		renderWith( Overview, BOOT );
+		const img = await screen.findByRole( 'img', {
+			name: 'Clicks: 120 in the last 28 days, 100 in the 28 days before.',
+		} );
+		expect( img.tagName.toLowerCase() ).toBe( 'svg' );
+		expect(
+			screen.getByText( '20 better than the 28 days before' )
+		).toBeTruthy();
+	} );
+
+	it( 'no-data state, partial GA4 and error states are accessible', async () => {
+		routes( {
+			'GET /insights': { kpis: {}, lists: {}, generated_gmt: '' },
+			'GET /dashboard': { status: { last_run: null } },
+		} );
+		let r = renderWith( Overview, BOOT );
+		await screen.findByText( 'No Google data yet' );
+		expect( await axe( r.container ) ).toHaveNoViolations();
+		r.unmount();
+
+		routes( {
+			'GET /connections': {
+				google: [
+					{
+						method: 'sitekit',
+						status: 'connected',
+						active: [ 'gsc' ],
+					},
+				],
+			},
+		} );
+		r = renderWith( Overview, BOOT );
+		await screen.findAllByText( /Google Analytics 4 is not connected/ );
+		expect( await axe( r.container ) ).toHaveNoViolations();
+		r.unmount();
+
+		routes( {
+			'GET /connections': {
+				google: [
+					{
+						method: 'sitekit',
+						status: 'needs_reauth',
+						active: [ 'gsc' ],
+					},
+				],
+			},
+			'GET /insights': { reject: { code: 'x', message: 'Boom' } },
+		} );
+		r = renderWith( Overview, BOOT );
+		await screen.findByText( 'Reconnect Google' );
+		await screen.findAllByText( 'Could not load your Google numbers.' );
+		expect( await axe( r.container ) ).toHaveNoViolations();
+	} );
+
+	it( 'setup line shows n of 7 for users who see the overview before setup ends', async () => {
+		routes( {
+			'GET /status': status( {
+				setup: { setup_complete: false, done: 3, total: 7 },
+			} ),
+		} );
+		renderWith( Overview, { ...BOOT, caps: { review: true } } );
+		expect(
+			await screen.findByText( /Setup: 3 of 7 done\./ )
+		).toBeTruthy();
+	} );
+
+	it( 'failure banner offers Retry run', async () => {
+		const calls = routes( {
+			'GET /dashboard': {
+				status: {
+					last_run: { id: 7, status: 'failed', finished_gmt: null },
+				},
+			},
+		} );
+		renderWith( Overview, BOOT );
+		fireEvent.click(
+			await screen.findByRole( 'button', { name: 'Retry run' } )
+		);
+		await waitFor( () =>
+			expect(
+				calls.some( ( c ) => c.route === '/runs/7/retry-failed' )
+			).toBe( true )
+		);
+	} );
+
+	it( 'cancel asks first and sends keep_ready', async () => {
+		const calls = routes( {
+			'GET /status': status( {
+				active_run: {
+					id: 5,
+					status: 'running',
+					stage: 'plan',
+					jobs_done: 1,
+					jobs_total: 4,
+				},
+			} ),
+		} );
+		renderWith( Overview, BOOT );
+		await screen.findByText( /Stage 5 of 8: planning changes\./ );
+		fireEvent.click( screen.getByRole( 'button', { name: 'Cancel run' } ) );
+		const dialog = await screen.findByRole( 'dialog' );
+		expect( calls.some( ( c ) => c.route === '/runs/5/cancel' ) ).toBe(
+			false
+		);
+		fireEvent.click( dialog.querySelector( '.is-destructive' ) );
+		await waitFor( () => {
+			const c = calls.find( ( x ) => x.route === '/runs/5/cancel' );
+			expect( c && c.data ).toEqual( { keep_ready: true } );
+		} );
+	} );
+
+	it( 'polling stops while the tab is hidden', async () => {
+		jest.useFakeTimers();
+		const calls = routes( {
+			'GET /status': status( {
+				active_run: {
+					id: 5,
+					status: 'running',
+					stage: 'plan',
+					jobs_done: 1,
+					jobs_total: 4,
+				},
+			} ),
+		} );
+		renderWith( Overview, BOOT );
+		await screen.findByText( /Stage 5 of 8/ );
+		const count = () =>
+			calls.filter( ( c ) => c.route === '/status' ).length;
+		const before = count();
+		await act( async () => jest.advanceTimersByTime( 5100 ) );
+		expect( count() ).toBe( before + 1 );
+		Object.defineProperty( document, 'visibilityState', {
+			value: 'hidden',
+			configurable: true,
+		} );
+		document.dispatchEvent( new Event( 'visibilitychange' ) );
+		const hidden = count();
+		await act( async () => jest.advanceTimersByTime( 30000 ) );
+		expect( count() ).toBe( hidden );
+		Object.defineProperty( document, 'visibilityState', {
+			value: 'visible',
+			configurable: true,
+		} );
+	} );
+} );
+
+describe( 'store isRunActive (D-126)', () => {
+	it( 'is false for the id-0 placeholder and true for a running run', () => {
+		const s = ( run ) => ( { status: { data: { active_run: run } } } );
+		const { isRunActive } = selectors;
+		expect( isRunActive( s( IDLE ) ) ).toBe( false );
+		expect( isRunActive( s( { id: 3, status: 'running' } ) ) ).toBe( true );
+		expect( isRunActive( s( { id: 3, status: 'failed' } ) ) ).toBe( false );
+	} );
+} );

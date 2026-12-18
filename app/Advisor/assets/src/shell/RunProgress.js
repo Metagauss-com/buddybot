@@ -7,18 +7,9 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../store';
 import { createPoller } from '../store/polling';
+import { runIsActive } from '../store/runs';
 
-const ENDED = [ 'completed', 'done', 'failed', 'cancelled', 'canceled' ];
-
-/**
- * Whether a run summary from /status.active_run is still going.
- *
- * @param {Object} run active_run.
- * @return {boolean} Active.
- */
-export function runIsActive( run ) {
-	return !! run && Number( run.id ) > 0 && ! ENDED.includes( run.status );
-}
+export { runIsActive };
 
 export default function RunProgress( { runId = 0 } ) {
 	const run = useSelect( ( select ) => {

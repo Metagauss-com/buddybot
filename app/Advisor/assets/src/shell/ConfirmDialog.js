@@ -1,0 +1,54 @@
+/**
+ * Confirm dialog (WP-18c; reused by 18d/WP-19): core Modal (focus trap, Esc) with a
+ * secondary Cancel and one confirm button. Destructive confirms are not primary-blue.
+ */
+import { Button, Modal } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
+
+/**
+ * @param {Object}   props
+ * @param {string}   props.title         Title.
+ * @param {string}   props.confirmLabel  Confirm button text.
+ * @param {Function} props.onConfirm     Confirm.
+ * @param {Function} props.onCancel      Cancel / close.
+ * @param {boolean}  props.isBusy        Request running.
+ * @param {boolean}  props.isDestructive Destructive action.
+ * @param {Element}  props.children      Body.
+ * @return {Element} Dialog.
+ */
+export default function ConfirmDialog( {
+	title,
+	confirmLabel,
+	onConfirm,
+	onCancel,
+	isBusy = false,
+	isDestructive = false,
+	children,
+} ) {
+	return (
+		<Modal
+			title={ title }
+			onRequestClose={ onCancel }
+			className="bbai-confirm"
+		>
+			<div className="bbai-confirm__body">{ children }</div>
+			<div className="bbai-confirm__actions">
+				<Button variant="tertiary" onClick={ onCancel }>
+					{ __(
+						'Cancel',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</Button>
+				<Button
+					variant="secondary"
+					isDestructive={ isDestructive }
+					isBusy={ isBusy }
+					disabled={ isBusy }
+					onClick={ onConfirm }
+				>
+					{ confirmLabel }
+				</Button>
+			</div>
+		</Modal>
+	);
+}

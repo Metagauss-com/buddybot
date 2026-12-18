@@ -2,11 +2,31 @@
  * Data store `bbai`. Each remote slice is { data, isLoading, error }.
  */
 import { createReduxStore, register } from '@wordpress/data';
-import { get, put, post } from '../api/client';
+import { get, put, post, del, getWithHeaders } from '../api/client';
+import { runIsActive } from './runs';
 
 export const STORE_NAME = 'bbai';
 
 const EMPTY = { data: null, isLoading: false, error: null };
+
+const LIST = { items: [], isLoading: false, error: null, cursor: 0 };
+
+export const NOTICE_LISTS = [ 'drawer', 'tab', 'needs' ];
+
+/**
+ * Applies fn to the items of every notice list.
+ *
+ * @param {Object}   notices Notices state.
+ * @param {Function} fn      items => items.
+ * @return {Object} New notices state.
+ */
+function eachList( notices, fn ) {
+	const out = {};
+	NOTICE_LISTS.forEach( ( k ) => {
+		out[ k ] = { ...notices[ k ], items: fn( notices[ k ].items ) };
+	} );
+	return out;
+}
 
 const DEFAULT_STATE = {
 	boot: {},
@@ -17,6 +37,16 @@ const DEFAULT_STATE = {
 	estimate: EMPTY,
 	voice: EMPTY,
 	health: EMPTY,
+	insights: EMPTY,
+	dashboard: EMPTY,
+	entitlements: EMPTY,
+	// WP-18c: one unread value for bell, tab and admin bar (UIX-042).
+	unread: null,
+	notices: {
+		drawer: LIST,
+		tab: LIST,
+		needs: LIST,
+	},
 	app: { sessionExpired: false, moduleOff: false },
 };
 
@@ -50,6 +80,85 @@ export function reducer( state = DEFAULT_STATE, action ) {
 					isLoading: false,
 					error: action.error,
 				},
+			};
+		case 'SET_UNREAD':
+			return {
+				...state,
+				unread: Math.max( 0, Number( action.count ) || 0 ),
+			};
+		case 'NOTICES_START':
+			return {
+				...state,
+				notices: {
+					...state.notices,
+					[ action.list ]: {
+						...state.notices[ action.list ],
+						items: action.append
+							? state.notices[ action.list ].items
+							: [],
+						isLoading: true,
+						error: null,
+					},
+				},
+			};
+		case 'NOTICES_DONE':
+			return {
+				...state,
+				notices: {
+					...state.notices,
+					[ action.list ]: {
+						items: action.append
+							? [
+									...state.notices[ action.list ].items,
+									...action.items,
+								]
+							: action.items,
+						isLoading: false,
+						error: null,
+						cursor: action.cursor,
+					},
+				},
+			};
+		case 'NOTICES_FAIL':
+			return {
+				...state,
+				notices: {
+					...state.notices,
+					[ action.list ]: {
+						...state.notices[ action.list ],
+						isLoading: false,
+						error: action.error,
+					},
+				},
+			};
+		case 'NOTICE_UPDATE':
+			return {
+				...state,
+				notices: eachList( state.notices, ( items ) =>
+					items.map( ( n ) =>
+						n.id === action.notice.id
+							? { ...n, ...action.notice }
+							: n
+					)
+				),
+			};
+		case 'NOTICE_REMOVE':
+			return {
+				...state,
+				notices: eachList( state.notices, ( items ) =>
+					items.filter( ( n ) => n.id !== action.id )
+				),
+			};
+		case 'NOTICES_SET_READ':
+			return {
+				...state,
+				notices: eachList( state.notices, ( items ) =>
+					items.map( ( n ) =>
+						action.ids === null || action.ids.includes( n.id )
+							? { ...n, read: action.read }
+							: n
+					)
+				),
 			};
 		case 'SET_APP':
 			return { ...state, app: { ...state.app, ...action.app } };
@@ -105,6 +214,132 @@ export const actions = {
 	fetchEstimate: () => load( 'estimate', () => post( '/estimate', {} ) ),
 	fetchVoice: () => load( 'voice', () => get( '/voice' ) ),
 	fetchHealth: () => load( 'health', () => get( '/diagnostics/health' ) ),
+	// Overview (WP-18c).
+	fetchInsights: () => load( 'insights', () => get( '/insights' ) ),
+	fetchDashboard: () => load( 'dashboard', () => get( '/dashboard' ) ),
+	fetchEntitlements: () =>
+		load( 'entitlements', () => get( '/entitlements' ) ),
+	runControl:
+		( id, op, data = {} ) =>
+		async ( { dispatch } ) => {
+			try {
+				const out = await post(
+					`/runs/${ Number( id ) }/${ op }`,
+					data
+				);
+				dispatch.fetchStatus();
+				dispatch.fetchDashboard();
+				return { ok: true, data: out };
+			} catch ( error ) {
+				dispatch.noteError( error );
+				return { ok: false, error };
+			}
+		},
+	// Notifications (WP-18c). Every count change goes through SET_UNREAD.
+	setUnread: ( count ) => ( { type: 'SET_UNREAD', count } ),
+	fetchUnreadCount:
+		() =>
+		async ( { dispatch } ) => {
+			try {
+				const out = await get( '/notices/unread-count' );
+				dispatch.setUnread( out && out.count );
+			} catch ( error ) {
+				dispatch.noteError( error );
+			}
+		},
+	fetchNotices:
+		( list, query = {}, append = false ) =>
+		async ( { dispatch, select } ) => {
+			dispatch( { type: 'NOTICES_START', list, append } );
+			const q = { ...query };
+			if ( append ) {
+				q.before = select.getNotices( list ).cursor;
+			}
+			try {
+				const { body, header } = await getWithHeaders( '/notices', q );
+				const unread = header( 'X-BBAI-Unread' );
+				if ( unread !== null && unread !== undefined ) {
+					dispatch.setUnread( unread );
+				}
+				dispatch( {
+					type: 'NOTICES_DONE',
+					list,
+					append,
+					items: Array.isArray( body ) ? body : [],
+					cursor: Number( header( 'X-BBAI-Next-Cursor' ) ) || 0,
+				} );
+			} catch ( error ) {
+				dispatch( { type: 'NOTICES_FAIL', list, error } );
+				dispatch.noteError( error );
+			}
+		},
+	/**
+	 * read | unread | complete | dismiss on one notice; keeps every list and the count in step.
+	 *
+	 * @param {number} id Notice id.
+	 * @param {string} op Operation.
+	 */
+	noticeOp:
+		( id, op ) =>
+		async ( { dispatch, select } ) => {
+			const before = select.findNotice( id );
+			try {
+				if ( op === 'dismiss' ) {
+					await del( `/notices/${ Number( id ) }` );
+					dispatch( { type: 'NOTICE_REMOVE', id } );
+					if ( before && ! before.read ) {
+						dispatch.setUnread( select.getUnread() - 1 );
+					}
+					return { ok: true };
+				}
+				const notice = await post(
+					`/notices/${ Number( id ) }/${ op }`,
+					{}
+				);
+				if ( notice && notice.id ) {
+					dispatch( { type: 'NOTICE_UPDATE', notice } );
+					if ( before && before.read !== notice.read ) {
+						dispatch.setUnread(
+							select.getUnread() + ( notice.read ? -1 : 1 )
+						);
+					}
+				}
+				if ( ! before ) {
+					dispatch.fetchUnreadCount();
+				}
+				return { ok: true, notice };
+			} catch ( error ) {
+				dispatch.noteError( error );
+				return { ok: false, error };
+			}
+		},
+	markAllRead:
+		() =>
+		async ( { dispatch, select } ) => {
+			const ids = select.getUnreadLoadedIds();
+			try {
+				await post( '/notices/read-all', {} );
+				dispatch( { type: 'NOTICES_SET_READ', ids: null, read: true } );
+				dispatch.setUnread( 0 );
+				return { ok: true, ids };
+			} catch ( error ) {
+				dispatch.noteError( error );
+				return { ok: false, error, ids: [] };
+			}
+		},
+	undoMarkAllRead:
+		( ids ) =>
+		async ( { dispatch } ) => {
+			await Promise.all(
+				ids.map( ( id ) =>
+					post( `/notices/${ Number( id ) }/unread`, {} ).catch(
+						() => null
+					)
+				)
+			);
+			dispatch( { type: 'NOTICES_SET_READ', ids, read: false } );
+			dispatch.fetchUnreadCount();
+		},
 	logClientError:
 		( message, screen ) =>
 		async ( { dispatch } ) => {
@@ -129,10 +364,35 @@ export const selectors = {
 	getEstimate: ( state ) => state.estimate,
 	getVoice: ( state ) => state.voice,
 	getHealth: ( state ) => state.health,
-	isRunActive: ( state ) => {
-		const run = state.status.data && state.status.data.active_run;
-		return !! run;
+	getInsights: ( state ) => state.insights,
+	getDashboard: ( state ) => state.dashboard,
+	getEntitlements: ( state ) => state.entitlements,
+	getUnread: ( state ) => ( state.unread === null ? 0 : state.unread ),
+	hasUnread: ( state ) => state.unread !== null,
+	getNotices: ( state, list ) => state.notices[ list ] || LIST,
+	findNotice: ( state, id ) => {
+		for ( const k of NOTICE_LISTS ) {
+			const hit = state.notices[ k ].items.find( ( n ) => n.id === id );
+			if ( hit ) {
+				return hit;
+			}
+		}
+		return null;
 	},
+	getUnreadLoadedIds: ( state ) => {
+		const ids = new Set();
+		NOTICE_LISTS.forEach( ( k ) =>
+			state.notices[ k ].items.forEach( ( n ) => {
+				if ( ! n.read ) {
+					ids.add( n.id );
+				}
+			} )
+		);
+		return [ ...ids ];
+	},
+	// D-126: `/status` sends an id-0 placeholder when no run exists; it is not active.
+	isRunActive: ( state ) =>
+		runIsActive( state.status.data && state.status.data.active_run ),
 };
 
 export const store = createReduxStore( STORE_NAME, {

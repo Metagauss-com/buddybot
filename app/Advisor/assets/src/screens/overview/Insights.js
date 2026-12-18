@@ -1,0 +1,382 @@
+/**
+ * Row 2 KPI cards and row 3 opportunities, Needs you and competing pages (UIX-043). Gated
+ * sections (decay, cannibalisation) show the 09b S10 sentence and never rows, even when the
+ * REST body carries them. A feature missing from boot counts as not included.
+ */
+import { useEffect } from '@wordpress/element';
+import { TabPanel } from '@wordpress/components';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { STORE_NAME } from '../../store';
+import Sparkline from '../../shell/Sparkline';
+import NoticeItem from '../notices/NoticeItem';
+import { deltaText } from './util';
+
+/**
+ * Whether boot says the plan includes a feature (missing = no).
+ *
+ * @param {Object} boot Boot.
+ * @param {string} key  Feature key.
+ * @return {boolean} Included.
+ */
+export function hasFeature( boot, key ) {
+	return !! ( boot && boot.features && boot.features[ key ] === true );
+}
+
+function Kpi( { title, now, before, unit } ) {
+	const summary = sprintf(
+		/* translators: 1: metric, 2: value now, 3: value before. */
+		__(
+			'%1$s: %2$s in the last 28 days, %3$s in the 28 days before.',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		unit,
+		( Number( now ) || 0 ).toLocaleString(),
+		( Number( before ) || 0 ).toLocaleString()
+	);
+	return (
+		<div className="bbai-card bbai-kpi">
+			<h3 className="bbai-card__title">{ title }</h3>
+			<p className="bbai-card__big">
+				{ ( Number( now ) || 0 ).toLocaleString() }
+			</p>
+			<Sparkline values={ [ before, now ] } summary={ summary } />
+			<p className="bbai-kpi__delta">{ deltaText( now, before ) }</p>
+			<p className="screen-reader-text">{ summary }</p>
+		</div>
+	);
+}
+
+export function Kpis( { kpis } ) {
+	const k = kpis || {};
+	return (
+		<div className="bbai-row bbai-row--kpis">
+			<Kpi
+				title={ __(
+					'Clicks, last 28 days',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+				unit={ __(
+					'Clicks',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+				now={ k.clicks_w0 }
+				before={ k.clicks_w1 }
+			/>
+			<Kpi
+				title={ __(
+					'Impressions, last 28 days',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+				unit={ __(
+					'Impressions',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+				now={ k.impressions_w0 }
+				before={ k.impressions_w1 }
+			/>
+			<div className="bbai-card bbai-kpi">
+				<h3 className="bbai-card__title">
+					{ __(
+						'Changes applied, last 30 days',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</h3>
+				<p className="bbai-card__big">
+					{ ( Number( k.applied_30d ) || 0 ).toLocaleString() }
+				</p>
+			</div>
+		</div>
+	);
+}
+
+function PostCell( { id, adminUrl } ) {
+	const label = sprintf(
+		/* translators: %d: post ID. */
+		__( 'Post #%d', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+		Number( id )
+	);
+	return (
+		<a
+			href={ `${ adminUrl || '' }post.php?post=${ Number( id ) }&action=edit` }
+		>
+			{ label }
+		</a>
+	);
+}
+
+function OppTable( { name, rows, adminUrl } ) {
+	if ( ! rows.length ) {
+		return (
+			<p>
+				{ __(
+					'No opportunities found yet. They appear after a run with enough Google data.',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</p>
+		);
+	}
+	const strike = name === 'strike';
+	return (
+		<table className="widefat striped bbai-opps">
+			<caption>
+				{ strike
+					? __(
+							'These pages rank just below page one for phrases people search. A small improvement can move them up.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						)
+					: __(
+							'These pages get fewer clicks than they did before. They may be out of date.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+			</caption>
+			<thead>
+				<tr>
+					<th scope="col">
+						{ __(
+							'Page',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</th>
+					{ strike ? (
+						<>
+							<th scope="col">
+								{ __(
+									'Search phrase',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+							<th scope="col">
+								{ __(
+									'Position',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+							<th scope="col">
+								{ __(
+									'Impressions',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+						</>
+					) : (
+						<th scope="col">
+							{ __(
+								'Change',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</th>
+					) }
+				</tr>
+			</thead>
+			<tbody>
+				{ rows.slice( 0, 10 ).map( ( r, i ) => (
+					<tr key={ `${ r.post_id }-${ i }` }>
+						<td>
+							<PostCell id={ r.post_id } adminUrl={ adminUrl } />
+						</td>
+						{ strike ? (
+							<>
+								<td>{ String( r.query || '' ) }</td>
+								<td>{ Number( r.position ) || 0 }</td>
+								<td>{ Number( r.impressions ) || 0 }</td>
+							</>
+						) : (
+							<td>
+								{ sprintf(
+									/* translators: 1: clicks now, 2: clicks before. */
+									__(
+										'%1$d clicks, down from %2$d',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+									Number( r.clicks_w0 ) || 0,
+									Number( r.clicks_w1 ) || 0
+								) }
+							</td>
+						) }
+					</tr>
+				) ) }
+			</tbody>
+		</table>
+	);
+}
+
+export function Opportunities( { lists, boot } ) {
+	const decay = hasFeature( boot, 'detector.content_decay' );
+	const l = lists || {};
+	return (
+		<section className="bbai-card bbai-opportunities">
+			<h2 className="bbai-card__title">
+				{ __(
+					'Top opportunities',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</h2>
+			<TabPanel
+				tabs={ [
+					{
+						name: 'strike',
+						title: __(
+							'Close to page one',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						),
+					},
+					{
+						name: 'decay',
+						title: __(
+							'Losing traffic',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						),
+					},
+				] }
+			>
+				{ ( tab ) => {
+					if ( tab.name === 'decay' && ! decay ) {
+						return (
+							<p className="bbai-gated">
+								{ __(
+									'Checks for pages losing traffic are part of the Plus plan.',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</p>
+						);
+					}
+					return (
+						<OppTable
+							name={ tab.name }
+							rows={
+								( tab.name === 'strike'
+									? l.close_to_page_one
+									: l.losing_traffic ) || []
+							}
+							adminUrl={ boot.adminUrl }
+						/>
+					);
+				} }
+			</TabPanel>
+		</section>
+	);
+}
+
+export function Competing( { rows, boot } ) {
+	const on = hasFeature( boot, 'detector.cannibalisation' );
+	const list = on && Array.isArray( rows ) ? rows : [];
+	return (
+		<section className="bbai-card bbai-competing">
+			<h2 className="bbai-card__title">
+				{ __(
+					'Pages competing with each other',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</h2>
+			{ ! on && (
+				<p className="bbai-gated">
+					{ __(
+						'Competing-page checks are part of the Pro plan.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			) }
+			{ on && (
+				<p>
+					{ __(
+						'When two pages target the same phrase, Google may split clicks between them.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			) }
+			{ on && ! list.length && (
+				<p>
+					{ __(
+						'No pages are competing with each other.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			) }
+			{ on && list.length > 0 && (
+				<>
+					<p>
+						{ sprintf(
+							/* translators: %1$d: number of warnings. */
+							_n(
+								'%1$d warning',
+								'%1$d warnings',
+								list.length,
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+							list.length
+						) }
+					</p>
+					<ul className="bbai-competing__list">
+						{ list.map( ( r, i ) => (
+							<li key={ i }>
+								{ sprintf(
+									/* translators: 1: search phrase, 2: post IDs. */
+									__(
+										'"%1$s": posts %2$s',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+									String( r.query || '' ),
+									( r.post_ids || [] )
+										.map( ( id ) => '#' + Number( id ) )
+										.join( ', ' )
+								) }
+							</li>
+						) ) }
+					</ul>
+				</>
+			) }
+		</section>
+	);
+}
+
+export function NeedsYou() {
+	const list = useSelect(
+		( select ) => select( STORE_NAME ).getNotices( 'needs' ),
+		[]
+	);
+	const { fetchNotices } = useDispatch( STORE_NAME );
+	useEffect( () => {
+		fetchNotices( 'needs', { group: 'needs_you', per_page: 5 } );
+	}, [ fetchNotices ] );
+	const items = list.items.filter( ( n ) => ! n.done );
+	return (
+		<section className="bbai-card bbai-needs">
+			<h2 className="bbai-card__title">
+				{ __(
+					'Needs you',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</h2>
+			<p>
+				{ __(
+					'Steps only you can do. BuddyBot cannot do these for you.',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</p>
+			{ list.isLoading && ! items.length && (
+				<p role="status">
+					{ __(
+						'Loading…',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			) }
+			{ ! list.isLoading && ! items.length && (
+				<p>
+					{ __(
+						'Nothing needs you right now.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			) }
+			{ items.length > 0 && (
+				<ul className="bbai-notices">
+					{ items.map( ( n ) => (
+						<NoticeItem key={ n.id } notice={ n } />
+					) ) }
+				</ul>
+			) }
+		</section>
+	);
+}

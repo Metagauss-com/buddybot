@@ -118,7 +118,7 @@ describe( 'setup checklist frame', () => {
 			'GET /status': { active_run: null },
 		} );
 		renderWith( Overview );
-		expect( await screen.findByText( /Nothing to show yet/ ) ).toBeTruthy();
+		expect( await screen.findByText( /No Google data yet/ ) ).toBeTruthy();
 	} );
 
 	it( 'users without bbai_manage get a hint', async () => {

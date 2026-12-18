@@ -1,14 +1,20 @@
 /**
- * Overview (WP-18c fills it): loads /status, shows loading, error or the empty state.
- * While onboarding is incomplete a bbai_manage user sees the setup checklist (UIX-011; WP-18b).
+ * Overview entry (page=bbai): setup checklist until setup is complete for bbai_manage users
+ * (WP-18b), then nav tabs Overview / Notifications (n) (URL tab=notifications; WP-18c).
  */
 import { useEffect } from '@wordpress/element';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { Button, Notice } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
-import { EmptyState, Skeleton } from '../../shell';
+import { Skeleton } from '../../shell';
+import useUrlState from '../../shell/useUrlState';
 import SetupScreen from '../setup/Screen';
+import NoticeList from '../notices/NoticeList';
+import Overview from './Overview';
+import { adminPage } from './util';
+import './overview.scss';
+
+const TABS = [ 'overview', 'notifications' ];
 
 export default function OverviewScreen() {
 	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
@@ -30,54 +36,74 @@ export default function OverviewScreen() {
 	if ( manage && onboarding.data && ! onboarding.data.setup_complete ) {
 		return <SetupScreen />;
 	}
-	return <StatusView />;
+	return <Tabs />;
 }
 
-function StatusView() {
-	const status = useSelect(
-		( select ) => select( STORE_NAME ).getStatus(),
+export function Tabs() {
+	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
+	const [ tab, setTab ] = useUrlState( 'tab', TABS, 'overview' );
+	const { unread, known } = useSelect(
+		( select ) => ( {
+			unread: select( STORE_NAME ).getUnread(),
+			known: select( STORE_NAME ).hasUnread(),
+		} ),
 		[]
 	);
-	const { fetchStatus } = useDispatch( STORE_NAME );
+	const { fetchUnreadCount } = useDispatch( STORE_NAME );
 	useEffect( () => {
-		fetchStatus();
-	}, [ fetchStatus ] );
-
-	if ( status.isLoading || ( ! status.data && ! status.error ) ) {
-		return <Skeleton />;
-	}
-	if ( status.error ) {
-		return (
-			<Notice status="error" isDismissible={ false }>
-				<p>
-					{ __(
-						'Could not load the status.',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-				</p>
-				<Button variant="secondary" onClick={ () => fetchStatus() }>
-					{ __(
-						'Try again',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-				</Button>
-			</Notice>
-		);
-	}
-	return (
-		<EmptyState
-			icon="lightbulb"
-			title={ __(
-				'Nothing to show yet',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		if ( ! known ) {
+			fetchUnreadCount();
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
+	const go = ( next ) => ( event ) => {
+		event.preventDefault();
+		setTab( next );
+	};
+	const link = ( key, label ) => (
+		<a
+			href={ adminPage(
+				boot.adminUrl,
+				key === 'overview'
+					? { page: 'bbai' }
+					: { page: 'bbai', tab: key }
 			) }
+			className={ `nav-tab${ tab === key ? ' nav-tab-active' : '' }` }
+			aria-current={ tab === key ? 'page' : undefined }
+			onClick={ go( key ) }
 		>
-			<p>
-				{ __(
-					'Your overview appears here after BuddyBot has looked at your site.',
+			{ label }
+		</a>
+	);
+	return (
+		<>
+			<nav
+				className="nav-tab-wrapper"
+				aria-label={ __(
+					'BuddyBot sections',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-			</p>
-		</EmptyState>
+			>
+				{ link(
+					'overview',
+					__(
+						'Overview',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					)
+				) }
+				{ link(
+					'notifications',
+					sprintf(
+						/* translators: %d: unread notifications. */
+						__(
+							'Notifications (%d)',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						),
+						unread
+					)
+				) }
+			</nav>
+			{ tab === 'notifications' ? <NoticeList /> : <Overview /> }
+		</>
 	);
 }

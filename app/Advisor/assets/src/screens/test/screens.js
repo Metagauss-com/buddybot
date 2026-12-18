@@ -1,5 +1,5 @@
 import apiFetch from '@wordpress/api-fetch';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { RegistryProvider, createRegistry } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import { axe, toHaveNoViolations } from 'jest-axe';
@@ -44,13 +44,23 @@ describe( 'screens', () => {
 
 	it( 'overview: loading, then empty state, both accessible', async () => {
 		let resolve;
-		apiFetch.mockReturnValueOnce( new Promise( ( r ) => ( resolve = r ) ) );
+		const pending = new Promise( ( r ) => ( resolve = r ) );
+		apiFetch.mockImplementation( ( o ) => {
+			if ( String( o.path ).startsWith( '/bbai/v1/status' ) ) {
+				return pending;
+			}
+			if ( String( o.path ).startsWith( '/bbai/v1/insights' ) ) {
+				return pending.then( () => ( { kpis: {}, lists: {} } ) );
+			}
+			return pending.then( () => ( {} ) );
+		} );
 		const { container } = renderScreen( 'overview', Overview );
 		expect( container.querySelector( '[aria-busy="true"]' ) ).toBeTruthy();
 		expect( await axe( container ) ).toHaveNoViolations();
-		resolve( { active_run: null } );
-		await screen.findByText( /Nothing to show yet/ );
+		await act( async () => resolve( { active_run: null } ) );
+		await screen.findByText( /No Google data yet/ );
 		expect( await axe( container ) ).toHaveNoViolations();
+		apiFetch.mockReset();
 	} );
 
 	it( 'overview: error state is accessible and offers retry', async () => {

@@ -81,3 +81,37 @@ export const post = ( route, data ) =>
 	request( route, { method: 'POST', data } );
 export const put = ( route, data ) => request( route, { method: 'PUT', data } );
 export const del = ( route ) => request( route, { method: 'DELETE' } );
+
+/**
+ * GET that also returns response headers (for X-BBAI-Unread / X-BBAI-Next-Cursor).
+ *
+ * @param {string} route Route.
+ * @param {Object} query Query args.
+ * @return {Promise<{body:*,headers:Object}>} Body and a header getter.
+ */
+export async function getWithHeaders( route, query ) {
+	let response;
+	try {
+		response = await apiFetch( {
+			path: path( route, query ),
+			parse: false,
+		} );
+	} catch ( error ) {
+		if ( error && typeof error.json === 'function' ) {
+			let body = {};
+			try {
+				body = await error.json();
+			} catch {
+				body = {};
+			}
+			throw normaliseError( body );
+		}
+		throw normaliseError( error );
+	}
+	const body = await response.json();
+	const header = ( name ) =>
+		response.headers && typeof response.headers.get === 'function'
+			? response.headers.get( name )
+			: null;
+	return { body, header };
+}
