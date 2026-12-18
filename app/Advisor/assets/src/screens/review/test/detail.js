@@ -442,7 +442,9 @@ describe( 'suggestion detail', () => {
 	it( 'generating is read-only; failed shows the failed text', async () => {
 		routes( { detail: item( { status: 'regenerate_requested' } ) } );
 		const { container } = await mount();
-		expect( screen.getByText( 'Being written' ) ).toBeTruthy();
+		expect(
+			screen.getByText( 'Regenerating "Suggestion 1"' )
+		).toBeTruthy();
 		expect( screen.queryByRole( 'radio' ) ).toBeNull();
 		expect( select( 'bbai' ).getAcceptState( 1 ).reasons[ 0 ].code ).toBe(
 			'run'

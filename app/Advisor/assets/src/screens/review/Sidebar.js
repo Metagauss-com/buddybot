@@ -8,7 +8,7 @@
 import { useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
-import { effectiveDecisions, isForbidden, viewOps } from '../../store/detail';
+import { canEdit, effectiveDecisions, viewOps } from '../../store/detail';
 import Evidence from './Evidence';
 import NeedsInput from './NeedsInput';
 import { markupText, safeLinks } from './safeMarkup';
@@ -130,10 +130,7 @@ export default function Sidebar( { id } ) {
 	const decisions = effectiveDecisions( entry );
 	const levels = LEVELS();
 	const estimate = item.impact_estimate || payload.impact_estimate;
-	const editable =
-		item.input_values !== null && item.input_values !== undefined
-			? true
-			: !! entry.preview && ! isForbidden( entry.previewError );
+	const editable = canEdit( entry );
 	const seo = ops.filter( ( o ) =>
 		[ 'update_seo_title', 'update_meta_description' ].includes( o.op )
 	);

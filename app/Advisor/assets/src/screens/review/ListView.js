@@ -213,151 +213,165 @@ export default function ListView( { args, sort, onSort, onOpen } ) {
 		);
 	} else {
 		body = (
-			<table className="widefat striped bbai-list__table">
-				<caption>
-					{ sprintf(
-						/* translators: 1: page, 2: pages. */
-						__(
-							'All suggestions, page %1$d of %2$d',
+			<>
+				{ [].concat( status || [] ).includes( 'discarded_idea' ) && (
+					<p className="bbai-list__note">
+						{ __(
+							'Discarded ideas can come back if your data changes.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						page,
-						pages
-					) }
-				</caption>
-				<thead>
-					<tr>
-						<td className="check-column">
-							<input
-								type="checkbox"
-								id="bbai-select-page"
-								checked={ allOnPage }
-								onChange={ toggleAll }
-							/>
-							<label
-								htmlFor="bbai-select-page"
-								className="screen-reader-text"
-							>
+						) }
+					</p>
+				) }
+				<table className="widefat striped bbai-list__table">
+					<caption>
+						{ sprintf(
+							/* translators: 1: page, 2: pages. */
+							__(
+								'All suggestions, page %1$d of %2$d',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+							page,
+							pages
+						) }
+					</caption>
+					<thead>
+						<tr>
+							<td className="check-column">
+								<input
+									type="checkbox"
+									id="bbai-select-page"
+									checked={ allOnPage }
+									onChange={ toggleAll }
+								/>
+								<label
+									htmlFor="bbai-select-page"
+									className="screen-reader-text"
+								>
+									{ __(
+										'Select all on this page',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									) }
+								</label>
+							</td>
+							<th scope="col">
 								{ __(
-									'Select all on this page',
+									'Title',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
-							</label>
-						</td>
-						<th scope="col">
-							{ __(
-								'Title',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</th>
-						<th scope="col">
-							{ __(
-								'Type',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</th>
-						<th scope="col">
-							{ __(
-								'Status',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</th>
-						<th scope="col">
-							{ __(
-								'Created',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					{ items.map( ( r ) => {
-						const title =
-							r.title ||
-							__(
-								'(no title)',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							);
-						return (
-							<tr key={ r.id }>
-								<th scope="row" className="check-column">
-									<input
-										type="checkbox"
-										id={ `bbai-sel-${ r.id }` }
-										checked={ selected.includes( r.id ) }
-										disabled={
-											! selected.includes( r.id ) &&
-											selected.length >= MAX_BULK
-										}
-										onChange={ () => toggle( r.id ) }
-									/>
-									<label
-										htmlFor={ `bbai-sel-${ r.id }` }
-										className="screen-reader-text"
-									>
-										{ sprintf(
-											/* translators: %s: suggestion title. */
-											__(
-												'Select %s',
-												'buddybot-ai-custom-ai-assistant-and-chat-agent'
-											),
-											title
+							</th>
+							<th scope="col">
+								{ __(
+									'Type',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+							<th scope="col">
+								{ __(
+									'Status',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+							<th scope="col">
+								{ __(
+									'Created',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{ items.map( ( r ) => {
+							const title =
+								r.title ||
+								__(
+									'(no title)',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								);
+							return (
+								<tr key={ r.id }>
+									<th scope="row" className="check-column">
+										<input
+											type="checkbox"
+											id={ `bbai-sel-${ r.id }` }
+											checked={ selected.includes(
+												r.id
+											) }
+											disabled={
+												! selected.includes( r.id ) &&
+												selected.length >= MAX_BULK
+											}
+											onChange={ () => toggle( r.id ) }
+										/>
+										<label
+											htmlFor={ `bbai-sel-${ r.id }` }
+											className="screen-reader-text"
+										>
+											{ sprintf(
+												/* translators: %s: suggestion title. */
+												__(
+													'Select %s',
+													'buddybot-ai-custom-ai-assistant-and-chat-agent'
+												),
+												title
+											) }
+										</label>
+									</th>
+									<td
+										data-label={ __(
+											'Title',
+											'buddybot-ai-custom-ai-assistant-and-chat-agent'
 										) }
-									</label>
-								</th>
-								<td
-									data-label={ __(
-										'Title',
-										'buddybot-ai-custom-ai-assistant-and-chat-agent'
-									) }
-								>
-									<a
-										href={ `?page=bbai-review&suggestion=${ r.id }` }
-										onClick={ ( e ) => {
-											e.preventDefault();
-											onOpen( r.id );
-										} }
 									>
-										{ title }
-									</a>
-									{ failed[ r.id ] && (
-										<p className="bbai-list__failed">
-											{ failText( failed[ r.id ] ) }
-										</p>
-									) }
-								</td>
-								<td
-									data-label={ __(
-										'Type',
-										'buddybot-ai-custom-ai-assistant-and-chat-agent'
-									) }
-								>
-									<TypeLabel type={ r.type } />
-								</td>
-								<td
-									data-label={ __(
-										'Status',
-										'buddybot-ai-custom-ai-assistant-and-chat-agent'
-									) }
-								>
-									<StatusChip
-										status={ r.status }
-										recheck={ !! Number( r.needs_recheck ) }
-									/>
-								</td>
-								<td
-									data-label={ __(
-										'Created',
-										'buddybot-ai-custom-ai-assistant-and-chat-agent'
-									) }
-								>
-									{ timeText( r.created_gmt ) }
-								</td>
-							</tr>
-						);
-					} ) }
-				</tbody>
-			</table>
+										<a
+											href={ `?page=bbai-review&suggestion=${ r.id }` }
+											onClick={ ( e ) => {
+												e.preventDefault();
+												onOpen( r.id );
+											} }
+										>
+											{ title }
+										</a>
+										{ failed[ r.id ] && (
+											<p className="bbai-list__failed">
+												{ failText( failed[ r.id ] ) }
+											</p>
+										) }
+									</td>
+									<td
+										data-label={ __(
+											'Type',
+											'buddybot-ai-custom-ai-assistant-and-chat-agent'
+										) }
+									>
+										<TypeLabel type={ r.type } />
+									</td>
+									<td
+										data-label={ __(
+											'Status',
+											'buddybot-ai-custom-ai-assistant-and-chat-agent'
+										) }
+									>
+										<StatusChip
+											status={ r.status }
+											recheck={
+												!! Number( r.needs_recheck )
+											}
+										/>
+									</td>
+									<td
+										data-label={ __(
+											'Created',
+											'buddybot-ai-custom-ai-assistant-and-chat-agent'
+										) }
+									>
+										{ timeText( r.created_gmt ) }
+									</td>
+								</tr>
+							);
+						} ) }
+					</tbody>
+				</table>
+			</>
 		);
 	}
 

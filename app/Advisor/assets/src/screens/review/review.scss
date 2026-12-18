@@ -388,3 +388,63 @@
 	box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
 	z-index: 100000;
 }
+
+// WP-19c decisions.
+.bbai-toolbar__slot {
+	flex: 1 1 auto;
+}
+
+.bbai-decision {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
+
+	&__reason {
+		max-width: 260px;
+		font-size: 12px;
+	}
+
+	&__undo {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+}
+
+.bbai-review__bottombar {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	padding: 8px 12px;
+	background: #fff;
+	border-top: 1px solid #dcdcde;
+
+	.bbai-decision {
+		margin-left: 0;
+	}
+}
+
+.bbai-chips {
+	margin: 12px 0;
+
+	&__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	&__chip[aria-pressed="true"] {
+		font-weight: 600;
+	}
+}
+
+.bbai-task {
+
+	&__copy {
+		white-space: pre-wrap;
+		padding: 8px;
+		background: #f6f7f7;
+	}
+}

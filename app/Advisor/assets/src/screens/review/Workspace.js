@@ -17,6 +17,7 @@ import QueuePanel from './QueuePanel';
 import Canvas from './Canvas';
 import Sidebar from './Sidebar';
 import Toolbar from './Toolbar';
+import DecisionBar from './DecisionBar';
 import { useShortcut } from './useShortcuts';
 import { queueQuery, setArgs } from './util';
 
@@ -312,6 +313,19 @@ export default function Workspace( {
 			{ queue }
 		</>
 	);
+	const decisionBar = !! current && (
+		<DecisionBar
+			id={ current }
+			nextId={
+				index >= 0 && items[ index + 1 ] ? items[ index + 1 ].id : 0
+			}
+			onAdvance={ select }
+			onChanged={ () => {
+				setReload( ( n ) => n + 1 );
+				fetchStatus();
+			} }
+		/>
+	);
 	const pending = status.data ? Number( status.data.pending_review ) || 0 : 0;
 	const showList = narrow ? false : listOpen;
 
@@ -359,6 +373,7 @@ export default function Workspace( {
 						) }
 					</Button>
 				) }
+				{ ! narrow && decisionBar }
 			</Toolbar>
 			<div className="bbai-review__grid">
 				{ showList && (
@@ -411,6 +426,9 @@ export default function Workspace( {
 				>
 					<Sidebar id={ current } />
 				</div>
+			) }
+			{ narrow && decisionBar && (
+				<div className="bbai-review__bottombar">{ decisionBar }</div>
 			) }
 			<div className="bbai-review__statusbar">
 				{ sprintf(

@@ -159,7 +159,9 @@ describe( 'review screen', () => {
 		const keys = within( dialog )
 			.getAllByText( ( _, el ) => el.tagName === 'KBD' )
 			.map( ( k ) => k.textContent );
-		expect( keys.sort() ).toEqual( [ '?', '[', 'j', 'k' ].sort() );
+		expect( keys.sort() ).toEqual(
+			[ '?', '[', 'a', 'd', 'j', 'k' ].sort()
+		);
 		expect( await a11y( container ) ).toHaveNoViolations();
 	} );
 

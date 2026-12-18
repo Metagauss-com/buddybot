@@ -23,6 +23,8 @@ import {
 import { Skeleton, useToast } from '../../shell';
 import ChangeCard from './ChangeCard';
 import NewPostPreview from './NewPostPreview';
+import ManualTask from './ManualTask';
+import UndoApplied from './UndoApplied';
 import { blockCount, renderSafe } from './safeMarkup';
 
 /**
@@ -74,7 +76,8 @@ function useDecisionSave( id ) {
 }
 
 export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
-	const { fetchDetail, keepDetail, setDecisions } = useDispatch( STORE_NAME );
+	const { fetchDetail, keepDetail, setDecisions, setReview } =
+		useDispatch( STORE_NAME );
 	const { entry, adminUrl } = useSelect(
 		( select ) => ( {
 			entry: select( STORE_NAME ).getDetail( id ),
@@ -221,10 +224,19 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 		body = (
 			<div aria-busy="true">
 				<p>
-					{ __(
-						'Being written',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
+					{ status === 'regenerate_requested'
+						? sprintf(
+								/* translators: %1$s: suggestion title. */
+								__(
+									'Regenerating "%1$s"',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								String( item.title || '' )
+							)
+						: __(
+								'Being written',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
 				</p>
 				<Skeleton lines={ 5 } />
 			</div>
@@ -241,17 +253,7 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 	} else if ( item.type === 'new_post' ) {
 		body = <NewPostPreview item={ item } adminUrl={ adminUrl } />;
 	} else if ( item.type === 'manual_task' ) {
-		body = (
-			<ol className="bbai-review__steps">
-				{ ( item.steps || [] ).map( ( s, i ) => (
-					<li key={ i }>
-						{ typeof s === 'string'
-							? s
-							: String( ( s && ( s.text || s.title ) ) || '' ) }
-					</li>
-				) ) }
-			</ol>
-		);
+		body = <ManualTask item={ item } adminUrl={ adminUrl } />;
 	} else {
 		const changed = ops.filter( ( o ) => o.op !== 'delete_block' ).length;
 		const after = entry.preview ? entry.preview.after_content : '';
@@ -355,7 +357,19 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
-					<div className="bbai-review__stale-slot" />
+					<div className="bbai-review__stale-slot">
+						{ ! forbidden && status !== 'expired' && (
+							<Button
+								variant="secondary"
+								onClick={ () => setReview( { regen: id } ) }
+							>
+								{ __(
+									'Regenerate',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</Button>
+						) }
+					</div>
 				</Notice>
 			) }
 			{ forbidden && ! stale && (
@@ -386,6 +400,9 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 			<div className="bbai-review__decision">
 				{ rateNote && (
 					<p className="bbai-review__rate-note">{ rateNote }</p>
+				) }
+				{ status === 'applied' && (
+					<UndoApplied id={ id } item={ item } />
 				) }
 			</div>
 		</div>

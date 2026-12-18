@@ -11,5 +11,5 @@
 		'wp-notices',
 		'wp-url'
 	),
-	'version' => 'cb931e404a3f6e22e142'
+	'version' => '802eae1298e434eb7ab4'
 );

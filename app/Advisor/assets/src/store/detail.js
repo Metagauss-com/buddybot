@@ -204,6 +204,35 @@ export function missingInputs( item ) {
 		.map( ( n ) => n.field );
 }
 
+/**
+ * Whether the user can edit the target (D-132: the server's `can_edit` on the item or the
+ * preview; older answers without it fall back to input_values / preview presence).
+ *
+ * @param {Object} entry Detail entry.
+ * @return {boolean} Can edit.
+ */
+export function canEdit( entry ) {
+	const item = entry && entry.item;
+	if ( item && typeof item.can_edit === 'boolean' ) {
+		return item.can_edit;
+	}
+	if (
+		entry &&
+		entry.preview &&
+		typeof entry.preview.can_edit === 'boolean'
+	) {
+		return entry.preview.can_edit;
+	}
+	if (
+		item &&
+		item.input_values !== null &&
+		item.input_values !== undefined
+	) {
+		return true;
+	}
+	return !! ( entry && entry.preview ) && ! isForbidden( entry.previewError );
+}
+
 export const BLOCKED = {
 	inputs: () =>
 		__(
@@ -274,7 +303,10 @@ export function acceptState( entry ) {
 		} else if ( status === 'stale' || isStale( entry.previewError ) ) {
 			codes.push( 'stale' );
 		} else {
-			if ( isForbidden( entry.previewError ) ) {
+			if (
+				isForbidden( entry.previewError ) ||
+				item.can_edit === false
+			) {
 				codes.push( 'no_edit' );
 			}
 			if (
