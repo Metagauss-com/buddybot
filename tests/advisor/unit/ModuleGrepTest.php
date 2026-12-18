@@ -727,8 +727,10 @@ class ModuleGrepTest extends TestCase {
 				continue;
 			}
 			$src = (string) file_get_contents( $f->getPathname() );
-			// No bulk accept (D-032), no raw HTML, no browser storage, no raw fetch.
-			$this->assertDoesNotMatchRegularExpression( '/bulk-accept|bulk_accept|Accept selected|\/accept|\/apply|dangerouslySetInnerHTML|localStorage|sessionStorage|[^.]fetch\(/', $src, $f->getPathname() );
+			// No bulk accept (D-032), no raw HTML, no browser storage, no raw fetch. WP-19c: the single
+			// apply call lives only in decisions.js (test_wp19c_review_rules).
+			$apply = 'decisions.js' === $f->getFilename() ? '' : '|\/apply';
+			$this->assertDoesNotMatchRegularExpression( '/bulk-accept|bulk_accept|Accept selected|\/accept' . $apply . '|dangerouslySetInnerHTML|localStorage|sessionStorage|[^.]fetch\(/', $src, $f->getPathname() );
 		}
 		$dialog = (string) file_get_contents( $root . 'BulkDiscardDialog.js' );
 		$this->assertStringContainsString( "CONFIRM_WORD = 'DISCARD'", $dialog );
@@ -762,5 +764,36 @@ class ModuleGrepTest extends TestCase {
 		$safe = (string) file_get_contents( $root . 'screens/review/safeMarkup.js' );
 		$this->assertStringContainsString( 'DOMParser', $safe );
 		$this->assertStringContainsString( "'bbai-safe__img'", $safe );
+	}
+
+	/**
+	 * WP-19c: the undo token never reaches the store, apply always sends base_hash, task-done
+	 * only {done:true}, no "Clear all discards" control (no REST route).
+	 */
+	public function test_wp19c_review_rules() {
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src/';
+		foreach ( array( 'DecisionBar', 'ApplyDialog', 'DiscardMenu', 'RegeneratePopover', 'ManualTask', 'UndoApplied', 'decisions' ) as $name ) {
+			$this->assertFileExists( $root . 'screens/review/' . $name . '.js', $name );
+		}
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $f ) {
+			if ( 'js' !== $f->getExtension() || false !== strpos( $f->getPathname(), '/test/' ) ) {
+				continue;
+			}
+			$src = (string) file_get_contents( $f->getPathname() );
+			$this->assertDoesNotMatchRegularExpression( '/undo_token[^\n]*(dispatch|setReview|setArgs|DETAIL_PATCH)|(dispatch|setReview|setArgs)\([^\n]*token/', $src, $f->getPathname() );
+			$this->assertDoesNotMatchRegularExpression( '/Clear all discards/i', $src, $f->getPathname() );
+			if ( false !== strpos( $src, '/apply`' ) ) {
+				$this->assertMatchesRegularExpression( '/base_hash: baseHash/', $src, $f->getPathname() );
+			}
+		}
+		$dec = (string) file_get_contents( $root . 'screens/review/decisions.js' );
+		$this->assertSame( 1, preg_match_all( '/\/apply`/', $dec ) );
+		$this->assertMatchesRegularExpression( '/if \( ! baseHash \)/', $dec );
+		$this->assertSame( 1, preg_match_all( '/task-done/', $dec ) );
+		$this->assertMatchesRegularExpression( '/task-done`, \{ done: true \}/', $dec );
+		$bar = (string) file_get_contents( $root . 'screens/review/DecisionBar.js' );
+		$this->assertMatchesRegularExpression( '/useState\( null \);/', $bar );
+		$this->assertStringContainsString( 'token: String( d.undo_token )', $bar );
 	}
 }
