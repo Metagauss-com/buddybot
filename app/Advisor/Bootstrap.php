@@ -183,6 +183,7 @@ final class Bootstrap {
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\GoogleConnectionsController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\RunnerController::class, 'register_routes' ) );
+		add_action( 'rest_api_init', array( Rest\VoiceController::class, 'register_routes' ) );
 		// WP-12: cron handlers and post hooks in every context (JOB-200/201); nothing is constructed here.
 		Jobs\Cron::register_handlers();
 		Triggers\PostHooks::register();

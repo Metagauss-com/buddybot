@@ -78,7 +78,7 @@ final class Options {
 
 	// WP-13b settings keys inside bbai_settings (read through Support\Settings::get).
 	public const SET_MAX_CANDIDATES      = 'bbai_max_candidates'; // 25, clamp 1..30.
-	public const SET_MAX_NEW_POSTS       = 'bbai_max_new_posts_per_run'; // 5, clamp 0..10.
+	public const SET_MAX_NEW_POSTS       = 'max_new_posts_per_run'; // 5, clamp 0..10; same key Run_Factory reads (WP-12).
 	public const SET_MIN_DAYS_SINCE_EDIT = 'bbai_min_days_since_edit'; // 14.
 
 	// Transients.

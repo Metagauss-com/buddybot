@@ -574,7 +574,7 @@ final class Plan_Stage implements StepHandler {
 	public function caps( ?Step_Context $ctx = null ): array {
 		$ent   = null === $ctx ? $this->ent : $ctx->entitlements();
 		$edits = self::DEFAULT_EDITS;
-		$new   = max( 0, min( 10, (int) apply_filters( 'bbai_max_new_posts_per_run', 5 ) ) );
+		$new   = max( 0, min( 10, (int) apply_filters( 'bbai_max_new_posts_per_run', (int) \BuddyBot\Advisor\Support\Settings::get( \BuddyBot\Advisor\Storage\Options::SET_MAX_NEW_POSTS, 5 ) ) ) );
 		if ( null !== $ent ) {
 			$e = $ent->limit( 'suggestions_per_run' );
 			$n = $ent->limit( 'new_posts_per_run' );
