@@ -115,6 +115,7 @@ final class ErrorCatalogue {
 			'AI-APL-007' => self::e( __( 'This change needs another change that you did not select.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'depends_on not satisfied.', __( 'Select the linked change', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			'AI-APL-008' => self::e( __( 'The post changed since this suggestion was made.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Base hash mismatch on title/excerpt ops.', __( 'Regenerate on the current post', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning', false, '', 'e.stale' ),
 			'AI-APL-009' => self::e( __( 'The paragraph this suggestion edits has changed. Nothing was saved.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Hash conflict on ops `{op_ids}`.', __( 'Regenerate on the current post', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning', false, '', 'e.stale' ),
+			'AI-APL-010' => self::e( __( 'A change was matched to its paragraph after the paragraph moved.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Op relocated by unique block hash (07 SUG-052 step 6).', $none, 'info' ),
 			'AI-APL-011' => self::e( __( 'Saved, but WordPress cleaned some formatting for safety.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'kses altered content (warning).', __( 'Check the post', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
 			'AI-APL-012' => self::e( __( 'Something failed while undoing. Please check this post.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Rollback failure; revision `{id}`.', __( 'Open revisions', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'error' ),
 			'AI-APL-013' => self::e( __( 'This change cannot be undone automatically because the post was edited afterwards.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Undo refused, `applied_hash` mismatch (07 SUG-054).', __( 'Open revisions', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
@@ -249,6 +250,9 @@ final class ErrorCatalogue {
 			'duplicate_topic'           => 'AI-SUG-011', // WP-14: differentiation gate (PIP-131).
 			'reasoning_missing'         => 'AI-SUG-001', // WP-14: no usable reasoning (PIP-160).
 			'builder_managed'           => 'AI-SUG-012', // WP-14: page-builder post gets a manual task (PIP-200).
+			'reasoning_invalid'         => 'AI-SUG-001', // WP-15a: reasoning gate (SUG-005).
+			'conflict'                  => 'AI-APL-009', // WP-15a: op hash conflict, all-or-nothing (SUG-052).
+			'unsupported_op'            => 'AI-SUG-002', // WP-15a: op without an executor in v1 (A-15-5).
 			// Core REST code used by module routes.
 			'rest_forbidden'            => 'AI-SYS-014',
 			// WP-05 internal codes (08 section 5.4 "Internal codes").

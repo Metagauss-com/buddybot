@@ -246,4 +246,70 @@ final class DiscardRepository extends BaseRepository {
 			)
 		);
 	}
+
+	/**
+	 * Runs work in one transaction (DAT-124) so a discard row and its suggestion transition commit
+	 * together (WP-15a DiscardService).
+	 *
+	 * @param callable $work Work.
+	 * @return mixed
+	 * @throws \Throwable Rethrown after ROLLBACK.
+	 */
+	public function atomic( callable $work ) {
+		return $this->transaction( $work );
+	}
+
+	/**
+	 * Deletes a row created at or after a time (10 s discard undo, SUG-083).
+	 *
+	 * @param int    $id        Discard id.
+	 * @param string $after_gmt Earliest created_gmt.
+	 * @return bool
+	 */
+	public function delete_by_id_if_recent( int $id, string $after_gmt ): bool {
+		$table = $this->table();
+		return 1 === $this->write( "DELETE FROM {$table} WHERE id = %d AND created_gmt >= %s AND restored_gmt IS NULL", array( $id, $after_gmt ) );
+	}
+
+	/**
+	 * Active idea/permanent rows for the "Discarded ideas" list (SUG-105).
+	 *
+	 * @param array $filters scope (idea|permanent), post_id, type.
+	 * @param int   $limit   Page size (1..MAX_LIMIT).
+	 * @param int   $offset  Offset.
+	 * @return array[]
+	 */
+	public function active_list( array $filters, int $limit, int $offset ): array {
+		$table  = $this->table();
+		$scopes = array( 'idea', 'permanent' );
+		if ( isset( $filters['scope'] ) ) {
+			$scopes = array( self::must_be( (string) $filters['scope'], $scopes ) );
+		}
+		$where = array( 'restored_gmt IS NULL', '(expires_gmt IS NULL OR expires_gmt > %s)', 'scope IN (' . $this->placeholders( $scopes, '%s' ) . ')' );
+		$args  = array_merge( array( Clock::now_gmt() ), $scopes );
+		if ( isset( $filters['post_id'] ) ) {
+			$where[] = 'post_id = %d';
+			$args[]  = (int) $filters['post_id'];
+		}
+		if ( isset( $filters['type'] ) ) {
+			$where[] = 'type = %s';
+			$args[]  = (string) $filters['type'];
+		}
+		$args[] = self::limit( $limit );
+		$args[] = max( 0, $offset );
+		$sql    = "SELECT id, scope, post_id, type, title, reason_code, reason_note, suggestion_id, created_by, created_gmt, expires_gmt FROM {$table} WHERE " . implode( ' AND ', $where ) . ' ORDER BY id DESC LIMIT %d OFFSET %d';
+		return $this->rows( $sql, $args );
+	}
+
+	/**
+	 * Restores every active row ("Clear all discards", SUG-105).
+	 *
+	 * @param int $user_id Acting user (logged by the caller).
+	 * @return int Rows restored.
+	 */
+	public function restore_all( int $user_id ): int {
+		unset( $user_id );
+		$table = $this->table();
+		return $this->write( "UPDATE {$table} SET restored_gmt = %s WHERE restored_gmt IS NULL", array( Clock::now_gmt() ) );
+	}
 }

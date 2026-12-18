@@ -294,4 +294,104 @@ final class SuggestionRepository extends BaseRepository {
 		$rows  = $this->rows( "SELECT * FROM {$table} WHERE run_id = %d AND plan_item_key = %s ORDER BY id ASC LIMIT 1", array( $run_id, $key ) );
 		return $rows[0] ?? null;
 	}
+
+	/**
+	 * Open rows of a post (stale watcher, SUG-071); index post_status (post_id, status).
+	 *
+	 * @param int $post_id Post id.
+	 * @return array[] Rows with id, status.
+	 */
+	public function open_for_post( int $post_id ): array {
+		$table = $this->table();
+		$open  = self::OPEN_STATUSES;
+		$sql   = "SELECT id, status FROM {$table} WHERE post_id = %d AND status IN (" . $this->placeholders( $open, '%s' ) . ') ORDER BY id ASC LIMIT 200';
+		return $this->rows( $sql, array_merge( array( $post_id ), $open ) );
+	}
+
+	/**
+	 * Sets needs_recheck on every open row of a post in one statement (SUG-071).
+	 *
+	 * @param int $post_id Post id.
+	 * @return int Rows changed.
+	 */
+	public function flag_recheck( int $post_id ): int {
+		$table = $this->table();
+		$open  = self::OPEN_STATUSES;
+		$sql   = "UPDATE {$table} SET needs_recheck = 1 WHERE post_id = %d AND needs_recheck = 0 AND status IN (" . $this->placeholders( $open, '%s' ) . ')';
+		return $this->write( $sql, array_merge( array( $post_id ), $open ) );
+	}
+
+	/**
+	 * `proposed`/`needs_input` rows past expiry (SUG-072): `expires_gmt` when set, else
+	 * `created_gmt` + TTL (A-15-11; WP-14 rows have no expires_gmt). The status filter uses
+	 * status_priority; the NULL-expiry branch filters created_gmt without an index.
+	 *
+	 * @param string $now_gmt  Now.
+	 * @param int    $ttl_days TTL in days.
+	 * @param int    $limit    Max rows (1..MAX_BATCH).
+	 * @return array[] Rows with id, status.
+	 */
+	public function expired_candidates( string $now_gmt, int $ttl_days, int $limit ): array {
+		$table  = $this->table();
+		$cutoff = gmdate( 'Y-m-d H:i:s', (int) strtotime( $now_gmt . ' UTC' ) - max( 1, $ttl_days ) * DAY_IN_SECONDS );
+		$sql    = "SELECT id, status FROM {$table} WHERE status IN ('proposed', 'needs_input') AND ((expires_gmt IS NOT NULL AND expires_gmt <= %s) OR (expires_gmt IS NULL AND created_gmt <= %s)) ORDER BY id ASC LIMIT %d";
+		return $this->rows( $sql, array( $now_gmt, $cutoff, max( 1, min( self::MAX_BATCH, $limit ) ) ) );
+	}
+
+	/**
+	 * `accepted` rows not touched since a time (SUG-080 unstick); status_priority index.
+	 *
+	 * @param string $before_gmt Cutoff.
+	 * @param int    $limit      Max rows.
+	 * @return array[] Rows with id, status.
+	 */
+	public function stuck_accepted( string $before_gmt, int $limit ): array {
+		$table = $this->table();
+		return $this->rows( "SELECT id, status FROM {$table} WHERE status = 'accepted' AND updated_gmt < %s ORDER BY id ASC LIMIT %d", array( $before_gmt, max( 1, min( self::MAX_BATCH, $limit ) ) ) );
+	}
+
+	/**
+	 * Open rows after an id, with reasoning and evidence (reasoning gate task).
+	 *
+	 * @param int $after_id Cursor.
+	 * @param int $limit    Max rows (1..MAX_LIMIT).
+	 * @return array[] Rows with id, status, reasoning, evidence.
+	 */
+	public function open_after( int $after_id, int $limit ): array {
+		$table = $this->table();
+		$open  = array( 'proposed', 'needs_input', 'stale', 'expired' );
+		$sql   = "SELECT id, status, reasoning, evidence FROM {$table} WHERE id > %d AND status IN (" . $this->placeholders( $open, '%s' ) . ') ORDER BY id ASC LIMIT %d';
+		return $this->rows( $sql, array_merge( array( $after_id ), $open, array( self::limit( $limit ) ) ) );
+	}
+
+	/**
+	 * Updates columns other than status (the state machine is the only status writer, SUG-082).
+	 *
+	 * @param int   $id  Suggestion id.
+	 * @param array $set Column => value; `status` and `id` are refused.
+	 * @return bool True when the row exists after the write.
+	 */
+	public function set_fields( int $id, array $set ): bool {
+		unset( $set['id'] );
+		if ( array_key_exists( 'status', $set ) || array() === $set ) {
+			return false;
+		}
+		$set['updated_gmt']     = Clock::now_gmt();
+		list( $sql_set, $args ) = $this->set_clause( $this->dehydrate( $set ) );
+		$table                  = $this->table();
+		$args[]                 = $id;
+		$this->write( "UPDATE {$table} SET {$sql_set} WHERE id = %d", $args );
+		return null !== $this->value( "SELECT id FROM {$table} WHERE id = %d", array( $id ) );
+	}
+
+	/**
+	 * Child versions of a row (parent_id index).
+	 *
+	 * @param int $parent_id Parent id.
+	 * @return array[]
+	 */
+	public function children( int $parent_id ): array {
+		$table = $this->table();
+		return $this->rows( "SELECT * FROM {$table} WHERE parent_id = %d ORDER BY version ASC, id ASC LIMIT 50", array( $parent_id ) );
+	}
 }
