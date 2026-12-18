@@ -1,24 +1,122 @@
 /**
- * review screen placeholder (WP-18a); its content arrives in a later work package.
+ * Review screen (page=bbai-review; WP-19a): workspace (`view=workspace`, default) or the
+ * "All suggestions" list (`view=list`). URL state: view, suggestion, status, type, sort, s
+ * (history.replaceState). `list_open` and `sort` are also saved per user in
+ * `/ui-state review` (debounced; no request when unchanged). Keyboard shortcuts are off when
+ * `review.shortcuts === false`.
  */
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { EmptyState } from '../../shell';
+import { STORE_NAME } from '../../store';
+import { useUrlState } from '../../shell';
+import Workspace from './Workspace';
+import ListView from './ListView';
+import ShortcutDialog from './ShortcutDialog';
+import useShortcuts, { useShortcut } from './useShortcuts';
+import { SORTS, VIEWS, readArgs, setArgs } from './util';
+import './review.scss';
 
 export default function Screen() {
+	const { fetchStatus, fetchUiState, saveUiState, setReview } =
+		useDispatch( STORE_NAME );
+	const ui = useSelect( ( select ) => select( STORE_NAME ).getUiState(), [] );
+	const [ args ] = useState( () => readArgs( window.location.search ) );
+	const [ view, setView ] = useUrlState( 'view', VIEWS, 'workspace' );
+	const [ sort, setSortUrl ] = useUrlState( 'sort', SORTS, 'impact' );
+	const [ listOpen, setListOpen ] = useState( true );
+	const [ help, setHelp ] = useState( false );
+	const saved = useRef( null );
+
+	useEffect( () => {
+		fetchStatus();
+		fetchUiState();
+	}, [ fetchStatus, fetchUiState ] );
+
+	// First ui-state answer: adopt the saved list_open, and the saved sort unless the URL has one.
+	const stored = ui.data && ui.data.review ? ui.data.review : null;
+	useEffect( () => {
+		if ( ! ui.data || saved.current ) {
+			return;
+		}
+		const r = ui.data.review || {};
+		const open = r.list_open !== false;
+		const s = ! args.sort && SORTS.includes( r.sort ) ? r.sort : sort;
+		saved.current = { list_open: open, sort: s };
+		setListOpen( open );
+		if ( s !== sort ) {
+			setSortUrl( s );
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- first answer only.
+	}, [ ui.data ] );
+
+	// Debounced save; nothing is sent when the values did not change.
+	useEffect( () => {
+		const was = saved.current;
+		if ( ! was || ( was.list_open === listOpen && was.sort === sort ) ) {
+			return undefined;
+		}
+		const t = window.setTimeout( () => {
+			saved.current = { list_open: listOpen, sort };
+			saveUiState( { review: { list_open: listOpen, sort } } );
+		}, 500 );
+		return () => window.clearTimeout( t );
+	}, [ listOpen, sort, saveUiState ] );
+
+	const shortcutsOn = ! ( stored && stored.shortcuts === false );
+	useShortcuts( shortcutsOn && ! help );
+	useShortcut(
+		'?',
+		__(
+			'Show keyboard shortcuts',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		() => setHelp( true )
+	);
+
+	const open = ( id ) => {
+		setReview( { current: id } );
+		setArgs( { suggestion: id, status: '', type: '', s: '' } );
+		setView( 'workspace' );
+	};
+
 	return (
-		<EmptyState
-			icon="yes-alt"
-			title={ __(
-				'Review suggestions',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		<div className="bbai-review-screen">
+			{ view === 'list' ? (
+				<>
+					<p>
+						<a
+							href="?page=bbai-review"
+							onClick={ ( e ) => {
+								e.preventDefault();
+								setArgs( { status: '', type: '', s: '' } );
+								setView( 'workspace' );
+							} }
+						>
+							{ __(
+								'Back to the review workspace',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</a>
+					</p>
+					<ListView
+						args={ readArgs( window.location.search ) }
+						sort={ sort }
+						onSort={ setSortUrl }
+						onOpen={ open }
+					/>
+				</>
+			) : (
+				<Workspace
+					sort={ sort }
+					listOpen={ listOpen }
+					onToggleList={ () => setListOpen( ! listOpen ) }
+					initialId={ args.suggestion }
+					onOpenList={ () => setView( 'list' ) }
+					onShortcuts={ () => setHelp( true ) }
+				/>
 			) }
-		>
-			<p>
-				{ __(
-					'The review workspace arrives in a later update.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
-		</EmptyState>
+			{ help && <ShortcutDialog onClose={ () => setHelp( false ) } /> }
+		</div>
 	);
 }

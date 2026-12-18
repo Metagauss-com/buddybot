@@ -1,0 +1,185 @@
+// Review workspace and list (WP-19a, SRS 09 4.3).
+// Usable at 960px; overlay list and stacked cards at 782px.
+
+.bbai-review {
+	display: flex;
+	flex-direction: column;
+	block-size: calc(100vh - 32px - 80px);
+	min-block-size: 420px;
+
+	&__grid {
+		flex: 1;
+		min-block-size: 0;
+		display: grid;
+		grid-template-columns: 280px minmax(0, 820px) 320px;
+		gap: 16px;
+	}
+
+	&.is-list-closed &__grid {
+		grid-template-columns: minmax(0, 820px) 320px;
+	}
+
+	&__list,
+	&__canvas,
+	&__sidebar {
+		background: #fff;
+		border: 1px solid #dcdcde;
+		overflow-y: auto;
+		min-block-size: 0;
+	}
+
+	&__list-title {
+		font-size: 1em;
+		margin: 0;
+		padding: 12px;
+		border-block-end: 1px solid #f0f0f1;
+	}
+
+	&__canvas {
+		padding: 16px;
+	}
+
+	&__placeholder {
+		color: #50575e;
+	}
+
+	&__statusbar {
+		padding: 6px 12px;
+		border-block-start: 1px solid #dcdcde;
+		background: #f6f7f7;
+	}
+}
+
+.bbai-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 8px;
+	margin-block-end: 12px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+
+	&__slot {
+		display: flex;
+		gap: 8px;
+	}
+
+	&__spacer {
+		flex: 1;
+	}
+}
+
+.bbai-queue {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	&:focus {
+		outline: 2px solid #2271b1;
+		outline-offset: -2px;
+	}
+
+	&__item {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		margin: 0;
+		padding: 10px 12px;
+		border-block-end: 1px solid #f0f0f1;
+		cursor: pointer;
+
+		&.is-current {
+			background: #f0f6fc;
+			box-shadow: inset 3px 0 0 #2271b1;
+		}
+	}
+
+	&__title {
+		font-weight: 600;
+	}
+
+	&__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+}
+
+.bbai-chip,
+.bbai-type {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.bbai-chip__recheck {
+	font-style: italic;
+}
+
+.bbai-list {
+
+	&__bulk {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-block: 12px;
+	}
+
+	&__failed {
+		margin: 4px 0 0;
+		color: #b32d2e;
+	}
+}
+
+.bbai-pager {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-block-start: 12px;
+}
+
+@media (max-width: 1100px) {
+
+	.bbai-review__grid {
+		grid-template-columns: 280px minmax(0, 1fr);
+	}
+
+	.bbai-review.is-list-closed .bbai-review__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.bbai-review__sidebar {
+		display: none;
+	}
+}
+
+@media (max-width: 782px) {
+
+	.bbai-review {
+		block-size: auto;
+	}
+
+	.bbai-review__grid,
+	.bbai-review.is-list-closed .bbai-review__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.bbai-list__table {
+
+		thead {
+			display: none;
+		}
+
+		tr,
+		td,
+		th {
+			display: block;
+		}
+
+		td::before {
+			content: attr(data-label) ": ";
+			font-weight: 600;
+		}
+	}
+}

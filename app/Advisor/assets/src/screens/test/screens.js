@@ -6,7 +6,6 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import { store } from '../../store';
 import Shell from '../../shell/Shell';
 import Overview from '../overview/Screen';
-import Review from '../review/Screen';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 expect.extend( toHaveNoViolations );
@@ -27,15 +26,6 @@ function renderScreen( name, Screen, registry = createRegistry() ) {
 }
 
 describe( 'screens', () => {
-	it.each( [ [ 'review', Review, /review workspace arrives/ ] ] )(
-		'%s renders an accessible empty state',
-		async ( name, Screen, text ) => {
-			const { container } = renderScreen( name, Screen );
-			expect( screen.getByText( text ) ).toBeTruthy();
-			expect( await axe( container ) ).toHaveNoViolations();
-		}
-	);
-
 	it( 'overview: loading, then empty state, both accessible', async () => {
 		let resolve;
 		const pending = new Promise( ( r ) => ( resolve = r ) );

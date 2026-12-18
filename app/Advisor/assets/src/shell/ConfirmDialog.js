@@ -13,6 +13,8 @@ import { __ } from '@wordpress/i18n';
  * @param {Function} props.onCancel      Cancel / close.
  * @param {boolean}  props.isBusy        Request running.
  * @param {boolean}  props.isDestructive Destructive action.
+ * @param {boolean}  props.isDisabled    Confirm unavailable (WP-19a typed confirmation).
+ * @param {string}   props.describedBy   Id of the text that explains why it is disabled.
  * @param {Element}  props.children      Body.
  * @return {Element} Dialog.
  */
@@ -23,6 +25,8 @@ export default function ConfirmDialog( {
 	onCancel,
 	isBusy = false,
 	isDestructive = false,
+	isDisabled = false,
+	describedBy,
 	children,
 } ) {
 	return (
@@ -43,7 +47,8 @@ export default function ConfirmDialog( {
 					variant="secondary"
 					isDestructive={ isDestructive }
 					isBusy={ isBusy }
-					disabled={ isBusy }
+					disabled={ isBusy || isDisabled }
+					aria-describedby={ describedBy }
 					onClick={ onConfirm }
 				>
 					{ confirmLabel }

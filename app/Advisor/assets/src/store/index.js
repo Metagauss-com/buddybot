@@ -50,6 +50,10 @@ const DEFAULT_STATE = {
 	logs: EMPTY,
 	runList: EMPTY,
 	ledger: EMPTY,
+	// Review (WP-19a): one paged list { items, total, query } for the queue or the list view,
+	// and the per-screen review state (current id, list selection).
+	suggestions: EMPTY,
+	review: { current: 0, selected: [], failed: {} },
 	// WP-18c: one unread value for bell, tab and admin bar (UIX-042).
 	unread: null,
 	notices: {
@@ -170,6 +174,8 @@ export function reducer( state = DEFAULT_STATE, action ) {
 					)
 				),
 			};
+		case 'SET_REVIEW':
+			return { ...state, review: { ...state.review, ...action.patch } };
 		case 'SET_APP':
 			return { ...state, app: { ...state.app, ...action.app } };
 	}
@@ -261,6 +267,13 @@ export const actions = {
 		load( 'ledger', () => get( '/ledger', { group_by: groupBy } ) ),
 	fetchHealthForced: () =>
 		load( 'health', () => get( '/diagnostics/health', { force: 1 } ) ),
+	// Review (WP-19a).
+	fetchSuggestions: ( query = {} ) =>
+		load( 'suggestions', async () => ( {
+			...( await pagedGet( '/suggestions', query ) ),
+			query,
+		} ) ),
+	setReview: ( patch ) => ( { type: 'SET_REVIEW', patch } ),
 	runControl:
 		( id, op, data = {} ) =>
 		async ( { dispatch } ) => {
@@ -416,6 +429,8 @@ export const selectors = {
 	getLogs: ( state ) => state.logs,
 	getRunList: ( state ) => state.runList,
 	getLedger: ( state ) => state.ledger,
+	getSuggestions: ( state ) => state.suggestions,
+	getReview: ( state ) => state.review,
 	getUnread: ( state ) => ( state.unread === null ? 0 : state.unread ),
 	hasUnread: ( state ) => state.unread !== null,
 	getNotices: ( state, list ) => state.notices[ list ] || LIST,
