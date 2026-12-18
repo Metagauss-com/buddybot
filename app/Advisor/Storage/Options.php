@@ -74,6 +74,12 @@ final class Options {
 	public const POST_META_IMAGE_BRIEFS = '_bbai_image_briefs';
 	public const POST_META_BUILDER      = '_bbai_builder';
 	public const POST_META_GUEST        = '_bbai_guest';
+	public const POST_META_ALLOW_BODY   = '_bbai_allow_body'; // '1' = body changes allowed on a protected page (PIP-222), WP-13b.
+
+	// WP-13b settings keys inside bbai_settings (read through Support\Settings::get).
+	public const SET_MAX_CANDIDATES      = 'bbai_max_candidates'; // 25, clamp 1..30.
+	public const SET_MAX_NEW_POSTS       = 'bbai_max_new_posts_per_run'; // 5, clamp 0..10.
+	public const SET_MIN_DAYS_SINCE_EDIT = 'bbai_min_days_since_edit'; // 14.
 
 	// Transients.
 	public const TRANSIENT_SA_TOKEN             = 'bbai_sa_token';
