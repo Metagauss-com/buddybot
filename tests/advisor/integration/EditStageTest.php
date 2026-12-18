@@ -16,6 +16,18 @@ use BuddyBot\Advisor\Tests\Doubles\RunnerKit;
  */
 class EditStageTest extends PlanTestCase {
 
+	/** Provider calls without verify calls (verify jobs are claimed even outside the run scope). */
+	public static function drafts( array $calls ) {
+		return array_values(
+			array_filter(
+				$calls,
+				static function ( $c ) {
+					return 'verify' !== $c->stage;
+				}
+			)
+		);
+	}
+
 	protected function part3() {
 		$kit      = new RunnerKit();
 		$provider = new FakeProvider( array() );
@@ -66,7 +78,7 @@ class EditStageTest extends PlanTestCase {
 		return null;
 	}
 
-	private function setup_run( $n = 2 ) {
+	protected function setup_run( $n = 2 ) {
 		$this->seed_posts( $n );
 		foreach ( $this->ids as $pid ) {
 			$this->blocks_for( $pid );
@@ -89,7 +101,7 @@ class EditStageTest extends PlanTestCase {
 		}
 		$this->assertGreaterThan( 0, $edits );
 		$done  = $st->drain( (int) $run['id'] );
-		$calls = $st->provider->calls();
+		$calls = self::drafts( $st->provider->calls() );
 		$this->assertCount( 1 + $edits, $calls );
 		$r = $calls[1];
 		$this->assertSame( array( 'draft', 'generate', 'bbai_edit_v1', 4000 ), array( $r->tier, $r->stage, $r->schema_name, $r->max_output_tokens ) );
@@ -141,7 +153,7 @@ class EditStageTest extends PlanTestCase {
 		$st->provider->queue( $bad );
 		$st->provider->queue( $this->edit_answer( (int) $edit[0]['post_id'] ) );
 		$st->drain( (int) $run['id'] );
-		$calls = $st->provider->calls();
+		$calls = self::drafts( $st->provider->calls() );
 		$this->assertCount( 3, $calls );
 		$this->assertStringContainsString( 'target_hash_unknown', wp_json_encode( $calls[2]->user_blocks ) );
 	}

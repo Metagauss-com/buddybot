@@ -118,7 +118,7 @@ class NewPostFlowTest extends EditStageTest {
 		$st->provider->queue( self::section( 's2', 220, 3 ) );
 		$st->provider->queue( self::section( 's3', 120, 9 ) );
 		$st->drain( (int) $run['id'] );
-		$calls = $st->provider->calls();
+		$calls = self::drafts( $st->provider->calls() );
 		$this->assertSame( array( 'plan', 'outline', 'section', 'section', 'section' ), array_map( function ( $c ) { return $c->stage; }, $calls ) );
 		$this->assertSame( array( 'analysis', 0.5, 3000 ), array( $calls[1]->tier, $calls[1]->temperature, $calls[1]->max_output_tokens ) );
 		$this->assertMatchesRegularExpression( '/STRUCTURE_ARCHETYPE: [a-z_]+/', $calls[1]->system );
@@ -142,7 +142,7 @@ class NewPostFlowTest extends EditStageTest {
 		$st->provider->queue( self::section( 's1', 20, 1, array( 'i1' ) ) );
 		$st->provider->queue( self::section( 's1', 20, 1, array( 'i1' ) ) );
 		$done = $st->drain( (int) $run['id'] );
-		$this->assertStringContainsString( 'word_count', wp_json_encode( $st->provider->calls()[3]->user_blocks ) );
+		$this->assertStringContainsString( 'word_count', wp_json_encode( self::drafts( $st->provider->calls() )[3]->user_blocks ) );
 		$this->assertCount( 0, $st->kit->jobs->in_stage( (int) $run['id'], 'verify' ) );
 		$this->assertSame( 1, (int) $done['stats_json']['generation']['failed'] );
 	}

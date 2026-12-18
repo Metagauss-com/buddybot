@@ -40,6 +40,8 @@ class PipelineStack {
 	public $execute;
 	public $outline;
 	public $section;
+	public $verify;
+	public $finalize;
 
 	public function __construct( RunnerKit $kit, $provider, $with_voice = true, $part2 = false, $registry_factory = null, $part3 = false ) {
 		$this->kit       = $kit;
@@ -93,6 +95,11 @@ class PipelineStack {
 					$this->execute->add_worker( 'section', $this->section );
 					$this->execute->add_worker( 'outline', $this->outline, array( $this->outline, 'item' ) );
 					$out[]         = $this->execute;
+					$this->verify   = new \BuddyBot\Advisor\Pipeline\Stages\Verify_Stage( $this->kit->jobs, $this->validator, $this->prompts, $o, $this->gen, $this->execute, $this->edit, $this->outline, new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), $router );
+					$this->finalize = new \BuddyBot\Advisor\Pipeline\Stages\Finalize_Stage( $this->kit->jobs, new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), new \BuddyBot\Advisor\Pipeline\Discard_Matcher( new \BuddyBot\Advisor\Storage\Repository\DiscardRepository() ), $this->gen, $this->kit->throttle );
+					add_action( 'bbai_run_completed', array( $this->finalize, 'on_run_completed' ) );
+					$out[] = $this->verify;
+					$out[] = $this->finalize;
 				}
 				return $out;
 			}
