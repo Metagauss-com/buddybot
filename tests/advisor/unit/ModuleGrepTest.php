@@ -516,6 +516,25 @@ class ModuleGrepTest extends TestCase {
 	 * @covers-req JOB-402
 	 * @covers-req JOB-415
 	 */
+	public function test_wp17b_runs_settings_status_rules() {
+		$files = $this->files();
+		$new   = array( 'app/Advisor/Rest/RunsController.php', 'app/Advisor/Rest/SettingsController.php', 'app/Advisor/Rest/Settings_Schema.php', 'app/Advisor/Rest/StatusController.php', 'app/Advisor/Jobs/Run_Control.php' );
+		foreach ( $new as $rel ) {
+			$this->assertArrayHasKey( $rel, $files );
+			$src = $files[ $rel ];
+			// No network, no provider call, no publish path, no secret option read, no old names.
+			$this->assertDoesNotMatchRegularExpression( '/wp_remote_|wp_safe_remote_|->get\(\s*\'providers\'\s*\)|->send\(|wp_publish_post|wp_insert_post|wp_update_post|PROVIDER_KEYS|GOOGLE_SA\b|GOOGLE_RELAY|\$wpdb|__return_true|dpwap|DPWAP|AIAdvisor/', $src, $rel );
+		}
+		// Run_Control: status changes only through RunRepository::transition() and the existing action.
+		$ctl = $files['app/Advisor/Jobs/Run_Control.php'];
+		$this->assertStringContainsString( '$this->runs->transition(', $ctl );
+		$this->assertStringContainsString( "do_action( 'bbai_run_status_changed'", $ctl );
+		$this->assertDoesNotMatchRegularExpression( '/delete|->purge\(/i', (string) preg_replace( '/\/\*.*?\*\/|\/\/[^\n]*/s', '', $ctl ) );
+		foreach ( array( 'RunsController', 'SettingsController', 'StatusController' ) as $c ) {
+			$this->assertStringContainsString( "array( Rest\\{$c}::class, 'register_routes' )", $files['app/Advisor/Bootstrap.php'], $c );
+		}
+	}
+
 	public function test_wp17a_rest_rules() {
 		$files = $this->files();
 		foreach ( array( 'BaseController', 'Permissions', 'Schema', 'SuggestionsController' ) as $name ) {
