@@ -715,4 +715,23 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( 'role="region"', (string) file_get_contents( $root . 'SaveBar.js' ) );
 		$this->assertStringContainsString( 'aria-orientation="vertical"', (string) file_get_contents( $root . 'SidebarNav.js' ) );
 	}
+
+	public function test_wp19a_review_rules() {
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src/screens/review/';
+		foreach ( array( 'Screen', 'Workspace', 'Toolbar', 'QueuePanel', 'ListView', 'BulkDiscardDialog', 'ShortcutDialog', 'useShortcuts', 'util' ) as $name ) {
+			$this->assertFileExists( $root . $name . '.js', $name );
+		}
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $f ) {
+			if ( 'js' !== $f->getExtension() || false !== strpos( $f->getPathname(), '/test/' ) ) {
+				continue;
+			}
+			$src = (string) file_get_contents( $f->getPathname() );
+			// No bulk accept (D-032), no raw HTML, no browser storage, no raw fetch.
+			$this->assertDoesNotMatchRegularExpression( '/bulk-accept|bulk_accept|Accept selected|\/accept|\/apply|dangerouslySetInnerHTML|localStorage|sessionStorage|[^.]fetch\(/', $src, $f->getPathname() );
+		}
+		$dialog = (string) file_get_contents( $root . 'BulkDiscardDialog.js' );
+		$this->assertStringContainsString( "CONFIRM_WORD = 'DISCARD'", $dialog );
+		$this->assertStringContainsString( 'role="listbox"', (string) file_get_contents( $root . 'QueuePanel.js' ) );
+	}
 }
