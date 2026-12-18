@@ -9,6 +9,8 @@
 
 namespace BuddyBot\Advisor\Admin;
 
+use BuddyBot\Advisor\Support\Capabilities;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -49,7 +51,7 @@ final class Redirects {
 		if ( 'settings' === $tab ) {
 			$args    = array( 'page' => Menu::SLUG_SETTINGS );
 			$section = is_string( $query['section'] ?? null ) ? sanitize_key( $query['section'] ) : '';
-			if ( 'notifications' === $section && ! current_user_can( 'bbai_manage' ) ) {
+			if ( 'notifications' === $section && ! current_user_can( Capabilities::MANAGE ) ) {
 				$args = array(
 					'page' => Menu::SLUG,
 					'tab'  => 'notifications',
