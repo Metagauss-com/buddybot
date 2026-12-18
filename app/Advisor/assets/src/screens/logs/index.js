@@ -1,0 +1,3 @@
+/**
+ * logs screen entry.
+ */

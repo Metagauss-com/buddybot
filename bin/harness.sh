@@ -78,7 +78,20 @@ fi
 
 # 6
 if [ -f app/Advisor/assets/package.json ]; then
-	if npm --prefix app/Advisor/assets test -- --watchAll=false > "$TMP/js.txt" 2>&1; then record js pass "npm test"; else record js fail "npm test failed"; tail -20 "$TMP/js.txt"; fi
+	if [ ! -d app/Advisor/assets/node_modules ]; then
+		record js fail "run npm ci in app/Advisor/assets"
+	else
+		js_ran=""; js_failed=""
+		for js_sub in lint:js lint:style test build:check check:size check:i18n; do
+			js_ran="$js_ran $js_sub"
+			if [ "$js_sub" = test ]; then js_args=(test -- --watchAll=false); else js_args=(run "$js_sub"); fi
+			if ! npm --prefix app/Advisor/assets "${js_args[@]}" > "$TMP/js-${js_sub//:/-}.txt" 2>&1; then
+				js_failed="$js_failed $js_sub"; tail -20 "$TMP/js-${js_sub//:/-}.txt"
+			fi
+		done
+		js_tests="$(grep -E '^Tests:' "$TMP/js-test.txt" | tail -1)"
+		if [ -z "$js_failed" ]; then record js pass "ran:$js_ran; $js_tests"; else record js fail "failed:$js_failed (ran:$js_ran)"; fi
+	fi
 else
 	record js skipped "no JS yet"
 fi

@@ -34,6 +34,12 @@ Used when you enter the address of an OpenAI-compatible service yourself. Sent: 
 = Google Search Console =
 Used to read search performance data (queries, clicks, impressions, positions per page) for your own site, through the Site Kit by Google plugin or a service account you provide. Sent: your site address and the date range requested, when data is refreshed. Terms: https://policies.google.com/terms Privacy: https://policies.google.com/privacy
 
+== Source code ==
+
+The admin screens are built from the readable source shipped in `app/Advisor/assets/src/`. To rebuild the compiled files in `app/Advisor/assets/build/`:
+
+`cd app/Advisor/assets && npm ci && npm run build`
+
 == Frequently Asked Questions ==
 
 <!-- DRAFT: owner copy pending -->
