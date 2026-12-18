@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # BuddyBot test and static-analysis harness (dev only, not shipped). Writes harness-result.json.
-# Env (optional): DPWAP_TOOLS, PHP_BIN, DPWAP_GATE_BASE, WP_TESTS_DIR, DPWAP_PLUGIN_CHECK=1, DPWAP_HARNESS_OUT.
+# Env (optional): BBAI_TOOLS, PHP_BIN, BBAI_GATE_BASE, WP_TESTS_DIR, BBAI_PLUGIN_CHECK=1, BBAI_HARNESS_OUT.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 2
 
-TOOLS="${DPWAP_TOOLS:-$(cd ../../.. && pwd)/.tools}"
+TOOLS="${BBAI_TOOLS:-$(cd ../../.. && pwd)/.tools}"
 PHP_BIN="${PHP_BIN:-php}"
-OUT="${DPWAP_HARNESS_OUT:-harness-result.json}"
-BASE="${DPWAP_GATE_BASE:-bb-extract-base}"
+OUT="${BBAI_HARNESS_OUT:-harness-result.json}"
+BASE="${BBAI_GATE_BASE:-bb-extract-base}"
 PHPUNIT="$TOOLS/vendor/bin/phpunit"
 PHPCS="$TOOLS/vendor/bin/phpcs"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/dpwap-harness.XXXXXX")"
@@ -53,13 +53,13 @@ run_phpunit() {
 }
 
 # 2
-run_phpunit phpunit_ai_advisor --testsuite ai-advisor
+run_phpunit phpunit_advisor --testsuite advisor
 
 # 4
-if [ -d tests/ai-advisor/non-admin ]; then
-	DPWAP_TEST_IS_ADMIN=0 run_phpunit phpunit_non_admin -c tests/ai-advisor/non-admin/phpunit.xml.dist
+if [ -d tests/advisor/non-admin ]; then
+	BBAI_TEST_IS_ADMIN=0 run_phpunit phpunit_non_admin -c tests/advisor/non-admin/phpunit.xml.dist
 else
-	record phpunit_non_admin fail "tests/ai-advisor/non-admin missing"
+	record phpunit_non_admin fail "tests/advisor/non-admin missing"
 fi
 
 # 5
@@ -110,7 +110,7 @@ if [ $chk_fail -eq 0 ]; then record checks pass "${chk_detail# }"; else record c
 
 # 9 plugin check
 PC_ARG=()
-if [ "${DPWAP_PLUGIN_CHECK:-0}" = 1 ]; then
+if [ "${BBAI_PLUGIN_CHECK:-0}" = 1 ]; then
 	SITE="$(cd ../../.. && pwd)"
 	# Check a shipped-tree copy (honours .distignore) so dev-only files never reach the gate.
 	PCDIR="bb-pc-head"; rm -rf "$SITE/wp-content/plugins/$PCDIR"; mkdir "$SITE/wp-content/plugins/$PCDIR"
@@ -125,13 +125,13 @@ if [ "${DPWAP_PLUGIN_CHECK:-0}" = 1 ]; then
 	fi
 	rm -rf "$SITE/wp-content/plugins/$PCDIR"
 else
-	record plugin_check skipped "set DPWAP_PLUGIN_CHECK=1 (needs MySQL)"
+	record plugin_check skipped "set BBAI_PLUGIN_CHECK=1 (needs MySQL)"
 fi
 
 # 10 gate
 GATE_NEW=0; GATE_SEC=0; GATE_TOTAL=0
 if [ -z "$BASE" ]; then
-	record gate fail "no base commit (set DPWAP_GATE_BASE)"
+	record gate fail "no base commit (set BBAI_GATE_BASE)"
 else
 	"$PHP_BIN" bin/gate-changed-lines.php --base="$BASE" --phpcs="$PHPCS_FILES" "${PC_ARG[@]+"${PC_ARG[@]}"}" --out="$TMP/gate.json" > "$TMP/gate.txt" 2>&1
 	grc=$?

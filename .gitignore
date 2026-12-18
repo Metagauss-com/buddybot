@@ -1,6 +1,6 @@
 harness-result.json
 .DS_Store
 /vendor
-tests/ai-advisor/fixtures/generated/
+tests/advisor/fixtures/generated/
 .phpcs-cache
 node_modules/

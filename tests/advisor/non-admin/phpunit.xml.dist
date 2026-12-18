@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- Run with BBAI_TEST_IS_ADMIN=0 (bin/harness.sh does). -->
+<phpunit bootstrap="../bootstrap.php" colors="false" cacheResult="false">
+	<testsuites>
+		<testsuite name="non-admin">
+			<directory suffix="Test.php">.</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

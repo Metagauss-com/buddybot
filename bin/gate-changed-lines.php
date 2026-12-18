@@ -17,9 +17,9 @@ if ( empty( $opts['base'] ) ) {
 
 $root = dirname( __DIR__ );
 chdir( $root );
-putenv( 'DPWAP_PLUGIN_ROOT=' . $root );
+putenv( 'BBAI_PLUGIN_ROOT=' . $root );
 
-function dpwap_gate_git( $args ) {
+function bbai_gate_git( $args ) {
 	$out = array();
 	$rc  = 0;
 	exec( 'git ' . $args . ' 2>/dev/null', $out, $rc );
@@ -27,8 +27,8 @@ function dpwap_gate_git( $args ) {
 }
 
 $base    = (string) $opts['base'];
-$changed = ChangedLinesGate::parse_diff( dpwap_gate_git( 'diff -U0 --no-renames --no-color ' . escapeshellarg( $base . '...HEAD' ) ) );
-foreach ( ChangedLinesGate::parse_diff( dpwap_gate_git( 'diff -U0 --no-renames --no-color HEAD' ) ) as $path => $info ) {
+$changed = ChangedLinesGate::parse_diff( bbai_gate_git( 'diff -U0 --no-renames --no-color ' . escapeshellarg( $base . '...HEAD' ) ) );
+foreach ( ChangedLinesGate::parse_diff( bbai_gate_git( 'diff -U0 --no-renames --no-color HEAD' ) ) as $path => $info ) {
 	if ( isset( $changed[ $path ] ) ) {
 		$changed[ $path ]['all']   = $changed[ $path ]['all'] || $info['all'];
 		$changed[ $path ]['lines'] = $changed[ $path ]['lines'] + $info['lines'];
@@ -36,7 +36,7 @@ foreach ( ChangedLinesGate::parse_diff( dpwap_gate_git( 'diff -U0 --no-renames -
 		$changed[ $path ] = $info;
 	}
 }
-$untracked = dpwap_gate_git( 'ls-files --others --exclude-standard' );
+$untracked = bbai_gate_git( 'ls-files --others --exclude-standard' );
 foreach ( array_filter( explode( "\n", $untracked ) ) as $path ) {
 	$changed[ $path ] = array( 'all' => true, 'lines' => array() );
 }
@@ -75,7 +75,7 @@ foreach ( $new as $f ) {
 
 $result = array(
 	'base'         => $base,
-	'head'         => trim( dpwap_gate_git( 'rev-parse HEAD' ) ),
+	'head'         => trim( bbai_gate_git( 'rev-parse HEAD' ) ),
 	'new'          => $new,
 	'total'        => count( $unique ),
 	'security_new' => $security,

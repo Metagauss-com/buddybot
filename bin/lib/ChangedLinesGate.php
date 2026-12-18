@@ -183,7 +183,7 @@ final class ChangedLinesGate {
 
 	private static function clean_path( string $path ): string {
 		$path = preg_replace( '#^\./#', '', $path );
-		$root = getenv( 'DPWAP_PLUGIN_ROOT' );
+		$root = getenv( 'BBAI_PLUGIN_ROOT' );
 		if ( $root && 0 === strpos( $path, rtrim( $root, '/' ) . '/' ) ) {
 			$path = substr( $path, strlen( rtrim( $root, '/' ) ) + 1 );
 		}
