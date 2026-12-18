@@ -7,6 +7,8 @@
 
 namespace BuddyBot\Advisor\Pipeline;
 
+use BuddyBot\Advisor\Providers\Errors;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -62,7 +64,7 @@ final class Candidate {
 		$id   = (string) ( $a['candidate_id'] ?? '' );
 		$kind = (string) ( $a['kind'] ?? '' );
 		if ( 1 !== preg_match( '/^c\d+-\d+$/', $id ) || ! in_array( $kind, self::KINDS, true ) ) {
-			return new \WP_Error( 'bbai_invalid_candidate', 'invalid candidate' );
+			return Errors::make( Errors::INTERNAL, '', array( 'raw_code' => 'candidate_invalid' ) );
 		}
 		$metrics = array();
 		foreach ( self::METRIC_KEYS as $k ) {
