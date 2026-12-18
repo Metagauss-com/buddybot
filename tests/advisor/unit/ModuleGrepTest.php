@@ -576,4 +576,22 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( "'rest_request_before_callbacks', array( Rest\\BaseController::class, 'permission_first' )", $files['app/Advisor/Bootstrap.php'] );
 		$this->assertDoesNotMatchRegularExpression( '/bulk[_-]?accept|bulk[_-]?apply/i', $ctl ); // D-032.
 	}
+
+	public function test_wp17d_abilities_rules() {
+		$files = $this->files();
+		$abs   = array();
+		foreach ( $files as $rel => $src ) {
+			if ( 0 === strpos( $rel, 'app/Advisor/Abilities/' ) ) {
+				$abs[ $rel ] = $src;
+			}
+		}
+		$this->assertSame( array( 'app/Advisor/Abilities/Ability_Schemas.php', 'app/Advisor/Abilities/Registrar.php' ), array_keys( $abs ) );
+		foreach ( $abs as $rel => $src ) {
+			$this->assertDoesNotMatchRegularExpression( '/wp_update_post|wp_insert_post|update_post_meta|delete_|rest_do_request|\$wpdb|required_capabilities|destructive\'\s*=>\s*true|wp_remote_|dpwap|DPWAP|AIAdvisor/', $src, $rel );
+		}
+		$this->assertStringContainsString( 'Abilities\\Registrar::hook();', $files['app/Advisor/Bootstrap.php'] );
+		// D-120: the text-key deny-list runs on write and when building the bundle.
+		$this->assertStringContainsString( 'TextKeys::strip( $context )', $files['app/Advisor/Logging/Logger.php'] );
+		$this->assertStringContainsString( "TextKeys::strip( \$r['context'] )", $files['app/Advisor/Diagnostics/BundleBuilder.php'] );
+	}
 }
