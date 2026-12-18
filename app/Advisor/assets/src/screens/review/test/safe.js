@@ -88,3 +88,20 @@ describe( 'word diff', () => {
 		] );
 	} );
 } );
+
+describe( 'needs-input validation', () => {
+	it( 'checks required, url, number and length', () => {
+		const { validate } = require( '../NeedsInput' );
+		expect( validate( { required: true }, ' ' ) ).toBe(
+			'This answer is required.'
+		);
+		expect( validate( { type: 'url' }, 'javascript:x' ) ).not.toBe( '' );
+		expect( validate( { type: 'url' }, 'https://example.org/a' ) ).toBe(
+			''
+		);
+		expect( validate( { type: 'number' }, '1a' ) ).toBe(
+			'Enter a number.'
+		);
+		expect( validate( { max_len: 2 }, 'abc' ) ).not.toBe( '' );
+	} );
+} );

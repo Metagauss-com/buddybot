@@ -734,4 +734,33 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( "CONFIRM_WORD = 'DISCARD'", $dialog );
 		$this->assertStringContainsString( 'role="listbox"', (string) file_get_contents( $root . 'QueuePanel.js' ) );
 	}
+
+	/**
+	 * WP-19b: suggestion detail renders model markup only through the safe renderer; no image
+	 * source from markup; the AI refine tab is not rendered (D-038).
+	 */
+	public function test_wp19b_review_rules() {
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src/';
+		foreach ( array( 'Canvas', 'ChangeCard', 'BlockDiff', 'safeMarkup', 'wordDiff', 'Sidebar', 'Evidence', 'NeedsInput', 'NewPostPreview' ) as $name ) {
+			$this->assertFileExists( $root . 'screens/review/' . $name . '.js', $name );
+		}
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $f ) {
+			if ( 'js' !== $f->getExtension() ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( '/dangerouslySetInnerHTML|\.innerHTML\s*=/', (string) file_get_contents( $f->getPathname() ), $f->getPathname() );
+		}
+		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . 'screens/review/', \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $f ) {
+			if ( 'js' !== $f->getExtension() || false !== strpos( $f->getPathname(), '/test/' ) ) {
+				continue;
+			}
+			$src = (string) file_get_contents( $f->getPathname() );
+			$this->assertDoesNotMatchRegularExpression( '/console\.(log|info|debug)|\bsrc\s*[:=]|<img\b|\'AI refine\'/', $src, $f->getPathname() );
+		}
+		$safe = (string) file_get_contents( $root . 'screens/review/safeMarkup.js' );
+		$this->assertStringContainsString( 'DOMParser', $safe );
+		$this->assertStringContainsString( "'bbai-safe__img'", $safe );
+	}
 }

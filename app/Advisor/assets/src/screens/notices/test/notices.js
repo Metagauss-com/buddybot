@@ -48,8 +48,18 @@ function listResponse( items, unread ) {
 let bell;
 window.scrollTo = jest.fn();
 beforeEach( () => {
-	document.body.innerHTML =
-		'<div id="wp-admin-bar-bbai-bell"><a class="ab-item" href="#x"><span class="ab-label">BuddyBot: 2 new</span></a></div>';
+	// Admin bar fixture built node by node (WP-19b grep rule: no innerHTML writes in src).
+	const node = document.createElement( 'div' );
+	node.id = 'wp-admin-bar-bbai-bell';
+	const link = document.createElement( 'a' );
+	link.className = 'ab-item';
+	link.href = '#x';
+	const label = document.createElement( 'span' );
+	label.className = 'ab-label';
+	label.textContent = 'BuddyBot: 2 new';
+	link.appendChild( label );
+	node.appendChild( link );
+	document.body.replaceChildren( node );
 	bell = document.querySelector( '#wp-admin-bar-bbai-bell > .ab-item' );
 	window.history.replaceState( null, '', '/wp-admin/admin.php?page=bbai' );
 } );

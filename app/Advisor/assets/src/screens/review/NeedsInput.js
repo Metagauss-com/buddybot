@@ -14,6 +14,23 @@ import { useToast } from '../../shell';
 import { inputId } from './NewPostPreview';
 
 /**
+ * Whether a value is an absolute http(s) address.
+ *
+ * @param {string} value Value.
+ * @return {boolean} Valid.
+ */
+function isWebAddress( value ) {
+	try {
+		const u = new URL( value );
+		return (
+			( u.protocol === 'http:' || u.protocol === 'https:' ) && !! u.host
+		);
+	} catch {
+		return false;
+	}
+}
+
+/**
  * Validation message for one value ('' = valid).
  *
  * @param {Object} n Entry.
@@ -36,9 +53,9 @@ export function validate( n, v ) {
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
-	if ( n.type === 'url' && ! /^https?:\/\/\S+$/i.test( value ) ) {
+	if ( n.type === 'url' && ! isWebAddress( value ) ) {
 		return __(
-			'Enter a web address that starts with http:// or https://.',
+			'Enter a full web address that starts with http or https.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
