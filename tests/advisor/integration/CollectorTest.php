@@ -96,7 +96,7 @@ class CollectorTest extends RunnerTestCase {
 	}
 
 	public function test_stage_order_and_quarantine_is_idempotent() {
-		$this->assertSame( array( 'collect', 'digest', 'profile', 'candidates', 'plan' ), Orchestrator::stage_order( 'analysis' ) );
+		$this->assertSame( array( 'collect', 'digest', 'profile', 'candidates', 'plan', 'execute', 'verify', 'finalize' ), Orchestrator::stage_order( 'analysis' ) );
 		$this->assertSame( array( 'collect' ), Orchestrator::stage_order( 'dry_run' ) );
 		$kit   = $this->kit( array() );
 		$o     = $this->orchestrator( $kit );
