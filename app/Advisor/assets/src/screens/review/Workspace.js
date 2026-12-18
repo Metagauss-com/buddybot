@@ -14,6 +14,8 @@ import { Drawer, EmptyState, RunProgress, Skeleton } from '../../shell';
 import RunNow from '../overview/RunNow';
 import { timeText } from '../logs/util';
 import QueuePanel from './QueuePanel';
+import Canvas from './Canvas';
+import Sidebar from './Sidebar';
 import Toolbar from './Toolbar';
 import { useShortcut } from './useShortcuts';
 import { queueQuery, setArgs } from './util';
@@ -50,19 +52,54 @@ export default function Workspace( {
 	onOpenList,
 	onShortcuts,
 } ) {
-	const { fetchSuggestions, setReview, fetchStatus } =
+	const { fetchSuggestions, setReview, fetchStatus, saveUiState } =
 		useDispatch( STORE_NAME );
-	const { list, review, status, running, caps } = useSelect( ( select ) => {
-		const s = select( STORE_NAME );
-		return {
-			list: s.getSuggestions(),
-			review: s.getReview(),
-			status: s.getStatus(),
-			running: s.isRunActive(),
-			caps: s.getBoot().caps || {},
-		};
-	}, [] );
+	const { list, review, status, running, caps, ui } = useSelect(
+		( select ) => {
+			const s = select( STORE_NAME );
+			return {
+				list: s.getSuggestions(),
+				review: s.getReview(),
+				status: s.getStatus(),
+				running: s.isRunActive(),
+				caps: s.getBoot().caps || {},
+				ui: s.getUiState(),
+			};
+		},
+		[]
+	);
 	const narrow = useNarrow();
+	const medium = useNarrow( 1100 );
+	const [ sheet, setSheet ] = useState( false );
+	const detailsButton = useRef( null );
+	const sheetRef = useRef( null );
+	const savedMode =
+		ui.data && ui.data.review && ui.data.review.diff_mode === 'stacked'
+			? 'stacked'
+			: 'side';
+	const [ modeLocal, setModeLocal ] = useState( null );
+	const diffMode = narrow ? 'stacked' : modeLocal || savedMode;
+	const switchMode = () => {
+		const next = diffMode === 'side' ? 'stacked' : 'side';
+		setModeLocal( next );
+		saveUiState( { review: { diff_mode: next } } );
+	};
+	const closeSheet = () => {
+		setSheet( false );
+		if ( detailsButton.current ) {
+			detailsButton.current.focus();
+		}
+	};
+	useEffect( () => {
+		if ( sheet && sheetRef.current ) {
+			sheetRef.current.focus();
+		}
+	}, [ sheet ] );
+	useEffect( () => {
+		if ( ! medium ) {
+			setSheet( false );
+		}
+	}, [ medium ] );
 	const [ overlay, setOverlay ] = useState( false );
 	const [ anyTotal, setAnyTotal ] = useState( null );
 	const [ reload, setReload ] = useState( 0 );
@@ -201,12 +238,14 @@ export default function Workspace( {
 
 	const run = status.data ? status.data.active_run : null;
 	let canvas = (
-		<p className="bbai-review__placeholder">
-			{ __(
-				'Select a suggestion',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			) }
-		</p>
+		<Canvas
+			id={ current }
+			prevId={ index > 0 ? items[ index - 1 ].id : 0 }
+			nextId={
+				index >= 0 && items[ index + 1 ] ? items[ index + 1 ].id : 0
+			}
+			mode={ diffMode }
+		/>
 	);
 	if ( loaded && ! items.length && anyTotal !== null ) {
 		if ( anyTotal > 0 ) {
@@ -290,7 +329,37 @@ export default function Workspace( {
 				onOpenList={ onOpenList }
 				onShortcuts={ onShortcuts }
 				listButtonRef={ listButton }
-			/>
+			>
+				{ !! current && ! narrow && (
+					<Button variant="tertiary" onClick={ switchMode }>
+						{ diffMode === 'side'
+							? __(
+									'Switch to stacked',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								)
+							: __(
+									'Switch to side by side',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+					</Button>
+				) }
+				{ !! current && medium && (
+					<Button
+						variant="secondary"
+						ref={ detailsButton }
+						aria-expanded={ sheet }
+						aria-controls="bbai-review-sheet"
+						onClick={ () =>
+							sheet ? closeSheet() : setSheet( true )
+						}
+					>
+						{ __(
+							'Details',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</Button>
+				) }
+			</Toolbar>
 			<div className="bbai-review__grid">
 				{ showList && (
 					<section
@@ -317,8 +386,32 @@ export default function Workspace( {
 						'Details',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
-				/>
+				>
+					{ ! medium && <Sidebar id={ current } /> }
+				</aside>
 			</div>
+			{ medium && sheet && (
+				// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Esc closes the sheet.
+				<div
+					id="bbai-review-sheet"
+					className="bbai-sheet"
+					role="region"
+					aria-label={ __(
+						'Details',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					tabIndex={ -1 }
+					ref={ sheetRef }
+					onKeyDown={ ( e ) => {
+						if ( e.key === 'Escape' ) {
+							e.stopPropagation();
+							closeSheet();
+						}
+					} }
+				>
+					<Sidebar id={ current } />
+				</div>
+			) }
 			<div className="bbai-review__statusbar">
 				{ sprintf(
 					/* translators: %d: suggestions waiting. */

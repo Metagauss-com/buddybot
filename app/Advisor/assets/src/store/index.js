@@ -4,6 +4,7 @@
 import { createReduxStore, register } from '@wordpress/data';
 import { get, put, post, del, getWithHeaders } from '../api/client';
 import { runIsActive } from './runs';
+import { detailActions, detailReducer, detailSelectors } from './detail';
 
 export const STORE_NAME = 'bbai';
 
@@ -54,6 +55,10 @@ const DEFAULT_STATE = {
 	// and the per-screen review state (current id, list selection).
 	suggestions: EMPTY,
 	review: { current: 0, selected: [], failed: {} },
+	// Suggestion detail (WP-19b): entries keyed by id (current, previous and next only).
+	detail: {},
+	// Reserved for the AI refine tab (D-038): stays empty in v1.
+	refine: {},
 	// WP-18c: one unread value for bell, tab and admin bar (UIX-042).
 	unread: null,
 	notices: {
@@ -176,6 +181,9 @@ export function reducer( state = DEFAULT_STATE, action ) {
 			};
 		case 'SET_REVIEW':
 			return { ...state, review: { ...state.review, ...action.patch } };
+		case 'DETAIL_PATCH':
+		case 'DETAIL_KEEP':
+			return { ...state, detail: detailReducer( state.detail, action ) };
 		case 'SET_APP':
 			return { ...state, app: { ...state.app, ...action.app } };
 	}
@@ -274,6 +282,7 @@ export const actions = {
 			query,
 		} ) ),
 	setReview: ( patch ) => ( { type: 'SET_REVIEW', patch } ),
+	...detailActions,
 	runControl:
 		( id, op, data = {} ) =>
 		async ( { dispatch } ) => {
@@ -431,6 +440,7 @@ export const selectors = {
 	getLedger: ( state ) => state.ledger,
 	getSuggestions: ( state ) => state.suggestions,
 	getReview: ( state ) => state.review,
+	...detailSelectors,
 	getUnread: ( state ) => ( state.unread === null ? 0 : state.unread ),
 	hasUnread: ( state ) => state.unread !== null,
 	getNotices: ( state, list ) => state.notices[ list ] || LIST,

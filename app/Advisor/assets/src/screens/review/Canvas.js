@@ -1,0 +1,393 @@
+/**
+ * Review canvas for one suggestion (WP-19b, SRS 09 4.3): heading (focused on selection), state
+ * banners, change cards with per-change Accept / Reject, a gap row for unchanged blocks, the
+ * new-post preview, and the decision area slot (19c renders Apply/Discard there). Decisions are
+ * PATCHed as the whole list, debounced 500 ms, one request in flight.
+ */
+import { speak } from '@wordpress/a11y';
+import { Button, Notice } from '@wordpress/components';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { STORE_NAME } from '../../store';
+import {
+	GENERATING,
+	READ_ONLY,
+	decidable,
+	effectiveDecisions,
+	isFlagged,
+	isForbidden,
+	isStale,
+	viewOps,
+} from '../../store/detail';
+import { Skeleton, useToast } from '../../shell';
+import ChangeCard from './ChangeCard';
+import NewPostPreview from './NewPostPreview';
+import { blockCount, renderSafe } from './safeMarkup';
+
+/**
+ * Debounced whole-list PATCH of decisions; one request in flight, the latest list wins.
+ *
+ * @param {number} id Suggestion id.
+ * @return {Function} schedule( map ).
+ */
+function useDecisionSave( id ) {
+	const { saveDecisions } = useDispatch( STORE_NAME );
+	const toast = useToast();
+	const timer = useRef( null );
+	const busy = useRef( false );
+	const next = useRef( null );
+	useEffect(
+		() => () => {
+			window.clearTimeout( timer.current );
+			timer.current = null;
+		},
+		[ id ]
+	);
+	const send = async () => {
+		if ( busy.current || ! next.current ) {
+			return;
+		}
+		const map = next.current;
+		next.current = null;
+		busy.current = true;
+		const res = await saveDecisions( id, map );
+		busy.current = false;
+		if ( ! res.ok ) {
+			toast(
+				__(
+					'Your choice could not be saved. It is kept on this page.',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+				{ status: 'error' }
+			);
+		}
+		if ( next.current ) {
+			send();
+		}
+	};
+	return ( map ) => {
+		next.current = map;
+		window.clearTimeout( timer.current );
+		timer.current = window.setTimeout( send, 500 );
+	};
+}
+
+export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
+	const { fetchDetail, keepDetail, setDecisions } = useDispatch( STORE_NAME );
+	const { entry, adminUrl } = useSelect(
+		( select ) => ( {
+			entry: select( STORE_NAME ).getDetail( id ),
+			adminUrl: select( STORE_NAME ).getBoot().adminUrl || '',
+		} ),
+		[ id ]
+	);
+	const heading = useRef( null );
+	const [ showAll, setShowAll ] = useState( false );
+	const schedule = useDecisionSave( id );
+
+	useEffect( () => {
+		setShowAll( false );
+		if ( ! id ) {
+			return;
+		}
+		keepDetail( [ prevId, id, nextId ] );
+		fetchDetail( id );
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- per selection.
+	}, [ id ] );
+
+	// Prefetch one neighbour once the current one is loaded.
+	const loaded = !! entry.item;
+	useEffect( () => {
+		if ( loaded && nextId ) {
+			fetchDetail( nextId );
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- once per load.
+	}, [ loaded, nextId ] );
+
+	// Focus the heading on selection change once it exists.
+	useEffect( () => {
+		if ( loaded && heading.current ) {
+			heading.current.focus();
+		}
+	}, [ loaded, id ] );
+
+	if ( ! id ) {
+		return (
+			<p className="bbai-review__placeholder">
+				{ __(
+					'Select a suggestion',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</p>
+		);
+	}
+	if ( entry.error && ! entry.item ) {
+		return (
+			<Notice status="error" isDismissible={ false }>
+				<p>
+					{ __(
+						'We could not load this suggestion.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+				<Button variant="secondary" onClick={ () => fetchDetail( id ) }>
+					{ __(
+						'Retry',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</Button>
+			</Notice>
+		);
+	}
+	if ( ! entry.item ) {
+		return (
+			<div aria-busy="true">
+				<p>
+					{ __(
+						'Loading the suggestion…',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+				<Skeleton lines={ 6 } />
+			</div>
+		);
+	}
+
+	const item = entry.item;
+	const status = String( item.status || '' );
+	const generating = GENERATING.includes( status );
+	const stale = status === 'stale' || isStale( entry.previewError );
+	const forbidden = isForbidden( entry.previewError );
+	const readOnly =
+		READ_ONLY.includes( status ) ||
+		generating ||
+		stale ||
+		forbidden ||
+		status === 'failed';
+	const ops = viewOps( entry );
+	const decisions = effectiveDecisions( entry );
+	const payload = item.payload || {};
+	const partial =
+		ops.some( ( o ) => o.status === 'unsupported' ) ||
+		( Array.isArray( payload.dropped_ops ) &&
+			payload.dropped_ops.length > 0 );
+	const rateNote =
+		entry.preview && typeof entry.preview.rate_note === 'string'
+			? entry.preview.rate_note
+			: '';
+
+	const decide = ( index, decision ) => {
+		const map = { ...decisions, [ index ]: decision };
+		setDecisions( id, map );
+		schedule( map );
+		const n = ops.findIndex( ( o ) => o.index === index ) + 1;
+		const msg =
+			decision === 'accept'
+				? /* translators: %d: change number. */
+					__(
+						'Change %d accepted',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					)
+				: /* translators: %d: change number. */
+					__(
+						'Change %d rejected',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					);
+		speak( sprintf( msg, n ) );
+	};
+	const all = ( decision ) => {
+		const map = { ...decisions };
+		ops.filter( decidable ).forEach(
+			( o ) => ( map[ o.index ] = decision )
+		);
+		setDecisions( id, map );
+		schedule( map );
+		speak(
+			decision === 'accept'
+				? __(
+						'All changes accepted',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					)
+				: __(
+						'All changes rejected',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					)
+		);
+	};
+
+	let body;
+	if ( generating ) {
+		body = (
+			<div aria-busy="true">
+				<p>
+					{ __(
+						'Being written',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+				<Skeleton lines={ 5 } />
+			</div>
+		);
+	} else if ( status === 'failed' ) {
+		body = (
+			<Notice status="error" isDismissible={ false }>
+				{ __(
+					'This suggestion could not be written. The AI answer was incomplete.',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</Notice>
+		);
+	} else if ( item.type === 'new_post' ) {
+		body = <NewPostPreview item={ item } adminUrl={ adminUrl } />;
+	} else if ( item.type === 'manual_task' ) {
+		body = (
+			<ol className="bbai-review__steps">
+				{ ( item.steps || [] ).map( ( s, i ) => (
+					<li key={ i }>
+						{ typeof s === 'string'
+							? s
+							: String( ( s && ( s.text || s.title ) ) || '' ) }
+					</li>
+				) ) }
+			</ol>
+		);
+	} else {
+		const changed = ops.filter( ( o ) => o.op !== 'delete_block' ).length;
+		const after = entry.preview ? entry.preview.after_content : '';
+		const hidden = Math.max( 0, blockCount( after ) - changed );
+		const usable = ops.filter( decidable ).length;
+		body = (
+			<>
+				{ ! readOnly && usable > 0 && (
+					<div className="bbai-review__all">
+						<Button
+							variant="secondary"
+							onClick={ () => all( 'accept' ) }
+						>
+							{ __(
+								'Accept all changes',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</Button>
+						<Button
+							variant="tertiary"
+							onClick={ () => all( 'reject' ) }
+						>
+							{ __(
+								'Reject all changes',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</Button>
+					</div>
+				) }
+				{ ops.map( ( op, i ) => (
+					<ChangeCard
+						key={ op.op_id || i }
+						op={ op }
+						n={ i + 1 }
+						decision={ decisions[ op.index ] }
+						onDecide={ decide }
+						flagged={ isFlagged( item, op.index ) }
+						mode={ mode }
+						adminUrl={ adminUrl }
+						readOnly={ readOnly }
+					/>
+				) ) }
+				{ hidden > 0 && (
+					<div className="bbai-review__gap">
+						<p>
+							{ sprintf(
+								/* translators: %1$d: number of blocks. */
+								_n(
+									'%1$d unchanged block hidden',
+									'%1$d unchanged blocks hidden',
+									hidden,
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								hidden
+							) }
+						</p>
+						<Button
+							variant="link"
+							aria-expanded={ showAll }
+							onClick={ () => setShowAll( ! showAll ) }
+						>
+							{ __(
+								'Show unchanged content',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</Button>
+						{ showAll && (
+							<div className="bbai-review__full">
+								{ renderSafe( after, { adminUrl } ) }
+							</div>
+						) }
+					</div>
+				) }
+			</>
+		);
+	}
+
+	return (
+		<div className="bbai-canvas">
+			<h2
+				ref={ heading }
+				tabIndex={ -1 }
+				className="bbai-canvas__title"
+				id="bbai-canvas-title"
+			>
+				{ item.title ||
+					sprintf(
+						/* translators: %d: suggestion id. */
+						__(
+							'Suggestion %d',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						),
+						id
+					) }
+			</h2>
+			{ stale && (
+				<Notice status="warning" isDismissible={ false }>
+					<p>
+						{ __(
+							'This post was edited after the suggestion was made, so the change was not applied.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</p>
+					<div className="bbai-review__stale-slot" />
+				</Notice>
+			) }
+			{ forbidden && ! stale && (
+				<Notice status="info" isDismissible={ false }>
+					{ __(
+						'You can read this suggestion but cannot edit this post.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</Notice>
+			) }
+			{ READ_ONLY.includes( status ) && (
+				<Notice status="info" isDismissible={ false }>
+					{ __(
+						'This suggestion is closed. You can read it but not change it.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</Notice>
+			) }
+			{ partial && ! generating && (
+				<Notice status="warning" isDismissible={ false }>
+					{ __(
+						'Some changes could not be checked and were left out. The rest are ready.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</Notice>
+			) }
+			{ body }
+			<div className="bbai-review__decision">
+				{ rateNote && (
+					<p className="bbai-review__rate-note">{ rateNote }</p>
+				) }
+			</div>
+		</div>
+	);
+}
