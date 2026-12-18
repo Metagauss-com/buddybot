@@ -549,17 +549,19 @@ final class ApplyService {
 		if ( $done instanceof \WP_Error ) {
 			return $this->rollback( $s, $snapshot, $rev['revision_id'], $user_id, true );
 		}
-		$payload              = $s->payload();
-		$payload['decisions'] = array(
+		$snapshot['applied_excerpt'] = (string) $after->post_excerpt; // Undo refuses when a human changed it later.
+		$payload                     = $s->payload();
+		$payload['decisions']        = array(
 			'accepted' => $picked['accepted'],
 			'rejected' => $picked['rejected'],
 		);
-		$payload['warnings']  = $warnings;
+		$payload['warnings']         = $warnings;
 		$this->repo->set_fields(
 			$id,
 			array(
-				'payload'   => $payload,
-				'ops_total' => count( $s->ops() ),
+				'payload'       => $payload,
+				'ops_total'     => count( $s->ops() ),
+				'undo_snapshot' => $snapshot,
 			)
 		);
 		clean_post_cache( $pid );

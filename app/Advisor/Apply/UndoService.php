@@ -221,9 +221,10 @@ final class UndoService {
 		if ( ! $post instanceof \WP_Post ) {
 			return 'post_unavailable';
 		}
-		$snap  = is_array( $row['undo_snapshot'] ?? null ) ? $row['undo_snapshot'] : array();
-		$title = isset( $snap['post_title'] ) ? (string) $snap['post_title'] : (string) $post->post_title;
-		if ( ! hash_equals( (string) $row['applied_hash'], Hasher::sha256( (string) $post->post_content ) ) || $title !== (string) $post->post_title ) {
+		$snap    = is_array( $row['undo_snapshot'] ?? null ) ? $row['undo_snapshot'] : array();
+		$title   = isset( $snap['post_title'] ) ? (string) $snap['post_title'] : (string) $post->post_title;
+		$excerpt = isset( $snap['applied_excerpt'] ) ? (string) $snap['applied_excerpt'] : (string) $post->post_excerpt;
+		if ( ! hash_equals( (string) $row['applied_hash'], Hasher::sha256( (string) $post->post_content ) ) || $title !== (string) $post->post_title || $excerpt !== (string) $post->post_excerpt ) {
 			return 'post_changed_since_apply';
 		}
 		return '';

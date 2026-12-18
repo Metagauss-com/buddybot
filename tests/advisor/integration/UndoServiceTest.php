@@ -67,4 +67,17 @@ class UndoServiceTest extends ApplyTestCase {
 		$this->assertSame( 'AI-APL-022', $res->get_error_data()['catalogue'] );
 		$this->assertStringContainsString( 'soft dry cloth', get_post( $pid )->post_content );
 	}
+
+	public function test_excerpt_edited_after_apply_refused() {
+		list( $pid, $id ) = $this->simple();
+		$this->apply->apply( $id, array( 'op1' ), array(), $this->admin );
+		wp_update_post(
+			array(
+				'ID'           => $pid,
+				'post_excerpt' => 'Human excerpt.',
+			)
+		);
+		$this->assertSame( 'AI-APL-013', $this->undo_service()->undo( $id, $this->admin )->get_error_data()['catalogue'] );
+		$this->assertSame( 'Human excerpt.', get_post( $pid )->post_excerpt );
+	}
 }
