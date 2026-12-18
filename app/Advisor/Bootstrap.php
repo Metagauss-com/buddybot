@@ -239,6 +239,8 @@ final class Bootstrap {
 		// WP-15a: stale watcher and daily upkeep tasks; callbacks check the install flag and resolve services lazily.
 		Suggestions\Stale_Watcher::register();
 		add_filter( 'bbai_daily_tasks', array( Suggestions\Upkeep_Tasks::class, 'add_tasks' ) );
+		// WP-16a: register the two post meta keys (no query).
+		add_action( 'init', array( Authoring\DisclosureMeta::class, 'register' ) );
 		// WP-13a seams (every context: REST saves boot as 'front'); callbacks resolve services lazily.
 		add_filter( 'bbai_post_eligible', array( Pipeline\Eligibility::class, 'filter' ), 10, 2 );
 		add_filter( 'bbai_step_handlers', array( self::class, 'pipeline_handlers' ) );
@@ -256,6 +258,7 @@ final class Bootstrap {
 				add_action( 'admin_init', array( Jobs\Piggyback::class, 'maybe_register' ), 30, 0 );
 				Support\Privacy::register();
 				add_action( 'init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
+				add_filter( 'display_post_states', array( Authoring\DisclosureMeta::class, 'post_states' ), 10, 2 );
 				break;
 			case 'ajax':
 				Support\Privacy::register();
@@ -267,6 +270,8 @@ final class Bootstrap {
 			case 'front':
 				// Opt-in search/404 logging (GOO-077): no hook unless enabled; no query to find out.
 				Google\Search_Logger::register();
+				// WP-16a: AI note only when enabled (autoload cache read, no query).
+				Authoring\DisclosureFilter::register();
 				break;
 			case 'rest':
 			case 'cron':

@@ -140,6 +140,42 @@ final class DisclosureMeta {
 	}
 
 	/**
+	 * Posts whose AI-assistance record names the user as approver (privacy exporter; capped).
+	 *
+	 * @param int $user_id User.
+	 * @return int[]
+	 */
+	public static function approved_by( int $user_id ): array {
+		$q   = new \WP_Query(
+			array(
+				'post_type'              => 'any',
+				'post_status'            => 'any',
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'posts_per_page'         => self::OPEN_CAP,
+				'update_post_term_cache' => false,
+				'meta_query'             => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- capped id-only lookup for the privacy exporter
+					array(
+						'key'     => Options::POST_META_ASSISTED,
+						'value'   => '"approved_by":' . $user_id . ',',
+						'compare' => 'LIKE',
+					),
+				),
+			)
+		);
+		$out = array();
+		foreach ( $q->posts as $pid ) {
+			foreach ( self::read( (int) $pid )['history'] as $h ) {
+				if ( (int) ( $h['approved_by'] ?? 0 ) === $user_id ) {
+					$out[] = (int) $pid;
+					break;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Admin post state "AI draft" (SUG-062).
 	 *
 	 * @param array    $states States.

@@ -8,6 +8,7 @@
 
 namespace BuddyBot\Advisor\Apply;
 
+use BuddyBot\Advisor\Authoring\DisclosureMeta;
 use BuddyBot\Advisor\Contracts\Logger;
 use BuddyBot\Advisor\Jobs\Lock;
 use BuddyBot\Advisor\Ops\BlockLocator;
@@ -17,6 +18,7 @@ use BuddyBot\Advisor\Pipeline\Block_Index;
 use BuddyBot\Advisor\Pipeline\Builder_Detector;
 use BuddyBot\Advisor\Pipeline\Eligibility;
 use BuddyBot\Advisor\Pipeline\Link_Target_Builder;
+use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Suggestions\ReasoningSchema;
 use BuddyBot\Advisor\Suggestions\Suggestion;
@@ -457,7 +459,7 @@ final class ApplyService {
 			'post_content'      => (string) $post->post_content,
 			'post_status'       => (string) $post->post_status,
 			'post_modified_gmt' => (string) $post->post_modified_gmt,
-			'meta'              => array(),
+			'meta'              => array( Options::POST_META_ASSISTED => (string) get_post_meta( $pid, Options::POST_META_ASSISTED, true ) ), // WP-16a: undo restores the record.
 			'applied_ops'       => $picked['accepted'],
 		);
 		$this->repo->set_fields( $id, array( 'undo_snapshot' => $snapshot ) );
@@ -548,6 +550,23 @@ final class ApplyService {
 		);
 		if ( $done instanceof \WP_Error ) {
 			return $this->rollback( $s, $snapshot, $rev['revision_id'], $user_id, true );
+		}
+		if ( ! DisclosureMeta::record(
+			$pid,
+			array(
+				'type'           => 'edit_existing',
+				'suggestion_id'  => $id,
+				'run_id'         => $s->run_id(),
+				'provider'       => (string) ( $row['provider'] ?? '' ),
+				'model'          => (string) ( $row['model'] ?? '' ),
+				'prompt_version' => (string) ( $row['prompt_version'] ?? '' ),
+				'approved_by'    => $user_id,
+				'approved_gmt'   => $now,
+				'scope'          => array() === $picked['rejected'] ? 'full' : 'partial',
+				'ops_applied'    => count( $picked['accepted'] ),
+			)
+		) ) {
+			$warnings[] = 'meta_failed'; // WP-16a: the edit stays applied (SUG-060 step 8 rule).
 		}
 		$snapshot['applied_excerpt'] = (string) $after->post_excerpt; // Undo refuses when a human changed it later.
 		$payload                     = $s->payload();

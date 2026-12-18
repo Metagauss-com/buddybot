@@ -568,10 +568,11 @@ final class Plan_Stage implements StepHandler {
 	/**
 	 * Per-run caps: max_edits = suggestions_per_run, max_new_posts = new_posts_per_run (owner, 2026-12-18).
 	 *
-	 * @param Step_Context|null $ctx Context.
+	 * @param Step_Context|null $ctx     Context.
+	 * @param int               $log_run Run id for the one open-draft guard log row (0 = no log).
 	 * @return array{new: int, edits: int}
 	 */
-	public function caps( ?Step_Context $ctx = null ): array {
+	public function caps( ?Step_Context $ctx = null, int $log_run = 0 ): array {
 		$ent   = null === $ctx ? $this->ent : $ctx->entitlements();
 		$edits = self::DEFAULT_EDITS;
 		$new   = max( 0, min( 10, (int) apply_filters( 'bbai_max_new_posts_per_run', (int) \BuddyBot\Advisor\Support\Settings::get( \BuddyBot\Advisor\Storage\Options::SET_MAX_NEW_POSTS, 5 ) ) ) );
@@ -583,6 +584,21 @@ final class Plan_Stage implements StepHandler {
 			}
 			if ( is_int( $n ) && $n >= 0 ) {
 				$new = min( $new, $n );
+			}
+		}
+		$open = $new > 0 ? \BuddyBot\Advisor\Authoring\DisclosureMeta::open_ai_drafts() : 0; // WP-16a SUG-061 open-draft guard.
+		if ( $new > 0 && $open >= max( 0, (int) apply_filters( 'bbai_max_open_ai_drafts', 15 ) ) ) {
+			$new = 0;
+			if ( $log_run > 0 ) {
+				$this->s['orch']->logger()->info(
+					'New article ideas paused: too many AI drafts are waiting for review.',
+					array(
+						'channel' => 'pipeline',
+						'code'    => 'AI-SUG-014',
+						'run_id'  => $log_run,
+						'open'    => $open,
+					)
+				);
 			}
 		}
 		return array(
@@ -826,7 +842,7 @@ final class Plan_Stage implements StepHandler {
 		}
 
 		// PIP-071 caps.
-		$caps   = $this->caps( null );
+		$caps   = $this->caps( null, $run_id );
 		$capped = 0;
 		$news   = 0;
 		$edits  = 0;

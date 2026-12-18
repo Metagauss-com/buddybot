@@ -414,7 +414,7 @@ class ModuleGrepTest extends TestCase {
 	 */
 	public function test_wp16a_new_post_rules() {
 		$files = $this->files();
-		foreach ( array( 'Apply/NewPostCreator', 'Authoring/AuthorResolver', 'Authoring/DisclosureMeta', 'Images/ImageBrief' ) as $name ) {
+		foreach ( array( 'Apply/NewPostCreator', 'Authoring/AuthorResolver', 'Authoring/DisclosureMeta', 'Authoring/DisclosureFilter', 'Images/ImageBrief' ) as $name ) {
 			$this->assertArrayHasKey( 'app/Advisor/' . $name . '.php', $files );
 		}
 		$inserters = array();

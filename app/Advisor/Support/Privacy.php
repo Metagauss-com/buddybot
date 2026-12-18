@@ -7,6 +7,7 @@
 
 namespace BuddyBot\Advisor\Support;
 
+use BuddyBot\Advisor\Authoring\DisclosureMeta;
 use BuddyBot\Advisor\Storage\Migrator;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\DiscardRepository;
@@ -133,6 +134,23 @@ final class Privacy {
 			}
 		}
 		if ( 1 === $page ) {
+			foreach ( DisclosureMeta::approved_by( $user_id ) as $pid ) { // WP-16a: plugin-created post metadata (_bbai_assisted).
+				$items[] = array(
+					'group_id'    => self::ID,
+					'group_label' => __( 'AI Content Automator', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					'item_id'     => 'postmeta-assisted-' . $pid,
+					'data'        => array(
+						array(
+							'name'  => __( 'Record', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+							'value' => __( 'AI-assistance record on a post (approver)', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+						),
+						array(
+							'name'  => __( 'Post ID', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+							'value' => (string) $pid,
+						),
+					),
+				);
+			}
 			foreach ( self::USER_META as $key ) {
 				$value = get_user_meta( $user_id, $key, true );
 				if ( '' === $value || false === $value || null === $value ) {
