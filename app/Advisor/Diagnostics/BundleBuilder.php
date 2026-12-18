@@ -153,7 +153,7 @@ final class BundleBuilder {
 			'AI Content Automator diagnostics summary',
 			'Generated (UTC): ' . ( $m['generated_gmt'] ?? '' ),
 			'Site host: ' . ( $m['site_url_host'] ?? '' ) . ( ! empty( $m['is_multisite'] ) ? ' (multisite)' : '' ),
-			'Download Plugin: ' . ( empty( $m['download_plugin']['present'] ) ? 'absent' : (string) $m['download_plugin']['version'] ) . ', module: ' . ( $m['module_version'] ?? '' ) . ', schema: ' . ( $m['db_version'] ?? '' ),
+			'Module: ' . ( $m['module_version'] ?? '' ) . ', schema: ' . ( $m['db_version'] ?? '' ),
 			'Kill switch: ' . ( ! empty( $m['kill_switch']['constant'] ) || empty( $m['kill_switch']['enabled'] ) ? 'off/blocked' : 'enabled' ),
 			'WordPress: ' . ( $e['wp_version'] ?? '' ) . ', PHP: ' . ( $e['php_version'] ?? '' ) . ' (' . ( $e['php_sapi'] ?? '' ) . ')',
 			'Database: ' . ( $e['db_server'] ?? '' ) . ', charset ' . ( $e['db_charset'] ?? '' ),
@@ -166,6 +166,10 @@ final class BundleBuilder {
 			'Last log entry: ' . ( array() === $last ? 'none' : ( $last['created_gmt'] ?? '' ) . ' ' . ( $last['code'] ?? '' ) ),
 			'Secrets are redacted. No keys, tokens, emails or post content are included.',
 		);
+		if ( ! empty( $m['download_plugin']['present'] ) ) {
+			// Interop line only when Download Plugin is installed (D-102); BuddyBot is standalone otherwise.
+			array_splice( $lines, 3, 0, array( 'Download Plugin: ' . (string) ( $m['download_plugin']['version'] ?? '' ) ) );
+		}
 		return implode( "\n", $lines );
 	}
 

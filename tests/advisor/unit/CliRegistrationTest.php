@@ -1,0 +1,72 @@
+<?php
+/**
+ * WP-CLI registration path (D-102): `wp bbai purge` must resolve without the module
+ * autoloader, and no command name may be both a leaf and a group.
+ *
+ * @package BuddyBot\Advisor\Tests
+ */
+
+namespace BuddyBot\Advisor\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers-req ARC-143
+ */
+final class CliRegistrationTest extends TestCase {
+
+	/**
+	 * Defines a recording WP_CLI double that applies WP-CLI's own two registration rules.
+	 *
+	 * @return void
+	 */
+	private static function fake_wp_cli() {
+		if ( ! defined( 'WP_CLI' ) ) {
+			define( 'WP_CLI', true );
+		}
+		if ( ! class_exists( '\WP_CLI', false ) ) {
+			require dirname( __DIR__ ) . '/fixtures/cli/fake-wp-cli.php';
+		}
+	}
+
+	/**
+	 * Loader::register() runs before any autoloader exists: the purge callable must be a loaded class.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_purge_registers_without_autoloader() {
+		self::fake_wp_cli();
+		$ref = new \ReflectionProperty( \BuddyBot\Advisor\Loader::class, 'registered' );
+		$ref->setAccessible( true );
+		$ref->setValue( null, false );
+		\BuddyBot\Advisor\Loader::register();
+
+		$this->assertSame( array(), \WP_CLI::$errors );
+		$this->assertArrayHasKey( 'bbai purge', \WP_CLI::$commands );
+		$cb = \WP_CLI::$commands['bbai purge'];
+		$this->assertSame( \BuddyBot\Advisor\Loader::class, ltrim( $cb[0], '\\' ) );
+		$this->assertTrue( method_exists( $cb[0], $cb[1] ) );
+	}
+
+	/**
+	 * Every Bootstrap command registers; no leaf/group clash (`bbai plan` is a group).
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_bootstrap_commands_have_no_leaf_group_clash() {
+		self::fake_wp_cli();
+		class_exists( \BuddyBot\Advisor\Cli\Commands::class );
+		class_exists( \BuddyBot\Advisor\Cli\Runner_Commands::class );
+		\WP_CLI::add_command( 'bbai purge', array( \BuddyBot\Advisor\Loader::class, 'cli_purge' ) );
+		\BuddyBot\Advisor\Bootstrap::register_cli_commands();
+
+		$this->assertSame( array(), \WP_CLI::$errors );
+		$this->assertArrayNotHasKey( 'bbai plan', \WP_CLI::$commands );
+		$this->assertArrayHasKey( 'bbai plan status', \WP_CLI::$commands );
+		foreach ( \WP_CLI::$commands as $name => $cb ) {
+			$this->assertTrue( is_callable( $cb ), $name );
+		}
+	}
+}

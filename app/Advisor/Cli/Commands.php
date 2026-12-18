@@ -918,7 +918,7 @@ final class Commands {
 	}
 
 	/**
-	 * `wp bbai plan`: effective plan (no licence id, key or hash).
+	 * `wp bbai plan status`: effective plan (no licence id, key or hash).
 	 *
 	 * @return void
 	 */

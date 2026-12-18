@@ -61,7 +61,7 @@ final class Loader {
 
 		// Registered before the kill switch check so purge works when the module is off (ARC-143, ARC-175).
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {
-			\WP_CLI::add_command( 'bbai purge', array( '\BuddyBot\Advisor\Uninstaller', 'cli_purge' ) );
+			\WP_CLI::add_command( 'bbai purge', array( __CLASS__, 'cli_purge' ) );
 		}
 
 		if ( ! self::is_enabled() ) {
@@ -69,6 +69,19 @@ final class Loader {
 		}
 
 		add_action( 'plugins_loaded', array( __CLASS__, 'boot' ), self::BOOT_PRIORITY );
+	}
+
+	/**
+	 * `wp bbai purge` entry point. Loads the uninstaller on demand: at registration time no
+	 * autoloader exists (the module may be off), so WP-CLI must get a callable it can resolve.
+	 *
+	 * @param array $args       Positional.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function cli_purge( $args, $assoc_args ) {
+		require_once __DIR__ . '/Uninstaller.php';
+		Uninstaller::cli_purge( $args, $assoc_args );
 	}
 
 	/**

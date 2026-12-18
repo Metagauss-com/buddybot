@@ -30,7 +30,14 @@ class StandaloneWithoutDownloadPluginTest extends LoggerIntegrationTestCase {
 		$bundle = Bootstrap::container()->get( 'bundle' )->build();
 		$this->assertSame( array( 'present' => false, 'version' => '' ), $bundle['meta']['download_plugin'] );
 		$this->assertArrayNotHasKey( 'plugin_version', $bundle['meta'] );
-		$this->assertStringContainsString( 'Download Plugin: absent', Bootstrap::container()->get( 'bundle' )->summary( $bundle ) );
+		$summary = Bootstrap::container()->get( 'bundle' )->summary( $bundle );
+		$this->assertStringNotContainsString( 'Download Plugin', $summary, 'D-102: no Download Plugin line when it is absent.' );
+
+		$bundle['meta']['download_plugin'] = array(
+			'present' => true,
+			'version' => '2.1.0',
+		);
+		$this->assertStringContainsString( "\nDownload Plugin: 2.1.0\n", Bootstrap::container()->get( 'bundle' )->summary( $bundle ) );
 	}
 
 	public function test_dpwap_after_download_without_listener_is_harmless() {

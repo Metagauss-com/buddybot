@@ -209,46 +209,7 @@ final class Bootstrap {
 				break;
 			case 'cli':
 				add_action( 'init', array( Google\Page_Mapper::class, 'register_invalidation_hooks' ) );
-				if ( class_exists( '\WP_CLI' ) ) {
-					\WP_CLI::add_command( 'bbai status', array( Cli\Commands::class, 'status' ) );
-					\WP_CLI::add_command( 'bbai install', array( Cli\Commands::class, 'install' ) );
-					\WP_CLI::add_command( 'bbai secrets status', array( Cli\Commands::class, 'secrets_status' ) );
-					\WP_CLI::add_command( 'bbai secrets rotate', array( Cli\Commands::class, 'secrets_rotate' ) );
-					\WP_CLI::add_command( 'bbai i18n-check', array( Cli\Commands::class, 'i18n_check' ) );
-					\WP_CLI::add_command( 'bbai log tail', array( Cli\Commands::class, 'log_tail' ) );
-					\WP_CLI::add_command( 'bbai log prune', array( Cli\Commands::class, 'log_prune' ) );
-					\WP_CLI::add_command( 'bbai health', array( Cli\Commands::class, 'health' ) );
-					\WP_CLI::add_command( 'bbai budget', array( Cli\Commands::class, 'budget' ) );
-					\WP_CLI::add_command( 'bbai estimate', array( Cli\Commands::class, 'estimate' ) );
-					\WP_CLI::add_command( 'bbai ledger void-stale', array( Cli\Commands::class, 'ledger_void_stale' ) );
-					\WP_CLI::add_command( 'bbai ledger rollup', array( Cli\Commands::class, 'ledger_rollup' ) );
-					\WP_CLI::add_command( 'bbai provider status', array( Cli\Commands::class, 'provider_status' ) );
-					\WP_CLI::add_command( 'bbai provider test', array( Cli\Commands::class, 'provider_test' ) );
-					\WP_CLI::add_command( 'bbai provider batch-status', array( Cli\Commands::class, 'provider_batch_status' ) );
-					\WP_CLI::add_command( 'bbai google status', array( Cli\Commands::class, 'google_status' ) );
-					\WP_CLI::add_command( 'bbai google test', array( Cli\Commands::class, 'google_test' ) );
-					\WP_CLI::add_command( 'bbai google import-csv', array( Cli\Commands::class, 'google_import_csv' ) );
-					\WP_CLI::add_command( 'bbai fetch plan', array( Cli\Commands::class, 'fetch_plan' ) );
-					\WP_CLI::add_command( 'bbai fetch step', array( Cli\Commands::class, 'fetch_step' ) );
-					\WP_CLI::add_command( 'bbai fetch reset', array( Cli\Commands::class, 'fetch_reset' ) );
-					\WP_CLI::add_command( 'bbai map', array( Cli\Commands::class, 'map' ) );
-					\WP_CLI::add_command( 'bbai prune', array( Cli\Commands::class, 'prune' ) );
-					\WP_CLI::add_command( 'bbai signals run', array( Cli\Commands::class, 'signals_run' ) );
-					\WP_CLI::add_command( 'bbai plan', array( Cli\Commands::class, 'plan' ) );
-					\WP_CLI::add_command( 'bbai plan limits', array( Cli\Commands::class, 'plan_limits' ) );
-					\WP_CLI::add_command( 'bbai plan usage', array( Cli\Commands::class, 'plan_usage' ) );
-					\WP_CLI::add_command( 'bbai plan reserve', array( Cli\Commands::class, 'plan_reserve' ) );
-					\WP_CLI::add_command( 'bbai plan refresh', array( Cli\Commands::class, 'plan_refresh' ) );
-					\WP_CLI::add_command( 'bbai tick', array( Cli\Runner_Commands::class, 'tick' ) );
-					\WP_CLI::add_command( 'bbai cron status', array( Cli\Runner_Commands::class, 'cron_status' ) );
-					\WP_CLI::add_command( 'bbai cron reschedule', array( Cli\Runner_Commands::class, 'cron_reschedule' ) );
-					\WP_CLI::add_command( 'bbai lock list', array( Cli\Runner_Commands::class, 'lock_list' ) );
-					\WP_CLI::add_command( 'bbai circuit status', array( Cli\Runner_Commands::class, 'circuit_status' ) );
-					\WP_CLI::add_command( 'bbai circuit reset', array( Cli\Runner_Commands::class, 'circuit_reset' ) );
-					\WP_CLI::add_command( 'bbai pipeline digest', array( Cli\Commands::class, 'pipeline_digest' ) );
-					\WP_CLI::add_command( 'bbai voice show', array( Cli\Commands::class, 'voice_show' ) );
-					\WP_CLI::add_command( 'bbai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
-				}
+				self::register_cli_commands();
 				break;
 			case 'front':
 				// Opt-in search/404 logging (GOO-077): no hook unless enabled; no query to find out.
@@ -262,6 +223,56 @@ final class Bootstrap {
 			default:
 				break;
 		}
+	}
+
+	/**
+	 * Registers the `wp bbai ...` commands (CLI context only). Every name is a leaf or a group,
+	 * never both (WP-CLI refuses a subcommand under a leaf); every callable is an autoloadable class.
+	 *
+	 * @return void
+	 */
+	public static function register_cli_commands() {
+		if ( ! class_exists( '\WP_CLI' ) ) {
+			return;
+		}
+		\WP_CLI::add_command( 'bbai status', array( Cli\Commands::class, 'status' ) );
+		\WP_CLI::add_command( 'bbai install', array( Cli\Commands::class, 'install' ) );
+		\WP_CLI::add_command( 'bbai secrets status', array( Cli\Commands::class, 'secrets_status' ) );
+		\WP_CLI::add_command( 'bbai secrets rotate', array( Cli\Commands::class, 'secrets_rotate' ) );
+		\WP_CLI::add_command( 'bbai i18n-check', array( Cli\Commands::class, 'i18n_check' ) );
+		\WP_CLI::add_command( 'bbai log tail', array( Cli\Commands::class, 'log_tail' ) );
+		\WP_CLI::add_command( 'bbai log prune', array( Cli\Commands::class, 'log_prune' ) );
+		\WP_CLI::add_command( 'bbai health', array( Cli\Commands::class, 'health' ) );
+		\WP_CLI::add_command( 'bbai budget', array( Cli\Commands::class, 'budget' ) );
+		\WP_CLI::add_command( 'bbai estimate', array( Cli\Commands::class, 'estimate' ) );
+		\WP_CLI::add_command( 'bbai ledger void-stale', array( Cli\Commands::class, 'ledger_void_stale' ) );
+		\WP_CLI::add_command( 'bbai ledger rollup', array( Cli\Commands::class, 'ledger_rollup' ) );
+		\WP_CLI::add_command( 'bbai provider status', array( Cli\Commands::class, 'provider_status' ) );
+		\WP_CLI::add_command( 'bbai provider test', array( Cli\Commands::class, 'provider_test' ) );
+		\WP_CLI::add_command( 'bbai provider batch-status', array( Cli\Commands::class, 'provider_batch_status' ) );
+		\WP_CLI::add_command( 'bbai google status', array( Cli\Commands::class, 'google_status' ) );
+		\WP_CLI::add_command( 'bbai google test', array( Cli\Commands::class, 'google_test' ) );
+		\WP_CLI::add_command( 'bbai google import-csv', array( Cli\Commands::class, 'google_import_csv' ) );
+		\WP_CLI::add_command( 'bbai fetch plan', array( Cli\Commands::class, 'fetch_plan' ) );
+		\WP_CLI::add_command( 'bbai fetch step', array( Cli\Commands::class, 'fetch_step' ) );
+		\WP_CLI::add_command( 'bbai fetch reset', array( Cli\Commands::class, 'fetch_reset' ) );
+		\WP_CLI::add_command( 'bbai map', array( Cli\Commands::class, 'map' ) );
+		\WP_CLI::add_command( 'bbai prune', array( Cli\Commands::class, 'prune' ) );
+		\WP_CLI::add_command( 'bbai signals run', array( Cli\Commands::class, 'signals_run' ) );
+		\WP_CLI::add_command( 'bbai plan status', array( Cli\Commands::class, 'plan' ) );
+		\WP_CLI::add_command( 'bbai plan limits', array( Cli\Commands::class, 'plan_limits' ) );
+		\WP_CLI::add_command( 'bbai plan usage', array( Cli\Commands::class, 'plan_usage' ) );
+		\WP_CLI::add_command( 'bbai plan reserve', array( Cli\Commands::class, 'plan_reserve' ) );
+		\WP_CLI::add_command( 'bbai plan refresh', array( Cli\Commands::class, 'plan_refresh' ) );
+		\WP_CLI::add_command( 'bbai tick', array( Cli\Runner_Commands::class, 'tick' ) );
+		\WP_CLI::add_command( 'bbai cron status', array( Cli\Runner_Commands::class, 'cron_status' ) );
+		\WP_CLI::add_command( 'bbai cron reschedule', array( Cli\Runner_Commands::class, 'cron_reschedule' ) );
+		\WP_CLI::add_command( 'bbai lock list', array( Cli\Runner_Commands::class, 'lock_list' ) );
+		\WP_CLI::add_command( 'bbai circuit status', array( Cli\Runner_Commands::class, 'circuit_status' ) );
+		\WP_CLI::add_command( 'bbai circuit reset', array( Cli\Runner_Commands::class, 'circuit_reset' ) );
+		\WP_CLI::add_command( 'bbai pipeline digest', array( Cli\Commands::class, 'pipeline_digest' ) );
+		\WP_CLI::add_command( 'bbai voice show', array( Cli\Commands::class, 'voice_show' ) );
+		\WP_CLI::add_command( 'bbai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
 	}
 
 	/**
