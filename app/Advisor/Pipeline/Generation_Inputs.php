@@ -159,17 +159,28 @@ final class Generation_Inputs {
 	}
 
 	/**
-	 * SITE_FACTS.
+	 * SITE_FACTS, with the fields the site can write (WP-16b SUG-115: title, excerpt, image_alt plus
+	 * the active SEO adapter's fields), so unsupported SEO ops are not requested.
 	 *
 	 * @param string $lang Language.
 	 * @return array
 	 */
 	public function site_facts( string $lang ): array {
 		return array(
-			'site_name' => (string) get_bloginfo( 'name' ),
-			'tagline'   => (string) get_bloginfo( 'description' ),
-			'language'  => $lang,
+			'site_name'       => (string) get_bloginfo( 'name' ),
+			'tagline'         => (string) get_bloginfo( 'description' ),
+			'language'        => $lang,
+			'writable_fields' => self::writable_fields(),
 		);
+	}
+
+	/**
+	 * Writable fields for stage 5 (SUG-115).
+	 *
+	 * @return string[]
+	 */
+	public static function writable_fields(): array {
+		return array_merge( array( 'title', 'excerpt', 'image_alt' ), \BuddyBot\Advisor\Seo\SeoRegistry::writable_fields() );
 	}
 
 	/**

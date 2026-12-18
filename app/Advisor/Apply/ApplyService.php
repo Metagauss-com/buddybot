@@ -770,7 +770,7 @@ final class ApplyService {
 		foreach ( $pick as $oid => $op ) {
 			if ( ! self::runnable( $op ) && OpExecutors::is_seo( $op ) ) {
 				unset( $pick[ $oid ] ); // SUG-113 e: SEO copy item without an adapter; never blocks, never written.
-				$ids = array_values( array_diff( $ids, array( $oid ) ) );
+				$ids   = array_values( array_diff( $ids, array( $oid ) ) );
 				$rej[] = $oid;
 			}
 		}
