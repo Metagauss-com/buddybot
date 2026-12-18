@@ -20,17 +20,19 @@ final class RevisionGuard {
 	/**
 	 * Revision of the current content.
 	 *
-	 * @param \WP_Post $p Post (fresh).
+	 * @param \WP_Post $p    Post (fresh).
+	 * @param callable $save fn( int $post_id ): mixed, the core revision save, passed in by
+	 *                       ApplyService (the only files that write posts are the two services).
 	 * @return array{revision_id:int,warning:string}
 	 */
-	public static function before( \WP_Post $p ): array {
+	public static function before( \WP_Post $p, callable $save ): array {
 		if ( 0 === (int) wp_revisions_to_keep( $p ) ) {
 			return array(
 				'revision_id' => 0,
 				'warning'     => 'revisions_disabled',
 			);
 		}
-		$rid = wp_save_post_revision( $p->ID );
+		$rid = call_user_func( $save, $p->ID );
 		if ( is_int( $rid ) && $rid > 0 ) {
 			return array(
 				'revision_id' => $rid,

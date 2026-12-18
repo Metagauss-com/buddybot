@@ -462,7 +462,12 @@ final class ApplyService {
 		);
 		$this->repo->set_fields( $id, array( 'undo_snapshot' => $snapshot ) );
 		try {
-			$rev = RevisionGuard::before( $post );
+			$rev = RevisionGuard::before(
+				$post,
+				static function ( int $post_id ) {
+					return wp_save_post_revision( $post_id );
+				}
+			);
 		} catch ( \Throwable $e ) {
 			unset( $e );
 			return $this->rollback( $s, $snapshot, 0, $user_id, true );
@@ -813,14 +818,39 @@ final class ApplyService {
 	}
 
 	/**
-	 * Link resolver of a row (D-109): payload link_map through Link_Target_Builder.
+	 * Link resolver of a row (D-109): payload link_map through Link_Target_Builder (published,
+	 * eligible, bbai_link_target_ok), noindex targets removed.
 	 *
 	 * @param Suggestion $s Suggestion.
 	 * @return Link_Target_Builder
 	 */
 	private static function links( Suggestion $s ): Link_Target_Builder {
 		$map = $s->payload()['link_map'] ?? array();
-		return ( new Link_Target_Builder() )->load( is_array( $map ) ? $map : array() );
+		$map = is_array( $map ) ? $map : array();
+		foreach ( $map as $lid => $pid ) {
+			if ( self::noindex( (int) $pid ) ) {
+				unset( $map[ $lid ] ); // Resolves to plain text.
+			}
+		}
+		return ( new Link_Target_Builder() )->load( $map );
+	}
+
+	/**
+	 * Target marked noindex by Yoast SEO or Rank Math post meta (D-109; WP-16 adapters may add more
+	 * through bbai_link_target_ok).
+	 *
+	 * @param int $post_id Post.
+	 * @return bool
+	 */
+	private static function noindex( int $post_id ): bool {
+		if ( $post_id <= 0 ) {
+			return false;
+		}
+		if ( '1' === (string) get_post_meta( $post_id, '_yoast_wpseo_meta-robots-noindex', true ) ) {
+			return true;
+		}
+		$rm = get_post_meta( $post_id, 'rank_math_robots', true );
+		return is_array( $rm ) && in_array( 'noindex', $rm, true );
 	}
 
 	/**

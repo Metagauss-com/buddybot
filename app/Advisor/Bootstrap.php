@@ -167,7 +167,7 @@ final class Bootstrap {
 		self::$container->set( 'pipeline.prompts', fn() => new Pipeline\Prompt_Store() );
 		self::$container->set( 'pipeline.factory', fn( $c ) => new Pipeline\Job_Factory( $c->get( 'repo.jobs' ) ) );
 		self::$container->set( 'pipeline.collector', fn( $c ) => new Pipeline\Collector( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ) ) );
-		self::$container->set( 'pipeline.orchestrator', fn( $c ) => new Pipeline\Orchestrator( $c->get( 'pipeline.collector' ), $c->get( 'repo.runs' ), $c->get( 'logger' ), fn() => array( $c->get( 'pipeline.digest' ), $c->get( 'pipeline.voice_stage' ), $c->get( 'pipeline.candidates_stage' ), $c->get( 'pipeline.plan' ), $c->get( 'pipeline.execute' ), $c->get( 'pipeline.verify' ), $c->get( 'pipeline.finalize' ) ) ) );
+		self::$container->set( 'pipeline.orchestrator', fn( $c ) => new Pipeline\Orchestrator( $c->get( 'pipeline.collector' ), $c->get( 'repo.runs' ), $c->get( 'logger' ), fn() => array( $c->get( 'pipeline.digest' ), $c->get( 'pipeline.voice_stage' ), $c->get( 'pipeline.candidates_stage' ), $c->get( 'pipeline.plan' ), $c->get( 'pipeline.execute' ), $c->get( 'pipeline.verify' ), $c->get( 'pipeline.finalize' ) ), fn( $run ) => $c->get( 'regenerate' )->seed( $run ) ) );
 		self::$container->set( 'pipeline.router', fn( $c ) => fn( string $tier ) => $c->get( 'router' )->for_tier( $tier ) );
 		self::$container->set( 'pipeline.digest', fn( $c ) => new Pipeline\Stages\Digest_Stage( $c->get( 'repo.digests' ), $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.factory' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.registry' ), $c->get( 'pipeline.router' ) ) );
 		self::$container->set( 'pipeline.voice', fn( $c ) => new Pipeline\Voice_Profile( $c->get( 'repo.digests' ) ) );
@@ -196,6 +196,29 @@ final class Bootstrap {
 		self::$container->set( 'ops.executor', fn() => new Ops\OpExecutor() );
 		self::$container->set( 'discards', fn( $c ) => new Discards\DiscardService( $c->get( 'repo.suggestions' ), $c->get( 'repo.discards' ), $c->get( 'suggestions.machine' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'suggestions.upkeep', fn( $c ) => new Suggestions\Upkeep_Tasks( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'logger' ) ) );
+		// WP-15b: approval-only apply, undo and admin regenerate (lazy; apply.newpost is reserved for WP-16, not registered).
+		self::$container->set( 'apply', fn( $c ) => new Apply\ApplyService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'ops.executor' ), $c->get( 'lock' ), $c->get( 'logger' ), fn() => $c->has( 'apply.newpost' ) ? $c->get( 'apply.newpost' ) : null ) );
+		self::$container->set( 'undo', fn( $c ) => new Apply\UndoService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ) ) );
+		self::$container->set(
+			'regenerate',
+			fn( $c ) => new Jobs\RegenerateJob(
+				$c->get( 'repo.suggestions' ),
+				$c->get( 'repo.runs' ),
+				$c->get( 'repo.jobs' ),
+				$c->get( 'suggestions.machine' ),
+				$c->get( 'logger' ),
+				static function ( string $id ) use ( $c ) {
+					$map = array(
+						'discards'     => 'discards',
+						'factory'      => 'runs.factory',
+						'edit'         => 'pipeline.edit',
+						'entitlements' => 'entitlements',
+					);
+					return isset( $map[ $id ] ) ? $c->get( $map[ $id ] ) : null;
+				}
+			)
+		);
+		add_action( 'bbai_suggestion_ready', array( self::class, 'on_suggestion_ready' ) );
 		self::$container->set( 'pipeline.dirty', fn( $c ) => new Pipeline\Dirty_Processor( $c->get( 'repo.digests' ), $c->get( 'repo.runs' ), $c->get( 'pipeline.digest' ), fn() => $c->get( 'runs.factory' ), $c->get( 'logger' ) ) );
 
 		// Every context (REST requests report 'front' at plugins_loaded). Cheap: no query.
@@ -309,6 +332,7 @@ final class Bootstrap {
 		\WP_CLI::add_command( 'bbai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
 		\WP_CLI::add_command( 'bbai suggestion show', array( Cli\Suggestion_Commands::class, 'show' ) );
 		\WP_CLI::add_command( 'bbai suggestion transitions', array( Cli\Suggestion_Commands::class, 'transitions' ) );
+		\WP_CLI::add_command( 'bbai suggestion preview', array( Cli\Suggestion_Commands::class, 'preview' ) );
 	}
 
 	/**
@@ -469,6 +493,21 @@ final class Bootstrap {
 	public static function on_run_completed( $run ): void {
 		if ( is_array( $run ) && in_array( (string) ( $run['mode'] ?? '' ), array( 'analysis', 'post' ), true ) && null !== self::$container ) {
 			self::$container->get( 'pipeline.finalize' )->on_run_completed( $run );
+			if ( null !== Jobs\RegenerateJob::settings( $run ) ) {
+				self::$container->get( 'regenerate' )->on_run_completed( $run );
+			}
+		}
+	}
+
+	/**
+	 * A regenerated row supersedes its parent (WP-15b); other rows are ignored without building services.
+	 *
+	 * @param mixed $row Stored suggestion row.
+	 * @return void
+	 */
+	public static function on_suggestion_ready( $row ): void {
+		if ( is_array( $row ) && 'regenerate' === (string) ( $row['origin'] ?? '' ) && null !== self::$container ) {
+			self::$container->get( 'regenerate' )->on_ready( $row );
 		}
 	}
 }

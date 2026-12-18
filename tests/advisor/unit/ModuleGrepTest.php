@@ -374,4 +374,33 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( "->insert( \$row )", $files['app/Advisor/Pipeline/Stages/Finalize_Stage.php'] );
 		$this->assertMatchesRegularExpression( '/\$this->repo->transition\(/', $files['app/Advisor/Suggestions/SuggestionStateMachine.php'] );
 	}
+
+	public function test_wp15b_apply_rules() {
+		$files = $this->files();
+		foreach ( array( 'Apply/ApplyService', 'Apply/UndoService', 'Apply/PostLockGuard', 'Apply/RevisionGuard', 'Jobs/RegenerateJob' ) as $name ) {
+			$this->assertArrayHasKey( 'app/Advisor/' . $name . '.php', $files );
+		}
+		$writers = array( 'app/Advisor/Apply/ApplyService.php', 'app/Advisor/Apply/UndoService.php' );
+		foreach ( $files as $rel => $src ) {
+			if ( 0 === strpos( $rel, 'app/Advisor/Apply/' ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/\bwp_insert_post\s*\(/', $src, $rel );
+				$this->assertDoesNotMatchRegularExpression( '/\b(render_block|do_shortcode|do_blocks|wp_oembed_get|error_log|eval|unserialize|kses_remove_filters)\s*\(|the_content|\$wpdb|wp_remote_|curl_/', $src, $rel );
+				$this->assertDoesNotMatchRegularExpression( "/'publish'/", $src, $rel );
+				preg_match_all( '/wp_update_post\((.*?)\btrue\s*\)/s', $src, $calls );
+				foreach ( $calls[1] as $call ) {
+					$this->assertDoesNotMatchRegularExpression( "/'(post_status|post_author|post_date|post_date_gmt|post_name)'/", $call, $rel ); // SUG-055, D-013.
+				}
+				$this->assertDoesNotMatchRegularExpression( "/'(free|plus|pro|agency)'|can\(\s*'apply'/", $src, $rel );
+				$this->assertDoesNotMatchRegularExpression( '/dpwap|DPWAP|AIAdvisor/', $src, $rel );
+			}
+			if ( 1 === preg_match( '#^app/Advisor/(Jobs|Pipeline|Triggers|Cli)/#', $rel ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/ApplyService|UndoService/', $src, $rel );
+			}
+			if ( ! in_array( $rel, $writers, true ) && 1 === preg_match( '#^app/Advisor/(Apply|Suggestions|Ops|Discards|Jobs/RegenerateJob)#', $rel ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/\b(wp_update_post|wp_restore_post_revision|wp_save_post_revision|update_post_meta)\s*\(/', $src, $rel );
+			}
+		}
+		$this->assertStringContainsString( "ALLOWED_NEW_STATUSES = array( 'draft' )", $files['app/Advisor/Apply/ApplyService.php'] );
+		$this->assertSame( 2, preg_match_all( '/wp_update_post\(/', $files['app/Advisor/Apply/ApplyService.php'] ) );
+	}
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI `wp bbai suggestion show <id>` and `wp bbai suggestion transitions` (WP-15a). Read only.
+ * WP-CLI `wp bbai suggestion show <id>`, `transitions` (WP-15a) and `preview <id>` (WP-15b). Read only.
  *
  * @package BuddyBot\Advisor
  */
@@ -8,7 +8,9 @@
 namespace BuddyBot\Advisor\Cli;
 
 use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Ops\BlockLocator;
 use BuddyBot\Advisor\Ops\OpSchema;
+use BuddyBot\Advisor\Pipeline\Block_Index;
 use BuddyBot\Advisor\Suggestions\ReasoningSchema;
 use BuddyBot\Advisor\Suggestions\Suggestion;
 use BuddyBot\Advisor\Suggestions\SuggestionStateMachine;
@@ -91,6 +93,45 @@ final class Suggestion_Commands {
 			foreach ( $actions as $action => $targets ) {
 				$out[] = sprintf( '%-21s %-18s -> %-40s %s', $from, $action, implode( '|', $targets ), SuggestionStateMachine::AUDIT[ $action ] );
 			}
+		}
+		return $out;
+	}
+
+	/**
+	 * `wp bbai suggestion preview <id>`: per-op status table, no post text, no writes (WP-15b).
+	 *
+	 * @param array $args       Positional.
+	 * @param array $assoc_args Flags.
+	 * @return void
+	 */
+	public static function preview( array $args, array $assoc_args ): void {
+		unset( $assoc_args );
+		foreach ( self::preview_data( (int) ( $args[0] ?? 0 ) ) as $line ) {
+			\WP_CLI::log( $line );
+		}
+	}
+
+	/**
+	 * Preview lines (testable): "op_id  op  status".
+	 *
+	 * @param int $id Suggestion id.
+	 * @return string[]
+	 */
+	public static function preview_data( int $id ): array {
+		$row = Bootstrap::container()->get( 'repo.suggestions' )->find( $id );
+		if ( ! is_array( $row ) ) {
+			return array( 'not_found' );
+		}
+		$s      = Suggestion::from_row( $row );
+		$post   = $s->post_id() > 0 ? get_post( $s->post_id() ) : null;
+		$leaves = $post instanceof \WP_Post ? Block_Index::build( $post ) : array();
+		$out    = array( sprintf( '%-8s %-24s %s', 'op_id', 'op', 'status' ) );
+		foreach ( array_values( array_filter( $s->ops(), 'is_array' ) ) as $i => $op ) {
+			$status = 'unsupported';
+			if ( 'ok' === OpSchema::support( $op ) && in_array( OpSchema::key( $op ), OpSchema::SUPPORTED, true ) ) {
+				$status = $post instanceof \WP_Post ? BlockLocator::locate( $leaves, $op )['status'] : 'conflict';
+			}
+			$out[] = sprintf( '%-8s %-24s %s', OpSchema::id( $op, $i ), OpSchema::key( $op ), $status );
 		}
 		return $out;
 	}

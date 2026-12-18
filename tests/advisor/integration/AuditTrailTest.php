@@ -80,4 +80,40 @@ class AuditTrailTest extends SuggestionsTestCase {
 		$child = ApplyKit::plain( 'new_post', array( 'parent_id' => $id, 'version' => 2 ) );
 		$this->assertSame( array( $child ), array_column( $this->repo->children( $id ), 'id' ) );
 	}
+
+	/**
+	 * WP-15b: apply and undo add audit rows with ids only; no post text, inputs or prompt text in any log line.
+	 */
+	public function test_apply_and_undo_audit_rows_carry_ids_only() {
+		if ( false === has_filter( 'map_meta_cap', array( \BuddyBot\Advisor\Support\Capabilities::class, 'map' ) ) ) {
+			\BuddyBot\Advisor\Support\Capabilities::register();
+		}
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		if ( is_multisite() ) {
+			grant_super_admin( $admin );
+		}
+		wp_set_current_user( $admin );
+		$lock  = new \BuddyBot\Advisor\Jobs\Lock( new \BuddyBot\Advisor\Storage\Repository\LockRepository() );
+		$apply = new \BuddyBot\Advisor\Apply\ApplyService( $this->repo, $this->machine, new \BuddyBot\Advisor\Ops\OpExecutor(), $lock, $this->log );
+		$undo  = new \BuddyBot\Advisor\Apply\UndoService( $this->repo, $this->machine, $lock, $this->log );
+		$id    = $this->edit_row();
+		$this->assertIsArray( $apply->apply( $id, array( 'op1' ), array(), $admin ) );
+		$this->assertIsArray( $undo->undo( $id, $admin ) );
+		$codes = array_map(
+			static function ( $l ) {
+				return $l[2]['code'] ?? '';
+			},
+			$this->log->lines
+		);
+		$this->assertContains( 'AI-SUG-119', $codes );
+		$this->assertContains( 'AI-SUG-120', $codes );
+		$this->assertContains( 'AI-SUG-102', $codes );
+		$this->assertContains( 'AI-SUG-103', $codes );
+		$this->assertContains( 'AI-SUG-112', $codes );
+		$dump = (string) wp_json_encode( $this->log->lines );
+		foreach ( array( 'Clean widgets weekly', 'soft cloth', 'Check the seals', 'widget care' ) as $text ) {
+			$this->assertStringNotContainsString( $text, $dump );
+		}
+		wp_set_current_user( 0 );
+	}
 }

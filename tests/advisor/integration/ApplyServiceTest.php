@@ -270,13 +270,19 @@ class ApplyServiceTest extends ApplyTestCase {
 				'post_status' => 'draft',
 			)
 		);
+		$hidden = ApplyKit::post( 'block' );
+		update_post_meta( $hidden, '_yoast_wpseo_meta-robots-noindex', '1' );
+		$row['payload']['link_map']['L3'] = $hidden;
+		$row['payload']['ops'][0]['new_html'] = '<p>Read <a data-link="L1">our seal guide</a> and <a data-link="L2">old notes</a> or <a data-link="L3">hidden page</a>.</p>';
+		$this->repo->set_fields( $id, array( 'payload' => $row['payload'] ) );
 		$prev = $this->apply->preview( $id );
 		$this->assertStringContainsString( 'href="' . esc_url( get_permalink( $target ) ) . '"', $prev['ops'][0]['after_markup'] );
 		$this->assertStringContainsString( 'href="' . esc_url( get_permalink( $target ) ) . '"', $prev['after_content'] );
 		$this->assertIsArray( $this->apply->apply( $id, array( 'op1' ), array(), $this->admin ) );
 		$content = get_post( $pid )->post_content;
 		$this->assertStringContainsString( '<a href="' . esc_url( get_permalink( $target ) ) . '" data-link="L1">our seal guide</a>', $content );
-		$this->assertStringContainsString( ' and old notes.', $content );
+		$this->assertStringContainsString( ' and old notes or hidden page.', $content );
+		$this->assertStringNotContainsString( 'data-link="L3"', $content );
 		$this->assertStringNotContainsString( 'data-link="L2"', $content );
 		$this->assertSame( $prev['after_content'], $content );
 		$this->assertContains( 'AI-SUG-121', $this->errors( 'warning' ) );

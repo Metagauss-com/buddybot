@@ -86,4 +86,22 @@ class ApplyPreviewTest extends ApplyTestCase {
 		$this->assertSame( 'stale', $p['status'] );
 		$this->assertSame( 'stale', $this->repo->find( $two )['status'] );
 	}
+
+	public function test_cli_preview_prints_statuses_without_post_text() {
+		$pid   = ApplyKit::post( 'block' );
+		$id    = ApplyKit::insert(
+			$pid,
+			array(
+				ApplyKit::op( 'replace_block', ApplyKit::leaf( $pid, '1' ), '<p>Clean weekly.</p>' ),
+				ApplyKit::op( 'update_seo_title', null, '', array( 'new_value' => 'Widget care' ) ),
+			)
+		);
+		$lines = \BuddyBot\Advisor\Cli\Suggestion_Commands::preview_data( $id );
+		$this->assertCount( 3, $lines );
+		$this->assertMatchesRegularExpression( '/^op1\s+replace_block\s+ok$/', $lines[1] );
+		$this->assertMatchesRegularExpression( '/^op2\s+update_seo_title\s+unsupported$/', $lines[2] );
+		$this->assertStringNotContainsString( 'Clean weekly', implode( "\n", $lines ) );
+		$this->assertSame( array( 'not_found' ), \BuddyBot\Advisor\Cli\Suggestion_Commands::preview_data( 999999 ) );
+		$this->assertSame( 'proposed', $this->repo->find( $id )['status'] );
+	}
 }
