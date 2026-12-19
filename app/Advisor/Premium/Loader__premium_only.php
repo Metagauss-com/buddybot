@@ -10,6 +10,10 @@ namespace BuddyBot\Advisor\Premium;
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Contracts\Provider_Router;
 use BuddyBot\Advisor\Licensing\Capability_Registry;
+use BuddyBot\Advisor\Pipeline\Detectors\Cannibalisation;
+use BuddyBot\Advisor\Pipeline\Detectors\Content_Decay;
+use BuddyBot\Advisor\Pipeline\Detectors\Detector;
+use BuddyBot\Advisor\Pipeline\Detectors\Yoy;
 use BuddyBot\Advisor\Providers\Multi_Provider_Router;
 use BuddyBot\Advisor\Providers\Provider_Registry;
 
@@ -18,6 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/Providers/Multi_Provider_Router__premium_only.php';
+require_once dirname( __DIR__ ) . '/Pipeline/Detectors/Content_Decay__premium_only.php';
+require_once dirname( __DIR__ ) . '/Pipeline/Detectors/Cannibalisation__premium_only.php';
+require_once dirname( __DIR__ ) . '/Pipeline/Detectors/Yoy__premium_only.php';
 
 /**
  * Included by Licensing\Premium_Gate only when the premium code may run. Feature ids are the keys of
@@ -27,6 +34,15 @@ require_once dirname( __DIR__ ) . '/Providers/Multi_Provider_Router__premium_onl
 final class Premium_Loader {
 
 	public const ROUTER = 'multi_provider';
+
+	/**
+	 * Detector feature id => class.
+	 */
+	public const DETECTORS = array(
+		'detector.content_decay'   => Content_Decay::class,
+		'detector.cannibalisation' => Cannibalisation::class,
+		'detector.yoy'             => Yoy::class,
+	);
 
 	/**
 	 * Whether boot() ran.
@@ -47,6 +63,7 @@ final class Premium_Loader {
 		self::$booted = true;
 		add_action( 'bbai_register_capabilities', array( self::class, 'register' ) );
 		add_filter( 'bbai_provider_router', array( self::class, 'router' ), 10, 2 );
+		add_filter( 'bbai_detectors', array( self::class, 'detectors' ) );
 	}
 
 	/**
@@ -75,6 +92,28 @@ final class Premium_Loader {
 				return static fn( Provider_Registry $providers ) => new Multi_Provider_Router( $providers );
 			}
 		);
+		foreach ( self::DETECTORS as $feature_id => $class_name ) {
+			$registry->register( $feature_id, static fn() => new $class_name() );
+		}
+	}
+
+	/**
+	 * `bbai_detectors`: adds the detectors the plan allows (the free seven stay as they are).
+	 *
+	 * @param mixed $detectors Detectors so far.
+	 * @return mixed
+	 */
+	public static function detectors( $detectors ) {
+		if ( ! is_array( $detectors ) ) {
+			return $detectors;
+		}
+		foreach ( array_keys( self::DETECTORS ) as $feature_id ) {
+			$d = self::service( $feature_id );
+			if ( $d instanceof Detector ) {
+				$detectors[] = $d;
+			}
+		}
+		return $detectors;
 	}
 
 	/**

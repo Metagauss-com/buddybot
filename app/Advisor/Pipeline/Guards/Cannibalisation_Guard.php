@@ -1,6 +1,6 @@
 <?php
 /**
- * Cannibalisation guard (SRS 06b PIP-219).
+ * Same-query guard against a second post competing for a query (SRS 06b PIP-219).
  *
  * @package BuddyBot\Advisor
  */

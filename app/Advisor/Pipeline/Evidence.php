@@ -89,6 +89,15 @@ final class Evidence {
 			case 'orphan_thin':
 				/* translators: 1: word count, 2: number of internal links pointing to the post. */
 				return sprintf( __( 'This post has %1$s words and %2$s internal links pointing to it.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::num( $m['words'] ?? 0, 0 ), self::num( $m['inbound_links'] ?? 0, 0 ) );
+			case 'content_decay':
+				/* translators: 1: clicks in the last 28 days, 2: clicks in the 28 days before. */
+				return sprintf( __( 'Clicks fell to %1$s in the last 28 days, from %2$s in the 28 days before.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::num( $m['clicks_w0'] ?? 0, 0 ), self::num( $m['clicks_w1'] ?? 0, 0 ) );
+			case 'yoy':
+				/* translators: 1: clicks in the last 28 days, 2: clicks in the same 28 days a year ago. */
+				return sprintf( __( 'Clicks are %1$s in the last 28 days, down from %2$s in the same period a year ago.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::num( $m['clicks_w0'] ?? 0, 0 ), self::num( $m['clicks_wy'] ?? 0, 0 ) );
+			case 'cannibalisation':
+				/* translators: 1: search query, 2: number of posts, 3: impressions. */
+				return sprintf( __( 'Query "%1$s": %2$s posts share it and it got %3$s impressions in the last 90 days.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $q, self::num( $m['posts'] ?? 2, 0 ), self::num( $m['impressions'] ?? 0, 0 ) );
 			default:
 				/* translators: 1: signal id, 2: impressions. */
 				return sprintf( __( 'Signal %1$s: %2$s impressions in the last 90 days.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $s->type, self::num( $m['impressions'] ?? 0, 0 ) );
