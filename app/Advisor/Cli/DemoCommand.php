@@ -243,7 +243,7 @@ final class DemoCommand {
 		$keep = array();
 		foreach ( (array) $ids['runs'] as $id ) {
 			$r = $runs->find( (int) $id );
-			if ( null !== $r && 0 === strpos( (string) $r['idempotency_key'], self::TAG . ':' ) ) {
+			if ( null !== $r && ( 0 === strpos( (string) $r['idempotency_key'], self::TAG . ':' ) || ( is_array( $r['settings_json'] ) && ! empty( $r['settings_json'][ self::TAG ] ) ) ) ) {
 				$keep[] = (int) $id;
 				foreach ( JobRepository::STAGES as $stage ) {
 					$n += $jobs->delete_by_ids( array_map( 'intval', array_column( $jobs->in_stage( (int) $id, $stage ), 'id' ) ) );
@@ -526,7 +526,26 @@ final class DemoCommand {
 		$jobs   = new JobRepository();
 		$ledger = new LedgerRepository();
 		$posts  = array_values( array_filter( $m['keys'], 'is_int' ) );
-		$specs  = array(
+		// Today's daily refresh run, finished, so the daily task does not start a real one on the
+		// seeded site (same idempotency key; an existing non-demo row is left alone).
+		$today = Clock::now_gmt( -2 * HOUR_IN_SECONDS );
+		$fresh = $runs->create(
+			array(
+				'idempotency_key' => 'refresh:' . gmdate( 'Y-m-d', Clock::now() ),
+				'trigger_type'    => 'daily',
+				'mode'            => 'refresh',
+				'status'          => 'completed',
+				'stage'           => 'finalize',
+				'settings_json'   => array( self::TAG => true ),
+				'created_gmt'     => $today,
+				'started_gmt'     => $today,
+				'finished_gmt'    => $today,
+			)
+		);
+		if ( is_array( $fresh['settings_json'] ?? null ) && ! empty( $fresh['settings_json'][ self::TAG ] ) ) {
+			$m['ids']['runs'][] = (int) $fresh['id'];
+		}
+		$specs = array(
 			'done'   => array( 'completed', 3, '', '' ),
 			'failed' => array( 'failed', 1, 'provider_unavailable', 'The AI provider did not answer after 4 tries (HTTP 529, overloaded). Nothing was changed on your site.' ),
 		);

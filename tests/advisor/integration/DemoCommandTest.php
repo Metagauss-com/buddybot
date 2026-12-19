@@ -50,7 +50,7 @@ class DemoCommandTest extends RestTestCase {
 		$this->assertSame( $count, ( new SuggestionRepository() )->count_rows() );
 		$this->assertCount( 14, $first['ids']['suggestions'] );
 		$this->assertCount( 13, $first['ids']['posts'] );
-		$this->assertCount( 2, $first['ids']['runs'] );
+		$this->assertCount( 3, $first['ids']['runs'] ); // Done, failed and today's refresh run.
 		$this->assertCount( 8, $first['ids']['notices'] );
 		$this->assertCount( 8, $first['ids']['logs'] );
 		$this->assertNotEmpty( $first['ids']['ledger'] );
