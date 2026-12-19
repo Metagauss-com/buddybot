@@ -153,7 +153,10 @@ describe( 'task 7: finish', () => {
 				done = true;
 				return onboarding( { ...CONNECTED, finish: true } );
 			},
-			'POST /runs': { id: 9, status: 'queued' },
+			'POST /runs': ( o ) =>
+				o.data.mode === 'dry_run'
+					? { ...LEVELS, estimate_id: 'est_def' }
+					: { id: 9, status: 'queued' },
 			'GET /status': {
 				active_run: {
 					id: 9,
@@ -182,7 +185,15 @@ describe( 'task 7: finish', () => {
 			.map( ( c ) => [ c.route, c.data ] );
 		expect( writes ).toEqual( [
 			[ '/onboarding/finish', { run_first: true, tours: true } ],
-			[ '/runs', { mode: 'analysis', quality: 'economy' } ],
+			[ '/runs', { mode: 'dry_run', quality: 'economy' } ],
+			[
+				'/runs',
+				{
+					mode: 'analysis',
+					quality: 'economy',
+					estimate_id: 'est_def',
+				},
+			],
 		] );
 	} );
 

@@ -36,6 +36,7 @@ class RunsControllerTest extends RestTestCase {
 
 	public function set_up() {
 		parent::set_up();
+		update_option( \BuddyBot\Advisor\Storage\Options::PROVIDER_SETTINGS, array( 'active' => 'openai' ) );
 		$this->runs = new RunRepository();
 		$ready      = function () {
 			return $this->ready;
@@ -47,6 +48,7 @@ class RunsControllerTest extends RestTestCase {
 	}
 
 	public function tear_down() {
+		delete_option( \BuddyBot\Advisor\Storage\Options::PROVIDER_SETTINGS );
 		RunsController::set_services( null );
 		( new CronQueue() )->cancel_ticks();
 		delete_option( 'bbai_budget' );
@@ -59,6 +61,17 @@ class RunsControllerTest extends RestTestCase {
 			$this->runs->transition( $run['id'], 'queued', $status, $set + ( 'paused' === $status ? array( 'pause_reason' => 'admin' ) : array() ) );
 		}
 		return $this->runs->find( $run['id'] );
+	}
+
+	/**
+	 * Estimate id from a dry run (JOB-051), issued to the current user.
+	 */
+	private function est( $quality = null ) {
+		$body = array( 'mode' => 'dry_run' );
+		if ( null !== $quality ) {
+			$body['quality'] = $quality;
+		}
+		return $this->req( 'POST', '/runs', $body )->get_data()['estimate_id'];
 	}
 
 	private function assert_shape( $name, array $data ) {
@@ -112,7 +125,7 @@ class RunsControllerTest extends RestTestCase {
 		$this->assertSame( array( 'economy', 'balanced', 'premium' ), array_keys( $dry->get_data()['levels'] ) );
 		$this->assertSame( 0, $this->runs->count_rows() );
 
-		$res = $this->req( 'POST', '/runs', array( 'mode' => 'analysis', 'scope' => array( 'max_new_posts' => 2 ) ) );
+		$res = $this->req( 'POST', '/runs', array( 'mode' => 'analysis', 'estimate_id' => $this->est(), 'scope' => array( 'max_new_posts' => 2 ) ) );
 		$this->assertSame( 201, $res->get_status() );
 		$this->assertSame( 'queued', $res->get_data()['status'] );
 		$this->assertSame( 'manual', $res->get_data()['trigger_type'] );
@@ -143,7 +156,7 @@ class RunsControllerTest extends RestTestCase {
 				),
 				$over
 			);
-			$res = $this->req( 'POST', '/runs', array( 'mode' => 'analysis' ) );
+			$res = $this->req( 'POST', '/runs', array( 'mode' => 'analysis', 'estimate_id' => $this->est() ) );
 			$this->assertSame( $status, $res->get_status(), $code );
 			$this->assertSame( $code, $this->code( $res ) );
 		}
@@ -160,7 +173,7 @@ class RunsControllerTest extends RestTestCase {
 		delete_option( 'bbai_budget' );
 
 		$active = $this->run_row( 'running' );
-		$res    = $this->req( 'POST', '/runs', array( 'mode' => 'analysis' ) );
+		$res    = $this->req( 'POST', '/runs', array( 'mode' => 'analysis', 'estimate_id' => $this->est() ) );
 		$this->assertSame( 409, $res->get_status() );
 		$this->assertSame( 'bbai_run_active', $this->code( $res ) );
 		$this->assertSame( $active['id'], $res->get_data()['data']['run_id'] );
@@ -168,7 +181,7 @@ class RunsControllerTest extends RestTestCase {
 		// D-007: a plan interval limit answers throttled 429, never entitlement_required.
 		$this->runs->transition( $active['id'], 'running', 'completed', array( 'started_gmt' => gmdate( 'Y-m-d H:i:s', Clock::now() - 3600 ), 'finished_gmt' => Clock::now_gmt() ) );
 		$this->ent->grant['runs'] = 0;
-		$res = $this->req( 'POST', '/runs', array( 'mode' => 'analysis' ) );
+		$res = $this->req( 'POST', '/runs', array( 'mode' => 'analysis', 'estimate_id' => $this->est() ) );
 		$this->assertSame( 429, $res->get_status() );
 		$this->assertSame( 'bbai_throttled', $this->code( $res ) );
 		$this->assertArrayHasKey( 'resets_gmt', $res->get_data()['data'] );
@@ -256,6 +269,105 @@ class RunsControllerTest extends RestTestCase {
 		$this->assertSame( 409, $res->get_status() );
 		$this->assertSame( 'bbai_budget_exceeded', $this->code( $res ) );
 		$this->assertSame( 'paused', $this->runs->find( $run['id'] )['status'] );
+	}
+
+	/**
+	 * H-01 / JOB-051: dry run with a fixed scope; returns the ticket and the balanced maximum.
+	 */
+	private function dry( array $scope = array( 'post_ids' => array( 1, 2, 3, 4, 5, 6, 7, 8 ) ) ) {
+		$d = $this->req( 'POST', '/runs', array( 'mode' => 'dry_run', 'scope' => $scope ) )->get_data();
+		return array( $d['estimate_id'], (int) $d['levels']['balanced']['max_micros'] );
+	}
+
+	private function analysis( $id, array $extra = array() ) {
+		return $this->req( 'POST', '/runs', array( 'mode' => 'analysis', 'scope' => array( 'post_ids' => array( 1, 2, 3, 4, 5, 6, 7, 8 ) ) ) + ( null === $id ? array() : array( 'estimate_id' => $id ) ) + $extra );
+	}
+
+	public function test_h01_run_needs_an_estimate_id() {
+		$this->assertSame( 0, $this->runs->count_rows() );
+		foreach ( array( null, '', 'est_unknown', 'est_' . str_repeat( 'a', 24 ), "est_'; DROP" ) as $id ) {
+			$res = $this->analysis( $id );
+			$this->assertSame( 412, $res->get_status() );
+			$this->assertSame( 'bbai_estimate_required', $this->code( $res ) );
+			$this->assertSame( 'estimate_id', $res->get_data()['data']['field'] );
+		}
+		$this->assertSame( 400, $this->analysis( 5 )->get_status() );
+		$this->assertSame( 0, $this->runs->count_rows() );
+	}
+
+	public function test_h01_estimate_expires_after_sixty_minutes_and_is_single_use() {
+		list( $id ) = $this->dry();
+		Clock::freeze( Clock::now() + 3599 );
+		$ok = $this->analysis( $id );
+		$this->assertSame( 201, $ok->get_status() );
+		$this->assertSame( 412, $this->analysis( $id )->get_status(), 'one run per estimate' );
+		$this->assertSame( 1, $this->runs->count_rows() );
+		$this->runs->transition( $ok->get_data()['id'], 'queued', 'cancelled' );
+
+		list( $old ) = $this->dry();
+		Clock::freeze( Clock::now() + 3601 );
+		$res = $this->analysis( $old );
+		Clock::freeze( null );
+		$this->assertSame( 'bbai_estimate_required', $this->code( $res ) );
+		$this->assertSame( 1, $this->runs->count_rows() );
+	}
+
+	public function test_h01_estimate_of_another_user_is_refused() {
+		list( $id ) = $this->dry();
+		$other = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		if ( is_multisite() ) {
+			grant_super_admin( $other );
+		}
+		wp_set_current_user( $other );
+		$res = $this->analysis( $id );
+		$this->assertSame( 'bbai_estimate_required', $this->code( $res ) );
+		wp_set_current_user( $this->admin );
+		$this->assertSame( 201, $this->analysis( $id )->get_status(), 'still valid for its owner' );
+	}
+
+	public function test_h01_roles_cannot_create_runs() {
+		list( $id ) = $this->dry();
+		foreach ( array( 'editor', 'subscriber' ) as $role ) {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+			$this->assertSame( 403, $this->analysis( $id )->get_status(), $role );
+		}
+		wp_set_current_user( 0 );
+		$this->assertContains( $this->analysis( $id )->get_status(), array( 401, 403 ) );
+		$this->assertSame( 0, $this->runs->count_rows() );
+	}
+
+	public function test_h01_run_cap_boundary() {
+		list( $id, $max ) = $this->dry();
+		$this->assertGreaterThan( 1, $max, 'fixture estimate is priced' );
+		$res = $this->analysis( $id, array( 'budget_cap_micros' => $max - 1 ) );
+		$this->assertSame( 409, $res->get_status() );
+		$this->assertSame( 'bbai_budget_exceeded', $this->code( $res ) );
+		$this->assertSame( 'run', $res->get_data()['data']['scope'] );
+		$this->assertStringContainsString( 'didn\'t start', $res->get_data()['message'] );
+		$this->assertSame( 0, $this->runs->count_rows(), 'no row on refusal' );
+		$this->assertSame( 201, $this->analysis( $id, array( 'budget_cap_micros' => $max ) )->get_status(), 'exactly at the limit is allowed' );
+	}
+
+	public function test_h01_day_and_month_remaining_boundary() {
+		list( $id, $max ) = $this->dry();
+		foreach ( array( 'day', 'month' ) as $c ) {
+			update_option( 'bbai_budget', array( $c . '_cap_micros' => $max - 1 ) );
+			$res = $this->analysis( $id );
+			$this->assertSame( 409, $res->get_status(), $c );
+			$this->assertSame( $c, $res->get_data()['data']['scope'] );
+			$this->assertSame( 0, $this->runs->count_rows() );
+		}
+		update_option( 'bbai_budget', array( 'day_cap_micros' => $max, 'month_cap_micros' => $max, 'run_cap_micros' => $max ) );
+		$this->assertSame( 201, $this->analysis( $id )->get_status() );
+	}
+
+	public function test_h01_dry_run_makes_no_row_and_issues_distinct_ids() {
+		list( $a ) = $this->dry();
+		list( $b ) = $this->dry();
+		$this->assertNotSame( $a, $b );
+		$this->assertSame( 0, $this->runs->count_rows() );
+		$this->assertSame( 0, $this->req( 'POST', '/estimate', array() )->get_data()['ai_calls'] );
+		$this->assertMatchesRegularExpression( '/^est_[a-f0-9]{24}$/', $this->req( 'POST', '/estimate', array() )->get_data()['estimate_id'] );
 	}
 
 	public function test_write_routes_need_manage_and_nonce() {

@@ -181,7 +181,13 @@ final class RunsController {
 	public static function dispatch( $request ) {
 		$key = self::key( $request );
 		$r   = self::ROUTES[ $key ];
-		$lim = BaseController::limit( 'runs_' . $key, get_current_user_id(), $r[4][0], $r[4][1] );
+		// A dry run only estimates (JOB-051 needs one before every run), so it uses the /estimate allowance, not the run-start allowance.
+		$json = 'create' === $key ? $request->get_json_params() : null;
+		if ( is_array( $json ) && 'dry_run' === ( $json['mode'] ?? '' ) ) {
+			$lim = BaseController::limit( 'runs_dry_run', get_current_user_id(), 30, 60 );
+		} else {
+			$lim = BaseController::limit( 'runs_' . $key, get_current_user_id(), $r[4][0], $r[4][1] );
+		}
 		if ( null !== $lim ) {
 			return $lim;
 		}
@@ -278,6 +284,11 @@ final class RunsController {
 		if ( '' !== $over ) {
 			return BaseController::error( 'budget_exceeded', array( 'scope' => $over ) );
 		}
+		$ticket_id = isset( $body['estimate_id'] ) && is_string( $body['estimate_id'] ) ? $body['estimate_id'] : '';
+		$refused   = self::estimate_guard( $ticket_id, is_string( $quality ) ? $quality : null, $cap );
+		if ( null !== $refused ) {
+			return $refused;
+		}
 		$settings = array();
 		if ( null !== $cap ) {
 			$settings['budget_cap_micros'] = $cap;
@@ -293,9 +304,59 @@ final class RunsController {
 		if ( is_wp_error( $run ) ) {
 			return self::refusal( $run );
 		}
+		Estimate_Ticket::consume( $ticket_id );
 		$response = rest_ensure_response( self::public_run( $run ) );
 		$response->set_status( 201 );
 		return $response;
+	}
+
+	/**
+	 * JOB-051 cost-control guard: a run needs a valid estimate (issued to this user in the last 60
+	 * minutes) and the estimated maximum must fit the remaining run, day and month budget. Nothing is
+	 * written on refusal and no AI call is made.
+	 *
+	 * @param string      $ticket_id Estimate id from the request ('' = none).
+	 * @param string|null $quality   Quality level the run was requested at.
+	 * @param int|null    $cap       Run cap override from the request.
+	 * @return \WP_Error|null Null when the run may start.
+	 */
+	private static function estimate_guard( string $ticket_id, ?string $quality, ?int $cap ): ?\WP_Error {
+		$ticket = '' === $ticket_id ? null : Estimate_Ticket::find( $ticket_id );
+		if ( null === $ticket ) {
+			return new \WP_Error(
+				'bbai_estimate_required',
+				__( 'Get a fresh estimate first. An estimate is valid for 60 minutes and covers one run.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+				array(
+					'status' => 412,
+					'field'  => 'estimate_id',
+				)
+			);
+		}
+		$levels = (array) ( $ticket['levels'] ?? array() );
+		$level  = null !== $quality && isset( $levels[ $quality ] ) ? $quality : ( isset( $levels['balanced'] ) ? 'balanced' : (string) key( $levels ) );
+		$max    = (int) ( $levels[ $level ] ?? 0 );
+		$caps   = Budget_Guard::settings();
+		$guard  = self::container_get( 'budget' );
+		$spent  = $guard instanceof Budget_Guard ? $guard->spent( 0, 'usd_micros' ) : array(
+			'day'   => 0,
+			'month' => 0,
+		);
+		$room   = array(
+			'run'   => null !== $cap ? $cap : (int) $caps['run_cap_micros'],
+			'day'   => (int) $caps['day_cap_micros'] - (int) $spent['day'],
+			'month' => (int) $caps['month_cap_micros'] - (int) $spent['month'],
+		);
+		foreach ( $room as $scope => $left ) {
+			if ( $max > max( 0, $left ) ) {
+				$error = BaseController::error( 'budget_exceeded', array( 'scope' => $scope ) );
+				return new \WP_Error(
+					'bbai_budget_exceeded',
+					__( 'This run could cost more than your spending limit allows, so BuddyBot didn\'t start it. Raise the limit or run a smaller set of posts.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					$error->get_error_data()
+				);
+			}
+		}
+		return null;
 	}
 
 	/**

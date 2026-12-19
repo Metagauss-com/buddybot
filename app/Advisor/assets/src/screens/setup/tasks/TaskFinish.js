@@ -57,9 +57,15 @@ export default function TaskFinish( { onboarding, openTask, onSaved } ) {
 				setFinished( true );
 			}
 			if ( runFirst ) {
+				// JOB-051: a fresh estimate (no AI call, no run row) proves the cost was checked.
+				const est = await post( '/runs', {
+					mode: 'dry_run',
+					quality,
+				} );
 				const run = await post( '/runs', {
 					mode: 'analysis',
 					quality,
+					estimate_id: est ? est.estimate_id : undefined,
 				} );
 				setRunId( ( run && Number( run.id ) ) || -1 );
 			}

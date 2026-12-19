@@ -1,6 +1,7 @@
 /**
  * "Run BuddyBot now" (UIX-040): a dry-run estimate first (POST /runs mode dry_run, no run row),
- * then the 09b d.run_now confirm, then POST /runs mode analysis.
+ * then the 09b d.run_now confirm, then POST /runs mode analysis with the estimate_id of that dry run
+ * (JOB-051: the server refuses a run without a fresh estimate).
  */
 import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
@@ -48,7 +49,10 @@ export default function RunNow( { primary = false } ) {
 	const confirm = async () => {
 		setBusy( true );
 		try {
-			await post( '/runs', { mode: 'analysis' } );
+			await post( '/runs', {
+				mode: 'analysis',
+				estimate_id: estimate ? estimate.estimate_id : undefined,
+			} );
 			setEstimate( null );
 			toast(
 				__(

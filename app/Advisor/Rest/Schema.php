@@ -287,6 +287,7 @@ final class Schema {
 				'message_key'        => $str,
 			),
 			'Estimate'       => array(
+				'estimate_id'         => $str,
 				'posts'               => $int,
 				'levels'              => $obj,
 				'price_table_version' => $str,

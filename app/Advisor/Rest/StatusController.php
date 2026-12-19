@@ -558,6 +558,7 @@ final class StatusController {
 		$posts   = ! empty( $scope['post_ids'] ) ? count( (array) $scope['post_ids'] ) : self::post_count();
 		$levels  = null === $quality ? self::QUALITIES : array( $quality );
 		$out     = array();
+		$maxes   = array();
 		$version = '';
 		foreach ( $levels as $q ) {
 			$e         = Commands::estimate_run( $posts, '', Tiers::profile( $q ) );
@@ -570,8 +571,10 @@ final class StatusController {
 				'price_known'     => (bool) $e->price_known,
 				'banner'          => (string) $e->banner,
 			);
+			$maxes[ $q ] = ( $e->price_known && 'usd_micros' === (string) $e->unit ) ? (int) $e->max_micros : 0; // Token-unit estimates are held to the token cap by the runner.
 		}
 		return array(
+			'estimate_id'         => Estimate_Ticket::issue( $maxes, $posts ),
 			'posts'               => $posts,
 			'levels'              => $out,
 			'price_table_version' => $version,

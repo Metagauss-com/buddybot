@@ -159,6 +159,7 @@ describe( 'overview', () => {
 			'POST /runs': ( o ) =>
 				o.data.mode === 'dry_run'
 					? {
+							estimate_id: 'est_abc',
 							levels: {
 								balanced: {
 									low_micros: 1000000,
@@ -190,6 +191,12 @@ describe( 'overview', () => {
 		expect( calls.find( ( c ) => c.route === '/runs' ).data.mode ).toBe(
 			'dry_run'
 		);
+		// JOB-051: the confirmed run carries the estimate_id of the dry run.
+		expect(
+			calls.find(
+				( c ) => c.route === '/runs' && c.data.mode === 'analysis'
+			).data.estimate_id
+		).toBe( 'est_abc' );
 	} );
 
 	it( 'gated sections show the sentence and no rows', async () => {
