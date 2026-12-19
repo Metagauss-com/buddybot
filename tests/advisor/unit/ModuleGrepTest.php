@@ -980,7 +980,8 @@ class ModuleGrepTest extends TestCase {
 		$this->assertNotEmpty( $files );
 		$banned = '/What happens next:|Save this step|Cancel run|Cancel this run|first analysis|Run first analysis|the automator|AI Content Automator|\bideas?\b|robot login|Monthly cap|in five stages/i';
 		foreach ( $files as $file ) {
-			$this->assertDoesNotMatchRegularExpression( $banned, (string) file_get_contents( $file ), basename( dirname( $file ) ) . '/' . basename( $file ) );
+			$code = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $file ) ); // Strings only: comments may name the old wording.
+			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( dirname( $file ) ) . '/' . basename( $file ) );
 		}
 	}
 }
