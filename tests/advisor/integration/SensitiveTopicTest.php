@@ -52,7 +52,7 @@ class SensitiveTopicTest extends ApplyTestCase {
 		$this->assertCount( 1, $rev );
 		$this->assertTrue( $rev[0]['required'] );
 		$this->assertFalse( $rev[0]['published'] );
-		$this->assertSame( 'Who reviewed this for accuracy?', $rev[0]['label'] );
+		$this->assertSame( 'Who checked this for accuracy?', $rev[0]['label'] );
 		$this->assertSame( 'reject', $row['payload']['ops'][0]['default_decision'] );
 		$this->assertArrayNotHasKey( 'default_decision', $row['payload']['ops'][1] );
 
