@@ -8,6 +8,7 @@
 namespace BuddyBot\Advisor\Rest;
 
 use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Support\Capabilities;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -138,10 +139,12 @@ final class SettingsController {
 				return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
 			}
 		}
+		$before  = Settings_Schema::read( array_values( array_intersect( array_keys( $clean ), Settings_Schema::WIDENING ) ) );
 		$changed = Settings_Schema::write( $clean );
 		foreach ( array_intersect( $changed, Settings_Schema::WIDENING ) as $k ) {
-			if ( ( 'allow_external_clients' === $k && true === $clean[ $k ] ) || ( 'log_level' === $k && 'info' === $clean[ $k ] ) ) {
-				self::log_widening( $k );
+			$detail = self::widening( $k, is_array( $before ) ? ( $before[ $k ] ?? null ) : null, $clean[ $k ] );
+			if ( null !== $detail ) {
+				self::log_widening( $k, $detail );
 			}
 		}
 		return Settings_Schema::read();
@@ -157,23 +160,60 @@ final class SettingsController {
 	}
 
 	/**
-	 * Info row with the user id (JOB-416).
+	 * Whether a changed value widens access or logging (H-04); the returned context holds no secret and
+	 * no address, only a level name or a count.
 	 *
 	 * @param string $key Setting key.
+	 * @param mixed  $old Stored value before the save.
+	 * @param mixed  $new Value just saved.
+	 * @return array|null Context to log, or null when the change does not widen anything.
+	 */
+	private static function widening( string $key, $old, $new ): ?array {
+		switch ( $key ) {
+			case 'allow_external_clients':
+				return true === $new ? array( 'change' => 'on' ) : null;
+			case 'log_level':
+				$rank = array_flip( Settings_Schema::LOG_LEVEL ); // Error, warning, info: later is more verbose.
+				return isset( $rank[ $new ] ) && $rank[ $new ] > ( $rank[ $old ] ?? -1 ) ? array(
+					'change' => 'raised',
+					'level'  => (string) $new,
+				) : null;
+			case Options::SET_EMAIL_RECIPIENTS:
+				$added = array_diff( array_map( 'intval', (array) $new ), array_map( 'intval', (array) $old ) );
+				return array() !== $added ? array(
+					'change' => 'added',
+					'count'  => count( $added ),
+				) : null;
+			case 'notify.webhook_url':
+				return is_string( $new ) && '' !== $new ? array( 'change' => is_string( $old ) && '' !== $old ? 'changed' : 'set' ) : null;
+		}
+		return null;
+	}
+
+	/**
+	 * One info row with the acting user id (JOB-416), written whatever the log level: the row is an
+	 * audit line, like the debug window lines. Never carries a value, address or secret.
+	 *
+	 * @param string $key    Setting key.
+	 * @param array  $detail Context from widening().
 	 * @return void
 	 */
-	private static function log_widening( string $key ): void {
+	private static function log_widening( string $key, array $detail ): void {
 		$c = Bootstrap::container();
 		if ( null === $c || ! $c->has( 'logger' ) ) {
 			return;
 		}
-		$c->get( 'logger' )->info(
-			'A setting that widens access or logging was turned on.',
+		$logger = $c->get( 'logger' );
+		if ( ! $logger instanceof \BuddyBot\Advisor\Logging\Logger ) {
+			return;
+		}
+		$logger->audit(
+			'A setting that widens access or logging was changed.',
 			array(
-				'channel' => 'settings',
+				'channel' => 'security',
 				'setting' => $key,
 				'user_id' => get_current_user_id(),
-			)
+			) + $detail
 		);
 	}
 

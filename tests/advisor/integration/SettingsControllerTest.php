@@ -148,4 +148,103 @@ class SettingsControllerTest extends RestTestCase {
 		$this->assertSame( 200, $this->req( 'POST', '/settings', array( 'bbai_max_candidates' => 3 ) )->get_status() );
 		$this->assertSame( 3, Settings::get( 'bbai_max_candidates' ) );
 	}
+
+	/**
+	 * Log rows about widening changes, newest last (flushes the buffered logger first).
+	 */
+	private function widening_rows() {
+		\BuddyBot\Advisor\Bootstrap::container()->get( 'logger' )->flush();
+		$res = $this->req( 'GET', '/logs', null, true, array( 'search' => 'widens access', 'per_page' => 100 ) );
+		$this->assertSame( 200, $res->get_status() );
+		return array_reverse( $res->get_data() );
+	}
+
+	private function raw_logs_json() {
+		global $wpdb;
+		return (string) wp_json_encode( $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}bbai_log", ARRAY_A ) );
+	}
+
+	public function test_h04_each_widening_change_writes_one_row_with_user_and_no_value() {
+		update_option( 'bbai_log_level', 'error' ); // Even at the quietest level the audit row is written.
+		$secret_url = 'https://hooks.example.test/T000/B000/XYZSECRETPATH';
+		foreach (
+			array(
+				array( 'allow_external_clients' => true ),
+				array( 'log_level' => 'warning' ),
+				array( 'log_level' => 'info' ),
+				array( 'email_recipients' => array( $this->admin ) ),
+			) as $body
+		) {
+			$before = count( $this->widening_rows() );
+			$this->assertSame( 200, $this->req( 'POST', '/settings', $body )->get_status() );
+			$rows = $this->widening_rows();
+			$this->assertCount( $before + 1, $rows, wp_json_encode( $body ) );
+			$last = end( $rows );
+			$this->assertSame( 'security', $last['channel'] );
+			$this->assertSame( 'info', $last['level'] );
+		}
+		$json = $this->raw_logs_json();
+		$this->assertSame( 4, substr_count( $json, 'A setting that widens access or logging was changed.' ), $json );
+		$this->assertStringContainsString( '"user_id":' . $this->admin, str_replace( '\\', '', $json ) );
+		$this->assertStringNotContainsString( 'XYZSECRETPATH', $json );
+		unset( $secret_url );
+	}
+
+	public function test_h04_no_row_for_narrowing_unchanged_or_other_saves() {
+		$this->req( 'POST', '/settings', array( 'allow_external_clients' => true ) );
+		$this->req( 'POST', '/settings', array( 'log_level' => 'info' ) );
+		$n = count( $this->widening_rows() );
+		$this->assertSame( 2, $n );
+		foreach (
+			array(
+				array( 'allow_external_clients' => true ), // Unchanged.
+				array( 'log_level' => 'info' ), // Unchanged.
+				array( 'log_level' => 'warning' ), // Lowered.
+				array( 'allow_external_clients' => false ), // Narrowed.
+				array( 'email_recipients' => array() ), // Nobody added.
+				array( 'bbai_max_candidates' => 7 ), // Unrelated.
+			) as $body
+		) {
+			$this->assertSame( 200, $this->req( 'POST', '/settings', $body )->get_status() );
+			$this->assertCount( $n, $this->widening_rows(), wp_json_encode( $body ) );
+		}
+		$this->req( 'POST', '/settings', array( 'email_recipients' => array( $this->admin ) ) );
+		$this->assertCount( $n + 1, $this->widening_rows() );
+		$this->req( 'POST', '/settings', array( 'email_recipients' => array( $this->admin ) ) );
+		$this->assertCount( $n + 1, $this->widening_rows(), 'same recipients again' );
+	}
+
+	public function test_h04_webhook_url_change_is_logged_without_the_url() {
+		$keys = Settings_Schema::keys();
+		$this->assertArrayNotHasKey( 'notify.webhook_url', $keys, 'the free build has no webhook setting; the premium build registers it' );
+		$m = new \ReflectionMethod( \BuddyBot\Advisor\Rest\SettingsController::class, 'widening' );
+		$m->setAccessible( true );
+		$this->assertSame( array( 'change' => 'set' ), $m->invoke( null, 'notify.webhook_url', '', 'https://hooks.example.test/a' ) );
+		$this->assertSame( array( 'change' => 'changed' ), $m->invoke( null, 'notify.webhook_url', 'https://x.test/a', 'https://hooks.example.test/b' ) );
+		$this->assertNull( $m->invoke( null, 'notify.webhook_url', 'https://x.test/a', '' ) );
+		$this->assertNull( $m->invoke( null, 'log_level', 'info', 'warning' ) );
+	}
+
+	public function test_h04_debug_logging_on_writes_one_row_with_user() {
+		$this->assertSame( 200, $this->req( 'POST', '/logs/debug', array( 'duration' => '15m' ) )->get_status() );
+		\BuddyBot\Advisor\Bootstrap::container()->get( 'logger' )->flush();
+		$res  = $this->req( 'GET', '/logs', null, true, array( 'search' => 'Debug logging enabled', 'per_page' => 50 ) );
+		$rows = $res->get_data();
+		$this->assertCount( 1, $rows );
+		$this->assertSame( 'info', $rows[0]['level'] );
+		$this->assertStringContainsString( '"user_id":' . $this->admin, str_replace( '\\', '', $this->raw_logs_json() ) );
+		$this->req( 'POST', '/logs/debug', array( 'duration' => 'off' ) );
+	}
+
+	public function test_h04_roles_cannot_change_settings_or_debug() {
+		foreach ( array( 'editor', 'subscriber' ) as $role ) {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+			$this->assertSame( 403, $this->req( 'POST', '/settings', array( 'allow_external_clients' => true ) )->get_status(), $role );
+			$this->assertSame( 403, $this->req( 'POST', '/logs/debug', array( 'duration' => '1h' ) )->get_status(), $role );
+		}
+		wp_set_current_user( 0 );
+		$this->assertContains( $this->req( 'POST', '/settings', array( 'allow_external_clients' => true ) )->get_status(), array( 401, 403 ) );
+		wp_set_current_user( $this->admin );
+		$this->assertCount( 0, $this->widening_rows() );
+	}
 }

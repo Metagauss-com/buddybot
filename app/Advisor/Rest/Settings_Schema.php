@@ -36,7 +36,7 @@ final class Settings_Schema {
 	/**
 	 * Keys that widen access or logging; a change is logged with the user id (JOB-416).
 	 */
-	public const WIDENING = array( 'allow_external_clients', 'log_level' );
+	public const WIDENING = array( 'allow_external_clients', 'log_level', Options::SET_EMAIL_RECIPIENTS, 'notify.webhook_url' );
 
 	/**
 	 * Key list.
