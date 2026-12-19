@@ -984,4 +984,22 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( dirname( $file ) ) . '/' . basename( $file ) );
 		}
 	}
+
+	/**
+	 * WP-QA-copy part b: Settings, Connections, Budget and the shell keep the approved wording.
+	 */
+	public function test_wpqacopy_b_settings_shell_wording() {
+		$src   = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src';
+		$files = array_merge(
+			glob( $src . '/screens/settings/*.js' ),
+			glob( $src . '/screens/settings/sections/*.js' ),
+			array( $src . '/shell/ErrorBoundary.js', $src . '/shell/SessionExpired.js', $src . '/shell/PostLink.js', $src . '/api/client.js' )
+		);
+		$this->assertNotEmpty( $files );
+		$banned = '/\bideas?\b|the automator|We could not|Per run \(|Dry-run estimate|walkthrough|fake people|Economy quality|Save email settings|formatted \(HTML\)|Per (day|month) \(US|in scope/i';
+		foreach ( $files as $file ) {
+			$code = (string) preg_replace( array( '#/\*.*?\*/#s', '#^\s*//.*$#m' ), '', (string) file_get_contents( $file ) ); // Strings only: comments may name the old wording.
+			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( dirname( $file ) ) . '/' . basename( $file ) );
+		}
+	}
 }
