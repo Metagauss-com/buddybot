@@ -562,11 +562,68 @@ describe( 'opportunities numbers (DQ-18)', () => {
 		renderWith( Overview, BOOT );
 		const cell = await screen.findByText( 'blue widgets' );
 		const tds = cell.closest( 'tr' ).querySelectorAll( 'td.num' );
-		expect( tds ).toHaveLength( 2 );
+		expect( tds ).toHaveLength( 4 );
 		expect(
 			screen.getByRole( 'columnheader', { name: 'Impressions' } )
 				.className
 		).toContain( 'num' );
+	} );
+
+	it( 'Close to page one: Clicks and Estimated extra clicks columns, query over page, potential hidden at 0 (DQ-18)', async () => {
+		const row = ( id, extra ) => ( {
+			post_id: id,
+			post_title: `Post ${ id }`,
+			edit_link: `/wp-admin/post.php?post=${ id }&action=edit`,
+			query: `phrase ${ id }`,
+			position: 12.3,
+			impressions: 5000,
+			clicks: 40,
+			...extra,
+		} );
+		routes( {
+			'GET /insights': {
+				...INSIGHTS,
+				lists: {
+					...INSIGHTS.lists,
+					close_to_page_one: [
+						row( 5, { potential: 1460 } ),
+						row( 6, { potential: 0 } ),
+					],
+				},
+			},
+		} );
+		const { container } = renderWith( Overview, BOOT );
+		const cell = await screen.findByText( 'phrase 5' );
+		const heads = screen
+			.getAllByRole( 'columnheader' )
+			.map( ( h ) => h.textContent );
+		expect( heads ).toEqual( [
+			'Search phrase and page',
+			'Position',
+			'Impressions',
+			'Clicks',
+			'Estimated extra clicks',
+		] );
+		const td = cell.closest( 'td' );
+		expect( td.querySelector( '.bbai-opps__page' ).textContent ).toBe(
+			'Post 5'
+		);
+		expect(
+			[ ...cell.closest( 'tr' ).querySelectorAll( 'td.num' ) ].map(
+				( t ) => t.textContent
+			)
+		).toEqual( [
+			( 12.3 ).toLocaleString(),
+			( 5000 ).toLocaleString(),
+			'40',
+			( 1460 ).toLocaleString(),
+		] );
+		const zero = screen.getByText( 'phrase 6' ).closest( 'tr' );
+		expect( zero.querySelectorAll( 'td.num' )[ 3 ].textContent ).toBe( '' );
+		expect(
+			screen.getByText( /rough estimate of what a page-one spot/ )
+		).toBeTruthy();
+		expect( await check( container ) ).toHaveNoViolations();
 	} );
 } );
 

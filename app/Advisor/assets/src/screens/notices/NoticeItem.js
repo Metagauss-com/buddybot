@@ -3,12 +3,12 @@
  * colour alone. Manual tasks show numbered steps, why, a same-site admin link and
  * "Mark as done"; users without edit rights get the D-122 ask-an-editor line.
  */
-import { Button } from '@wordpress/components';
+import { Button, Icon } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import { useToast } from '../../shell/Toasts';
-import { safeAdminLink, timeAgo, typeLabel } from './util';
+import { categoryInfo, safeAdminLink, timeAgo, typeLabel } from './util';
 
 export function ManualTask( { notice, adminUrl } ) {
 	const steps = Array.isArray( notice.steps ) ? notice.steps : [];
@@ -73,6 +73,7 @@ export default function NoticeItem( {
 	// drops it.
 	const asTask = variant === 'task';
 	const link = isTask ? '' : safeAdminLink( notice.link, adminUrl );
+	const cat = categoryInfo( notice.category );
 
 	const run = async ( op ) => {
 		const out = await noticeOp( notice.id, op );
@@ -105,6 +106,16 @@ export default function NoticeItem( {
 			data-id={ notice.id }
 		>
 			<p className="bbai-notice__meta">
+				{ ! asTask && (
+					<span
+						className={ `bbai-notice__cat bbai-notice__cat--${ cat.key }` }
+					>
+						<Icon icon={ cat.icon } size={ 16 } />
+						<span className="screen-reader-text">
+							{ cat.label }
+						</span>
+					</span>
+				) }
 				{ ! asTask && (
 					<span className="bbai-notice__type">
 						{ typeLabel( notice.type ) }

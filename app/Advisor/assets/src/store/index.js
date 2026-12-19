@@ -247,6 +247,32 @@ async function pagedGet( route, query ) {
 	return { items, total: Number.isFinite( total ) ? total : items.length };
 }
 
+/**
+ * Parses the `X-BBAI-Log-Counts` header (JSON { error, warning, info, debug }) into integers;
+ * null when it is missing or not an object (the screen then counts the loaded page).
+ *
+ * @param {?string} raw Header value.
+ * @return {?Object} Counts or null.
+ */
+export function parseLevelCounts( raw ) {
+	if ( ! raw ) {
+		return null;
+	}
+	try {
+		const data = JSON.parse( raw );
+		if ( ! data || 'object' !== typeof data || Array.isArray( data ) ) {
+			return null;
+		}
+		const out = {};
+		[ 'error', 'warning', 'info', 'debug' ].forEach( ( k ) => {
+			out[ k ] = Math.max( 0, parseInt( data[ k ], 10 ) || 0 );
+		} );
+		return out;
+	} catch {
+		return null;
+	}
+}
+
 export const actions = {
 	setBoot: ( boot ) => ( { type: 'SET_BOOT', boot } ),
 	overlay: ( delta ) => ( { type: 'OVERLAY', delta } ),
@@ -289,7 +315,20 @@ export const actions = {
 		load( 'discards', () => get( '/discards', { per_page: 50 } ) ),
 	// Logs and health (WP-18e). Paged lists keep { items, total } from X-WP-Total.
 	fetchLogs: ( query = {} ) =>
-		load( 'logs', () => pagedGet( '/logs', query ) ),
+		load( 'logs', async () => {
+			const { body, header } = await getWithHeaders( '/logs', query );
+			const items = Array.isArray( body ) ? body : [];
+			const raw = header( 'X-WP-Total' );
+			const total =
+				raw === null || raw === undefined
+					? items.length
+					: Number( raw );
+			return {
+				items,
+				total: Number.isFinite( total ) ? total : items.length,
+				counts: parseLevelCounts( header( 'X-BBAI-Log-Counts' ) ),
+			};
+		} ),
 	fetchRunList: ( query = {} ) =>
 		load( 'runList', () => pagedGet( '/runs', query ) ),
 	fetchLedger: ( groupBy = 'day' ) =>

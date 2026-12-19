@@ -48,6 +48,54 @@ export function typeLabel( type ) {
 }
 
 /**
+ * Icon (dashicon) and word for a notice `category` (error, warning, info, success); anything
+ * else is treated as info. The word is screen-reader text, so the icon is never alone (DQ-22).
+ *
+ * @param {string} category REST `category`.
+ * @return {{key:string,icon:string,label:string}} Category.
+ */
+export function categoryInfo( category ) {
+	switch ( category ) {
+		case 'error':
+			return {
+				key: 'error',
+				icon: 'dismiss',
+				label: __(
+					'Error',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+			};
+		case 'warning':
+			return {
+				key: 'warning',
+				icon: 'warning',
+				label: __(
+					'Warning',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+			};
+		case 'success':
+			return {
+				key: 'success',
+				icon: 'yes-alt',
+				label: __(
+					'Success',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+			};
+		default:
+			return {
+				key: 'info',
+				icon: 'info-outline',
+				label: __(
+					'Information',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+			};
+	}
+}
+
+/**
  * Returns the link only when it is an http(s) URL inside this site's wp-admin; else ''.
  * The server already checks `wp_validate_redirect`; this is the client half (UIX-041).
  *

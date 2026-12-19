@@ -537,6 +537,48 @@ describe( 'level chips and repeats (DQ-25, DQ-26, DQ-27)', () => {
 		expect( await a11y( container ) ).toHaveNoViolations();
 	}, 30000 );
 
+	it( 'chip totals come from X-BBAI-Log-Counts and stay put while a level is off (DQ-25)', async () => {
+		routes( {
+			'GET /logs': resp( ROWS, {
+				'X-WP-Total': '1342',
+				'X-BBAI-Log-Counts': JSON.stringify( {
+					error: 3,
+					warning: 1200,
+					info: 139,
+					debug: 0,
+				} ),
+			} ),
+		} );
+		await mount();
+		await screen.findByText(
+			'Provider refused the key',
+			{},
+			{ timeout: 10000 }
+		);
+		const group = screen.getByRole( 'group', { name: 'Level' } );
+		const chip = ( n ) =>
+			within( group ).getByRole( 'button', { name: new RegExp( n ) } );
+		expect( chip( 'Error' ).textContent ).toMatch( /Error\s*3$/ );
+		expect( chip( 'Warning' ).textContent ).toMatch( /Warning\s*1,200$/ );
+		expect( chip( 'Info' ).textContent ).toMatch( /Info\s*139$/ );
+		fireEvent.click( chip( 'Warning' ) );
+		expect( chip( 'Warning' ).textContent ).toMatch( /Warning\s*1,200$/ );
+		expect( chip( 'Info' ).textContent ).toMatch( /Info\s*139$/ );
+	}, 30000 );
+
+	it( 'a malformed counts header falls back to the loaded page', () => {
+		const { parseLevelCounts } = require( '../../../store' );
+		expect( parseLevelCounts( 'nope' ) ).toBeNull();
+		expect( parseLevelCounts( '[1,2]' ) ).toBeNull();
+		expect( parseLevelCounts( null ) ).toBeNull();
+		expect( parseLevelCounts( '{"error":"4","info":-2}' ) ).toEqual( {
+			error: 4,
+			warning: 0,
+			info: 0,
+			debug: 0,
+		} );
+	} );
+
 	it( 'folds consecutive identical rows into one with a count', async () => {
 		const same = ( id ) => ( {
 			id,

@@ -80,7 +80,13 @@ export default function LogTable( { reloadKey = 0 } ) {
 	);
 	const total = ( logs.data && logs.data.total ) || 0;
 	const pages = Math.max( 1, Math.ceil( total / PER_PAGE ) );
-	const counts = useMemo( () => levelCounts( items ), [ items ] );
+	// Totals per level from the server header (follow run, search and dates, not the level
+	// chips, so they stay put while one level is selected); the loaded page is the fallback.
+	const serverCounts = logs.data && logs.data.counts;
+	const counts = useMemo(
+		() => serverCounts || levelCounts( items ),
+		[ serverCounts, items ]
+	);
 	const shown = useMemo(
 		() =>
 			items.filter(
@@ -160,7 +166,7 @@ export default function LogTable( { reloadKey = 0 } ) {
 							>
 								<span>{ levelInfo( key ).label }</span>
 								<span className="bbai-levelchip__n">
-									{ counts[ key ] || 0 }
+									{ ( counts[ key ] || 0 ).toLocaleString() }
 								</span>
 							</Button>
 						);

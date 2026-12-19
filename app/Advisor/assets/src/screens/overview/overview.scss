@@ -151,6 +151,21 @@
 	font-variant-numeric: tabular-nums;
 }
 
+// Close-to-page-one rows: the search phrase over the page (WP-QA-d7b-2, DQ-18).
+.bbai-opps__phrase {
+
+	.bbai-opps__query {
+		display: block;
+		font-weight: 600;
+	}
+
+	.bbai-opps__page {
+		display: block;
+		color: #646970;
+		font-size: 12px;
+	}
+}
+
 .bbai-opportunities {
 	display: flex;
 	flex-wrap: wrap;
@@ -244,6 +259,25 @@
 
 	&__tag {
 		font-weight: 600;
+	}
+
+	// Category icon (DQ-22): shape plus a screen-reader word, colour is extra.
+	&__cat {
+		display: inline-flex;
+		align-items: center;
+		color: #50575e;
+
+		&--error {
+			color: #b32d2e;
+		}
+
+		&--warning {
+			color: #8a5a00;
+		}
+
+		&--success {
+			color: #007017;
+		}
 	}
 
 	&__title {

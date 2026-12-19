@@ -8,7 +8,7 @@ import {
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
 import { Tabs } from '../../overview/Screen';
-import { safeAdminLink } from '../util';
+import { categoryInfo, safeAdminLink } from '../util';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 expect.extend( toHaveNoViolations );
@@ -162,6 +162,46 @@ describe( 'bell and drawer', () => {
 		expect( bell.querySelector( '.screen-reader-text' ) ).toBeNull();
 		expect( label.textContent ).toBe( 'BuddyBot' );
 	}, 30000 );
+
+	it( 'each notice shows an icon from its category with a screen-reader word (DQ-22)', async () => {
+		setup( [
+			n( 1, { category: 'error' } ),
+			n( 2, { category: 'warning' } ),
+			n( 3, { category: 'success' } ),
+			n( 4, { category: 'info' } ),
+			n( 5 ),
+		] );
+		renderWith( () => null, BOOT );
+		await waitFor( () =>
+			expect( bell.getAttribute( 'role' ) ).toBe( 'button' )
+		);
+		fireEvent.click( bell );
+		const dialog = await screen.findByRole( 'dialog' );
+		await within( dialog ).findByText( 'Notice 5' );
+		const kinds = [ ...dialog.querySelectorAll( '.bbai-notice' ) ].map(
+			( li ) => {
+				const cat = li.querySelector( '.bbai-notice__cat' );
+				return [
+					[ ...cat.classList ].pop(),
+					cat.querySelector( '.screen-reader-text' ).textContent,
+					!! cat.querySelector( '.dashicon' ),
+				];
+			}
+		);
+		expect( kinds ).toEqual( [
+			[ 'bbai-notice__cat--error', 'Error', true ],
+			[ 'bbai-notice__cat--warning', 'Warning', true ],
+			[ 'bbai-notice__cat--success', 'Success', true ],
+			[ 'bbai-notice__cat--info', 'Information', true ],
+			[ 'bbai-notice__cat--info', 'Information', true ],
+		] );
+		expect( categoryInfo( 'weird' ).key ).toBe( 'info' );
+		let res;
+		await act( async () => {
+			res = await axe( dialog );
+		} );
+		expect( res ).toHaveNoViolations();
+	} );
 
 	it( 'mark all as read updates the count and offers Undo', async () => {
 		const calls = setup( [ n( 1 ), n( 2 ) ] );

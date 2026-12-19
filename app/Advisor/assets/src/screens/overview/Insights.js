@@ -264,7 +264,7 @@ function OppTable( { name, rows } ) {
 			<caption className="bbai-card__muted">
 				{ strike
 					? __(
-							'These pages rank just below page one for phrases people search. A small improvement can move them up.',
+							'These pages rank just below page one for phrases people search. A small improvement can move them up. Estimated extra clicks is a rough estimate of what a page-one spot could add, not a promise.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						)
 					: __(
@@ -274,17 +274,11 @@ function OppTable( { name, rows } ) {
 			</caption>
 			<thead>
 				<tr>
-					<th scope="col">
-						{ __(
-							'Page',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</th>
 					{ strike ? (
 						<>
 							<th scope="col">
 								{ __(
-									'Search phrase',
+									'Search phrase and page',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 							</th>
@@ -300,43 +294,78 @@ function OppTable( { name, rows } ) {
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 							</th>
+							<th scope="col" className="num">
+								{ __(
+									'Clicks',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+							<th scope="col" className="num">
+								{ __(
+									'Estimated extra clicks',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
 						</>
 					) : (
-						<th scope="col">
-							{ __(
-								'Change',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</th>
+						<>
+							<th scope="col">
+								{ __(
+									'Page',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+							<th scope="col">
+								{ __(
+									'Change',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+						</>
 					) }
 				</tr>
 			</thead>
 			<tbody>
 				{ rows.slice( 0, 10 ).map( ( r, i ) => (
 					<tr key={ `${ r.post_id }-${ i }` }>
-						<td>
-							<PostCell row={ r } />
-						</td>
 						{ strike ? (
 							<>
-								<td>{ String( r.query || '' ) }</td>
+								<td className="bbai-opps__phrase">
+									<span className="bbai-opps__query">
+										{ String( r.query || '' ) }
+									</span>
+									<span className="bbai-opps__page">
+										<PostCell row={ r } />
+									</span>
+								</td>
 								<td className="num">{ num( r.position ) }</td>
 								<td className="num">
 									{ num( r.impressions ) }
 								</td>
+								<td className="num">{ num( r.clicks ) }</td>
+								<td className="num">
+									{ Number( r.potential ) > 0
+										? num( r.potential )
+										: '' }
+								</td>
 							</>
 						) : (
-							<td>
-								{ sprintf(
-									/* translators: 1: clicks now, 2: clicks before. */
-									__(
-										'%1$s clicks, down from %2$s',
-										'buddybot-ai-custom-ai-assistant-and-chat-agent'
-									),
-									num( r.clicks_w0 ),
-									num( r.clicks_w1 )
-								) }
-							</td>
+							<>
+								<td>
+									<PostCell row={ r } />
+								</td>
+								<td>
+									{ sprintf(
+										/* translators: 1: clicks now, 2: clicks before. */
+										__(
+											'%1$s clicks, down from %2$s',
+											'buddybot-ai-custom-ai-assistant-and-chat-agent'
+										),
+										num( r.clicks_w0 ),
+										num( r.clicks_w1 )
+									) }
+								</td>
+							</>
 						) }
 					</tr>
 				) ) }
