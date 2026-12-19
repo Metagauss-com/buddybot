@@ -372,7 +372,7 @@ hr + * {
 .bbai-plan-faq {
 
 	details {
-		padding-block: 8px;
+		padding-block: var(--bbai-row-pad-y);
 		border-block-end: 1px solid #f0f0f1;
 	}
 

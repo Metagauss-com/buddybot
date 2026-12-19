@@ -282,6 +282,19 @@
 			]
 		},
 		{
+			"name": "plans-section",
+			"group": "plans",
+			"path": "admin.php?page=bbai-settings&section=plan"
+		},
+		{
+			"name": "plans-popover",
+			"group": "plans",
+			"path": "admin.php?page=bbai",
+			"click": [
+				"Compare plans"
+			]
+		},
+		{
 			"name": "modal-shortcuts",
 			"group": "modals",
 			"path": "admin.php?page=bbai-review",

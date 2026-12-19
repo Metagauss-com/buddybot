@@ -90,6 +90,7 @@
 	border: 0;
 	border-radius: 4px;
 	overflow: hidden;
+	margin-block: 0 12px;
 	background: #f0f0f1;
 	appearance: none;
 
@@ -122,7 +123,8 @@
 
 .bbai-plan-popover {
 	box-sizing: border-box;
-	max-inline-size: min(640px, calc(100vw - 32px));
+	inline-size: 560px;
+	max-inline-size: calc(100vw - 32px);
 	padding: 16px;
 
 	p {

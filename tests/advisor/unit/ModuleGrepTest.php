@@ -845,6 +845,60 @@ class ModuleGrepTest extends TestCase {
 	 * a tour definition exists in some screen file.
 	 */
 	/**
+	 * WP-20c: the Plans UI. Plan and upgrade copy lives only in the Plans section, the plan meter and the
+	 * shared plan table files; no control is disabled for a plan reason; no plan name or plan id is written in
+	 * JS (labels come from the resolver); the trial wording lives in one PHP place the owner can edit.
+	 *
+	 * @covers-req LIC-004
+	 * @covers-req LIC-090
+	 * @covers-req LIC-091
+	 * @covers-req AC-11-G
+	 */
+	public function test_wp20c_upsell_rules() {
+		$src   = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src';
+		$it    = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $src, \FilesystemIterator::SKIP_DOTS ) );
+		$files = array();
+		foreach ( $it as $f ) {
+			$rel = substr( $f->getPathname(), strlen( $src ) + 1 );
+			if ( 'js' === $f->getExtension() && false === strpos( $rel, '/test/' ) && 'jest-setup.js' !== $rel ) {
+				$files[ $rel ] = (string) preg_replace( array( '#/\*.*?\*/#s', '#^\s*//.*$#m' ), '', (string) file_get_contents( $f->getPathname() ) );
+			}
+		}
+		$this->assertNotEmpty( $files );
+		// The only files that may carry plan and upgrade copy (the scan allow-list needs no entry: none holds a scanned word).
+		$allowed = array( 'shell/plans/PlanMeter.js', 'shell/plans/PlansTable.js', 'shell/plans/util.js', 'screens/settings/sections/Plan.js' );
+		$copy    = '/Compare plans|higher plan raises|Check licence again|See plan options|free 14-day|Manage account/';
+		foreach ( $files as $rel => $code ) {
+			if ( ! in_array( $rel, $allowed, true ) ) {
+				$this->assertDoesNotMatchRegularExpression( $copy, $code, $rel . ' carries plan or upgrade copy' );
+			}
+			if ( 'screens/setup/Checklist.js' !== $rel ) { // The one scan allow-list line: "unlock once Google and an AI service are connected" (not a plan prompt).
+				$this->assertDoesNotMatchRegularExpression( '/upgrade to unlock|upgrade now|go pro|unlock/i', $code, $rel . ' (scan words)' );
+			}
+			$this->assertDoesNotMatchRegularExpression( '/[\'"](?:Plus|Pro|Agency)[\'"]/', $code, $rel . ' writes a plan name' );
+			$this->assertDoesNotMatchRegularExpression( '/[=!]==?\s*[\'"](?:plus|pro|agency)[\'"]|\b(?:86342|86347|86349|86351)\b/', $code, $rel . ' branches on a plan or holds a plan id' );
+			$this->assertDoesNotMatchRegularExpression( '/disabled\s*=\s*\{[^}]*(?:plan|trial|premium|upgrade|entitle|licen[cs]e)/i', $code, $rel . ' disables a control for a plan reason' );
+			$this->assertDoesNotMatchRegularExpression( '/localStorage|sessionStorage|dangerouslySetInnerHTML/', $code, $rel );
+		}
+		foreach ( array( 'shell/plans/PlanMeter.js', 'shell/plans/PlansTable.js', 'screens/settings/sections/Plan.js' ) as $rel ) {
+			$this->assertDoesNotMatchRegularExpression( '/\bdisabled\b/', $files[ $rel ], $rel . ' has no disabled control' );
+		}
+		// Trial wording: one PHP place (owner approval pending), sent only when the SDK says the trial is available.
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor';
+		$php  = $this->files();
+		foreach ( $php as $rel => $code ) {
+			if ( 'app/Advisor/Rest/StatusController.php' !== $rel ) {
+				$this->assertStringNotContainsString( 'Start the free 14-day Pro trial', $code, $rel );
+			}
+		}
+		$ctl = $php['app/Advisor/Rest/StatusController.php'];
+		$this->assertStringContainsString( 'OWNER APPROVAL NEEDED', $ctl );
+		$this->assertStringContainsString( "\$avail ? __( 'Start the free 14-day Pro trial'", $ctl );
+		$this->assertFalse( \BuddyBot\Advisor\Licensing\Plans_Payload::PRICES_APPROVED, 'display prices stay off until the owner approves them' );
+		$this->assertFileExists( $root . '/Licensing/Plans_Payload.php' );
+	}
+
+	/**
 	 * WP-20b: the premium split. Premium files exist only under the suffix and register only through the
 	 * capability registry; shared code never names a premium class; the single guarded call lives in
 	 * Licensing\Premium_Gate; the premium files hold no network call of their own and no upsell text.

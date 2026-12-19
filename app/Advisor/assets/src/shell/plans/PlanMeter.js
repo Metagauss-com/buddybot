@@ -101,7 +101,7 @@ export default function PlanMeter( {
 					{ open && (
 						<Popover
 							anchor={ trigger.current }
-							placement="bottom-start"
+							placement="bottom-end"
 							offset={ 8 }
 							flip
 							shift
