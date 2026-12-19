@@ -370,6 +370,29 @@ class RunsControllerTest extends RestTestCase {
 		$this->assertMatchesRegularExpression( '/^est_[a-f0-9]{24}$/', $this->req( 'POST', '/estimate', array() )->get_data()['estimate_id'] );
 	}
 
+	public function test_h02_finish_route_completes_once_and_cancelled_run_is_unchanged() {
+		$fired = 0;
+		add_action(
+			'bbai_run_completed',
+			static function () use ( &$fired ) {
+				++$fired;
+			}
+		);
+		$run = $this->run_row( 'running' );
+		$res = $this->req( 'POST', '/runs/' . $run['id'] . '/finish' );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( 'completed_with_errors', $res->get_data()['status'] );
+		$this->assertSame( 1, $fired );
+		$this->assertSame( 409, $this->req( 'POST', '/runs/' . $run['id'] . '/finish' )->get_status() );
+		$this->assertSame( 1, $fired, 'a second finish does nothing' );
+
+		$other = $this->run_row( 'running' );
+		$this->assertSame( 200, $this->req( 'POST', '/runs/' . $other['id'] . '/cancel' )->get_status() );
+		$this->assertSame( 409, $this->req( 'POST', '/runs/' . $other['id'] . '/finish' )->get_status() );
+		$this->assertSame( 'cancelled', $this->runs->find( $other['id'] )['status'] );
+		$this->assertSame( 1, $fired );
+	}
+
 	public function test_write_routes_need_manage_and_nonce() {
 		$run = $this->run_row( 'running' );
 		$this->assertSame( 'bbai_cookie_required', $this->code( $this->req( 'POST', '/runs/' . $run['id'] . '/pause', null, false ) ) );

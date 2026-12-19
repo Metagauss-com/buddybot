@@ -94,9 +94,10 @@ final class JobRepository extends BaseRepository {
 	 * @param int      $run_id            Run id.
 	 * @param int      $lease_seconds     Lease length.
 	 * @param string[] $exclude_providers Providers whose circuit is open or that are rate limited (WP-12).
+	 * @param string   $stage             Only jobs of this stage ('' = any; WP-21a early finish).
 	 * @return array|null The leased job, or null when none is due.
 	 */
-	public function claim( int $run_id, int $lease_seconds, array $exclude_providers = array() ): ?array {
+	public function claim( int $run_id, int $lease_seconds, array $exclude_providers = array(), string $stage = '' ): ?array {
 		$table = $this->table();
 		$token = bin2hex( random_bytes( 16 ) );
 		$now   = Clock::now_gmt();
@@ -107,6 +108,10 @@ final class JobRepository extends BaseRepository {
 		if ( array() !== $skip ) {
 			$sql .= ' AND provider NOT IN (' . $this->placeholders( $skip, '%s' ) . ')';
 			$args = array_merge( $args, $skip );
+		}
+		if ( '' !== $stage ) {
+			$sql   .= ' AND stage = %s';
+			$args[] = $stage;
 		}
 		$sql .= ' ORDER BY priority DESC, id ASC LIMIT 1';
 		if ( 1 !== $this->write( $sql, $args ) ) {

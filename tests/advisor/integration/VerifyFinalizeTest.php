@@ -117,6 +117,66 @@ class VerifyFinalizeTest extends EditStageTest {
 		$this->assertTrue( (bool) $done['stats_json']['throttle']['released'] );
 	}
 
+	/**
+	 * H-02: finish on a run whose verified item has a pending finalize job keeps the suggestion.
+	 */
+	public function test_h02_early_finish_runs_finalize_once() {
+		list( $st, $run, $c ) = $this->one_edit();
+		$st->provider->queue( $this->answer( (int) $c['post_id'] ) );
+		$st->provider->queue( self::verdict( 'pass' ) );
+		$id = (int) $run['id'];
+		add_filter(
+			'bbai_slice_max_items',
+			static function () {
+				return 1;
+			}
+		);
+		for ( $i = 0; $i < 30 && array() === $st->kit->jobs->in_stage( $id, 'finalize' ); $i++ ) {
+			$st->kit->runner->tick( 'cli' );
+			$st->kit->clock->advance( 5 );
+		}
+		remove_all_filters( 'bbai_slice_max_items' );
+		$repo = new SuggestionRepository();
+		$this->assertCount( 1, $st->kit->jobs->in_stage( $id, 'finalize' ), 'verified item waits for finalize' );
+		$this->assertCount( 0, $repo->list( array( 'run_id' => $id ), 'id', 'asc', 10, 0 ) );
+		$this->assertSame( 'running', $st->kit->runs->find( $id )['status'] );
+
+		$completed = 0;
+		add_action(
+			'bbai_run_completed',
+			static function () use ( &$completed ) {
+				++$completed;
+			},
+			30
+		);
+		$ctl = new \BuddyBot\Advisor\Jobs\Run_Control(
+			$st->kit->runs,
+			$st->kit->jobs,
+			new \BuddyBot\Advisor\Jobs\CronQueue(),
+			$st->kit->logger,
+			static function () {
+				return null;
+			},
+			null,
+			static function ( array $r ) use ( $st ) {
+				return ( new \BuddyBot\Advisor\Jobs\Run_Finalizer( $st->kit->jobs, $st->kit->handlers, $st->kit->runner, $st->kit->logger ) )->run( $r );
+			}
+		);
+		$out = $ctl->finish( $id );
+		$this->assertFalse( is_wp_error( $out ) );
+		$this->assertSame( 'completed_with_errors', $out['status'] );
+		$rows = $repo->list( array( 'run_id' => $id ), 'id', 'asc', 10, 0 );
+		$this->assertCount( 1, $rows );
+		$this->assertSame( 'proposed', $rows[0]['status'] );
+		$this->assertSame( 1, $completed, 'bbai_run_completed fires once' );
+		$this->assertSame( 'succeeded', $st->kit->jobs->in_stage( $id, 'finalize' )[0]['status'] );
+
+		$again = $ctl->finish( $id );
+		$this->assertTrue( is_wp_error( $again ) );
+		$this->assertCount( 1, $repo->list( array( 'run_id' => $id ), 'id', 'asc', 10, 0 ), 'no duplicate suggestions' );
+		$this->assertSame( 1, $completed );
+	}
+
 	public function test_revise_regenerates_once_then_drops() {
 		list( $st, $run, $c ) = $this->one_edit();
 		$st->provider->queue( $this->answer( (int) $c['post_id'] ) );

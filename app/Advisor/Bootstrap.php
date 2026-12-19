@@ -164,7 +164,8 @@ final class Bootstrap {
 						$n += is_wp_error( $c->get( 'suggestions.machine' )->transition( (int) $row['id'], 'expire', array( 'user_id' => get_current_user_id() ) ) ) ? 0 : 1;
 					}
 					return $n;
-				}
+				},
+				static fn( array $run ): int => ( new Jobs\Run_Finalizer( $c->get( 'repo.jobs' ), $c->get( 'jobs.handlers' ), $c->get( 'runner' ), $c->get( 'logger' ) ) )->run( $run ) // WP-21a H-02.
 			)
 		); // WP-17b.
 		self::$container->set( 'cron.health', fn( $c ) => new Jobs\Cron_Health( $c->get( 'repo.runs' ) ) );

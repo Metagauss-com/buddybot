@@ -79,6 +79,13 @@ final class Run_Control {
 	private $expire_rows;
 
 	/**
+	 * Early finish: turns the finished items of a run into suggestion rows: fn( array $run ): int (WP-21a, H-02).
+	 *
+	 * @var callable|null
+	 */
+	private $finalizer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RunRepository $runs         Runs.
@@ -87,14 +94,16 @@ final class Run_Control {
 	 * @param Logger        $logger       Logger.
 	 * @param callable      $resume_check fn( array $run ): ?\WP_Error.
 	 * @param callable|null $expire_rows  fn( int $run_id ): int.
+	 * @param callable|null $finalizer    fn( array $run ): int, runs the pending finalize jobs.
 	 */
-	public function __construct( RunRepository $runs, JobRepository $jobs, JobQueue $queue, Logger $logger, callable $resume_check, ?callable $expire_rows = null ) {
+	public function __construct( RunRepository $runs, JobRepository $jobs, JobQueue $queue, Logger $logger, callable $resume_check, ?callable $expire_rows = null, ?callable $finalizer = null ) {
 		$this->runs         = $runs;
 		$this->jobs         = $jobs;
 		$this->queue        = $queue;
 		$this->logger       = $logger;
 		$this->resume_check = $resume_check;
 		$this->expire_rows  = $expire_rows;
+		$this->finalizer    = $finalizer;
 	}
 
 	/**
@@ -254,10 +263,32 @@ final class Run_Control {
 				'stats_json'   => array_merge( self::stats( $run ), array( 'note' => 'finished_by_admin' ) ),
 			)
 		);
-		if ( ! is_wp_error( $out ) ) {
-			$this->queue->cancel_ticks( $id );
+		if ( is_wp_error( $out ) ) {
+			return $out;
 		}
-		return $out;
+		$this->queue->cancel_ticks( $id );
+		return $this->finalize_early( $out );
+	}
+
+	/**
+	 * H-02: an early-finished run keeps what it already generated. The run has left `running`, so the
+	 * runner claims nothing more; the finalize jobs still waiting turn into suggestion rows, then
+	 * `bbai_run_completed` fires once. A second finish is refused by load() (status is final).
+	 *
+	 * @param array $run Run row after the move.
+	 * @return array
+	 */
+	private function finalize_early( array $run ): array {
+		$id = (int) $run['id'];
+		if ( null !== $this->finalizer ) {
+			call_user_func( $this->finalizer, $run );
+		}
+		$this->runs->merge_stats( $id, array( 'counts' => $this->jobs->counts_by_status( $id ) ) );
+		$fresh = $this->runs->find( $id );
+		$fresh = null === $fresh ? $run : $fresh;
+		do_action( 'bbai_run_completed', $fresh );
+		$after = $this->runs->find( $id );
+		return null === $after ? $fresh : $after;
 	}
 
 	/**
