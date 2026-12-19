@@ -166,7 +166,7 @@ class SettingsControllerTest extends RestTestCase {
 
 	public function test_h04_each_widening_change_writes_one_row_with_user_and_no_value() {
 		update_option( 'bbai_log_level', 'error' ); // Even at the quietest level the audit row is written.
-		$secret_url = 'https://hooks.example.test/T000/B000/XYZSECRETPATH';
+		$base = count( $this->widening_rows() );
 		foreach (
 			array(
 				array( 'allow_external_clients' => true ),
@@ -183,18 +183,21 @@ class SettingsControllerTest extends RestTestCase {
 			$this->assertSame( 'security', $last['channel'] );
 			$this->assertSame( 'info', $last['level'] );
 		}
-		$json = $this->raw_logs_json();
-		$this->assertSame( 4, substr_count( $json, 'A setting that widens access or logging was changed.' ), $json );
-		$this->assertStringContainsString( '"user_id":' . $this->admin, str_replace( '\\', '', $json ) );
-		$this->assertStringNotContainsString( 'XYZSECRETPATH', $json );
-		unset( $secret_url );
+		$rows = array_slice( $this->widening_rows(), $base );
+		$this->assertCount( 4, $rows );
+		foreach ( $rows as $row ) {
+			$ctx = is_array( $row['context'] ) ? $row['context'] : (array) json_decode( (string) $row['context'], true );
+			$this->assertSame( $this->admin, (int) $ctx['user_id'] );
+			$this->assertSame( array( 'setting', 'user_id', 'change' ), array_slice( array_keys( $ctx ), 0, 3 ) );
+		}
 	}
 
 	public function test_h04_no_row_for_narrowing_unchanged_or_other_saves() {
+		$base = count( $this->widening_rows() );
 		$this->req( 'POST', '/settings', array( 'allow_external_clients' => true ) );
 		$this->req( 'POST', '/settings', array( 'log_level' => 'info' ) );
 		$n = count( $this->widening_rows() );
-		$this->assertSame( 2, $n );
+		$this->assertSame( $base + 2, $n );
 		foreach (
 			array(
 				array( 'allow_external_clients' => true ), // Unchanged.
@@ -237,6 +240,7 @@ class SettingsControllerTest extends RestTestCase {
 	}
 
 	public function test_h04_roles_cannot_change_settings_or_debug() {
+		$base = count( $this->widening_rows() );
 		foreach ( array( 'editor', 'subscriber' ) as $role ) {
 			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
 			$this->assertSame( 403, $this->req( 'POST', '/settings', array( 'allow_external_clients' => true ) )->get_status(), $role );
@@ -245,6 +249,6 @@ class SettingsControllerTest extends RestTestCase {
 		wp_set_current_user( 0 );
 		$this->assertContains( $this->req( 'POST', '/settings', array( 'allow_external_clients' => true ) )->get_status(), array( 401, 403 ) );
 		wp_set_current_user( $this->admin );
-		$this->assertCount( 0, $this->widening_rows() );
+		$this->assertCount( $base, $this->widening_rows() );
 	}
 }

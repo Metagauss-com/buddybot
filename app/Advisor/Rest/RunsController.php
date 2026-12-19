@@ -323,14 +323,7 @@ final class RunsController {
 	private static function estimate_guard( string $ticket_id, ?string $quality, ?int $cap ): ?\WP_Error {
 		$ticket = '' === $ticket_id ? null : Estimate_Ticket::find( $ticket_id );
 		if ( null === $ticket ) {
-			return new \WP_Error(
-				'bbai_estimate_required',
-				__( 'Get a fresh estimate first. An estimate is valid for 60 minutes and covers one run.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
-				array(
-					'status' => 412,
-					'field'  => 'estimate_id',
-				)
-			);
+			return BaseController::error( 'estimate_required', array( 'field' => 'estimate_id' ) );
 		}
 		$levels = (array) ( $ticket['levels'] ?? array() );
 		$level  = null !== $quality && isset( $levels[ $quality ] ) ? $quality : ( isset( $levels['balanced'] ) ? 'balanced' : (string) key( $levels ) );

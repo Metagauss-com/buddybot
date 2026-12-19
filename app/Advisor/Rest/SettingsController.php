@@ -163,29 +163,29 @@ final class SettingsController {
 	 * Whether a changed value widens access or logging (H-04); the returned context holds no secret and
 	 * no address, only a level name or a count.
 	 *
-	 * @param string $key Setting key.
-	 * @param mixed  $old Stored value before the save.
-	 * @param mixed  $new Value just saved.
+	 * @param string $key   Setting key.
+	 * @param mixed  $old   Stored value before the save.
+	 * @param mixed  $value Value just saved.
 	 * @return array|null Context to log, or null when the change does not widen anything.
 	 */
-	private static function widening( string $key, $old, $new ): ?array {
+	private static function widening( string $key, $old, $value ): ?array {
 		switch ( $key ) {
 			case 'allow_external_clients':
-				return true === $new ? array( 'change' => 'on' ) : null;
+				return true === $value ? array( 'change' => 'on' ) : null;
 			case 'log_level':
 				$rank = array_flip( Settings_Schema::LOG_LEVEL ); // Error, warning, info: later is more verbose.
-				return isset( $rank[ $new ] ) && $rank[ $new ] > ( $rank[ $old ] ?? -1 ) ? array(
+				return isset( $rank[ $value ] ) && $rank[ $value ] > ( $rank[ $old ] ?? -1 ) ? array(
 					'change' => 'raised',
-					'level'  => (string) $new,
+					'level'  => (string) $value,
 				) : null;
 			case Options::SET_EMAIL_RECIPIENTS:
-				$added = array_diff( array_map( 'intval', (array) $new ), array_map( 'intval', (array) $old ) );
+				$added = array_diff( array_map( 'intval', (array) $value ), array_map( 'intval', (array) $old ) );
 				return array() !== $added ? array(
 					'change' => 'added',
 					'count'  => count( $added ),
 				) : null;
 			case 'notify.webhook_url':
-				return is_string( $new ) && '' !== $new ? array( 'change' => is_string( $old ) && '' !== $old ? 'changed' : 'set' ) : null;
+				return is_string( $value ) && '' !== $value ? array( 'change' => is_string( $old ) && '' !== $old ? 'changed' : 'set' ) : null;
 		}
 		return null;
 	}

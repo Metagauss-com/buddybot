@@ -97,6 +97,8 @@ final class ErrorCatalogue {
 			'AI-RUN-010' => self::e( __( 'No search data source is connected yet.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), '`no_data_source`.', __( 'Connect Google or upload a CSV', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			'AI-RUN-011' => self::e( __( 'BuddyBot skipped a post that contained instructions aimed at AI.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), '`injection_suspected` (06 PIP-013).', __( 'Review post', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'warning' ),
 			'AI-RUN-012' => self::e( __( 'The run reached your plan\'s limit, so BuddyBot kept the most valuable items.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Throttle trimmed the plan (11).', __( 'See plan limits', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
+			// WP-21a (H-01): POST /runs without a valid estimate.
+			'AI-RUN-013' => self::e( __( 'Get a fresh estimate first. An estimate is valid for 60 minutes and covers one run.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Missing, unknown, expired or other-user `estimate_id` (JOB-051).', __( 'Get a new estimate', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
 			'AI-SUG-001' => self::e( __( 'BuddyBot dropped a suggestion that had no explanation.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Validation: reasoning missing.', $none, 'info' ),
 			'AI-SUG-002' => self::e( __( 'BuddyBot dropped a suggestion that referred to text that doesn\'t exist.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Op target hash not issued.', $none, 'info' ),
 			'AI-SUG-003' => self::e( __( 'A suggestion was hidden because you discarded the same one before.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'Fingerprint matches discard.', __( 'Review discarded suggestions', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), 'info' ),
@@ -198,6 +200,7 @@ final class ErrorCatalogue {
 			'locked'                    => 'AI-SYS-005',
 			'rate_limited'              => 'AI-SYS-011',
 			'budget_exceeded'           => 'AI-RUN-001',
+			'estimate_required'         => 'AI-RUN-013',
 			'price_unknown'             => 'AI-RUN-001',
 			'circuit_open'              => 'AI-AIP-004',
 			'rate_limit'                => 'AI-AIP-004',

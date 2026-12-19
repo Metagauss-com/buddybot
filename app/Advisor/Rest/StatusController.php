@@ -604,7 +604,9 @@ final class StatusController {
 				'price_known'     => (bool) $e->price_known,
 				'banner'          => (string) $e->banner,
 			);
-			$maxes[ $q ] = ( $e->price_known && 'usd_micros' === (string) $e->unit ) ? (int) $e->max_micros : 0; // Token-unit estimates are held to the token cap by the runner.
+
+			// Token-unit estimates are held to the token cap by the runner, so they store 0 micros.
+			$maxes[ $q ] = ( $e->price_known && 'usd_micros' === (string) $e->unit ) ? (int) $e->max_micros : 0;
 		}
 		return array(
 			'estimate_id'         => Estimate_Ticket::issue( $maxes, $posts ),

@@ -72,6 +72,7 @@ abstract class BaseController {
 		'run_active'               => array( 'run_active', 409 ),
 		'run_not_active'           => array( 'run_not_active', 409 ),
 		'budget_exceeded'          => array( 'budget_exceeded', 409 ),
+		'estimate_required'        => array( 'estimate_required', 412 ), // WP-21a (H-01).
 		'circuit_open'             => array( 'circuit_open', 503 ),
 		'locked'                   => array( 'locked', 423 ),
 		// WP-17c: diagnostics bundle (AI-SYS-009).
