@@ -175,4 +175,67 @@ class FreeBuildScriptsTest extends TestCase {
 		$this->assertSame( 0, $this->run_script( 'php ' . escapeshellarg( $this->root . '/bin/lib/strip-premium.php' ) . ' ' . escapeshellarg( $this->dir ) ) );
 		$this->assertSame( $sdk, file_get_contents( $this->dir . '/app/Advisor/Licensing/freemius/includes/f.php' ) );
 	}
+
+	/* ---- updater (WP-20d) ---- */
+
+	private function scan() {
+		$this->run_script( 'bash ' . escapeshellarg( $this->root . '/bin/scan-free-zip.sh' ) . ' ' . escapeshellarg( $this->dir ), $out );
+		return implode( "\n", $out );
+	}
+
+	public function test_scan_flags_update_api_hooks_everywhere_including_the_sdk_folder() {
+		$this->clean();
+		$this->put( 'app/Advisor/Licensing/freemius/includes/u.php', "<?php\nadd_filter( 'pre_set_site_transient_update_plugins', 'x' );\n" );
+		$this->put( 'app/Advisor/Other.php', "<?php\nadd_filter( 'plugins_api', 'x' );\nadd_filter( 'site_transient_update_plugins', 'x' );\n" );
+		$out = $this->scan();
+		$this->assertStringContainsString( 'app/Advisor/Licensing/freemius/includes/u.php:2: plugin update API "pre_set_site_transient_update_plugins"', $out );
+		$this->assertStringContainsString( 'app/Advisor/Other.php:2: plugin update API "plugins_api"', $out );
+		$this->assertStringContainsString( 'app/Advisor/Other.php:3: plugin update API "site_transient_update_plugins"', $out );
+		$this->assertStringContainsString( '3 finding(s)', $out );
+	}
+
+	public function test_scan_allow_list_is_exact() {
+		$this->clean();
+		$this->put( 'app/Advisor/Licensing/freemius/require.php', "<?php\nrequire_once WP_FS__DIR_INCLUDES . '/class-fs-plugin-updater.php';\n" );
+		$this->assertStringContainsString( '0 finding(s)', $this->scan() );
+		$this->put( 'app/Advisor/Licensing/freemius/require.php', "<?php\nrequire_once 'x/class-fs-plugin-updater.php';\n" );
+		$this->assertStringContainsString( '1 finding(s)', $this->scan() );
+	}
+
+	public function test_strip_updater_replaces_the_updater_and_removes_the_install_page_filter() {
+		$inc = 'app/Advisor/Licensing/freemius/includes/';
+		$this->put( $inc . 'class-fs-plugin-updater.php', "<?php\nclass FS_Plugin_Updater { function f() { add_filter( 'plugins_api', 'x' ); } }\n" );
+		$this->put( $inc . 'class-freemius.php', "<?php\nadd_filter( 'site_transient_update_plugins', array( 'Freemius', '_remove_fs_updates_from_plugin_install_page' ), 10, 2 );\n" );
+		$rc = $this->run_script( 'php ' . escapeshellarg( $this->root . '/bin/lib/strip-updater.php' ) . ' ' . escapeshellarg( $this->dir ), $out );
+		$this->assertSame( 0, $rc, implode( "\n", $out ) );
+		$stub = (string) file_get_contents( $this->dir . '/' . $inc . 'class-fs-plugin-updater.php' );
+		$this->assertStringContainsString( 'class FS_Plugin_Updater', $stub );
+		$this->assertStringNotContainsString( 'add_filter', $stub );
+		$this->assertStringNotContainsString( 'site_transient_update_plugins', (string) file_get_contents( $this->dir . '/' . $inc . 'class-freemius.php' ) );
+		$this->assertStringContainsString( '0 finding(s)', $this->scan() );
+		$this->assertSame( 0, $this->run_script( 'php -l ' . escapeshellarg( $this->dir . '/' . $inc . 'class-fs-plugin-updater.php' ), $lint ), implode( "\n", $lint ) );
+	}
+
+	public function test_strip_updater_refuses_an_sdk_it_does_not_recognise() {
+		$inc = 'app/Advisor/Licensing/freemius/includes/';
+		$this->put( $inc . 'class-fs-plugin-updater.php', "<?php\n" );
+		$this->put( $inc . 'class-freemius.php', "<?php\n// changed upstream\n" );
+		$this->assertSame( 3, $this->run_script( 'php ' . escapeshellarg( $this->root . '/bin/lib/strip-updater.php' ) . ' ' . escapeshellarg( $this->dir ), $out ) );
+		$this->assertStringContainsString( 'exactly once', implode( "\n", $out ) );
+	}
+
+	public function test_real_free_tree_has_no_updater_and_real_tree_keeps_it() {
+		$sdk  = $this->root . '/app/Advisor/Licensing/freemius/includes/class-fs-plugin-updater.php';
+		$main = getenv( 'BBAI_TEST_PLUGIN_FILE' );
+		$tree = $main ? dirname( $main ) : $this->root;
+		$file = $tree . '/app/Advisor/Licensing/freemius/includes/class-fs-plugin-updater.php';
+		$this->assertFileExists( $sdk );
+		$code = (string) file_get_contents( $file );
+		if ( is_file( $tree . '/app/Advisor/Premium/Loader__premium_only.php' ) ) {
+			$this->assertStringContainsString( 'pre_set_site_transient_update_plugins', $code, 'the source and premium trees keep the SDK updater' );
+		} else {
+			$this->assertStringNotContainsString( 'pre_set_site_transient_update_plugins', $code, 'the free tree has no updater' );
+			$this->assertStringNotContainsString( 'plugins_api', $code );
+		}
+	}
 }

@@ -9,7 +9,10 @@
  *   a) any file name or content containing the premium suffix or the @fs_premium_only tag;
  *   b) any premium class name (taken from the premium files of the repo, plus the fixed list below);
  *   c) the upsell words outside the allow-list;
- *   d) a secret key prefix, `api_token`, a Freemius secret key marker or a plan id.
+ *   d) a secret key prefix, `api_token`, a Freemius secret key marker or a plan id;
+ *   e) the plugin update API (WP-20d): `pre_set_site_transient_update_plugins`, `pre_set_transient_update_plugins`,
+ *      `site_transient_update_plugins`, `plugins_api` and `class-fs-plugin-updater`, anywhere in the tree INCLUDING the
+ *      vendored SDK, outside an explicit allow-list. WordPress.org forbids plugin updaters.
  */
 
 if ( 'cli' !== PHP_SAPI || $argc < 2 || ! is_dir( $argv[1] ) ) {
@@ -47,6 +50,17 @@ $allow_dirs = array( 'app/Advisor/assets/src/screens/setup/test/' );
 // d) secrets and plan ids.
 $secrets = '/\bsk_[A-Za-z0-9_]{8,}|api_token|\bsecret_key\b|\b(?:86342|86347|86349|86351)\b/';
 
+// e) update API. Allow-list: file => line regex. Every entry is a read of data or a file load, never a hook on update checks.
+$update_re    = '/\b(?:pre_set_site_transient_update_plugins|pre_set_transient_update_plugins|site_transient_update_plugins|plugins_api|class-fs-plugin-updater)\b/';
+$update_allow = array(
+	// Loads the no-op updater class of the free build (bin/lib/strip-updater.php).
+	'app/Advisor/Licensing/freemius/require.php'              => '/require_once WP_FS__DIR_INCLUDES \. \'\/class-fs-plugin-updater\.php\';/',
+	// Localhost-only icon lookup (a plain read of wordpress.org plugin data) and a local variable named like the function; no hook.
+	'app/Advisor/Licensing/freemius/includes/class-freemius.php' => '/function_exists\( \'plugins_api\' \)|= plugins_api\( \'plugin_information\'|\$plugins_api\b/',
+	// Translation source comments naming the (stubbed) updater file.
+	'app/Advisor/Licensing/freemius/languages/freemius.pot'   => '/^#: /',
+);
+
 $skip_dir = '/Licensing/freemius/';
 $found    = 0;
 $files    = 0;
@@ -60,10 +74,11 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $tree, 
 		continue;
 	}
 	$rel = substr( $f->getPathname(), strlen( $tree ) + 1 );
-	if ( false !== strpos( '/' . $rel, $skip_dir ) || false !== strpos( '/' . $rel, '/node_modules/' ) ) {
+	if ( false !== strpos( '/' . $rel, '/node_modules/' ) ) {
 		continue;
 	}
 	++$files;
+	$in_sdk = false !== strpos( '/' . $rel, $skip_dir );
 	if ( false !== strpos( $rel, '__premium_only' ) ) {
 		$report( $rel, 0, 'premium file name in the free tree' );
 	}
@@ -79,6 +94,12 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $tree, 
 	}
 	foreach ( $lines as $n => $line ) {
 		$ln = $n + 1;
+		if ( preg_match( $update_re, $line, $um ) && ! ( isset( $update_allow[ $rel ] ) && preg_match( $update_allow[ $rel ], $line ) ) ) {
+			$report( $rel, $ln, 'plugin update API "' . $um[0] . '" outside the allow-list (wordpress.org forbids updaters)' );
+		}
+		if ( $in_sdk ) {
+			continue;
+		}
 		if ( false !== strpos( $line, '__premium_only' ) || false !== strpos( $line, '@fs_premium_only' ) ) {
 			$report( $rel, $ln, 'premium marker' );
 		}

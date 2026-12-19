@@ -3,6 +3,7 @@
 # Dev only, not shipped. Usage: bin/check-free-build.sh
 #   1. rsync with .distignore into <out>/<slug>   (out = $BBAI_FREE_OUT or a fresh temp folder)
 #   2. strip the premium files, blocks and functions (bin/lib/strip-premium.php)
+#   2b. strip the plugin updater of the Freemius SDK (bin/lib/strip-updater.php): wordpress.org forbids updaters
 #   3. php -l every PHP file of the tree
 #   4. run the advisor unit suite against the stripped tree (BBAI_TEST_PLUGIN_FILE)
 # The last line printed is `FREE_TREE=<path>` for the caller. Exit 0 only when every step passes.
@@ -17,6 +18,7 @@ TREE="$OUT/$SLUG"
 rm -rf "$TREE"; mkdir -p "$TREE"
 rsync -a --exclude-from=.distignore ./ "$TREE/" || { echo "check-free-build: rsync failed" >&2; exit 1; }
 "$PHP_BIN" bin/lib/strip-premium.php "$TREE" || { echo "check-free-build: strip failed" >&2; exit 1; }
+"$PHP_BIN" bin/lib/strip-updater.php "$TREE" || { echo "check-free-build: updater strip failed" >&2; exit 1; }
 bad=0; n=0
 while IFS= read -r f; do
 	n=$((n + 1))

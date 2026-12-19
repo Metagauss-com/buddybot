@@ -104,6 +104,14 @@ else
 	record free fail "free tree build or scan failed"; tail -30 "$TMP/free-build.txt"; tail -30 "$TMP/free-scan.txt" 2>/dev/null
 fi
 
+# 6c premium tree (WP-20d): the premium zip content keeps the premium files and the SDK updater; the free tree has no updater (scan above)
+PREMIUM_ROOT="$TMP/premium"; mkdir -p "$PREMIUM_ROOT"
+if PHP_BIN="$PHP_BIN" bin/check-premium-tree.sh "$PREMIUM_ROOT" > "$TMP/premium-tree.txt" 2>&1; then
+	record premium_tree pass "$(grep -E 'premium files in the tree|updater hook lines' "$TMP/premium-tree.txt" | sed 's/^check-premium-tree: //' | tr '\n' ';')"
+else
+	record premium_tree fail "premium tree check failed"; tail -20 "$TMP/premium-tree.txt"
+fi
+
 # 7 phpcs (informational counts; the gate decides)
 phpcs_totals() { "$PHP_BIN" -r '$j=json_decode(file_get_contents($argv[1]),true); $t=isset($j["totals"])?$j["totals"]:array("errors"=>0,"warnings"=>0); echo json_encode(array("errors"=>$t["errors"],"warnings"=>$t["warnings"]));' "$1" 2>/dev/null || echo '{}'; }
 PHPCS_FILES="$TMP/phpcs-a.json"

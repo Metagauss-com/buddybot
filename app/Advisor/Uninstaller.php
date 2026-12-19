@@ -24,8 +24,14 @@ final class Uninstaller {
 	const STATE_OPTIONS  = array( 'bbai_fetch_state', 'bbai_prune_cursor', 'bbai_plan_snapshot' ); // Plan snapshot is a cache: purged always (D-088).
 	const CRON_HOOKS     = array( 'bbai_daily', 'bbai_tick', 'bbai_process_dirty', 'bbai_notify_digest', 'bbai_digest' );
 	const DELETE_DATA    = 'bbai_delete_data_on_uninstall';
-	const INCOMPLETE     = 'bbai_uninstall_incomplete';
-	const TIME_BOX       = 25;
+	// Freemius SDK state (WP-20d). The SDK keeps one set of options per site shared by every Freemius product on it, and its own
+	// uninstall hook never runs (WordPress runs uninstall.php instead) and would only call the API. Purged only with delete-data on
+	// AND when BuddyBot is the only Freemius product on the site (or network).
+	const FS_SLUG    = 'buddybot-ai-custom-ai-assistant-and-chat-agent';
+	const FS_PRODUCT = '48886';
+	const FS_OPTIONS = array( 'fs_accounts', 'fs_active_plugins', 'fs_api_cache', 'fs_debug_mode', 'fs_gdpr' );
+	const INCOMPLETE = 'bbai_uninstall_incomplete';
+	const TIME_BOX   = 25;
 
 	/**
 	 * Number of run() calls in this request.
@@ -74,9 +80,10 @@ final class Uninstaller {
 	 * @return void
 	 */
 	private static function run_network() {
-		$start  = microtime( true );
-		$offset = 0;
-		$left   = array();
+		$start      = microtime( true );
+		$offset     = 0;
+		$left       = array();
+		$all_delete = true;
 		do {
 			$ids = get_sites(
 				array(
@@ -93,6 +100,7 @@ final class Uninstaller {
 				switch_to_blog( $id );
 				try {
 					if ( self::has_data() ) {
+						$all_delete = $all_delete && '1' === (string) get_option( self::DELETE_DATA, '0' );
 						self::add_counts( self::purge_site( null, false ) );
 						++self::$report['sites'];
 					}
@@ -106,6 +114,13 @@ final class Uninstaller {
 		} while ( 100 === $page );
 
 		self::add_counts( array( 'usermeta' => self::purge_user_meta() ) );
+		if ( array() === $left && $all_delete && self::fs_is_sole_product( get_site_option( 'fs_accounts' ), get_site_option( 'fs_active_plugins' ) ) ) {
+			foreach ( self::FS_OPTIONS as $name ) {
+				if ( delete_site_option( $name ) ) {
+					self::add_counts( array( 'options' => 1 ) );
+				}
+			}
+		}
 		if ( array() === $left ) {
 			delete_site_option( self::INCOMPLETE );
 		} else {
@@ -204,8 +219,80 @@ final class Uninstaller {
 			if ( delete_option( self::DELETE_DATA ) ) {
 				++$counts['options'];
 			}
+			$counts['options'] += self::purge_freemius();
 		}
 		return $counts;
+	}
+
+	/**
+	 * Removes the Freemius SDK options, cron events and transients of this site, only when BuddyBot is the only
+	 * Freemius product here. Never makes a call to the SDK or the network.
+	 *
+	 * @return int Options removed.
+	 */
+	private static function purge_freemius() {
+		global $wpdb;
+		if ( ! self::fs_is_sole_product( get_option( 'fs_accounts' ), get_option( 'fs_active_plugins' ) ) ) {
+			return 0;
+		}
+		$n = 0;
+		foreach ( self::FS_OPTIONS as $name ) {
+			if ( delete_option( $name ) ) {
+				++$n;
+			}
+		}
+		foreach ( array( '_transient_fs_', '_transient_timeout_fs_', '_transient__fs_', '_transient_timeout__fs_' ) as $prefix ) {
+			foreach ( self::option_names( $wpdb->esc_like( $prefix ) . '%' ) as $name ) {
+				delete_option( $name );
+			}
+		}
+		$crons = _get_cron_array();
+		if ( is_array( $crons ) ) {
+			foreach ( $crons as $ts => $hooks ) {
+				foreach ( (array) $hooks as $hook => $events ) {
+					$flat = str_replace( '-', '_', (string) $hook );
+					if ( 0 !== strpos( $flat, 'fs_' ) || ( 'fs_debug_turn_off_logging_hook' !== $flat && false === strpos( $flat, str_replace( '-', '_', self::FS_SLUG ) ) && false === strpos( $flat, self::FS_PRODUCT ) ) ) {
+						continue;
+					}
+					foreach ( (array) $events as $event ) {
+						wp_unschedule_event( $ts, $hook, isset( $event['args'] ) ? $event['args'] : array() );
+					}
+				}
+			}
+		}
+		return $n;
+	}
+
+	/**
+	 * True when the Freemius state names no product other than BuddyBot (or holds no product at all).
+	 *
+	 * @param mixed $accounts Value of fs_accounts.
+	 * @param mixed $active   Value of fs_active_plugins.
+	 * @return bool
+	 */
+	private static function fs_is_sole_product( $accounts, $active ) {
+		$accounts = is_object( $accounts ) ? get_object_vars( $accounts ) : $accounts;
+		if ( is_array( $accounts ) ) {
+			foreach ( array( 'plugins', 'plugin_data', 'themes', 'theme_data', 'addons', 'file_slug_map', 'id_slug_type_path_map' ) as $key ) {
+				if ( empty( $accounts[ $key ] ) ) {
+					continue;
+				}
+				$map = is_object( $accounts[ $key ] ) ? get_object_vars( $accounts[ $key ] ) : (array) $accounts[ $key ];
+				foreach ( array_keys( $map ) as $k ) {
+					if ( self::FS_SLUG !== (string) $k && self::FS_PRODUCT !== (string) $k && self::FS_SLUG . '/buddybot.php' !== (string) $k ) {
+						return false;
+					}
+				}
+			}
+		}
+		$list = is_object( $active ) && isset( $active->plugins ) ? $active->plugins : array();
+		foreach ( (array) $list as $entry ) {
+			$path = is_object( $entry ) && isset( $entry->plugin_path ) ? (string) $entry->plugin_path : ( is_array( $entry ) && isset( $entry['plugin_path'] ) ? (string) $entry['plugin_path'] : '' );
+			if ( '' !== $path && self::FS_SLUG . '/buddybot.php' !== $path ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
