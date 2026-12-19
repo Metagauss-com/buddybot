@@ -78,7 +78,10 @@ export default function SidebarNav( {
 	const currentSection = sections.find( ( s ) => s.id === current );
 
 	return (
-		<div className={ `bbai-settings__nav${ open ? ' is-open' : '' }` }>
+		<div
+			className={ `bbai-settings__nav${ open ? ' is-open' : '' }` }
+			data-bbai-tour="settings-nav"
+		>
 			<Button
 				className="bbai-settings__disclosure"
 				variant="secondary"

@@ -1,10 +1,17 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import Screen from '../Screen';
+import { tourUrl } from '../sections/Tours';
 import Overview from '../../overview/Screen';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
+import { navigate } from '../../../shell/useTour';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
+jest.mock( '../../../shell/useTour', () => ( {
+	__esModule: true,
+	...jest.requireActual( '../../../shell/useTour' ),
+	navigate: jest.fn(),
+} ) );
 expect.extend( toHaveNoViolations );
 
 const ADMIN = {
@@ -39,9 +46,19 @@ function routes( extra = {} ) {
 		'PUT /notifications/prefs': ( o ) => ( { ...PREFS, ...o.data } ),
 		'GET /ui-state': {
 			v: 1,
-			tours: { overview: 'done', review: 'hidden' },
+			tours: { overview: 'done', review: 'hidden', settings: 'done' },
 		},
-		'PUT /ui-state': ( o ) => ( { v: 1, ...o.data } ),
+		// The server merges `tours` (depth 2), as StatusController does.
+		'PUT /ui-state': ( o ) => ( {
+			v: 1,
+			...o.data,
+			tours: {
+				overview: 'done',
+				review: 'hidden',
+				settings: 'done',
+				...( o.data.tours || {} ),
+			},
+		} ),
 		'GET /entitlements': { plan: 'free', limits: {} },
 		'GET /connections': { ai: [], google: [] },
 		...extra,
@@ -196,17 +213,43 @@ describe( 'tours section', () => {
 	it( 'shows status, replays one tour and resets all after confirm', async () => {
 		const calls = routes();
 		const r = await mount();
-		expect( screen.getByText( '1 completed' ) ).toBeTruthy();
-		expect( screen.getByText( 'Completed' ) ).toBeTruthy();
+		expect( screen.getByText( '2 completed' ) ).toBeTruthy();
+		expect( screen.getAllByText( 'Completed' ) ).toHaveLength( 2 );
 		expect( screen.getByText( 'Turned off' ) ).toBeTruthy();
+		// Turn back on: null, no navigation.
 		await act( async () =>
 			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Turn back on: Overview' } )
+				screen.getByRole( 'button', {
+					name: 'Turn back on: Review suggestions',
+				} )
 			)
 		);
 		expect(
 			calls.find( ( c ) => c.method === 'PUT' && c.data.tours ).data
+		).toEqual( { tours: { review: null } } );
+		expect( navigate ).not.toHaveBeenCalled();
+		// Replay (WP-19e): null, then the page opens with the tour arg.
+		await act( async () =>
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Replay: Overview' } )
+			)
+		);
+		expect(
+			calls.filter( ( c ) => c.method === 'PUT' && c.data.tours )[ 1 ]
+				.data
 		).toEqual( { tours: { overview: null } } );
+		expect( navigate ).toHaveBeenCalledWith(
+			'admin.php?page=bbai&tour=overview'
+		);
+		expect( tourUrl( '/wp-admin/', 'connect' ) ).toBe(
+			'/wp-admin/admin.php?page=bbai-settings&section=conn&tour=connect'
+		);
+		expect( tourUrl( '/wp-admin/', 'budget' ) ).toBe(
+			'/wp-admin/admin.php?page=bbai-settings&section=budget&tour=budget'
+		);
+		expect( tourUrl( '/wp-admin/', 'setup' ) ).toBe(
+			'/wp-admin/admin.php?page=bbai&view=setup&tour=setup'
+		);
 		fireEvent.click(
 			screen.getByRole( 'button', { name: 'Reset all tours' } )
 		);

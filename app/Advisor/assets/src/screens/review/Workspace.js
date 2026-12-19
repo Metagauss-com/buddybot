@@ -6,7 +6,7 @@
  */
 import { Button, Notice } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import { getWithHeaders } from '../../api/client';
@@ -20,6 +20,8 @@ import Toolbar from './Toolbar';
 import DecisionBar from './DecisionBar';
 import { useShortcut } from './useShortcuts';
 import { queueQuery, setArgs } from './util';
+import Tour from '../../shell/Tour';
+import { reviewTour } from './tour';
 
 /**
  * True while the viewport is at most `px` wide (matchMedia; false without it).
@@ -139,6 +141,11 @@ export default function Workspace( {
 	}, [ loaded, items.length ] );
 
 	const current = review.current;
+	const tourDef = useMemo( reviewTour, [] );
+	const tourDetail = useSelect(
+		( select ) => select( STORE_NAME ).getDetail( current ),
+		[ current ]
+	);
 	const index = items.findIndex( ( r ) => r.id === current );
 	const select = ( id ) => {
 		setReview( { current: id } );
@@ -331,6 +338,15 @@ export default function Workspace( {
 
 	return (
 		<div className={ `bbai-review${ showList ? '' : ' is-list-closed' }` }>
+			<Tour
+				def={ tourDef }
+				ready={
+					!! current &&
+					!! tourDetail.item &&
+					! tourDetail.isLoading &&
+					! tourDetail.error
+				}
+			/>
 			<Toolbar
 				listOpen={ narrow ? overlay : listOpen }
 				onToggleList={ toggle }
@@ -379,6 +395,7 @@ export default function Workspace( {
 				{ showList && (
 					<section
 						className="bbai-review__list"
+						data-bbai-tour="queue"
 						aria-labelledby="bbai-queue-title"
 					>
 						{ panel }
@@ -386,6 +403,7 @@ export default function Workspace( {
 				) }
 				<section
 					id="bbai-review-canvas"
+					data-bbai-tour="canvas"
 					className="bbai-review__canvas"
 					aria-label={ __(
 						'Suggestion',
@@ -396,6 +414,7 @@ export default function Workspace( {
 				</section>
 				<aside
 					id="bbai-review-sidebar"
+					data-bbai-tour="sidebar"
 					className="bbai-review__sidebar"
 					aria-label={ __(
 						'Details',

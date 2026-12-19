@@ -52,6 +52,39 @@ export function onboarding( done = {} ) {
 	};
 }
 
+const ALL_DONE = Object.fromEntries(
+	[
+		'overview',
+		'review',
+		'settings',
+		'logs',
+		'setup',
+		'connect',
+		'budget',
+	].map( ( id ) => [ id, 'done' ] )
+);
+
+/**
+ * WP-19e: a /ui-state answer without a `tours` map stands for a user who has seen every
+ * tour, so screen tests written before the tours never get an auto-started tour.
+ *
+ * @param {string} route Route.
+ * @param {*}      v     Answer.
+ * @return {*} Answer.
+ */
+function seenTours( route, v ) {
+	if (
+		route === '/ui-state' &&
+		v &&
+		typeof v === 'object' &&
+		! v.reject &&
+		! ( 'tours' in v )
+	) {
+		return { ...v, tours: ALL_DONE };
+	}
+	return v;
+}
+
 /**
  * Routes apiFetch calls: handlers keyed by "METHOD /route" (route without /bbai/v1).
  * Records every call in `calls`.
@@ -69,11 +102,14 @@ export function mockRoutes( handlers ) {
 		calls.push( { method, path: options.path, route, data: options.data } );
 		const key = `${ method } ${ route }`;
 		if ( ! ( key in handlers ) ) {
-			return Promise.resolve( {} );
+			return Promise.resolve( seenTours( route, {} ) );
 		}
 		const h = handlers[ key ];
 		try {
-			const v = typeof h === 'function' ? h( options, calls ) : h;
+			const v = seenTours(
+				route,
+				typeof h === 'function' ? h( options, calls ) : h
+			);
 			return v && v.reject
 				? Promise.reject( v.reject )
 				: Promise.resolve( v );

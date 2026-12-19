@@ -63,7 +63,7 @@ function Quality() {
 	const q = value( 'ui.quality' );
 	const at = Math.max( 0, QUALITY_STEPS.indexOf( q ) );
 	return (
-		<div className="bbai-field">
+		<div className="bbai-field" data-bbai-tour="budget-slider">
 			<RangeControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
@@ -122,7 +122,7 @@ function DryRun( { quality } ) {
 	};
 	const level = out && out.levels && out.levels[ quality ];
 	return (
-		<div className="bbai-field">
+		<div className="bbai-field" data-bbai-tour="budget-estimate">
 			<h3>
 				{ __(
 					'Dry-run estimate',
@@ -220,17 +220,19 @@ export default function Budget( { ctx } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			/>
-			<MoneyCap
-				k="budget.month_cap_micros"
-				label={ __(
-					'Per month (US dollars)',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'A hard ceiling for the calendar month.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			/>
+			<div data-bbai-tour="budget-cap">
+				<MoneyCap
+					k="budget.month_cap_micros"
+					label={ __(
+						'Per month (US dollars)',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'A hard ceiling for the calendar month.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				/>
+			</div>
 			<Text
 				k="budget.run_cap_tokens"
 				label={ __(

@@ -459,7 +459,7 @@ export default function TaskGoogle( { onSaved } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
-			<fieldset className="bbai-cards">
+			<fieldset className="bbai-cards" data-bbai-tour="conn-method">
 				<legend className="screen-reader-text">
 					{ __(
 						'Google connection method',

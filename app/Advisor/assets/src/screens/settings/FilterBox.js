@@ -65,7 +65,11 @@ export default function FilterBox( { value, onChange } ) {
 	}, [] );
 
 	return (
-		<div className="bbai-settings__filter" ref={ ref }>
+		<div
+			className="bbai-settings__filter"
+			ref={ ref }
+			data-bbai-tour="settings-filter"
+		>
 			<SearchControl
 				__nextHasNoMarginBottom
 				label={ __(

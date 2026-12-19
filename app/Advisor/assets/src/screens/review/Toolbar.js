@@ -96,6 +96,7 @@ export default function Toolbar( {
 			),
 			icon: 'editor-help',
 			onClick: onShortcuts,
+			tour: 'shortcuts',
 		},
 	];
 
@@ -171,6 +172,8 @@ export default function Toolbar( {
 				secondary.map( ( c ) => (
 					<Button
 						key={ c.label }
+						id={ c.tour ? 'bbai-shortcuts-button' : undefined }
+						data-bbai-tour={ c.tour }
 						variant="tertiary"
 						icon={ c.icon }
 						onClick={ c.onClick }

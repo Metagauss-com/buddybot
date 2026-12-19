@@ -10,6 +10,8 @@ import { speak } from '@wordpress/a11y';
 import Screen from '../Screen';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
 import { acceptState } from '../../../store/detail';
+import { resetTourLoad } from '../../../shell/useTour';
+import { reviewTour } from '../tour';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 jest.mock( '@wordpress/a11y', () => ( { speak: jest.fn() } ) );
@@ -562,5 +564,53 @@ describe( 'suggestion detail', () => {
 		).toBeTruthy();
 		const put = calls.find( ( c ) => c.method === 'PUT' );
 		expect( put.data ).toEqual( { review: { diff_mode: 'stacked' } } );
+	} );
+} );
+
+describe( 'review tour (WP-19e)', () => {
+	beforeEach( () => {
+		resetTourLoad();
+		window.innerWidth = 1024;
+		window.scrollTo = jest.fn();
+		window.matchMedia = undefined;
+	} );
+
+	it( 'starts once the first suggestion detail loaded; five steps from 09 section 8', async () => {
+		window.history.replaceState(
+			null,
+			'',
+			'/wp-admin/admin.php?page=bbai-review&suggestion=1'
+		);
+		expect( reviewTour().steps.map( ( s ) => s.target ) ).toEqual( [
+			'queue',
+			'canvas',
+			'sidebar',
+			'decision',
+			'shortcuts',
+		] );
+		routes( { extra: { 'GET /ui-state': { v: 1, tours: {} } } } );
+		await mount();
+		const dialog = await screen.findByRole( 'dialog', {
+			name: 'Suggestion list',
+		} );
+		expect( dialog.textContent ).toContain( 'Step 1 of 5' );
+		expect( dialog.textContent ).toContain( 'what BuddyBot wants' );
+		expect( await a11y( dialog ) ).toHaveNoViolations();
+	} );
+
+	it( 'does not start when the detail failed to load', async () => {
+		window.history.replaceState(
+			null,
+			'',
+			'/wp-admin/admin.php?page=bbai-review&suggestion=1'
+		);
+		routes( {
+			extra: {
+				'GET /ui-state': { v: 1, tours: {} },
+				'GET /suggestions/1': { reject: { message: 'x', code: 'x' } },
+			},
+		} );
+		await mount();
+		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
 	} );
 } );

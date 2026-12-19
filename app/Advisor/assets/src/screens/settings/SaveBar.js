@@ -24,6 +24,7 @@ export default function SaveBar( { dirty, saving, onSave, onDiscard } ) {
 	return (
 		<div
 			className="bbai-savebar"
+			data-bbai-tour="savebar"
 			role="region"
 			aria-label={ __(
 				'Save changes',

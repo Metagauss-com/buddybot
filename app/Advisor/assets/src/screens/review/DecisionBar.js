@@ -587,7 +587,7 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 	const discardBlocked = ! discardOk && !! item;
 
 	return (
-		<div className="bbai-decision">
+		<div className="bbai-decision" data-bbai-tour="decision">
 			{ undo && (
 				<div className="bbai-decision__undo" role="status">
 					{ tooLate ? (

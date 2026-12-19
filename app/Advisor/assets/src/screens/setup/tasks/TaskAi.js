@@ -327,7 +327,7 @@ export default function TaskAi( { onSaved, inSettings = false } ) {
 					) }
 			</p>
 			<TaskError error={ error } />
-			<div className="bbai-actions">
+			<div className="bbai-actions" data-bbai-tour="conn-test">
 				{ ( needsKey || ( isWp && ! current.configured ) ) &&
 					chosen !== 'compat' && (
 						<Button

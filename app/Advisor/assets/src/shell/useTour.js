@@ -3,7 +3,7 @@
  * (null = will show, done, hidden). Auto-start: data loaded (`ready`), status null, no
  * overlay open, width >= 600px, at least one target present, one tour per page load. A
  * `tour=<id>` URL arg starts that tour once regardless of status, then is removed. No
- * browser storage.
+ * browser storage. Replay-only tours (`auto: false`) show beacons only once started.
  */
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { useDispatch, useSelect } from '@wordpress/data';
@@ -81,11 +81,21 @@ export default function useTour( def, ready ) {
 	}, [] );
 
 	const loaded = !! ui.data && ready;
-	const status = ( ( ui.data && ui.data.tours ) || {} )[ def.id ];
+	// Status at page load: a change during the visit (Turn back on, Reset all) applies on the
+	// next visit, so Reset on the Settings page does not start the Settings tour at once.
+	const first = useRef( undefined );
+	if ( ui.data && first.current === undefined ) {
+		first.current = ( ui.data.tours || {} )[ def.id ] || null;
+	}
+	const status = first.current;
 	const isForced = forced.current === def.id;
 	const active =
 		loaded &&
-		( shown || isForced || ( status !== 'done' && status !== 'hidden' ) );
+		( shown ||
+			isForced ||
+			( def.auto !== false &&
+				status !== 'done' &&
+				status !== 'hidden' ) );
 
 	const present = useCallback(
 		() => def.steps.filter( ( s ) => findTarget( s.target ) ),

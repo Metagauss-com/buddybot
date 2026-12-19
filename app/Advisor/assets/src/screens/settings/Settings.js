@@ -15,6 +15,8 @@ import {
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
+import Tour from '../../shell/Tour';
+import { budgetTour, connectTour, settingsTour } from './tour';
 import { readArg } from '../../shell/useUrlState';
 import ConfirmDialog from '../../shell/ConfirmDialog';
 import { useToast } from '../../shell/Toasts';
@@ -111,6 +113,10 @@ export default function Settings( { sections: all } ) {
 	const restored = useRef( false );
 
 	const manage = !! ( data.boot.caps && data.boot.caps.manage );
+	const tours = useMemo(
+		() => [ settingsTour(), connectTour(), budgetTour() ],
+		[]
+	);
 
 	useEffect( () => {
 		if ( manage ) {
@@ -280,6 +286,23 @@ export default function Settings( { sections: all } ) {
 
 	return (
 		<div className="bbai-settings">
+			{ tours.map( ( def ) => (
+				<Tour
+					key={ def.id }
+					def={ def }
+					ready={
+						( ! manage ||
+							( !! data.settings.data &&
+								! data.settings.error ) ) &&
+						( def.id === 'settings' ||
+							( section &&
+								section.id ===
+									( def.id === 'connect'
+										? 'conn'
+										: 'budget' ) ) )
+					}
+				/>
+			) ) }
 			<p className="bbai-settings__intro">
 				{ __(
 					'Control connections, spending, schedule and the rules BuddyBot follows. Nothing is published without your approval.',

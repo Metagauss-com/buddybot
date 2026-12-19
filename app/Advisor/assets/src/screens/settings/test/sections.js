@@ -4,6 +4,8 @@ import Screen from '../Screen';
 import SECTIONS from '../sections';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
 import { allowedCadences } from '../sections/Triggers';
+import { resetTourLoad } from '../../../shell/useTour';
+import { budgetTour, connectTour, settingsTour } from '../tour';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 expect.extend( toHaveNoViolations );
@@ -423,5 +425,88 @@ describe( 'authorship, voice and rules', () => {
 		const del = calls.find( ( c ) => c.method === 'DELETE' );
 		expect( del.route ).toBe( '/discards/5' );
 		expect( del.data ).toEqual( { confirm: true } );
+	} );
+} );
+
+describe( 'settings tours (WP-19e)', () => {
+	const NEW = { 'GET /ui-state': { v: 1, tours: {} } };
+	const targets = ( def ) => def.steps.map( ( s ) => s.target );
+	beforeEach( () => {
+		resetTourLoad();
+		window.innerWidth = 1024;
+	} );
+
+	it( 'definitions match SRS 09 section 8 ids', () => {
+		expect( targets( settingsTour() ) ).toEqual( [
+			'settings-nav',
+			'settings-filter',
+			'savebar',
+		] );
+		expect( targets( connectTour() ) ).toEqual( [
+			'conn-method',
+			'conn-test',
+		] );
+		expect( targets( budgetTour() ) ).toEqual( [
+			'budget-cap',
+			'budget-slider',
+			'budget-estimate',
+		] );
+		expect( connectTour().auto ).toBe( false );
+		expect( budgetTour().auto ).toBe( false );
+	} );
+
+	it( 'settings tour starts on first visit; connect and budget never auto-start', async () => {
+		routes( NEW );
+		await mount( 'budget' );
+		const dialog = await screen.findByRole( 'dialog', {
+			name: 'Setting groups',
+		} );
+		expect( dialog.textContent ).toContain( 'Step 1 of 3' );
+		expect(
+			screen.queryByRole( 'button', { name: 'Show tip: Monthly limit' } )
+		).toBeNull();
+		let res;
+		await act( async () => {
+			res = await axe( dialog );
+		} );
+		expect( res ).toHaveNoViolations();
+	} );
+
+	it( 'section=budget&tour=budget starts the budget tour only', async () => {
+		routes( NEW );
+		window.history.replaceState(
+			null,
+			'',
+			'/wp-admin/admin.php?page=bbai-settings&section=budget&tour=budget'
+		);
+		renderWith( Screen, ADMIN );
+		for ( let i = 0; i < 4; i++ ) {
+			await act( async () => {} );
+		}
+		const dialog = await screen.findByRole( 'dialog', {
+			name: 'Monthly limit',
+		} );
+		expect( dialog.textContent ).toContain( 'Step 1 of 3' );
+		expect( screen.getAllByRole( 'dialog' ) ).toHaveLength( 1 );
+		expect( window.location.search ).toBe(
+			'?page=bbai-settings&section=budget'
+		);
+	} );
+
+	it( 'section=conn&tour=connect starts the connect tour', async () => {
+		routes( NEW );
+		window.history.replaceState(
+			null,
+			'',
+			'/wp-admin/admin.php?page=bbai-settings&section=conn&tour=connect'
+		);
+		renderWith( Screen, ADMIN );
+		for ( let i = 0; i < 4; i++ ) {
+			await act( async () => {} );
+		}
+		const dialog = await screen.findByRole( 'dialog', {
+			name: 'Google connection',
+		} );
+		expect( dialog.textContent ).toContain( 'Step 1 of 2' );
 	} );
 } );

@@ -7,7 +7,9 @@
 import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
+import { addQueryArgs } from '@wordpress/url';
 import ConfirmDialog from '../../../shell/ConfirmDialog';
+import { navigate } from '../../../shell/useTour';
 import { Toggle, useDraft } from '../fields';
 
 export const TOUR_IDS = [
@@ -19,6 +21,29 @@ export const TOUR_IDS = [
 	'connect',
 	'budget',
 ];
+
+// Page of each tour; Replay opens it with `tour=<id>` (WP-19e).
+const PAGES = {
+	overview: { page: 'bbai' },
+	review: { page: 'bbai-review' },
+	settings: { page: 'bbai-settings' },
+	logs: { page: 'bbai-logs' },
+	setup: { page: 'bbai', view: 'setup' },
+	connect: { page: 'bbai-settings', section: 'conn' },
+	budget: { page: 'bbai-settings', section: 'budget' },
+};
+
+/**
+ * @param {string} adminUrl Admin URL.
+ * @param {string} id       Tour id.
+ * @return {string} Page URL that starts the tour once.
+ */
+export function tourUrl( adminUrl, id ) {
+	return addQueryArgs( ( adminUrl || '' ) + 'admin.php', {
+		...PAGES[ id ],
+		tour: id,
+	} );
+}
 
 function tourName( id ) {
 	switch ( id ) {
@@ -105,15 +130,37 @@ export default function Tours( { ctx } ) {
 							<Button
 								variant="secondary"
 								disabled={ busy }
-								onClick={ () => write( { [ id ]: null } ) }
-								aria-label={ sprintf(
-									/* translators: %s: tour name. */
-									__(
-										'Turn back on: %s',
-										'buddybot-ai-custom-ai-assistant-and-chat-agent'
-									),
-									tourName( id )
-								) }
+								onClick={ async () => {
+									const replay = tours[ id ] === 'done';
+									await write( { [ id ]: null } );
+									if ( replay ) {
+										navigate(
+											tourUrl(
+												ctx.boot && ctx.boot.adminUrl,
+												id
+											)
+										);
+									}
+								} }
+								aria-label={
+									tours[ id ] === 'done'
+										? sprintf(
+												/* translators: %s: tour name. */
+												__(
+													'Replay: %s',
+													'buddybot-ai-custom-ai-assistant-and-chat-agent'
+												),
+												tourName( id )
+											)
+										: sprintf(
+												/* translators: %s: tour name. */
+												__(
+													'Turn back on: %s',
+													'buddybot-ai-custom-ai-assistant-and-chat-agent'
+												),
+												tourName( id )
+											)
+								}
 							>
 								{ tours[ id ] === 'done'
 									? __(
