@@ -126,7 +126,7 @@ describe( 'screen tours', () => {
 			'bundle-btn',
 		] );
 		expect( logsTour().steps[ 1 ].text ).toBe(
-			'Run history shows each run in five stages.'
+			'Run history shows each run stage by stage.'
 		);
 	} );
 

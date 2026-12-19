@@ -72,7 +72,7 @@ export function useReviewMeta( canManage, load = false ) {
 }
 
 /**
- * Compact run text: "Run #14: planning changes, 4 of 11 jobs".
+ * Compact run text: "Run #14: Planning changes (4 of 11 jobs)".
  *
  * @param {Object} run RunStatus.
  * @return {string} Text.

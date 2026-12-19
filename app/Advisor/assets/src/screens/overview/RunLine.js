@@ -34,35 +34,35 @@ const STAGES = [
 export function stageName( stage ) {
 	const names = {
 		collect: __(
-			'reading your posts and Google data',
+			'Reading your posts and Google data',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		digest: __(
-			'summarising your posts',
+			'Summarising your posts',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		profile: __(
-			'learning your site',
+			'Learning your site',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		candidates: __(
-			'finding opportunities',
+			'Finding opportunities',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		plan: __(
-			'planning changes',
+			'Planning changes',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		execute: __(
-			'writing suggestions',
+			'Writing suggestions',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		verify: __(
-			'checking suggestions',
+			'Checking suggestions',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		finalize: __(
-			'finishing up',
+			'Finishing up',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 	};
@@ -81,11 +81,11 @@ export function runText( run ) {
 	const head =
 		run.status === 'paused'
 			? __(
-					'The run is paused.',
+					'Run paused.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				)
 			: __(
-					'A run is in progress.',
+					'Run in progress.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				);
 	const where =
@@ -178,7 +178,7 @@ export default function RunLine( { run, canManage } ) {
 						onClick={ () => setConfirm( true ) }
 					>
 						{ __(
-							'Cancel run',
+							'Stop run',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</Button>
@@ -187,11 +187,11 @@ export default function RunLine( { run, canManage } ) {
 			{ confirm && (
 				<ConfirmDialog
 					title={ __(
-						'Cancel this run?',
+						'Stop this run?',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					confirmLabel={ __(
-						'Cancel run',
+						'Stop run',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					isDestructive
@@ -201,14 +201,14 @@ export default function RunLine( { run, canManage } ) {
 				>
 					<p>
 						{ __(
-							'BuddyBot stops this run. Nothing on your site is changed.',
+							'BuddyBot stops this run. Nothing on your site changes.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
 					<CheckboxControl
 						__nextHasNoMarginBottom
 						label={ __(
-							'Keep the suggestions that are already ready',
+							'Keep suggestions that are already ready',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 						checked={ keep }
@@ -241,7 +241,7 @@ export function FailureBanner( { lastRun, canManage } ) {
 				{ sprintf(
 					/* translators: %d: run number. */
 					__(
-						'Run #%d stopped with an error before it finished.',
+						'Run #%d stopped with an error.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					),
 					Number( lastRun.id )

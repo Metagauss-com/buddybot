@@ -69,7 +69,7 @@ describe( 'screens', () => {
 			data: { status: 500 },
 		} );
 		const { container } = renderScreen( 'overview', Overview );
-		await screen.findAllByText( /Could not load the status/ );
+		await screen.findAllByText( /Couldn't load the status/ );
 		expect(
 			screen.getByRole( 'button', { name: 'Try again' } )
 		).toBeTruthy();

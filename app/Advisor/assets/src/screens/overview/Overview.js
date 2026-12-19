@@ -44,7 +44,7 @@ export function SetupLine( { setup, canManage, adminUrl } ) {
 			{ sprintf(
 				/* translators: 1: tasks done, 2: tasks in total. */
 				__(
-					'Setup: %1$d of %2$d done.',
+					'Setup: %1$d of %2$d steps done.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				Number( setup.done ) || 0,
@@ -99,7 +99,7 @@ export default function Overview() {
 			<Notice status="error" isDismissible={ false }>
 				<p>
 					{ __(
-						'Could not load the status.',
+						"Couldn't load the status.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -165,12 +165,12 @@ export default function Overview() {
 					<p>
 						<strong>
 							{ __(
-								'Your Google connection stopped working, so no new data can be read.',
+								"Your Google connection stopped working, so BuddyBot can't read new data.",
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</strong>{ ' ' }
 						{ __(
-							'Connect Google again to keep daily data flowing. Runs pause if it lapses.',
+							'Connect Google again. Runs pause until you do.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -217,7 +217,7 @@ export default function Overview() {
 				<Notice status="error" isDismissible={ false }>
 					<p>
 						{ __(
-							'Could not load your Google numbers.',
+							"Couldn't load your Google numbers.",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -242,7 +242,7 @@ export default function Overview() {
 				>
 					<p>
 						{ __(
-							'Finish setup and run BuddyBot once. Your numbers appear here after the first run.',
+							'Finish setup and run BuddyBot once. Your numbers appear here after that.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -254,7 +254,7 @@ export default function Overview() {
 						{ g.noGa4 && (
 							<p className="bbai-kpis-head__note">
 								{ __(
-									'Google Analytics 4 is not connected, so visit and engagement numbers are hidden. Search data still works.',
+									"Google Analytics 4 isn't connected, so visit numbers are hidden. Search data still works.",
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 							</p>
@@ -263,7 +263,7 @@ export default function Overview() {
 							{ sprintf(
 								/* translators: %s: time since the data was read, such as "2 hours ago". */
 								__(
-									'Updated: %s',
+									'Updated %s',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								),
 								timeAgo( ins.generated_gmt )

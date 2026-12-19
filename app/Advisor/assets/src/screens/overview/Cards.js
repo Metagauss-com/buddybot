@@ -15,7 +15,7 @@ export function PendingCard( { pending, adminUrl, canRun } ) {
 		<div className="bbai-card">
 			<h2 className="bbai-card__title">
 				{ __(
-					'Waiting for your review',
+					'Waiting for review',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</h2>
@@ -42,7 +42,7 @@ export function PendingCard( { pending, adminUrl, canRun } ) {
 				<>
 					<p>
 						{ __(
-							'Nothing is waiting. The next run will add new ideas.',
+							'No suggestions waiting. The next run will add new ones.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -136,7 +136,7 @@ export function NextRunCard( { next, adminUrl, canManage } ) {
 			) : (
 				<p className="bbai-card__line">
 					{ __(
-						'Runs only when you start one',
+						'Runs only when you start it',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

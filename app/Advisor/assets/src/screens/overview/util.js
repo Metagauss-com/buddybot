@@ -41,7 +41,7 @@ export function deltaText( now, before, lowerIsBetter = false ) {
 	const diff = a - b;
 	if ( diff === 0 ) {
 		return __(
-			'Same as the 28 days before',
+			'Same as the previous 28 days',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
@@ -51,7 +51,7 @@ export function deltaText( now, before, lowerIsBetter = false ) {
 		? sprintf(
 				/* translators: %1$s: change amount. */
 				__(
-					'%1$s better than the 28 days before',
+					'%1$s up on the previous 28 days',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				abs
@@ -59,7 +59,7 @@ export function deltaText( now, before, lowerIsBetter = false ) {
 		: sprintf(
 				/* translators: %1$s: change amount. */
 				__(
-					'%1$s worse than the 28 days before',
+					'%1$s down on the previous 28 days',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				abs

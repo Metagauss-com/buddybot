@@ -195,15 +195,13 @@ describe( 'overview', () => {
 	it( 'gated sections show the sentence and no rows', async () => {
 		routes();
 		renderWith( Overview, BOOT );
-		await screen.findByText(
-			'Competing-page checks are part of the Pro plan.'
-		);
+		await screen.findByText( 'Competing pages is a Pro plan feature.' );
 		expect( screen.queryByText( /secret phrase/ ) ).toBeNull();
 		fireEvent.click(
 			screen.getByRole( 'tab', { name: 'Losing traffic' } )
 		);
 		await screen.findByText(
-			'Checks for pages losing traffic are part of the Plus plan.'
+			'Pages losing traffic is a Plus plan feature.'
 		);
 		expect( screen.queryByText( /down from/ ) ).toBeNull();
 	} );
@@ -256,9 +254,7 @@ describe( 'overview', () => {
 				'detector.cannibalisation': false,
 			},
 		} );
-		await screen.findByText(
-			'Competing-page checks are part of the Pro plan.'
-		);
+		await screen.findByText( 'Competing pages is a Pro plan feature.' );
 		fireEvent.click(
 			screen.getByRole( 'tab', { name: 'Losing traffic' } )
 		);
@@ -266,9 +262,7 @@ describe( 'overview', () => {
 			await screen.findByText( '1 clicks, down from 9' )
 		).toBeTruthy();
 		expect(
-			screen.queryByText(
-				'Checks for pages losing traffic are part of the Plus plan.'
-			)
+			screen.queryByText( 'Pages losing traffic is a Plus plan feature.' )
 		).toBeNull();
 	} );
 
@@ -276,7 +270,7 @@ describe( 'overview', () => {
 		routes();
 		const { container } = renderWith( Overview, BOOT );
 		await screen.findByText(
-			/Clicks: 120 in the last 28 days, 100 in the 28 days before\. 20 better than the 28 days before/
+			/Clicks: 120 in the last 28 days, 100 in the 28 days before\. 20 up on the previous 28 days/
 		);
 		// Only two totals exist (no daily series), so no sparkline is drawn (DQ-15).
 		expect(
@@ -440,7 +434,7 @@ describe( 'overview', () => {
 		} );
 		r = renderWith( Overview, BOOT );
 		const ga4 = await screen.findAllByText(
-			/Google Analytics 4 is not connected/
+			/Google Analytics 4 isn't connected/
 		);
 		// DQ-20: a muted line in the KPI head with the data age, not a notice box.
 		const head = ga4[ 0 ].closest( '.bbai-kpis-head' );
@@ -464,7 +458,7 @@ describe( 'overview', () => {
 		} );
 		r = renderWith( Overview, BOOT );
 		await screen.findByText( 'Reconnect Google' );
-		await screen.findAllByText( 'Could not load your Google numbers.' );
+		await screen.findAllByText( "Couldn't load your Google numbers." );
 		expect( await check( r.container ) ).toHaveNoViolations();
 	} );
 
@@ -476,7 +470,7 @@ describe( 'overview', () => {
 		} );
 		renderWith( Overview, { ...BOOT, caps: { review: true } } );
 		expect(
-			await screen.findByText( /Setup: 3 of 7 done\./ )
+			await screen.findByText( /Setup: 3 of 7 steps done\./ )
 		).toBeTruthy();
 	} );
 
@@ -512,8 +506,8 @@ describe( 'overview', () => {
 			} ),
 		} );
 		renderWith( Overview, BOOT );
-		await screen.findByText( /Stage 5 of 8: planning changes\./ );
-		fireEvent.click( screen.getByRole( 'button', { name: 'Cancel run' } ) );
+		await screen.findByText( /Stage 5 of 8: Planning changes\./ );
+		fireEvent.click( screen.getByRole( 'button', { name: 'Stop run' } ) );
 		const dialog = await screen.findByRole( 'dialog' );
 		expect( calls.some( ( c ) => c.route === '/runs/5/cancel' ) ).toBe(
 			false
@@ -629,7 +623,7 @@ describe( 'opportunities numbers (DQ-18)', () => {
 		const zero = screen.getByText( 'phrase 6' ).closest( 'tr' );
 		expect( zero.querySelectorAll( 'td.num' )[ 3 ].textContent ).toBe( '' );
 		expect(
-			screen.getByText( /rough estimate of what a page-one spot/ )
+			screen.getByText( /rough guess at what a page-one spot/ )
 		).toBeTruthy();
 		expect( await check( container ) ).toHaveNoViolations();
 	} );

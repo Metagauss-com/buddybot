@@ -28,7 +28,7 @@ export function logsTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'Run history shows each run in five stages.',
+					'Run history shows each run stage by stage.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},

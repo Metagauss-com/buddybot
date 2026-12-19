@@ -253,7 +253,7 @@ function OppTable( { name, rows } ) {
 		return (
 			<p>
 				{ __(
-					'No opportunities found yet. They appear after a run with enough Google data.',
+					'No opportunities yet. They appear after a run with enough Google data.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -265,11 +265,11 @@ function OppTable( { name, rows } ) {
 			<caption className="bbai-card__muted">
 				{ strike
 					? __(
-							'These pages rank just below page one for phrases people search. A small improvement can move them up. Estimated extra clicks is a rough estimate of what a page-one spot could add, not a promise.',
+							'These pages rank just below page one. A small improvement could move them up. Estimated extra clicks is a rough guess at what a page-one spot could add, not a promise.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						)
 					: __(
-							'These pages get fewer clicks than they did before. They may be out of date.',
+							'These pages get fewer clicks than before. They may be out of date.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 			</caption>
@@ -410,7 +410,7 @@ export function Opportunities( { lists, boot } ) {
 						return (
 							<p className="bbai-gated">
 								{ __(
-									'Checks for pages losing traffic are part of the Plus plan.',
+									'Pages losing traffic is a Plus plan feature.',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 							</p>
@@ -446,7 +446,7 @@ export function Competing( { rows, boot } ) {
 			{ ! on && (
 				<p className="bbai-gated">
 					{ __(
-						'Competing-page checks are part of the Pro plan.',
+						'Competing pages is a Pro plan feature.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -454,7 +454,7 @@ export function Competing( { rows, boot } ) {
 			{ on && (
 				<p>
 					{ __(
-						'When two pages target the same phrase, Google may split clicks between them.',
+						'When two pages target the same phrase, Google may split the clicks.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -462,7 +462,7 @@ export function Competing( { rows, boot } ) {
 			{ on && ! list.length && (
 				<p>
 					{ __(
-						'No pages are competing with each other.',
+						'No competing pages found.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -545,7 +545,7 @@ export function NeedsYou() {
 			</h2>
 			<p className="bbai-card__muted bbai-card__note">
 				{ __(
-					'Steps only you can do. BuddyBot cannot do these for you.',
+					"Steps only you can do. BuddyBot can't do these for you.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

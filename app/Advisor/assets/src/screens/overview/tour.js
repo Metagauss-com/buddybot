@@ -17,7 +17,7 @@ export function overviewTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'This is your status row. It shows what is waiting, when BuddyBot last ran, and when it runs next.',
+					"This row shows what's waiting, when BuddyBot last ran and when it runs next.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},
@@ -28,7 +28,7 @@ export function overviewTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'These numbers come from Google: clicks and how often your pages were shown.',
+					'These Google numbers show clicks and how often your pages appeared.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},
@@ -39,7 +39,7 @@ export function overviewTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'These pages are close to page one or losing traffic. BuddyBot suggests fixes for them.',
+					'These pages are close to page one or losing traffic. BuddyBot suggests fixes.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},
@@ -61,7 +61,7 @@ export function overviewTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'The bell shows new messages. Unread ones are marked with the word Unread.',
+					'The bell shows new notifications. Unread ones are marked "Unread".',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},

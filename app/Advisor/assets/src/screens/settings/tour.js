@@ -17,7 +17,7 @@ export function settingsTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'Pick a group on the left. Each line shows its current status.',
+					'Pick a group on the left. Each shows its status.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},
@@ -28,7 +28,7 @@ export function settingsTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'Type here to find a setting. Press / to jump to this box.',
+					'Type to find a setting, or press / to jump here.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},
@@ -39,7 +39,7 @@ export function settingsTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'Your changes are saved when you press Save changes. Nothing is saved before that.',
+					'Changes are saved only when you press Save changes.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},
@@ -96,7 +96,7 @@ export function budgetTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'Set the most you are willing to spend in a month. BuddyBot stops there.',
+					'Set the most you want to spend each month. BuddyBot stops there.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},
@@ -118,7 +118,7 @@ export function budgetTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'Press Estimate next run to see a cost range before you spend anything.',
+					'Press Estimate next run to see a cost range first.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},

@@ -200,7 +200,7 @@ describe( 'review screen', () => {
 		const bar = container.querySelector( '.bbai-review-bar' );
 		expect(
 			within( bar ).getByText(
-				'Run #14: planning changes (4 of 11 jobs)'
+				'Run #14: Planning changes (4 of 11 jobs)'
 			)
 		).toBeTruthy();
 		expect( within( bar ).queryByRole( 'button' ) ).toBeNull();
@@ -549,7 +549,7 @@ describe( 'review screen', () => {
 		await screen.findByText( 'No suggestions yet' );
 		expect(
 			await screen.findByText(
-				/Analysis #1 is running/,
+				/Run #1 is running/,
 				{},
 				{ timeout: 10000 }
 			)
@@ -599,7 +599,7 @@ describe( 'review screen', () => {
 		expect(
 			screen.queryByRole( 'button', { name: 'Run BuddyBot now' } )
 		).toBeNull();
-		expect( screen.getByText( /Analysis #7 is running/ ) ).toBeTruthy();
+		expect( screen.getByText( /Run #7 is running/ ) ).toBeTruthy();
 	} );
 
 	it( 'all caught up shows the next run time', async () => {

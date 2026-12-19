@@ -52,7 +52,7 @@ export default function RunNow( { primary = false } ) {
 			setEstimate( null );
 			toast(
 				__(
-					'BuddyBot has started a run.',
+					'Run started.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				)
 			);
@@ -98,7 +98,7 @@ export default function RunNow( { primary = false } ) {
 							? sprintf(
 									/* translators: 1: low estimate, 2: high estimate. */
 									__(
-										'It uses your AI budget. The estimate for your AI bill is %1$s to %2$s. Nothing changes on your site until you approve.',
+										'It uses your AI budget. Estimated AI bill: %1$s to %2$s. Nothing changes on your site until you approve.',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									),
 									money( level.low_micros ),
