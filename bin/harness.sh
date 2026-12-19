@@ -129,6 +129,16 @@ if [ -d app/Advisor ]; then
 fi
 record phpcs pass "informational; gate decides" "{\"ruleset\":$A,\"loader_5_6\":$B_JSON,\"module_7_4\":$C_JSON}"
 
+# 7b php74 (WP-21d, F-06): no PHP 7.4 binary exists on the build machine and PHPCompatibilityWP 9.3.5 only knows features up
+# to 7.4, so bin/check-php74.php reads the PHP 8 token stream for syntax and APIs newer than 7.4 (match, ?->, union types,
+# promotion, named arguments, str_* style PHP 8 functions, ...). Fails on any finding there or in PHPCompatibilityWP (7.4-; Loader 5.6-).
+if "$PHP_BIN" bin/check-php74.php > "$TMP/php74.txt" 2>&1; then
+	P74_COMPAT_BAD="$("$PHP_BIN" -r '$n=0; foreach (array($argv[1],$argv[2]) as $j) { $d=json_decode($j,true); $n += (int)($d["errors"] ?? 0) + (int)($d["warnings"] ?? 0); } echo $n;' "$B_JSON" "$C_JSON")"
+	if [ "${P74_COMPAT_BAD:-1}" = "0" ]; then record php74 pass "$(tail -1 "$TMP/php74.txt"); PHPCompatibilityWP 7.4- and 5.6- (Loader): 0 findings"; else record php74 fail "PHPCompatibilityWP reports $P74_COMPAT_BAD finding(s); see phpcs counts"; fi
+else
+	record php74 fail "$(tail -1 "$TMP/php74.txt")"; head -30 "$TMP/php74.txt"
+fi
+
 # 8 checks
 chk_fail=0; chk_detail=""
 run_check() { if "$@" > "$TMP/chk.out" 2>&1; then chk_detail="$chk_detail $1:pass"; else chk_fail=1; chk_detail="$chk_detail $1:FAIL"; cat "$TMP/chk.out"; fi; }
