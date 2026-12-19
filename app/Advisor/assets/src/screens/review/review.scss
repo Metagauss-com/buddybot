@@ -801,6 +801,14 @@
 	margin-block: 12px;
 }
 
+// One muted line under the whole filter row; a help line inside one field made
+// that field taller and misaligned the row (WP-QA-d12).
+.bbai-filters__note {
+	margin-block: -4px 12px;
+	color: #50575e;
+	font-size: 12px;
+}
+
 @media (max-width: 782px) {
 
 	.bbai-report__table {

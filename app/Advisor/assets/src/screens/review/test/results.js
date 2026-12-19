@@ -253,6 +253,20 @@ describe( 'results view', () => {
 		expect( await a11y( container ) ).toHaveNoViolations();
 	} );
 
+	it( 'filter row has no per-field help; one muted note sits under the row (WP-QA-d12)', async () => {
+		setUrl( '?page=bbai-review&view=results' );
+		routes();
+		const { container } = await mount();
+		const row = container.querySelector( '.bbai-filters' );
+		expect(
+			row.querySelector( '.components-base-control__help' )
+		).toBeNull();
+		const note = container.querySelector( '.bbai-filters__note' );
+		expect( note ).not.toBeNull();
+		expect( note.previousElementSibling ).toBe( row );
+		expect( row.contains( note ) ).toBe( false );
+	}, 30000 );
+
 	it( 'filters change the query and the URL', async () => {
 		setUrl( '?page=bbai-review&view=results' );
 		const calls = routes();

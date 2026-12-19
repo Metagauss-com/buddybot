@@ -95,7 +95,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	align-items: center;
+	align-items: flex-end; // Labels and controls on common edges (WP-QA-d12).
 	margin-block-end: 12px;
 }
 

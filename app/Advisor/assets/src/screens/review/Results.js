@@ -541,99 +541,103 @@ export default function Results( { canManage } ) {
 				</ul>
 			) }
 			{ ! first && (
-				<div className="bbai-filters">
-					<SelectControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ L.verdict }
-						value={ f.verdict }
-						options={ [
-							{
-								value: '',
-								label: __(
-									'Any verdict',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								),
-							},
-							...VERDICTS.map( ( v ) => ( {
-								value: v,
-								label: verdictInfo( v ).label,
-							} ) ),
-						] }
-						onChange={ ( v ) => change( { verdict: v } ) }
-					/>
-					<SelectControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __(
-							'Change kind',
+				<>
+					<div className="bbai-filters">
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ L.verdict }
+							value={ f.verdict }
+							options={ [
+								{
+									value: '',
+									label: __(
+										'Any verdict',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+								...VERDICTS.map( ( v ) => ( {
+									value: v,
+									label: verdictInfo( v ).label,
+								} ) ),
+							] }
+							onChange={ ( v ) => change( { verdict: v } ) }
+						/>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __(
+								'Change kind',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+							value={ f.kind }
+							options={ [
+								{
+									value: '',
+									label: __(
+										'Any change',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+								...kinds.map( ( k ) => ( {
+									value: k,
+									label: kindLabel( k ),
+								} ) ),
+							] }
+							onChange={ ( v ) => change( { kind: v } ) }
+						/>
+						<DateRange
+							from={ f.from }
+							to={ f.to }
+							onChange={ change }
+						/>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __(
+								'Sort by',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+							value={ f.sort }
+							options={ [
+								{
+									value: 'newest',
+									label: __(
+										'Newest measured',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+								{
+									value: 'oldest',
+									label: __(
+										'Oldest measured',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+								{
+									value: 'verdict',
+									label: __(
+										'Verdict (this page)',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+							] }
+							onChange={ ( v ) => change( { sort: v } ) }
+						/>
+						<ExportButton
+							kind="outcomes"
+							from={ f.from }
+							to={ f.to }
+							canManage={ canManage }
+						/>
+					</div>
+					<p className="bbai-filters__note">
+						{ __(
+							'Change kind and the verdict sort apply to the results on this page only.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
-						help={ __(
-							'Filters this page.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-						value={ f.kind }
-						options={ [
-							{
-								value: '',
-								label: __(
-									'Any change',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								),
-							},
-							...kinds.map( ( k ) => ( {
-								value: k,
-								label: kindLabel( k ),
-							} ) ),
-						] }
-						onChange={ ( v ) => change( { kind: v } ) }
-					/>
-					<DateRange
-						from={ f.from }
-						to={ f.to }
-						onChange={ change }
-					/>
-					<SelectControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __(
-							'Sort by',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-						value={ f.sort }
-						options={ [
-							{
-								value: 'newest',
-								label: __(
-									'Newest measured',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								),
-							},
-							{
-								value: 'oldest',
-								label: __(
-									'Oldest measured',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								),
-							},
-							{
-								value: 'verdict',
-								label: __(
-									'Verdict (this page)',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								),
-							},
-						] }
-						onChange={ ( v ) => change( { sort: v } ) }
-					/>
-					<ExportButton
-						kind="outcomes"
-						from={ f.from }
-						to={ f.to }
-						canManage={ canManage }
-					/>
-				</div>
+					</p>
+				</>
 			) }
 			{ ! first && body }
 			{ ! first && (
