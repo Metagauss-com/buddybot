@@ -344,3 +344,8 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+// WP-QA-d9: field spacing (D-154) below the month meter.
+.bbai-ledger > .bbai-meter {
+	margin-block-end: 16px;
+}
