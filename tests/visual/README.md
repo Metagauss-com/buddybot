@@ -127,3 +127,11 @@ bash tests/visual/run.sh --state filled --only detail --no-reset
 ```
 
 Form rhythm checks (WP-QA-d5, D-154): `form-label-tight` flags a visible label or legend whose top edge is less than 4 px below the element above it; `checkbox-tight` flags two stacked checkboxes less than 6 px apart. Both are warnings in the layout report like the other flags.
+
+## WP-QA-d12 additions
+
+- Widths: the review group and the empty states also run at 1760 and 1920.
+- States: `--state empty` (demo cleared, no suggestions) and `--state empty-run` (same, with `/status` patched to show run #1 running, 0 of 2 jobs; browser only, no database row). Both run the review group; PNGs are named `<screen>-<state>-<width>.png`.
+- `--tours-on`: screens with every tour not yet seen, so beacons exist (the default `--no-tours` never showed them). `--out <name>` writes to `build/screenshots/qa/<name>`.
+- Checks: `grid-not-filled` (a grid whose tracks, or a flex row with a growing child, end more than 8 px short of the content box; skipped with a max-width or non-start `justify-content`), `flush-text` (text closer than 8 px to a bordered or backgrounded container that has 0 padding on that side), `tab-row-wrapped` (tabs of one `.nav-tab-wrapper` differ in top by more than 2 px), `beacon-detached` (dot centre not within 12 px of a corner of its target, outside the screen, or covering text), `filter-row-misaligned` (labels, controls or buttons of a `.bbai-filters` / `.bbai-strip` row not on common edges).
+- Beacon hosts are hidden during the overflow checks. A static PNG shows the dot with one ring part way through its ping (the runner freezes animations).

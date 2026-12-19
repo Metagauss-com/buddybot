@@ -28,13 +28,18 @@ const HOST = new URL( BASE ).host;
 const TOOLS = process.env.BBAI_SHOTS_TOOLS || '/Users/vikramsingh/Herd/buddybot-shots/.tools';
 const PLAN = process.env.BBAI_PLAN || '/Users/vikramsingh/Repositories/Work/buddybot-plan/plans/active/buddybot-2.0';
 const WIDTHS = [ 1440, 960, 782 ];
-const STATES = [ 'start', 'filled' ];
+// Wide widths (WP-QA-d12): the review group and the empty states also run at 1760 and 1920,
+// where a capped grid leaves a blank strip. Other groups keep the three standard widths.
+const WIDE_WIDTHS = [ 1760, 1920 ];
+// `empty`: no suggestions, no run; `empty-run`: no suggestions with an active run (the
+// /status answer is patched in the browser, no database row and no network).
+const STATES = [ 'start', 'filled', 'empty', 'empty-run' ];
 const CLS_LIMIT = 0.05;
 const SHELL_PAD = 40; // Allowed gap (px) between shell width and #wpbody-content.
 
 // ---- arguments -------------------------------------------------------------
 function parseArgs( argv ) {
-	const a = { state: 'start', only: null, width: null, resume: false, tours: false, reset: true, mockups: false };
+	const a = { state: 'start', only: null, width: null, resume: false, tours: false, toursOn: false, out: null, reset: true, mockups: false };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const k = argv[ i ];
 		if ( '--state' === k ) {
@@ -47,6 +52,12 @@ function parseArgs( argv ) {
 			a.resume = true;
 		} else if ( '--tours' === k ) {
 			a.tours = true;
+		} else if ( '--tours-on' === k ) {
+			// Screens with every tour not yet seen: beacons exist, so the beacon and tab-row
+			// checks run (WP-QA-d12). Layout checks are unaffected: popovers are portalled.
+			a.toursOn = true;
+		} else if ( '--out' === k ) {
+			a.out = argv[ ++i ];
 		} else if ( '--no-tours' === k ) {
 			a.tours = false;
 		} else if ( '--no-reset' === k ) {
@@ -140,6 +151,38 @@ function seedDemo( reset ) {
 	return m.keys || {};
 }
 
+/**
+ * Empty state (WP-QA-d12): removes the demo rows so the review screens have no suggestions.
+ * Runs `wp bbai demo clear` on the shots site only (the command refuses elsewhere).
+ */
+function clearDemo() {
+	const cmd = `. "${ TOOLS }/env.sh" && wpshots bbai demo clear`;
+	execFileSync( 'bash', [ '-c', cmd ], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 } );
+	log( 'demo cleared (empty state)' );
+}
+
+/**
+ * Patches GET /status in the browser so `active_run` is a running analysis (0 of 2 jobs):
+ * the empty state with a run in progress, with no database row and no network call.
+ *
+ * @param {Object} ctx Browser context.
+ */
+async function fakeActiveRun( ctx ) {
+	await ctx.route( /bbai\/v1\/status|bbai%2Fv1%2Fstatus/, async ( route ) => {
+		if ( 'GET' !== route.request().method() ) {
+			return route.continue();
+		}
+		try {
+			const res = await route.fetch();
+			const body = await res.json();
+			body.active_run = { id: 1, status: 'running', stage: 'collect', pause_reason: '', jobs_total: 2, jobs_done: 0, jobs_failed: 0, spent_micros: 0, budget_cap_micros: 2000000, message_key: 'run.running' };
+			return route.fulfill( { response: res, json: body } );
+		} catch {
+			return route.continue();
+		}
+	} );
+}
+
 // ---- page helpers ----------------------------------------------------------
 const NO_ANIM = `*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}`;
 
@@ -177,6 +220,8 @@ async function load( page, url ) {
 	}
 	await page.goto( url, { waitUntil: 'networkidle', timeout: 60000 } );
 	await page.addStyleTag( { content: NO_ANIM } ).catch( () => {} );
+	// A still frame of the radar blip: the dot with one ring part way through its ping.
+	await page.addStyleTag( { content: '.bbai-beacon::before{opacity:.55!important;transform:scale(1.8)!important}' } ).catch( () => {} );
 	await page
 		.waitForFunction( () => {
 			const r = document.getElementById( 'bbai-root' );
@@ -190,6 +235,11 @@ async function load( page, url ) {
 /* eslint-disable no-undef -- runs in the browser */
 function measure( shellPad ) {
 	const flags = [];
+	// Beacon hosts hang over their target's corner by design: leave them out of the overflow
+	// checks (their own check below measures them).
+	const hide = document.createElement( 'style' );
+	hide.textContent = '.bbai-beacon-host{display:none!important}';
+	document.head.appendChild( hide );
 	const de = document.documentElement;
 	if ( de.scrollWidth > de.clientWidth ) {
 		flags.push( { check: 'page-overflow', detail: `scrollWidth ${ de.scrollWidth } > clientWidth ${ de.clientWidth }` } );
@@ -296,6 +346,258 @@ function measure( shellPad ) {
 			if ( Math.abs( a.left - b.left ) < 2 && gap >= -1 && gap < 6 ) {
 				flags.push( { check: 'checkbox-tight', detail: `${ desc( boxes[ i ] ) } ${ gap }px below the checkbox above` } );
 			}
+		}
+	}
+	hide.remove();
+	// ---- WP-QA-d12 checks ------------------------------------------------------------
+	if ( root ) {
+		const shown = ( el ) => {
+			const r = el.getBoundingClientRect();
+			const c = getComputedStyle( el );
+			return r.width > 0 && r.height > 0 && 'none' !== c.display && 'hidden' !== c.visibility;
+		};
+		// grid-not-filled: a grid whose tracks end more than 8 px short of its content box
+		// (no deliberate max-width), or a flex row with a growing child that does not reach it.
+		let gaps = 0;
+		for ( const el of root.querySelectorAll( '*' ) ) {
+			if ( gaps >= 6 ) {
+				break;
+			}
+			const c = getComputedStyle( el );
+			const isGrid = 'grid' === c.display;
+			const isFlex = 'flex' === c.display && /^row/.test( c.flexDirection ) && 'nowrap' === c.flexWrap;
+			if ( ! ( isGrid || isFlex ) || ! shown( el ) || 'none' !== c.maxWidth || ! /^(normal|stretch|start|flex-start|left)$/.test( c.justifyContent ) ) {
+				continue;
+			}
+			const kids = [ ...el.children ].filter( ( k ) => shown( k ) && ! /^(absolute|fixed)$/.test( getComputedStyle( k ).position ) );
+			if ( kids.length < 2 || ( isFlex && ! kids.some( ( k ) => parseFloat( getComputedStyle( k ).flexGrow ) > 0 ) ) ) {
+				continue;
+			}
+			const er = el.getBoundingClientRect();
+			const inner = er.right - parseFloat( c.paddingRight ) - parseFloat( c.borderRightWidth );
+			let last = Math.max( ...kids.map( ( k ) => k.getBoundingClientRect().right + parseFloat( getComputedStyle( k ).marginRight ) ) );
+			if ( isGrid ) {
+				// Tracks, not children: an empty trailing track (auto, 0 px) is not a gap.
+				const tracks = c.gridTemplateColumns.split( ' ' ).map( parseFloat ).filter( ( n ) => ! Number.isNaN( n ) );
+				const left = er.left + parseFloat( c.paddingLeft ) + parseFloat( c.borderLeftWidth );
+				if ( tracks.length ) {
+					last = Math.max( last, left + tracks.reduce( ( a, b ) => a + b, 0 ) + parseFloat( c.columnGap || 0 ) * ( tracks.length - 1 ) );
+				}
+			}
+			if ( inner - last > 8 ) {
+				flags.push( { check: 'grid-not-filled', detail: `${ desc( el ) } children end at ${ Math.round( last ) }, content box at ${ Math.round( inner ) } (${ Math.round( inner - last ) }px blank on the right)` } );
+				gaps++;
+			}
+		}
+		// flush-text: a text node whose nearest painted container (border or background) has
+		// 0 padding on that side and the text closer than 8 px to that edge.
+		const painted = ( el ) => {
+			const c = getComputedStyle( el );
+			const bg = c.backgroundColor;
+			const hasBg = bg && 'transparent' !== bg && ! /rgba\(.*,\s*0\)$/.test( bg );
+			// Only a side border or a background can sit against text sideways.
+			const hasBorder = [ 'Right', 'Left' ].some( ( d ) => parseFloat( c[ `border${ d }Width` ] ) > 0 && 'none' !== c[ `border${ d }Style` ] );
+			return hasBg || hasBorder;
+		};
+		const SKIP = 'button, input, select, textarea, option, kbd, svg, .screen-reader-text, .components-button, .nav-tab, .nav-tab-wrapper, th, td, [role="tab"], [role="option"], [class*="pill"], [class*="badge"], [class*="chip"]';
+		const walker = document.createTreeWalker( root, NodeFilter.SHOW_TEXT );
+		let flush = 0;
+		while ( walker.nextNode() && flush < 6 ) {
+			const t = walker.currentNode;
+			if ( ! t.nodeValue.trim() || ! t.parentElement || t.parentElement.closest( SKIP ) || ! shown( t.parentElement ) ) {
+				continue;
+			}
+			let box = t.parentElement;
+			while ( box && box !== root && ( ! painted( box ) || 'inline' === getComputedStyle( box ).display ) ) {
+				box = box.parentElement;
+			}
+			if ( ! box || box === root || box.matches( SKIP ) ) {
+				continue;
+			}
+			const bc = getComputedStyle( box );
+			const rg = document.createRange();
+			rg.selectNodeContents( t );
+			const tr = rg.getBoundingClientRect();
+			const br = box.getBoundingClientRect();
+			if ( ! tr.width ) {
+				continue;
+			}
+			const left = tr.left - br.left;
+			const right = br.right - tr.right;
+			if ( ( 0 === parseFloat( bc.paddingLeft ) && left < 8 ) || ( 0 === parseFloat( bc.paddingRight ) && right < 8 ) ) {
+				flags.push( { check: 'flush-text', detail: `"${ t.nodeValue.trim().slice( 0, 30 ) }" is ${ Math.round( Math.min( left, right ) ) }px from the edge of ${ desc( box ) } (0 padding)` } );
+				flush++;
+			}
+		}
+		// filter-row-misaligned (WP-QA-d12): in a filter row the labels share one top, the
+		// selects and inputs share one top, and a button shares the controls' top or bottom.
+		root.querySelectorAll( '.bbai-filters, .bbai-strip' ).forEach( ( row ) => {
+			if ( ! shown( row ) ) {
+				return;
+			}
+			const top = ( el ) => el.getBoundingClientRect().top;
+			const labels = [ ...row.querySelectorAll( 'label, .components-base-control__label' ) ].filter( ( l ) => shown( l ) && ! l.closest( '.components-visually-hidden, .screen-reader-text, .components-toggle-control, .components-checkbox-control' ) );
+			const ctrls = [ ...row.querySelectorAll( 'select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])' ) ].filter( ( c ) => shown( c ) && ! c.closest( '.screen-reader-text' ) );
+			const spread = ( list ) => ( list.length > 1 ? Math.max( ...list.map( top ) ) - Math.min( ...list.map( top ) ) : 0 );
+			// Labels wrapped onto their own row (782 px) are compared per visual row.
+			const byRow = ( list ) => {
+				const rows = [];
+				list.forEach( ( el ) => {
+					const t = ctrlTop( el );
+					const hit = rows.find( ( r ) => Math.abs( r.t - t ) < 40 );
+					hit ? hit.items.push( el ) : rows.push( { t, items: [ el ] } );
+				} );
+				return rows.map( ( r ) => r.items );
+			};
+			const ctrlTop = ( el ) => {
+				const f = el.closest( '.components-base-control, .components-input-control, .bbai-field' ) || el;
+				return f.getBoundingClientRect().top;
+			};
+			const problems = [];
+			byRow( ctrls ).forEach( ( rowCtrls ) => {
+				const rowLabels = labels.filter( ( l ) => rowCtrls.some( ( c ) => ( l.closest( '.components-base-control, .bbai-field' ) || {} ) === ( c.closest( '.components-base-control, .bbai-field' ) || null ) ) );
+				const cs = spread( rowCtrls );
+				const ls = spread( rowLabels );
+				if ( cs > 2 ) {
+					problems.push( `controls tops differ by ${ Math.round( cs ) }px` );
+				}
+				if ( ls > 2 ) {
+					problems.push( `labels tops differ by ${ Math.round( ls ) }px` );
+				}
+				const lo = Math.min( ...rowCtrls.map( top ) );
+				const hi = Math.max( ...rowCtrls.map( ( c ) => c.getBoundingClientRect().bottom ) );
+				[ ...row.querySelectorAll( 'button, a.button' ) ].filter( ( b ) => shown( b ) && ! b.closest( '.components-base-control, .screen-reader-text' ) && b.getBoundingClientRect().top < hi && b.getBoundingClientRect().bottom > lo ).forEach( ( b ) => {
+					const r = b.getBoundingClientRect();
+					if ( Math.abs( r.top - lo ) > 2 && Math.abs( r.bottom - hi ) > 2 ) {
+						problems.push( `button "${ ( b.textContent || '' ).trim().slice( 0, 20 ) }" top ${ Math.round( r.top ) } bottom ${ Math.round( r.bottom ) } vs controls ${ Math.round( lo ) }..${ Math.round( hi ) }` );
+					}
+				} );
+			} );
+			if ( problems.length ) {
+				flags.push( { check: 'filter-row-misaligned', detail: `${ desc( row ) }: ${ problems.join( '; ' ) }` } );
+			}
+		} );
+		// divider-tight (WP-QA-d12): the first content after a divider (a border-top on its
+		// container, or a preceding sibling's border-bottom or an hr) starts at least 12 px
+		// below the line.
+		const firstTop = ( el ) => {
+			const w = document.createTreeWalker( el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT );
+			while ( w.nextNode() ) {
+				const n = w.currentNode;
+				if ( 3 === n.nodeType ) {
+					if ( n.nodeValue.trim() && n.parentElement && shown( n.parentElement ) && ! n.parentElement.closest( '.screen-reader-text, .components-visually-hidden' ) ) {
+						const rg = document.createRange();
+						rg.selectNodeContents( n );
+						const r = rg.getBoundingClientRect();
+						if ( r.height ) {
+							return r.top;
+						}
+					}
+				} else if ( n.matches( 'input, select, textarea, button, img' ) && shown( n ) && ! n.closest( '.screen-reader-text, .components-visually-hidden' ) ) {
+					return n.getBoundingClientRect().top;
+				}
+			}
+			return null;
+		};
+		const isLine = ( c, side ) => parseFloat( c[ `border${ side }Width` ] ) > 0 && 'none' !== c[ `border${ side }Style` ];
+		const TIGHT_SKIP = 'table, thead, tbody, tr, td, th, button, input, select, textarea, a, label, summary, .components-button, .nav-tab-wrapper, .nav-tab';
+		let tight = 0;
+		for ( const el of root.querySelectorAll( '*' ) ) {
+			if ( tight >= 8 ) {
+				break;
+			}
+			if ( ! shown( el ) || el.matches( TIGHT_SKIP ) || el.closest( 'table, .bbai-tour, .components-popover' ) ) {
+				continue;
+			}
+			const c = getComputedStyle( el );
+			if ( 'static' !== c.position && 'relative' !== c.position && 'sticky' !== c.position ) {
+				continue;
+			}
+			// (a) the element draws a line on top.
+			// Dividers only: a top line without a side line (boxed cards are not dividers).
+			if ( isLine( c, 'Top' ) && ! isLine( c, 'Left' ) && ! isLine( c, 'Right' ) ) {
+				const line = el.getBoundingClientRect().top + parseFloat( c.borderTopWidth );
+				const t = firstTop( el );
+				if ( null !== t && t - line < 12 ) {
+					flags.push( { check: 'divider-tight', detail: `${ desc( el ) } content starts ${ Math.round( t - line ) }px below its top border (padding-top ${ c.paddingTop })` } );
+					tight++;
+					continue;
+				}
+			}
+			// (b) the previous visible sibling draws the line below it (or is an hr).
+			let prev = el.previousElementSibling;
+			while ( prev && ! shown( prev ) ) {
+				prev = prev.previousElementSibling;
+			}
+			if ( prev ) {
+				const pc = getComputedStyle( prev );
+				const pb = prev.getBoundingClientRect();
+				const eb = el.getBoundingClientRect();
+				// Same column: the divider must lie above the element, overlapping it sideways.
+				const above = pb.bottom <= eb.top + 1 && Math.min( pb.right, eb.right ) > Math.max( pb.left, eb.left );
+				if ( above && ( 'HR' === prev.tagName || ( isLine( pc, 'Bottom' ) && ! isLine( pc, 'Left' ) && ! prev.matches( TIGHT_SKIP ) ) ) ) {
+					const line = prev.getBoundingClientRect().bottom - ( 'HR' === prev.tagName ? 0 : parseFloat( pc.borderBottomWidth ) );
+					const t = firstTop( el );
+					if ( null !== t && t - line < 12 ) {
+						flags.push( { check: 'divider-tight', detail: `${ desc( el ) } content starts ${ Math.round( t - line ) }px below the divider above (padding-top ${ c.paddingTop }, margin-top ${ c.marginTop })` } );
+						tight++;
+					}
+				}
+			}
+		}
+		// tab-row-wrapped: tabs of one tab strip must share one top.
+		root.querySelectorAll( '.nav-tab-wrapper' ).forEach( ( nav ) => {
+			const tabs = [ ...nav.querySelectorAll( ':scope > .nav-tab' ) ].filter( shown );
+			if ( tabs.length > 1 ) {
+				const tops = tabs.map( ( t ) => t.offsetTop );
+				if ( Math.max( ...tops ) - Math.min( ...tops ) > 2 ) {
+					flags.push( { check: 'tab-row-wrapped', detail: `${ desc( nav ) } tabs tops ${ tops.join( ',' ) }` } );
+				}
+			}
+		} );
+		// beacon-detached: the dot's centre sits within 12 px of a corner of its target
+		// (24 px when flipped inside at the viewport edge), stays in the viewport, and does
+		// not cover any text.
+		const dots = [ ...root.querySelectorAll( '.bbai-beacon' ) ].filter( shown );
+		if ( dots.length ) {
+			const texts = [];
+			const w2 = document.createTreeWalker( root, NodeFilter.SHOW_TEXT );
+			while ( w2.nextNode() ) {
+				const t = w2.currentNode;
+				if ( t.nodeValue.trim() && t.parentElement && shown( t.parentElement ) && ! t.parentElement.closest( '.bbai-beacon, .screen-reader-text, .components-visually-hidden, option' ) ) {
+					const rg = document.createRange();
+					rg.selectNodeContents( t );
+					texts.push( [ t, rg.getBoundingClientRect() ] );
+				}
+			}
+			dots.forEach( ( b ) => {
+				const host = b.parentElement;
+				const dot = b.querySelector( '.bbai-beacon__ring' ) || b;
+				const d = dot.getBoundingClientRect();
+				const cx = d.left + d.width / 2;
+				const cy = d.top + d.height / 2;
+				const targets = host.classList.contains( 'bbai-beacon-host--tab' ) ? [ ...host.parentElement.querySelectorAll( ':scope > [data-bbai-tour], :scope > .nav-tab, :scope > input, :scope > select, :scope > textarea' ) ] : [ host.parentElement ];
+				const flipped = host.classList.contains( 'bbai-beacon-host--flip' );
+				let best = Infinity;
+				targets.forEach( ( tg ) => {
+					const r = tg.getBoundingClientRect();
+					[ [ r.left, r.top ], [ r.right, r.top ], [ r.left, r.bottom ], [ r.right, r.bottom ] ].forEach( ( [ x, y ] ) => {
+						best = Math.min( best, Math.hypot( cx - x, cy - y ) );
+					} );
+				} );
+				if ( best > ( flipped ? 24 : 12 ) ) {
+					flags.push( { check: 'beacon-detached', detail: `${ desc( host.parentElement ) } beacon centre ${ Math.round( best ) }px from the target corner` } );
+				}
+				if ( d.left < 0 || d.right > window.innerWidth ) {
+					flags.push( { check: 'beacon-detached', detail: `${ desc( host.parentElement ) } beacon outside the viewport [${ Math.round( d.left ) }..${ Math.round( d.right ) }]` } );
+				}
+				for ( const [ t, r ] of texts ) {
+					if ( r.right > d.left && r.left < d.right && r.bottom > d.top && r.top < d.bottom ) {
+						flags.push( { check: 'beacon-detached', detail: `beacon covers text "${ t.nodeValue.trim().slice( 0, 30 ) }"` } );
+						break;
+					}
+				}
+			} );
 		}
 	}
 	if ( metrics.cls > 0.05 ) {
@@ -493,11 +795,18 @@ async function main() {
 		return;
 	}
 	const list = JSON.parse( fs.readFileSync( path.join( HERE, 'screens.json' ), 'utf8' ) );
-	const dir = path.join( PLAN, 'build/screenshots/qa', args.state );
+	const dir = path.join( PLAN, 'build/screenshots/qa', args.out || args.state );
+	const emptyState = args.state.startsWith( 'empty' );
 	fs.mkdirSync( dir, { recursive: true } );
-	const widths = args.width ? [ args.width ] : WIDTHS;
+	const widths = args.width ? [ args.width ] : [ ...WIDTHS, ...WIDE_WIDTHS ];
+	const wide = ( s ) => 'review' === s.group || emptyState;
 	// Entries with a `state` only run in that state (the seeded detail screens need `filled`).
-	const pool = ( args.tours ? list.tours.map( ( t ) => ( { ...t, name: `tour-${ t.id }`, group: 'tours' } ) ) : list.screens ).filter( ( s ) => ! s.state || s.state === args.state );
+	// Empty states run the review group only (the other screens do not differ), and their PNGs
+	// carry the state in the name.
+	const base = args.tours ? list.tours.map( ( t ) => ( { ...t, name: `tour-${ t.id }`, group: 'tours' } ) ) : list.screens;
+	const pool = base
+		.filter( ( s ) => ( ! s.state || s.state === args.state ) && ( ! emptyState || 'review' === s.group ) )
+		.map( ( s ) => ( emptyState ? { ...s, name: `${ s.name }-${ args.state }` } : s ) );
 	// --only: an exact screen name (or tour id) wins; otherwise a group name.
 	const exact = pool.filter( ( s ) => s.name === args.only || s.id === args.only );
 	const items = ! args.only ? pool : exact.length ? exact : pool.filter( ( s ) => s.group === args.only );
@@ -511,18 +820,28 @@ async function main() {
 			return 0;
 		}
 	} ) );
+	if ( emptyState ) {
+		clearDemo();
+	}
 	const demo = 'filled' === args.state ? seedDemo( args.reset ) : {};
 	const browser = await chromium.launch( { headless: true, executablePath: headlessShell() } );
 	const results = [];
 	try {
 		for ( const width of widths ) {
-			const { ctx, page } = await context( browser, width );
-			if ( width === widths[ 0 ] ) {
-				await setTours( page, args.tours );
+			if ( WIDE_WIDTHS.includes( width ) && ! items.some( wide ) ) {
+				continue;
 			}
+			const { ctx, page } = await context( browser, width );
+			if ( 'empty-run' === args.state ) {
+				await fakeActiveRun( ctx );
+			}
+			await setTours( page, args.tours || args.toursOn );
 			// Filled state: the seeded long-title edit is the default detail screen.
 			let sid = demo.suggestion_long;
 			for ( const s of items ) {
+				if ( WIDE_WIDTHS.includes( width ) && ! wide( s ) ) {
+					continue;
+				}
 				const out = path.join( dir, `${ s.name }-${ width }.png` );
 				if ( args.resume && fs.existsSync( out ) && fs.statSync( out ).mtimeMs > srcMtime ) {
 					log( 'skip (resume)', path.basename( out ) );
