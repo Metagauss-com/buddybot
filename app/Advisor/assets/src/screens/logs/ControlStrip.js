@@ -13,13 +13,7 @@ import {
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { speak } from '@wordpress/a11y';
-import {
-	del,
-	download,
-	get,
-	post,
-	saveBlob,
-} from '../../api/client';
+import { del, download, get, post, saveBlob } from '../../api/client';
 import { ConfirmDialog, useToast } from '../../shell';
 import { durationText, secondsLeft } from './util';
 

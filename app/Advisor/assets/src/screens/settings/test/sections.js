@@ -219,7 +219,9 @@ describe( 'settings sections', () => {
 		);
 		expect( box.checked ).toBe( false );
 		expect(
-			screen.getByText( /Data from BuddyBot 1\.x chatbots is never touched\./ )
+			screen.getByText(
+				/Data from BuddyBot 1\.x chatbots is never touched\./
+			)
 		).toBeTruthy();
 		expect( await axe( container ) ).toHaveNoViolations();
 		fireEvent.click( box );
