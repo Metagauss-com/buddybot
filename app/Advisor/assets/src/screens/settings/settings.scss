@@ -111,17 +111,17 @@
 		}
 
 		&:hover {
-			color: #2271b1;
+			color: var(--wp-admin-theme-color, #2271b1);
 		}
 
 		&.is-current {
-			border-inline-start-color: #2271b1;
+			border-inline-start-color: var(--wp-admin-theme-color, #2271b1);
 			background: #f0f6fc;
-			color: #2271b1;
+			color: var(--wp-admin-theme-color, #2271b1);
 		}
 
 		&:focus {
-			outline: 2px solid #2271b1;
+			outline: 2px solid var(--wp-admin-theme-color, #2271b1);
 			outline-offset: -2px;
 		}
 	}
@@ -194,23 +194,6 @@
 
 .bbai-field--wide .bbai-field__control > :first-child {
 	max-inline-size: 420px;
-}
-
-// Core controls still rendering their own label: normal case, 13 px
-// (WP 11 px uppercase is for the block editor sidebar).
-.bbai-settings {
-
-	.components-base-control__label,
-	.components-input-control__label {
-		font-size: 13px;
-		font-weight: 600;
-		text-transform: none;
-	}
-
-	.components-base-control__help {
-		color: #646970;
-		font-size: 12px;
-	}
 }
 
 // Sub-group card (WP-QA-d5, DQ-04).
