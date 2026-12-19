@@ -423,11 +423,11 @@ final class Bootstrap {
 	 * before it runs (WP-21d, F-04): a filter added after load still stops the command.
 	 *
 	 * @param string $name     Full command name.
-	 * @param mixed  $callable Callable.
+	 * @param mixed  $handler Command handler.
 	 * @return void
 	 */
-	private static function cli_command( string $name, $callable ): void {
-		\WP_CLI::add_command( $name, $callable );
+	private static function cli_command( string $name, $handler ): void {
+		\WP_CLI::add_command( $name, $handler );
 		if ( method_exists( '\WP_CLI', 'add_hook' ) ) {
 			\WP_CLI::add_hook( 'before_invoke:' . $name, array( self::class, 'cli_kill_switch' ) );
 		}

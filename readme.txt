@@ -86,7 +86,7 @@ BuddyBot removes its secrets, caches and scheduled events. To remove everything 
 Yes. Define `BBAI_DISABLE` as true in wp-config.php, or return false from the `bbai_enabled` filter.
 
 = Which licence does BuddyBot use, and what does it bundle? =
-BuddyBot is GPLv2 or later. It bundles GPL-compatible libraries: the Freemius SDK 2.13.5 (GPLv3) and webpack helpers (MIT). `THIRD-PARTY.md` in the plugin folder lists each one.
+BuddyBot is GPLv2 or later. It bundles GPL-compatible libraries: the Freemius SDK 2.13.5 (GPLv3) and webpack helpers (MIT). `THIRD-PARTY.txt` in the plugin folder lists each one.
 
 == Screenshots ==
 

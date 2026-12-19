@@ -1288,12 +1288,12 @@ class ModuleGrepTest extends TestCase {
 	 */
 	public function test_wp21d_small_items() {
 		$root = dirname( __DIR__, 3 );
-		$tp   = (string) file_get_contents( $root . '/THIRD-PARTY.md' );
+		$tp   = (string) file_get_contents( $root . '/THIRD-PARTY.txt' );
 		$this->assertStringContainsString( 'Freemius WordPress SDK', $tp );
 		$this->assertStringContainsString( '2.13.5', $tp );
 		$this->assertStringContainsString( 'GPL-3.0', $tp );
-		$this->assertStringContainsString( 'THIRD-PARTY.md', (string) file_get_contents( $root . '/readme.txt' ) );
-		$this->assertDoesNotMatchRegularExpression( '/^\/?THIRD-PARTY/m', (string) file_get_contents( $root . '/.distignore' ), 'THIRD-PARTY.md ships' );
+		$this->assertStringContainsString( 'THIRD-PARTY.txt', (string) file_get_contents( $root . '/readme.txt' ) );
+		$this->assertDoesNotMatchRegularExpression( '/^\/?THIRD-PARTY/m', (string) file_get_contents( $root . '/.distignore' ), 'THIRD-PARTY.txt ships' );
 		$assets = (string) file_get_contents( $root . '/app/Advisor/Admin/Assets.php' );
 		$this->assertStringContainsString( 'JSON_HEX_TAG | JSON_HEX_AMP', $assets );
 		$this->assertDoesNotMatchRegularExpression( '/wp_json_encode\( self::boot\(/', $assets, 'the boot object only goes out through boot_script()' );
