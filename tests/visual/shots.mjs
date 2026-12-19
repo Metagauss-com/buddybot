@@ -147,11 +147,25 @@ async function load( page, url ) {
 		page.__bbaiClsInit = true;
 		await page.addInitScript( () => {
 			window.__bbaiCls = 0;
+			window.__bbaiClsSrc = [];
 			try {
 				new PerformanceObserver( ( list ) => {
 					for ( const e of list.getEntries() ) {
 						if ( ! e.hadRecentInput ) {
 							window.__bbaiCls += e.value;
+							// Name the moving nodes (WP-QA-d3) so the report says what shifted.
+							for ( const src of e.sources || [] ) {
+								const n = src.node && 1 === src.node.nodeType ? src.node : src.node && src.node.parentElement;
+								let d = n ? n.tagName.toLowerCase() : '(removed node)';
+								const c = n ? ( n.getAttribute( 'class' ) || '' ).trim().split( /\s+/ ).filter( Boolean ).slice( 0, 2 ) : [];
+								if ( c.length ) {
+									d += '.' + c.join( '.' );
+								}
+								d += ` y ${ Math.round( src.previousRect.y ) }->${ Math.round( src.currentRect.y ) } h ${ Math.round( src.previousRect.height ) }->${ Math.round( src.currentRect.height ) } (${ Math.round( e.value * 1000 ) / 1000 })`;
+								if ( window.__bbaiClsSrc.length < 8 ) {
+									window.__bbaiClsSrc.push( d );
+								}
+							}
 						}
 					}
 				} ).observe( { type: 'layout-shift', buffered: true } );
@@ -242,7 +256,8 @@ function measure( shellPad ) {
 		}
 	}
 	if ( metrics.cls > 0.05 ) {
-		flags.push( { check: 'layout-shift', detail: `CLS ${ metrics.cls } > 0.05` } );
+		const src = ( window.__bbaiClsSrc || [] ).join( '; ' );
+		flags.push( { check: 'layout-shift', detail: `CLS ${ metrics.cls } > 0.05${ src ? ': ' + src : '' }` } );
 	}
 	return { flags, metrics };
 }

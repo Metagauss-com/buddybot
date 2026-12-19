@@ -680,3 +680,9 @@ Root causes of the collapsed grids and the jumping screens found by the visual r
 - **Runner measurement bug.** `tests/visual/shots.mjs` added one layout-shift observer per page load on a reused page, so screen N in a run reported about N times its real CLS. One observer per page now.
 
 Behaviour kept (D-145): below 1100 px the review sidebar is a bottom sheet (WP-19b `useNarrow(1100)`); three columns apply at 1100 px and wider only. Small fixes: budget slider end labels aligned to the track edges, Accept/Reject all toolbar wraps, needs-input fields without core's 1 px side margins, review list row checkbox kept inside its cell at 782 px.
+
+Remaining load-time shifts (WP-QA-d3; the runner's layout-shift flag now names the moving nodes with their old and new top and height):
+
+- **Late banner above the content.** Logs drew the control strip, tabs and panel at once, then the UIX-075 failure banner (from `/dashboard`) arrived above them and pushed all four tabs down about 124 px (CLS 0.05-0.8). Fix: `.bbai-logs--holding` keeps the screen laid out but `visibility: hidden` (and `aria-busy`) until `/dashboard` has answered or failed; the tab fetches already run underneath. Use this pattern for any block whose presence depends on a second request.
+- **Header parts arriving with the data.** Review > Results drew the filter row first, then the summary lines above it and the change-kind options (which widen the selects and wrap the row) came with `/outcomes` (CLS 0.139 at 960). Fix: before the first answer the section shows the title, caution and one skeleton only; summary, filters, table and pager are drawn together. Later reloads keep the old data on screen, so filter changes do not collapse the section.
+- Overview and setup needed no further change: their flags were gone once tours stopped auto-starting in the runner (WP-QA-d2 `--no-tours`) and the d1 shell hold; overview filled stays at 0.03-0.043 (under 0.05).

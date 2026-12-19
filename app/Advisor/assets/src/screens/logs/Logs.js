@@ -60,9 +60,16 @@ export default function Logs() {
 	}, [ fetchDashboard ] );
 	const dash = dashboard.data || {};
 	const lastRun = dash.status ? dash.status.last_run : null;
+	// WP-QA-d3: the failure banner sits above the strip and depends on /dashboard. Keep
+	// the body invisible (still laid out, tab fetches already running) until it answered,
+	// so a late banner never pushes the strip, tabs and panel down.
+	const dashDone = !! dashboard.data || !! dashboard.error;
 
 	return (
-		<div className="bbai-logs">
+		<div
+			className={ `bbai-logs${ dashDone ? '' : ' bbai-logs--holding' }` }
+			aria-busy={ dashDone ? undefined : true }
+		>
 			<Tour
 				def={ tour }
 				ready={

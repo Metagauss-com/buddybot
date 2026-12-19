@@ -1,5 +1,11 @@
 // Logs and health (WP-18e). Usable at 960px; stacked cards at 782px.
 
+// WP-QA-d3: laid out but hidden until /dashboard answered
+// (late failure banner).
+.bbai-logs--holding {
+	visibility: hidden;
+}
+
 .bbai-strip {
 	display: flex;
 	flex-wrap: wrap;
