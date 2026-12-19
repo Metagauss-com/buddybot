@@ -619,11 +619,12 @@
 	justify-content: flex-end;
 }
 
-.bbai-report .bbai-filters {
+.bbai-report .bbai-filters,
+.bbai-list .bbai-filters {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: flex-end;
-	gap: 12px;
+	gap: 16px 12px; // Row gap: stacked labels at 782 need room (D-154 form-label-tight).
 	margin-block: 12px;
 }
 
