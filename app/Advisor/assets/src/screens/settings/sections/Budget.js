@@ -7,7 +7,7 @@
  */
 import { useState } from '@wordpress/element';
 import { Button, RangeControl } from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { post } from '../../../api/client';
 import { money } from '../../setup/util';
 import Meter from '../../../shell/Meter';
@@ -79,7 +79,7 @@ function Quality() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				help={ __(
-					'Moves the quality level of every stage. Balanced is a good start.',
+					'Changes the quality level of every stage. Balanced is a good start.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				min={ 0 }
@@ -131,13 +131,13 @@ function DryRun( { quality } ) {
 		<div className="bbai-field" data-bbai-tour="budget-estimate">
 			<h4>
 				{ __(
-					'Dry-run estimate',
+					'Estimate',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</h4>
 			<p className="description">
 				{ __(
-					'See the money range for your next run without spending anything.',
+					'See what your next run could cost. It makes no AI calls.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -156,8 +156,10 @@ function DryRun( { quality } ) {
 				{ level &&
 					sprintf(
 						/* translators: 1: low amount, 2: high amount, 3: number of pages. */
-						__(
-							'Estimated AI bill: about %1$s to %2$s. %3$d pages in scope.',
+						_n(
+							'Estimated AI bill: about %1$s to %2$s for %3$d page.',
+							'Estimated AI bill: about %1$s to %2$s for %3$d pages.',
+							Number( out.posts ) || 0,
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						),
 						money( level.low_micros ),
@@ -166,7 +168,7 @@ function DryRun( { quality } ) {
 					) }
 				{ failed &&
 					__(
-						'The estimate could not be made. Try again.',
+						"The estimate couldn't be made. Try again.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 			</p>
@@ -261,22 +263,22 @@ export default function Budget( { ctx } ) {
 				<MoneyCap
 					k="budget.run_cap_micros"
 					label={ __(
-						'Per run (US dollars)',
+						'Run limit (US dollars)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'A run stops when it reaches this amount.',
+						'A run stops at this amount.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				/>
 				<MoneyCap
 					k="budget.day_cap_micros"
 					label={ __(
-						'Per day (US dollars)',
+						'Daily limit (US dollars)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'Across all runs in one day.',
+						'The total across all runs in one day.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				/>
@@ -284,11 +286,11 @@ export default function Budget( { ctx } ) {
 					<MoneyCap
 						k="budget.month_cap_micros"
 						label={ __(
-							'Per month (US dollars)',
+							'Monthly limit (US dollars)',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 						help={ __(
-							'A hard ceiling for the calendar month.',
+							"The most you'll spend in a calendar month.",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					/>
@@ -297,7 +299,7 @@ export default function Budget( { ctx } ) {
 					k="budget.run_cap_tokens"
 					size="narrow"
 					label={ __(
-						'Per run (tokens)',
+						'Run limit (tokens)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ sprintf(
@@ -329,7 +331,7 @@ export default function Budget( { ctx } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'A warning before a spending limit is reached.',
+						'You get a warning before a limit is reached.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					toValue={ ( v ) => ( /^\d+$/.test( v ) ? Number( v ) : v ) }
@@ -341,11 +343,11 @@ export default function Budget( { ctx } ) {
 					min={ 1 }
 					max={ 100 }
 					label={ __(
-						'Switch to Economy quality at (percent of a limit)',
+						'Switch to lowest cost at (percent of a limit)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'Runs keep going with the cheapest quality level until the limit.',
+						'Runs continue at the lowest-cost level until the limit.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					toValue={ ( v ) => ( /^\d+$/.test( v ) ? Number( v ) : v ) }
@@ -353,14 +355,14 @@ export default function Budget( { ctx } ) {
 				<Toggle
 					k="budget.auto_resume_scheduled"
 					label={ __(
-						'Resume scheduled runs when a new period starts',
+						'Resume scheduled runs when the next period starts',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				/>
 				<Toggle
 					k="budget.auto_resume_manual"
 					label={ __(
-						'Resume runs you started yourself when a new period starts',
+						'Resume runs you started when the next period starts',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				/>
@@ -371,7 +373,7 @@ export default function Budget( { ctx } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'Some services do not publish prices. BuddyBot can count tokens instead, or stop.',
+						"Some services don't publish prices. BuddyBot can count tokens instead, or stop.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					options={ [
@@ -385,7 +387,7 @@ export default function Budget( { ctx } ) {
 						{
 							value: 'block',
 							label: __(
-								'Do not run',
+								"Don't run",
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							),
 						},
@@ -394,7 +396,7 @@ export default function Budget( { ctx } ) {
 			</Card>
 			<Card
 				title={ __(
-					'Quality versus cost',
+					'Quality and cost',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			>

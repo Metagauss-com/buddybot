@@ -29,7 +29,7 @@ export function postText( title, link, id ) {
 		return '-';
 	}
 	return __(
-		'A post you cannot view',
+		"A post you can't view",
 		'buddybot-ai-custom-ai-assistant-and-chat-agent'
 	);
 }

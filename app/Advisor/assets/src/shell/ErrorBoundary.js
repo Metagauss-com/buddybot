@@ -29,7 +29,7 @@ export default class ErrorBoundary extends Component {
 			return (
 				<Notice status="error" isDismissible={ false }>
 					{ __(
-						'Something went wrong and we could not finish. Nothing on your site was changed.',
+						"Something went wrong, so BuddyBot couldn't finish. Nothing on your site changed.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Notice>

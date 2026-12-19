@@ -34,7 +34,7 @@ const SECTIONS = [
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		intro: __(
-			'The Google data sources and the AI service that writes suggestions.',
+			'Google data and the AI service that writes suggestions.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		labels: [
@@ -69,7 +69,7 @@ const SECTIONS = [
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		intro: __(
-			'Spending limits, quality levels and a cost estimate before anything runs.',
+			'Spending limits, quality levels and a cost estimate.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		labels: [
@@ -78,7 +78,7 @@ const SECTIONS = [
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				'Per run (tokens)',
+				'Run limit (tokens)',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
@@ -86,7 +86,7 @@ const SECTIONS = [
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				'Dry-run estimate',
+				'Estimate',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		],
@@ -102,7 +102,7 @@ const SECTIONS = [
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		intro: __(
-			'When BuddyBot looks for new ideas.',
+			'When BuddyBot looks for new suggestions.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		labels: [
@@ -156,7 +156,7 @@ const SECTIONS = [
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		intro: __(
-			'Guidelines that every draft must follow.',
+			'Guidelines every draft follows.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		labels: [
@@ -179,7 +179,7 @@ const SECTIONS = [
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		intro: __(
-			'What BuddyBot must leave alone and what it must never suggest again.',
+			"What BuddyBot should leave alone and what it won't suggest again.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		labels: [
@@ -212,7 +212,7 @@ const SECTIONS = [
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		intro: __(
-			'What lands in your inbox.',
+			'Which emails BuddyBot sends you.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		labels: [
@@ -229,7 +229,7 @@ const SECTIONS = [
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				'Send formatted (HTML) emails',
+				'Send HTML emails',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		],
@@ -264,7 +264,7 @@ const SECTIONS = [
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		intro: __(
-			'Guided walkthroughs of each screen, and keyboard shortcuts.',
+			'Guided tours of each screen, and keyboard shortcuts.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		labels: [

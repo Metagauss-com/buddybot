@@ -343,7 +343,7 @@ export default function Settings( { sections: all } ) {
 			) ) }
 			<p className="bbai-settings__intro">
 				{ __(
-					'Control connections, spending, schedule and the rules BuddyBot follows. Nothing is published without your approval.',
+					'Manage connections, spending, schedule and rules. Nothing is published without your approval.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -430,7 +430,7 @@ export default function Settings( { sections: all } ) {
 				>
 					<p>
 						{ __(
-							'You have unsaved changes.',
+							'Your unsaved changes will be lost.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>

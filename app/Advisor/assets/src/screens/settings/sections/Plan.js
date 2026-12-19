@@ -64,7 +64,7 @@ function limitRows() {
 		[
 			'scheduled_min_interval_hours',
 			__(
-				'Shortest time between scheduled runs (hours)',
+				'Minimum gap between scheduled runs (hours)',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		],
@@ -92,7 +92,7 @@ function limitRows() {
 		[
 			'email_digest_min_interval_days',
 			__(
-				'Shortest time between summary emails (days)',
+				'Minimum gap between summary emails (days)',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		],
@@ -125,7 +125,7 @@ function featureRows() {
 		[
 			'refine_panel',
 			__(
-				'Refine a suggestion with the AI',
+				'Refine a suggestion with AI',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		],

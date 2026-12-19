@@ -104,7 +104,7 @@ describe( 'notifications section', () => {
 		await mount();
 		expect(
 			screen.getByText(
-				'Your plan sends this summary at most weekly, so you get it: Weekly.'
+				'Your plan sends this summary weekly at most: Weekly.'
 			)
 		).toBeTruthy();
 		fireEvent.change( screen.getByLabelText( 'Summary email' ), {
@@ -137,7 +137,7 @@ describe( 'notifications section', () => {
 		} );
 		await mount();
 		fireEvent.click(
-			screen.getByLabelText( 'Send formatted (HTML) emails' )
+			screen.getByLabelText( 'Send HTML emails' )
 		);
 		await act( async () =>
 			fireEvent.click(
@@ -171,7 +171,7 @@ describe( 'notifications section', () => {
 		await act( async () => fireEvent.click( btn ) );
 		expect(
 			screen.getByText(
-				'Test email sent to your address. Check your inbox.'
+				'Test email sent. Check your inbox.'
 			)
 		).toBeTruthy();
 		await act( async () => fireEvent.click( btn ) );
@@ -185,7 +185,7 @@ describe( 'notifications section', () => {
 	it( 'muted notice', async () => {
 		routes( { 'GET /notifications/prefs': { ...PREFS, muted: true } } );
 		await mount();
-		expect( screen.getByText( /Emails are paused for now/ ) ).toBeTruthy();
+		expect( screen.getByText( /Emails are paused/ ) ).toBeTruthy();
 	} );
 
 	it( 'a reviewer sees only Your emails: no site settings, no test email', async () => {
@@ -310,7 +310,7 @@ describe( 'reviewer email preferences on the Overview path', () => {
 		} );
 		await act( async () =>
 			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Save email settings' } )
+				screen.getByRole( 'button', { name: 'Save changes' } )
 			)
 		);
 		const puts = calls.filter(

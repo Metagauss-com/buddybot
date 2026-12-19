@@ -91,7 +91,7 @@ export default function Voice() {
 				</Button>
 				<p className="description">
 					{ __(
-						'This uses a small amount of AI.',
+						'This uses a small amount of your AI budget.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

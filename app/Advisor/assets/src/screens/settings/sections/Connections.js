@@ -287,11 +287,11 @@ export default function Connections( { ctx } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'Lets apps with a WordPress application password call BuddyBot on this site.',
+						'Lets apps with a WordPress application password use BuddyBot on this site.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					warning={ __(
-						'Turning this on gives more tools access to BuddyBot. Only do it if you use such a tool.',
+						'Only turn this on if you use such a tool.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				/>
@@ -331,7 +331,7 @@ export default function Connections( { ctx } ) {
 				/>
 				<p className="bbai-field-warning">
 					{ __(
-						'Logging more keeps more detail on your server for longer. Use it while fixing a problem, then switch back.',
+						'More logging keeps more detail on your server for longer. Use it to fix a problem, then switch back.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

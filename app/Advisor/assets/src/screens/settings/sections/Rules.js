@@ -2,7 +2,7 @@
  * Content rules (section id `rules`; SUG-105, SUG-174, SUG-178, D-026). post_types (from core
  * /wp/v2/types, viewable types only), max_new_posts_per_run, bbai_max_candidates,
  * bbai_min_days_since_edit, allow_new_tags, allow_sensitive_new_posts (default off), the
- * Discarded ideas list with Restore (confirm 09b d.restore_never; DELETE /discards/{id}).
+ * Discarded suggestions list with Restore (confirm 09b d.restore_never; DELETE /discards/{id}).
  * Excluded pages/categories/tags and the quarantined-post list have no key or list route:
  * not rendered (gaps).
  */
@@ -69,7 +69,7 @@ function Discards( { rows } ) {
 		<>
 			<Card
 				title={ sprintf(
-					/* translators: %d: number of blocked ideas. */
+					/* translators: %d: number of blocked suggestions. */
 					__(
 						'Never regenerate (%d)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -79,14 +79,14 @@ function Discards( { rows } ) {
 			>
 				<p className="description">
 					{ __(
-						'Ideas you discarded permanently. Restore one to let BuddyBot suggest it again.',
+						'Suggestions you discarded permanently. Restore one to let BuddyBot suggest it again.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
 				{ ! rows.length && (
 					<p>
 						{ __(
-							'Nothing blocked. Ideas you discard permanently will appear here.',
+							'Nothing blocked. Suggestions you discard permanently will appear here.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -122,7 +122,7 @@ function Discards( { rows } ) {
 								variant="secondary"
 								onClick={ () => setTarget( d ) }
 								aria-label={ sprintf(
-									/* translators: %s: idea title. */
+									/* translators: %s: suggestion title. */
 									__(
 										'Restore %s',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -141,7 +141,7 @@ function Discards( { rows } ) {
 				{ target && (
 					<ConfirmDialog
 						title={ __(
-							'Restore this idea?',
+							'Restore this suggestion?',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 						confirmLabel={ __(
@@ -187,7 +187,7 @@ export default function Rules( { ctx } ) {
 					</legend>
 					<p className="description">
 						{ __(
-							'None ticked means posts and pages.',
+							'If none are ticked, BuddyBot analyses posts and pages.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -232,7 +232,7 @@ export default function Rules( { ctx } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'A small number keeps quality high. Google warns against publishing many pages with little value.',
+						'A small number keeps quality high.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					toValue={ int }
@@ -244,11 +244,11 @@ export default function Rules( { ctx } ) {
 					min={ 1 }
 					max={ 30 }
 					label={ __(
-						'Ideas looked at per run',
+						'Suggestions per run',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'From 1 to 30. More ideas use more of your AI budget.',
+						'From 1 to 30. More suggestions use more of your AI budget.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					toValue={ int }
@@ -260,11 +260,11 @@ export default function Rules( { ctx } ) {
 					min={ 0 }
 					max={ 365 }
 					label={ __(
-						'Leave recently edited posts alone for (days)',
+						'Skip recently edited posts for (days)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'Posts you changed recently are not edited again until this many days have passed.',
+						"BuddyBot won't edit a post you changed within this many days.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					toValue={ int }
@@ -287,7 +287,7 @@ export default function Rules( { ctx } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'These topics need expert review. When off, BuddyBot only suggests careful edits to existing posts on them.',
+						'These topics need expert review. When off, BuddyBot only suggests careful edits to existing posts.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				/>
@@ -300,7 +300,7 @@ export default function Rules( { ctx } ) {
 export function rulesStatus( ctx ) {
 	const n = Array.isArray( ctx.discards ) ? ctx.discards.length : 0;
 	return sprintf(
-		/* translators: %d: number of blocked ideas. */
+		/* translators: %d: number of blocked suggestions. */
 		__( '%d blocked', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 		n
 	);

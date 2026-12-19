@@ -254,7 +254,7 @@ describe( 'connections', () => {
 		const calls = routes();
 		await mount( 'conn' );
 		expect(
-			screen.getByText( /Turning this on gives more tools access/ )
+			screen.getByText( /Only turn this on if you use such a tool/ )
 		).toBeTruthy();
 		fireEvent.change( screen.getByLabelText( 'How much to log' ), {
 			target: { value: 'info' },
@@ -268,10 +268,10 @@ describe( 'budget', () => {
 	it( 'accepts k/M token caps and dollars, sends only changed keys', async () => {
 		const calls = routes();
 		await mount( 'budget' );
-		fireEvent.change( screen.getByLabelText( 'Per run (tokens)' ), {
+		fireEvent.change( screen.getByLabelText( 'Run limit (tokens)' ), {
 			target: { value: '1.5M' },
 		} );
-		fireEvent.change( screen.getByLabelText( 'Per month (US dollars)' ), {
+		fireEvent.change( screen.getByLabelText( 'Monthly limit (US dollars)' ), {
 			target: { value: '12.50' },
 		} );
 		await save();
@@ -329,7 +329,7 @@ describe( 'budget', () => {
 		);
 		const out = screen.getByText( /Estimated AI bill: about/ );
 		expect( out.getAttribute( 'aria-live' ) ).toBe( 'polite' );
-		expect( out.textContent ).toContain( '40 pages in scope' );
+		expect( out.textContent ).toContain( 'for 40 pages' );
 	} );
 } );
 
@@ -344,10 +344,10 @@ describe( 'triggers', () => {
 		expect( values ).toEqual( [ 'off', 'weekly', 'biweekly', 'monthly' ] );
 		expect(
 			screen.getByText(
-				'Your plan can run BuddyBot once a week. Plus runs it every 3 days; Pro and Agency daily.'
+				'Your plan can run BuddyBot once a week. Plus: every 3 days. Pro and Agency: daily.'
 			)
 		).toBeTruthy();
-		expect( screen.getByText( /does not start a run/ ) ).toBeTruthy();
+		expect( screen.getByText( /doesn't start a run/ ) ).toBeTruthy();
 		fireEvent.change( screen.getByLabelText( 'Day' ), {
 			target: { value: '3' },
 		} );
@@ -375,7 +375,7 @@ describe( 'authorship, voice and rules', () => {
 	it( 'authorship: existing users only; saves the mode', async () => {
 		const calls = routes();
 		await mount( 'auth' );
-		fireEvent.click( screen.getByLabelText( 'Always one chosen author' ) );
+		fireEvent.click( screen.getByLabelText( 'One author' ) );
 		fireEvent.click( await screen.findByLabelText( 'Ben' ) );
 		await save();
 		expect( posted( calls )[ 0 ] ).toEqual( {
@@ -419,7 +419,7 @@ describe( 'authorship, voice and rules', () => {
 		fireEvent.click(
 			screen.getByRole( 'button', { name: 'Restore Old idea' } )
 		);
-		expect( screen.getByText( 'Restore this idea?' ) ).toBeTruthy();
+		expect( screen.getByText( 'Restore this suggestion?' ) ).toBeTruthy();
 		await act( async () =>
 			fireEvent.click( screen.getByRole( 'button', { name: 'Restore' } ) )
 		);
@@ -551,7 +551,7 @@ describe( 'form rows and cards (WP-QA-d5)', () => {
 	it( 'DQ-05: rows link the label to the control and the help by id', async () => {
 		routes();
 		await mount( 'budget' );
-		const input = await screen.findByLabelText( 'Per month (US dollars)' );
+		const input = await screen.findByLabelText( 'Monthly limit (US dollars)' );
 		const row = input.closest( '.bbai-field--row' );
 		expect( row.classList.contains( 'bbai-field--narrow' ) ).toBe( true );
 		const help = row.querySelector( '.bbai-field__help' );

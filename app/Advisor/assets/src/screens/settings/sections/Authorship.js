@@ -35,12 +35,12 @@ export function modeName( m ) {
 	switch ( m ) {
 		case 'single':
 			return __(
-				'Always one chosen author',
+				'One author',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'round_robin':
 			return __(
-				'Rotate between the chosen authors',
+				'Rotate between chosen authors',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'per_category':
@@ -50,7 +50,7 @@ export function modeName( m ) {
 			);
 		default:
 			return __(
-				'The person who approves the article (default)',
+				'The person who approves (default)',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 	}
@@ -117,7 +117,7 @@ export default function Authorship() {
 						</legend>
 						<p className="description">
 							{ __(
-								'Pick one or more existing users. BuddyBot never creates fake people.',
+								'Pick one or more existing users. BuddyBot never creates new users.',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</p>
@@ -202,7 +202,7 @@ export default function Authorship() {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'Adds a short note at the end of posts that used AI drafting. Google does not require this. Some laws may require it for your readers, so check your local rules.',
+						"Adds a short note at the end of posts drafted with AI. Google doesn't require it, but some laws may. Check your local rules.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				/>
@@ -216,7 +216,7 @@ export default function Authorship() {
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 							help={ __(
-								'Up to 200 characters. Leave empty for the default note.',
+								'Up to 200 characters. Leave empty to use the default note.',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						/>

@@ -18,7 +18,7 @@ describe( 'client', () => {
 			data: { status: 403 },
 		} );
 		expect( e.kind ).toBe( 'expired' );
-		expect( e.message ).toMatch( /session has expired/ );
+		expect( e.message ).toMatch( /session expired/ );
 	} );
 
 	it( 'maps 503 bbai_module_disabled to module off', () => {

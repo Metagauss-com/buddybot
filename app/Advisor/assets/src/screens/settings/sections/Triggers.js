@@ -115,7 +115,7 @@ export default function Triggers( { ctx } ) {
 				{ free && (
 					<p className="bbai-note">
 						{ __(
-							'Your plan can run BuddyBot once a week. Plus runs it every 3 days; Pro and Agency daily.',
+							'Your plan can run BuddyBot once a week. Plus: every 3 days. Pro and Agency: daily.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -160,7 +160,7 @@ export default function Triggers( { ctx } ) {
 				) }
 				<p className="description">
 					{ __(
-						"Scheduled runs depend on WordPress's built-in scheduler, which only fires when someone visits your site. A real server cron job makes runs start on time.",
+						'Scheduled runs start when someone visits your site. A server cron job makes them start on time.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -173,7 +173,7 @@ export default function Triggers( { ctx } ) {
 			>
 				<p>
 					{ __(
-						'Publishing or updating a post does not start a run. BuddyBot marks the post and looks at it again in the next run, once Google has new data.',
+						"Publishing or updating a post doesn't start a run. BuddyBot checks the post again in the next run.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

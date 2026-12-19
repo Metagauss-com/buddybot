@@ -62,12 +62,12 @@ function TestEmail() {
 			<p role="status">
 				{ state === 'sent' &&
 					__(
-						'Test email sent to your address. Check your inbox.',
+						'Test email sent. Check your inbox.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				{ state === 'failed' &&
 					__(
-						'The test email could not be sent. Check that your site can send email.',
+						"The test email couldn't be sent. Check that your site can send email.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				{ state === 'wait' &&
@@ -107,7 +107,7 @@ export function YourEmails( { prefs, manage } ) {
 			{ prefs.muted && (
 				<p className="bbai-field-warning">
 					{ __(
-						'Emails are paused for now because several could not be sent. They start again on their own.',
+						"Emails are paused because several couldn't be sent. They'll restart on their own.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -132,7 +132,7 @@ export function YourEmails( { prefs, manage } ) {
 					{ sprintf(
 						/* translators: %s: frequency actually used, such as Weekly. */
 						__(
-							'Your plan sends this summary at most weekly, so you get it: %s.',
+							'Your plan sends this summary weekly at most: %s.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						),
 						digestName( prefs.effective_digest )
@@ -157,7 +157,7 @@ export function YourEmails( { prefs, manage } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				help={ __(
-					'Uses your site timezone. "Site default" uses the hour set for the whole site.',
+					'Uses your site timezone. "Site default" uses the site-wide hour.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				options={ [
@@ -175,7 +175,7 @@ export function YourEmails( { prefs, manage } ) {
 			{ prefs.recipient === false && (
 				<p className="bbai-note">
 					{ __(
-						'You are not on the recipient list for this site, so these choices apply once an administrator adds you.',
+						"You're not on this site's recipient list yet. These choices apply once an administrator adds you.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -216,7 +216,7 @@ function SiteEmails( { settings } ) {
 			<Toggle
 				k="email_html"
 				label={ __(
-					'Send formatted (HTML) emails',
+					'Send HTML emails',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				help={ __(

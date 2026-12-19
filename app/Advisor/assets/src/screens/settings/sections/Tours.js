@@ -195,7 +195,7 @@ export default function Tours( { ctx } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				help={ __(
-					'For example j and k to move between suggestions. Turn off if they get in the way of your screen reader or other tools.',
+					'For example, j and k move between suggestions. Turn them off if they clash with your screen reader.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			/>
@@ -222,7 +222,7 @@ export default function Tours( { ctx } ) {
 				>
 					<p>
 						{ __(
-							'Every guided walkthrough shows again on your next visit.',
+							'Every tour shows again on your next visit.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>

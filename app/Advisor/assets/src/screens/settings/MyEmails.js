@@ -81,7 +81,7 @@ export default function MyEmails() {
 				isBusy={ state === 'saving' }
 			>
 				{ __(
-					'Save email settings',
+					'Save changes',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</Button>

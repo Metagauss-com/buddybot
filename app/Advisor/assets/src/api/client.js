@@ -36,7 +36,7 @@ export function normaliseError( error ) {
 	if ( code === 'rest_cookie_invalid_nonce' ) {
 		kind = 'expired';
 		message = __(
-			'Your session has expired. Reload the page and sign in again.',
+			'Your session expired. Reload the page and sign in again.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	} else if ( code === 'bbai_module_disabled' ) {
@@ -48,12 +48,12 @@ export function normaliseError( error ) {
 	} else if ( code === 'fetch_error' || code === 'offline_error' ) {
 		kind = 'network';
 		message = __(
-			"We could not reach your site's server. Check your connection and try again.",
+			"BuddyBot couldn't reach your site's server. Check your connection and try again.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	} else if ( ! message ) {
 		message = __(
-			'Something went wrong and we could not finish. Nothing on your site was changed.',
+			"Something went wrong, so BuddyBot couldn't finish. Nothing on your site changed.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
