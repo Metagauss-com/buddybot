@@ -1,7 +1,7 @@
 /**
  * Overview helpers (WP-18c).
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
 /**
  * Formats a GMT datetime ('Y-m-d H:i:s') as a local date and time.
@@ -64,6 +64,101 @@ export function deltaText( now, before, lowerIsBetter = false ) {
 				),
 				abs
 			);
+}
+
+/**
+ * "In 3 hours" style text for a future GMT datetime (DQ-17). Past or unknown -> ''.
+ *
+ * @param {string} gmt GMT datetime.
+ * @param {number} now Now in ms.
+ * @return {string} Text.
+ */
+export function timeUntil( gmt, now = Date.now() ) {
+	const t = gmt ? Date.parse( String( gmt ).replace( ' ', 'T' ) + 'Z' ) : NaN;
+	if ( Number.isNaN( t ) || t <= now ) {
+		return '';
+	}
+	const mins = Math.max( 1, Math.round( ( t - now ) / 60000 ) );
+	if ( mins < 60 ) {
+		return sprintf(
+			/* translators: %d: minutes. */
+			_n(
+				'In %d minute',
+				'In %d minutes',
+				mins,
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			mins
+		);
+	}
+	const hours = Math.round( mins / 60 );
+	if ( hours < 24 ) {
+		return sprintf(
+			/* translators: %d: hours. */
+			_n(
+				'In %d hour',
+				'In %d hours',
+				hours,
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			hours
+		);
+	}
+	const days = Math.round( hours / 24 );
+	return sprintf(
+		/* translators: %d: days. */
+		_n(
+			'In %d day',
+			'In %d days',
+			days,
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		days
+	);
+}
+
+/**
+ * Badge for a finished run status (DQ-17).
+ *
+ * @param {string} status Run status.
+ * @return {{status:string,label:string}} StatusBadge props.
+ */
+export function runBadge( status ) {
+	switch ( status ) {
+		case 'completed':
+			return {
+				status: 'pass',
+				label: __(
+					'Completed',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+			};
+		case 'completed_with_errors':
+			return {
+				status: 'warn',
+				label: __(
+					'Some errors',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+			};
+		case 'failed':
+			return {
+				status: 'fail',
+				label: __(
+					'Failed',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+			};
+		case 'cancelled':
+			return {
+				status: 'off',
+				label: __(
+					'Cancelled',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+			};
+	}
+	return { status: 'off', label: String( status || '' ) };
 }
 
 /**

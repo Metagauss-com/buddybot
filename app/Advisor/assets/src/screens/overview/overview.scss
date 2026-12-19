@@ -39,6 +39,42 @@
 	}
 }
 
+// Status pills and short lines in the status cards (WP-QA-d7, DQ-17).
+.bbai-card {
+
+	.bbai-badge {
+		padding-block: 1px;
+		padding-inline: 6px 8px;
+		border-radius: 10px;
+		background: #f0f0f1;
+		color: #50575e;
+		font-size: 12px;
+	}
+
+	.bbai-badge--pass {
+		background: #edfaef;
+		color: #00450c;
+	}
+
+	.bbai-badge--warn {
+		background: #fcf9e8;
+		color: #614200;
+	}
+
+	.bbai-badge--fail {
+		background: #fcf0f1;
+		color: #8a2424;
+	}
+
+	&__line {
+		margin-block: 8px;
+	}
+
+	&__muted {
+		color: #646970;
+	}
+}
+
 // KPI change chip (WP-QA-d7, DQ-16): core notice greens and reds.
 .bbai-delta {
 	display: inline-flex;

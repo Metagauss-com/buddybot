@@ -5,8 +5,10 @@
 import { Button } from '@wordpress/components';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import Meter from '../../shell/Meter';
+import StatusBadge from '../../shell/StatusBadge';
+import { timeAgo } from '../notices/util';
 import RunNow from './RunNow';
-import { adminPage, when } from './util';
+import { adminPage, runBadge, timeUntil, when } from './util';
 
 export function PendingCard( { pending, adminUrl, canRun } ) {
 	return (
@@ -62,17 +64,24 @@ export function LastRunCard( { lastRun, adminUrl, canManage } ) {
 			</h2>
 			{ lastRun ? (
 				<>
-					<p>
-						{ sprintf(
-							/* translators: 1: run number, 2: date and time, 3: status. */
-							__(
-								'Run #%1$d ended %2$s (%3$s).',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							),
-							Number( lastRun.id ),
-							when( lastRun.finished_gmt ) || '-',
-							String( lastRun.status )
-						) }
+					<StatusBadge { ...runBadge( String( lastRun.status ) ) } />
+					<p className="bbai-card__line">
+						<span title={ when( lastRun.finished_gmt ) }>
+							{ timeAgo( lastRun.finished_gmt ) ||
+								when( lastRun.finished_gmt ) ||
+								'-' }
+						</span>
+						<span className="bbai-card__muted">
+							{ ' \u00b7 ' +
+								sprintf(
+									/* translators: %d: run number. */
+									__(
+										'Run #%d',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+									Number( lastRun.id )
+								) }
+						</span>
 					</p>
 					{ canManage && (
 						<a
@@ -109,14 +118,29 @@ export function NextRunCard( { next, adminUrl, canManage } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</h2>
-			<p>
-				{ next
-					? when( next )
-					: __(
-							'Runs only when you start one',
+			{ next ? (
+				<>
+					<StatusBadge
+						status="off"
+						label={ __(
+							'Scheduled',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
-			</p>
+					/>
+					<p className="bbai-card__line">
+						<span title={ when( next ) }>
+							{ timeUntil( next ) || when( next ) }
+						</span>
+					</p>
+				</>
+			) : (
+				<p className="bbai-card__line">
+					{ __(
+						'Runs only when you start one',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			) }
 			{ canManage && (
 				<a
 					href={ adminPage( adminUrl, {

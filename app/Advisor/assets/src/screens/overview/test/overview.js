@@ -4,7 +4,7 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import { mockRoutes, onboarding, renderWith } from '../../setup/test/helpers';
 import { selectors } from '../../../store';
 import Overview from '../Screen';
-import { deltaChip } from '../util';
+import { deltaChip, runBadge, timeUntil } from '../util';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 expect.extend( toHaveNoViolations );
@@ -270,6 +270,40 @@ describe( 'overview', () => {
 		expect( chips[ 0 ].textContent ).toBe( '20%' );
 		expect( chips[ 0 ].className ).toContain( 'is-good' );
 		expect( chips[ 0 ].getAttribute( 'aria-hidden' ) ).toBe( 'true' );
+	} );
+
+	it( 'status cards: run badges and short relative times (DQ-17)', async () => {
+		const soon = new Date( Date.now() + 3 * 3600 * 1000 + 60000 )
+			.toISOString()
+			.slice( 0, 19 )
+			.replace( 'T', ' ' );
+		routes( {
+			'GET /status': status( {
+				active_run: { ...IDLE, next_scheduled_gmt: soon },
+			} ),
+		} );
+		const { container } = renderWith( Overview, BOOT );
+		expect( await screen.findByText( 'Completed' ) ).toBeTruthy();
+		expect( screen.getByText( 'Scheduled' ) ).toBeTruthy();
+		expect( screen.getByText( 'In 3 hours' ) ).toBeTruthy();
+		expect( screen.getByText( /Run #4/ ) ).toBeTruthy();
+		expect( container.textContent ).not.toMatch( /ended/ );
+		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'runBadge and timeUntil', () => {
+		expect( runBadge( 'failed' ) ).toEqual( {
+			status: 'fail',
+			label: 'Failed',
+		} );
+		expect( runBadge( 'completed_with_errors' ).status ).toBe( 'warn' );
+		expect( runBadge( 'cancelled' ).status ).toBe( 'off' );
+		const now = Date.parse( '2026-12-18T10:00:00Z' );
+		expect( timeUntil( '2026-12-18 10:30:00', now ) ).toBe(
+			'In 30 minutes'
+		);
+		expect( timeUntil( '2026-12-20 10:00:00', now ) ).toBe( 'In 2 days' );
+		expect( timeUntil( '2026-12-17 10:00:00', now ) ).toBe( '' );
 	} );
 
 	it( 'deltaChip: tone, percent and no percent without a base', () => {
