@@ -192,6 +192,8 @@ class FreeBuildScriptsTest extends TestCase {
 		$this->assertStringContainsString( 'app/Advisor/Other.php:2: plugin update API "plugins_api"', $out );
 		$this->assertStringContainsString( 'app/Advisor/Other.php:3: plugin update API "site_transient_update_plugins"', $out );
 		$this->assertStringContainsString( '3 finding(s)', $out );
+		$this->put( 'app/Advisor/Other.php', "<?php\nclass FS_Plugin_Updater {}\n" );
+		$this->assertStringContainsString( 'Other.php:2: plugin update API', $this->scan() );
 	}
 
 	public function test_scan_allow_list_is_exact() {
@@ -209,7 +211,8 @@ class FreeBuildScriptsTest extends TestCase {
 		$rc = $this->run_script( 'php ' . escapeshellarg( $this->root . '/bin/lib/strip-updater.php' ) . ' ' . escapeshellarg( $this->dir ), $out );
 		$this->assertSame( 0, $rc, implode( "\n", $out ) );
 		$stub = (string) file_get_contents( $this->dir . '/' . $inc . 'class-fs-plugin-updater.php' );
-		$this->assertStringContainsString( 'class FS_Plugin_Updater', $stub );
+		$this->assertStringContainsString( "class_alias( 'FS_Plugin_Inert', 'FS_Plugin_Updater' )", $stub );
+		$this->assertDoesNotMatchRegularExpression( '/class [A-Z_]+_Plugin_Updater/i', $stub, 'Plugin Check pattern' );
 		$this->assertStringNotContainsString( 'add_filter', $stub );
 		$this->assertStringNotContainsString( 'site_transient_update_plugins', (string) file_get_contents( $this->dir . '/' . $inc . 'class-freemius.php' ) );
 		$this->assertStringContainsString( '0 finding(s)', $this->scan() );

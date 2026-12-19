@@ -11,7 +11,7 @@
  *   c) the upsell words outside the allow-list;
  *   d) a secret key prefix, `api_token`, a Freemius secret key marker or a plan id;
  *   e) the plugin update API (WP-20d): `pre_set_site_transient_update_plugins`, `pre_set_transient_update_plugins`,
- *      `site_transient_update_plugins`, `plugins_api` and `class-fs-plugin-updater`, anywhere in the tree INCLUDING the
+ *      `site_transient_update_plugins`, `plugins_api`, `class-fs-plugin-updater` and a class named `*_Plugin_Updater` (Plugin Check pattern), anywhere in the tree INCLUDING the
  *      vendored SDK, outside an explicit allow-list. WordPress.org forbids plugin updaters.
  */
 
@@ -51,7 +51,7 @@ $allow_dirs = array( 'app/Advisor/assets/src/screens/setup/test/' );
 $secrets = '/\bsk_[A-Za-z0-9_]{8,}|api_token|\bsecret_key\b|\b(?:86342|86347|86349|86351)\b/';
 
 // e) update API. Allow-list: file => line regex. Every entry is a read of data or a file load, never a hook on update checks.
-$update_re    = '/\b(?:pre_set_site_transient_update_plugins|pre_set_transient_update_plugins|site_transient_update_plugins|plugins_api|class-fs-plugin-updater)\b/';
+$update_re    = '/\b(?:pre_set_site_transient_update_plugins|pre_set_transient_update_plugins|site_transient_update_plugins|plugins_api|class-fs-plugin-updater)\b|\bclass\s+[A-Za-z_]+_Plugin_Updater\b/';
 $update_allow = array(
 	// Loads the no-op updater class of the free build (bin/lib/strip-updater.php).
 	'app/Advisor/Licensing/freemius/require.php'              => '/require_once WP_FS__DIR_INCLUDES \. \'\/class-fs-plugin-updater\.php\';/',

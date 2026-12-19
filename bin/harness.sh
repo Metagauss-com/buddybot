@@ -158,6 +158,11 @@ if [ "${BBAI_PLUGIN_CHECK:-0}" = 1 ]; then
 		PCFREE="bb-pc-free"; rm -rf "$SITE/wp-content/plugins/$PCFREE"; mkdir "$SITE/wp-content/plugins/$PCFREE"
 		rsync -a "$FREE_ROOT/$FREE_SLUG/" "$SITE/wp-content/plugins/$PCFREE/"
 		if "$PHP_BIN" -d memory_limit=512M "$SITE/wp-cli.phar" plugin check "$PCFREE" --format=json --path="$SITE" > "$TMP/plugin-check-free.txt" 2> "$TMP/plugin-check-free.err" || [ -s "$TMP/plugin-check-free.txt" ]; then
+			if grep -qE 'plugin_updater_detected|update_modification_detected' "$TMP/plugin-check-free.txt"; then
+				record plugin_check_free_updater fail "Plugin Check reports an updater in the free tree (wordpress.org forbids it)"; grep -E 'plugin_updater_detected|update_modification_detected' "$TMP/plugin-check-free.txt" | head -5
+			else
+				record plugin_check_free_updater pass "0 plugin_updater_detected, 0 update_modification_detected in the free tree"
+			fi
 			record plugin_check_free pass "ran on the free tree"; PC_ARG=(--plugin-check="${PC_ARG[0]:+${PC_ARG[0]#--plugin-check=},}$TMP/plugin-check-free.txt")
 		else
 			record plugin_check_free fail "wp-cli failed on the free tree: $(head -c 200 "$TMP/plugin-check-free.err" | tr '\n\t' '  ')"

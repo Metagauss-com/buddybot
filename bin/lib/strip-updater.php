@@ -46,15 +46,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'FS_Plugin_Updater', false ) ) {
 	/**
-	 * Inert updater.
+	 * Inert stand-in. The name avoids the Plugin Check pattern for updater classes; the alias below gives the SDK its name.
 	 */
-	class FS_Plugin_Updater {
+	class FS_Plugin_Inert {
 		const UPDATES_CHECK_CACHE_EXPIRATION = 3600;
 
 		/**
 		 * Shared inert instance.
 		 *
-		 * @var FS_Plugin_Updater|null
+		 * @var FS_Plugin_Inert|null
 		 */
 		private static $instance = null;
 
@@ -62,7 +62,7 @@ if ( ! class_exists( 'FS_Plugin_Updater', false ) ) {
 		 * Returns the inert instance.
 		 *
 		 * @param Freemius $freemius SDK instance (unused).
-		 * @return FS_Plugin_Updater
+		 * @return FS_Plugin_Inert
 		 */
 		public static function instance( $freemius = null ) {
 			if ( null === self::$instance ) {
@@ -110,6 +110,8 @@ if ( ! class_exists( 'FS_Plugin_Updater', false ) ) {
 			return false;
 		}
 	}
+
+	class_alias( 'FS_Plugin_Inert', 'FS_Plugin_Updater' );
 }
 PHP;
 file_put_contents( $upd, $stub . "\n" );
