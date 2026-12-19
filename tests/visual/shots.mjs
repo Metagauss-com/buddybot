@@ -8,8 +8,10 @@
  *   bash tests/visual/run.sh --state start --only overview
  *   bash tests/visual/run.sh --state start --only settings --width 960 --resume
  *   bash tests/visual/run.sh --state start --tours
+ *   bash tests/visual/run.sh --state filled --only overview   # seeds demo data first (WP-QA-b)
  */
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,13 +26,13 @@ const HOST = new URL( BASE ).host;
 const TOOLS = process.env.BBAI_SHOTS_TOOLS || '/Users/vikramsingh/Herd/buddybot-shots/.tools';
 const PLAN = process.env.BBAI_PLAN || '/Users/vikramsingh/Repositories/Work/buddybot-plan/plans/active/buddybot-2.0';
 const WIDTHS = [ 1440, 960, 782 ];
-const STATES = [ 'start' ];
+const STATES = [ 'start', 'filled' ];
 const CLS_LIMIT = 0.05;
 const SHELL_PAD = 40; // Allowed gap (px) between shell width and #wpbody-content.
 
 // ---- arguments -------------------------------------------------------------
 function parseArgs( argv ) {
-	const a = { state: 'start', only: null, width: null, resume: false, tours: false };
+	const a = { state: 'start', only: null, width: null, resume: false, tours: false, reset: true };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const k = argv[ i ];
 		if ( '--state' === k ) {
@@ -43,6 +45,8 @@ function parseArgs( argv ) {
 			a.resume = true;
 		} else if ( '--tours' === k ) {
 			a.tours = true;
+		} else if ( '--no-reset' === k ) {
+			a.reset = false;
 		}
 	}
 	if ( ! STATES.includes( a.state ) ) {
@@ -91,6 +95,24 @@ async function context( browser, width ) {
 		fs.chmodSync( statePath, 0o600 );
 	}
 	return { ctx, page };
+}
+
+// ---- demo data (filled state, WP-QA-b) ---------------------------------------
+/**
+ * Runs `wp bbai demo seed [--reset] --format=json` on the shots site through its wp-cli helper
+ * (.tools/env.sh, function wpshots) and returns the seeded ids by key. The command refuses on any
+ * site without BBAI_DEMO, so this can never fill the dev site.
+ */
+function seedDemo( reset ) {
+	const cmd = `. "${ TOOLS }/env.sh" && wpshots bbai demo seed${ reset ? ' --reset' : '' } --format=json`;
+	const out = execFileSync( 'bash', [ '-c', cmd ], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 } );
+	const line = out.trim().split( '\n' ).reverse().find( ( l ) => l.startsWith( '{' ) );
+	if ( ! line ) {
+		throw new Error( 'wp bbai demo seed printed no manifest' );
+	}
+	const m = JSON.parse( line );
+	log( 'demo seed', m.seed, JSON.stringify( m.counts ) );
+	return m.keys || {};
 }
 
 // ---- page helpers ----------------------------------------------------------
@@ -341,7 +363,8 @@ async function main() {
 	const dir = path.join( PLAN, 'build/screenshots/qa', args.state );
 	fs.mkdirSync( dir, { recursive: true } );
 	const widths = args.width ? [ args.width ] : WIDTHS;
-	const pool = args.tours ? list.tours.map( ( t ) => ( { ...t, name: `tour-${ t.id }`, group: 'tours' } ) ) : list.screens;
+	// Entries with a `state` only run in that state (the seeded detail screens need `filled`).
+	const pool = ( args.tours ? list.tours.map( ( t ) => ( { ...t, name: `tour-${ t.id }`, group: 'tours' } ) ) : list.screens ).filter( ( s ) => ! s.state || s.state === args.state );
 	// --only: an exact screen name (or tour id) wins; otherwise a group name.
 	const exact = pool.filter( ( s ) => s.name === args.only || s.id === args.only );
 	const items = ! args.only ? pool : exact.length ? exact : pool.filter( ( s ) => s.group === args.only );
@@ -355,19 +378,25 @@ async function main() {
 			return 0;
 		}
 	} ) );
+	const demo = 'filled' === args.state ? seedDemo( args.reset ) : {};
 	const browser = await chromium.launch( { headless: true, executablePath: headlessShell() } );
 	const results = [];
 	try {
 		for ( const width of widths ) {
 			const { ctx, page } = await context( browser, width );
-			let sid;
+			// Filled state: the seeded long-title edit is the default detail screen.
+			let sid = demo.suggestion_long;
 			for ( const s of items ) {
 				const out = path.join( dir, `${ s.name }-${ width }.png` );
 				if ( args.resume && fs.existsSync( out ) && fs.statSync( out ).mtimeMs > srcMtime ) {
 					log( 'skip (resume)', path.basename( out ) );
 					continue;
 				}
-				let p = s.path;
+				let p = s.path.replace( /\{demo:([a-z_]+)\}/g, ( x, k ) => encodeURIComponent( demo[ k ] || '' ) );
+				if ( /[?&]suggestion=(&|$)/.test( p ) ) {
+					log( 'skip (no seeded id)', s.name, width );
+					continue;
+				}
 				if ( s.needs ) {
 					if ( undefined === sid ) {
 						await load( page, `${ BASE }/wp-admin/admin.php?page=bbai-review` );

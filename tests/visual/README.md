@@ -88,4 +88,19 @@ Node and in the page, and never ships.
 
 ## States
 
-Only `start` (fresh empty site) exists now. The filled state comes with QA-b (`wp bbai demo seed`).
+- `start`: fresh empty site.
+- `filled` (WP-QA-b): before the shots the runner calls `wp bbai demo seed --reset --format=json`
+  on the shots site through `.tools/env.sh` (`wpshots`), and reads the seeded ids from its JSON.
+  `--no-reset` reuses the current seed. PNGs go to `$PLAN/build/screenshots/qa/filled/`.
+  Screens with `"state": "filled"` in `screens.json` (group `review-detail`: long title, meta
+  excerpt, needs input, sensitive topic, manual task, alt text, stale, new post, applied, undone)
+  run only in this state; `review-detail` and the review tour use the seeded long-title edit.
+
+One-time on the shots site: add `define( 'BBAI_DEMO', true );` and
+`define( 'BBAI_FORCE_PLAN', 'pro' );` to its `wp-config.php` (never on the dev site; the seed
+refuses without `BBAI_DEMO`), and run `wpshots bbai install` once.
+
+```bash
+bash tests/visual/run.sh --state filled --only overview
+bash tests/visual/run.sh --state filled --only review-detail --no-reset
+```

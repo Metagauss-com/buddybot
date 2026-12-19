@@ -641,3 +641,32 @@ Server-side suggestion domain without apply (15b adds preview, apply, undo, rege
 - Redaction: Freemius licence keys (`sk_` + 20 or more chars) -> `[redacted:license-key]` in `Support\Redactor`.
 - Uninstall: `uninstall.php` stays the only path (WordPress runs it instead of an uninstall hook). The SDK registers its own `register_uninstall_hook` on deactivation and keeps `fs_*` options; BuddyBot purges `bbai_plan_snapshot`, `bbai_plan_toast`, `bbai_trial_watch` with the `bbai_%` sweep. No SDK uninstall call added.
 - Tests: `unit/FreemiusClientTest` (state map, 27-case matrix through the real client, throw path), `integration/FreemiusBootstrapTest` (fake SDK: wiring, kill switch, gate, notices, upgrade URL, zero HTTP), `integration/FreemiusRealSdkTest` (the real SDK in a separate process: config accepted, main file found, zero HTTP, no notice outside BuddyBot screens), `integration/LicenseRefreshTest`, `LoggerRedactionTest::test_licence_key_is_redacted`, `ModuleGrepTest::test_wp20a_freemius_rules`.
+
+## Demo data (QA) (WP-QA-b)
+
+`wp bbai demo seed [--reset] [--user=<id>] [--format=json]` and `wp bbai demo clear` (`Cli\DemoCommand`)
+fill a local screenshot site with believable dummy data for the visual QA runner
+(`tests/visual/`, `--state filled`). Both commands refuse and exit with an error unless
+`wp_get_environment_type()` is `local` or `development` AND `BBAI_DEMO` is defined as `true`; only
+the screenshot site's `wp-config.php` defines it (never the dev or a live site). The schema must be
+installed (`wp bbai install`). No AI, Google, mail or licence request is made.
+
+What it writes (through the repositories and the real `Finalize_Stage::row()`, no raw SQL):
+consent and a finished setup; a fake stored Anthropic key (`demo-not-a-real-key-0000`, only when
+no key exists) so the AI connection shows as connected; CSV as the active search source; budget
+caps; 12 published posts of a fictional garden-tools blog (post ids 9001..9012 when free) plus one
+image attachment; 13 weeks of CSV search snapshots (two posts losing clicks, two posts competing
+for one query); one completed and one failed run with jobs in every stage; ledger spend for each
+day of the current month; 14 suggestions (proposed, needs input, sensitive-topic default-reject,
+stale, manual task, alt text, meta excerpt, a long title and long reasoning text, applied, partial,
+task done, undone, discarded, regenerated) with outcomes for every verdict; 8 notices for the
+owner (4 unread; one critical: the failed run, error level); 8 log rows from debug to critical, one with a very long
+(about 370-character) message. The plan comes from `BBAI_FORCE_PLAN` (`pro` on the screenshot site).
+
+Tags: suggestion `plan_item_key` `demo-*`, run `idempotency_key` `demo:*`, notice `dedupe_key`
+`demo:*`, ledger `request_id` `demo-*`, log `context.demo`, snapshot `extra.demo`, post meta
+`_bbai_demo`. The option `bbai_demo_seed` lists every id and the option values the seed replaced.
+`seed` is idempotent (an existing seed is returned unchanged); `--reset` clears it first. `clear`
+deletes only listed rows that still carry the tag, deletes the fake key, restores the replaced
+options and removes the manifest. Dates are relative to the run day; table ids are auto-increment,
+so the runner reads them from `seed --format=json` (`keys`).
