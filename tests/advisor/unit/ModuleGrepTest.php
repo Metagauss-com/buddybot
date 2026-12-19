@@ -813,4 +813,47 @@ class ModuleGrepTest extends TestCase {
 		$this->assertNotEmpty( $m );
 		$this->assertStringNotContainsString( 'PostRef', $m[0], 'titles never go into the shared insights cache' );
 	}
+
+	/**
+	 * WP-19e: tours use `data-bbai-tour` only, keep no browser storage, and every target id in
+	 * a tour definition exists in some screen file.
+	 */
+	public function test_wp19e_tour_rules() {
+		$src     = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src/';
+		$sources = array();
+		$it      = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $src, \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $file ) {
+			$path = $file->getPathname();
+			if ( '.js' !== substr( $path, -3 ) || false !== strpos( $path, '/test/' ) ) {
+				continue;
+			}
+			$sources[ $path ] = (string) file_get_contents( $path );
+		}
+		$this->assertNotEmpty( $sources );
+		$targets = array();
+		foreach ( $sources as $path => $code ) {
+			$this->assertStringNotContainsString( 'data-dpwap-tour', $code, $path );
+			if ( preg_match( '#/(shell/(Tour|useTour)|screens/[a-z]+/tour)\.js$#', $path ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/localStorage|sessionStorage|document\.cookie/', $code, $path );
+			}
+			if ( preg_match( '#/screens/[a-z]+/tour\.js$#', $path ) ) {
+				preg_match_all( "/target: '([a-z-]+)'/", $code, $m );
+				$targets = array_merge( $targets, $m[1] );
+			}
+		}
+		$this->assertCount( 22, array_unique( $targets ), 'targets of the seven tours (SRS 09 section 8)' );
+		foreach ( array_unique( $targets ) as $target ) {
+			$found = false;
+			foreach ( $sources as $path => $code ) {
+				if ( preg_match( '#/tour\.js$#', $path ) || false === strpos( $code, 'data-bbai-tour' ) ) {
+					continue;
+				}
+				if ( false !== strpos( $code, '"' . $target . '"' ) || false !== strpos( $code, "'" . $target . "'" ) ) {
+					$found = true;
+					break;
+				}
+			}
+			$this->assertTrue( $found, 'tour target present in a screen: ' . $target );
+		}
+	}
 }
