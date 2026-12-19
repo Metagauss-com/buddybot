@@ -1265,4 +1265,21 @@ class ModuleGrepTest extends TestCase {
 		$runner = (string) file_get_contents( dirname( __DIR__, 3 ) . '/tests/visual/shots.mjs' );
 		$this->assertStringContainsString( "check: 'word-broken'", $runner );
 	}
+
+	/**
+	 * WP-21d group 1: the 1.x leftovers class only unschedules a cron hook; it never deletes or drops old
+	 * data, and the upgrade notice has the plain wording (no "we", no "please", no em dash).
+	 */
+	public function test_wp21d_legacy_rules() {
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor';
+		$code = (string) file_get_contents( $root . '/Support/Legacy_1x.php' );
+		$this->assertDoesNotMatchRegularExpression( '/delete_option|delete_site_option|DROP |DELETE FROM|TRUNCATE|\$wpdb|delete_metadata|wp_clear_scheduled_hook/', $code, 'old data is read-only' );
+		$this->assertStringContainsString( 'wp_unschedule_hook', $code );
+		$this->assertStringContainsString( "'buddybot_delete_expired_chats'", $code );
+		$boot = (string) file_get_contents( $root . '/Bootstrap.php' );
+		$this->assertStringContainsString( "array( Support\\Legacy_1x::class, 'unschedule' )", $boot );
+		$notice = (string) file_get_contents( $root . '/assets/src/shell/LegacyNotice.js' );
+		$this->assertDoesNotMatchRegularExpression( '/\bwe\b|\bWe\b|[Pp]lease|\x{2014}|!\s*[\'"]|localStorage|sessionStorage/u', $notice );
+		$this->assertStringContainsString( 'legacy_notice', $notice );
+	}
 }

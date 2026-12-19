@@ -320,6 +320,7 @@ final class Bootstrap {
 		// Context wiring is added by later work packages, see SRS 02 section 3.3.
 		switch ( $context ) {
 			case 'admin':
+				add_action( 'admin_init', array( Support\Legacy_1x::class, 'unschedule' ) ); // WP-21d: old 1.x cron hook has no handler.
 				add_action( 'admin_init', array( Storage\Migrator::class, 'maybe_upgrade' ) );
 				add_action( 'admin_init', array( Jobs\Cron::class, 'admin_upkeep' ), 20 );
 				add_action( 'admin_init', array( Jobs\Piggyback::class, 'maybe_register' ), 30, 0 );

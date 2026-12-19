@@ -46,7 +46,7 @@ final class StatusController {
 	public const TASKS          = array( 'consent', 'google', 'ai', 'voice', 'budget', 'estimate', 'finish' );
 	public const STORED_TASKS   = array( 'voice', 'budget', 'finish' );
 	public const UI_MAX_BYTES   = 4096;
-	public const UI_KEYS        = array( 'v', 'tours', 'resume_banner_dismissed_until', 'review', 'settings', 'notice_drawer_seen' );
+	public const UI_KEYS        = array( 'v', 'tours', 'resume_banner_dismissed_until', 'review', 'settings', 'notice_drawer_seen', 'legacy_notice' );
 	public const UI_TOUR_VALUES = array( 'done', 'hidden' );
 	public const INSIGHTS_KEY   = 'bbai_insights_cache';
 	public const INSIGHTS_TTL   = 60;

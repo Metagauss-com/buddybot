@@ -545,3 +545,22 @@ body {
 		margin-block-start: var(--bbai-space-6);
 	}
 }
+
+// One-time 1.x upgrade notice (WP-21d): short, muted, wraps at any width.
+.bbai-legacy {
+	margin-block: var(--bbai-space-3, 12px) 0;
+
+	p {
+		margin-block: var(--bbai-space-2, 8px);
+	}
+
+	&__detail {
+		font-size: 12px;
+		color: #50575e;
+		overflow-wrap: anywhere;
+	}
+
+	code {
+		overflow-wrap: anywhere;
+	}
+}

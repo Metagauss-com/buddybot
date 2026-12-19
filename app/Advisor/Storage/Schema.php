@@ -42,6 +42,16 @@ final class Schema {
 	}
 
 	/**
+	 * This site's table prefix (the only place module code outside the repositories reads it).
+	 *
+	 * @return string
+	 */
+	public static function site_prefix(): string {
+		global $wpdb;
+		return (string) $wpdb->prefix;
+	}
+
+	/**
 	 * All ten table names.
 	 *
 	 * @return array<string,string> name => full table name.

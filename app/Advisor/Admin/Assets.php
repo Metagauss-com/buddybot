@@ -10,6 +10,7 @@ namespace BuddyBot\Advisor\Admin;
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Support\Capabilities;
+use BuddyBot\Advisor\Support\Legacy_1x;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -105,7 +106,7 @@ final class Assets {
 		} catch ( \Throwable $e ) {
 			$plan['key'] = 'free';
 		}
-		return array(
+		$boot = array(
 			'restRoot'  => esc_url_raw( rest_url( 'bbai/v1/' ) ),
 			'screen'    => $screen,
 			'assetsUrl' => esc_url_raw( plugins_url( 'app/Advisor/assets/', BBAI_PLUGIN_FILE ) ),
@@ -126,5 +127,11 @@ final class Assets {
 			'adminUrl'  => esc_url_raw( admin_url() ),
 			'version'   => BBAI_VERSION,
 		);
+		// One-time 1.x upgrade notice (WP-21d, F-02/F-03): the key exists only when a notice is due for this user.
+		$legacy = Legacy_1x::notice( get_current_user_id() );
+		if ( null !== $legacy ) {
+			$boot['legacy'] = $legacy;
+		}
+		return $boot;
 	}
 }

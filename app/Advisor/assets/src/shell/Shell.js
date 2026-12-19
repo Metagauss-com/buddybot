@@ -9,6 +9,7 @@ import ModuleOff from './ModuleOff';
 import SessionExpired from './SessionExpired';
 import Toasts from './Toasts';
 import ResumeBanner from './ResumeBanner';
+import LegacyNotice from './LegacyNotice';
 import NoticeBell from '../screens/notices/NoticeDrawer';
 
 const BANNER_SCREENS = [ 'review', 'settings', 'logs' ];
@@ -47,6 +48,7 @@ export default function Shell( { screen, children } ) {
 	return (
 		<div className={ `bbai-app bbai-app--${ screen }` }>
 			{ app.sessionExpired && <SessionExpired /> }
+			{ ! app.moduleOff && <LegacyNotice /> }
 			{ banner && <ResumeBanner /> }
 			<ErrorBoundary
 				onLog={ ( message ) => logClientError( message, screen ) }
