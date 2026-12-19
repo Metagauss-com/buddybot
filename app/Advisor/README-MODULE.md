@@ -670,3 +670,13 @@ Tags: suggestion `plan_item_key` `demo-*`, run `idempotency_key` `demo:*`, notic
 deletes only listed rows that still carry the tag, deletes the fake key, restores the replaced
 options and removes the manifest. Dates are relative to the run day; table ids are auto-increment,
 so the runner reads them from `seed --format=json` (`keys`).
+
+## Layout (QA) (WP-QA-d1)
+
+Root causes of the collapsed grids and the jumping screens found by the visual runner (`tests/visual/`):
+
+- **Tour beacon inserted as a grid sibling.** `shell/Tour.js` put each "Show tip" beacon host right after its target. Where the target is a grid item (Settings section list; review queue, canvas, sidebar) the host became a grid cell of its own and pushed the real columns along: the Settings panel landed about 260 px wide below the section list, and the review canvas landed in the 320 px sidebar column with an empty middle column. Where the target is a flex item (the review decision bar) the host wrapped the toolbar onto another row. Fix: `placeHost()` puts the host inside any target whose parent is a grid or flex container (first child, laid over the top corner, target made `position: relative` when static); void elements still get a sibling. Settings also places its grid cells explicitly so an extra child can never move the panel.
+- **Screens drawing in pieces.** Settings drew each part as its fetch landed, and the shell resume banner appeared above already drawn content once onboarding and ui-state answered; the admin footer also moved down as content grew; the review toolbar gained its actions after the detail answered and wrapped. Fix: `Shell` holds banner screens (review, settings, logs) until onboarding and ui-state have answered (manage users only); Settings renders once all of its resources have answered, with no visible loading box; `#bbai-root` has `min-block-size: 100vh`; Rules reserves the post-type rows; the review workspace stays hidden until the current suggestion's detail answers and then shows toolbar and grid together (two toolbar rows reserved at 783-1100 px).
+- **Runner measurement bug.** `tests/visual/shots.mjs` added one layout-shift observer per page load on a reused page, so screen N in a run reported about N times its real CLS. One observer per page now.
+
+Behaviour kept (D-145): below 1100 px the review sidebar is a bottom sheet (WP-19b `useNarrow(1100)`); three columns apply at 1100 px and wider only. Small fixes: budget slider end labels aligned to the track edges, Accept/Reject all toolbar wraps, needs-input fields without core's 1 px side margins, review list row checkbox kept inside its cell at 782 px.
