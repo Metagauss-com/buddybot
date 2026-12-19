@@ -278,6 +278,7 @@ final class Bootstrap {
 		// (after the gate, module enabled, every request type; no request to Freemius before opt-in).
 		Licensing\Refresh::register();
 		Licensing\FreemiusSdk::init();
+		Licensing\Premium_Gate::load(); // WP-20b: premium-only code, present in the premium zip only.
 		add_filter( 'bbai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );

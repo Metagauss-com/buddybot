@@ -9,6 +9,19 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
  */
 class ModuleGrepTest extends TestCase {
 
+	/**
+	 * WP-20b: the only files whose name may carry the premium suffix (stripped from the free zip).
+	 */
+	private const PREMIUM_FILES = array(
+		'app/Advisor/Premium/Loader__premium_only.php',
+		'app/Advisor/Providers/Multi_Provider_Router__premium_only.php',
+		'app/Advisor/Pipeline/Detectors/Content_Decay__premium_only.php',
+		'app/Advisor/Pipeline/Detectors/Cannibalisation__premium_only.php',
+		'app/Advisor/Pipeline/Detectors/Yoy__premium_only.php',
+		'app/Advisor/Notifications/Webhook_Notifier__premium_only.php',
+		'app/Advisor/Notifications/Client_Digest__premium_only.php',
+	);
+
 	private function files() {
 		$root = dirname( __DIR__, 3 );
 		$it   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/app/Advisor', \FilesystemIterator::SKIP_DOTS ) );
@@ -220,7 +233,9 @@ class ModuleGrepTest extends TestCase {
 				continue;
 			}
 			$this->assertDoesNotMatchRegularExpression( $names, $src, $rel );
-			$this->assertStringNotContainsString( '__premium_only', $rel, $rel );
+			if ( false !== strpos( $rel, '__premium_only' ) ) {
+				$this->assertContains( $rel, self::PREMIUM_FILES, $rel );
+			}
 		}
 	}
 
@@ -240,7 +255,7 @@ class ModuleGrepTest extends TestCase {
 			}
 			++$n;
 			// WP-20a: the SDK bootstrap, the client and the refresh listener are the only files that load or read the SDK.
-			$sdk_files = array( 'app/Advisor/Licensing/Freemius.php', 'app/Advisor/Licensing/FreemiusSdk.php', 'app/Advisor/Licensing/FreemiusClient.php', 'app/Advisor/Licensing/Refresh.php' );
+			$sdk_files = array( 'app/Advisor/Licensing/Freemius.php', 'app/Advisor/Licensing/FreemiusSdk.php', 'app/Advisor/Licensing/FreemiusClient.php', 'app/Advisor/Licensing/Refresh.php', 'app/Advisor/Licensing/Premium_Gate.php' );
 			$sdk_rule  = in_array( $rel, $sdk_files, true ) ? '' : 'fs_dynamic_init|freemius\/start\.php|bbai_fs\(|';
 			$this->assertDoesNotMatchRegularExpression( '/wp_remote_|curl_|' . $sdk_rule . 'is_plan\(|dpwap_is_pro_active|dpwap_pro_license|CoreBridge|eventprime|\$wpdb|download.plugin/i', $src, $rel );
 			if ( ! in_array( $rel, array_merge( $sdk_files, array( 'app/Advisor/Licensing/FreemiusSource.php', 'app/Advisor/Licensing/LicenseClient.php', 'app/Advisor/Licensing/plans.php' ) ), true ) ) {
@@ -256,7 +271,9 @@ class ModuleGrepTest extends TestCase {
 		$root = dirname( __DIR__, 3 );
 		$this->assertFalse( is_dir( $root . '/app/Advisor/Licensing/Bridges' ), 'no bridges (D-088)' );
 		foreach ( $files as $rel => $src ) {
-			$this->assertStringNotContainsString( '__premium_only', $rel, $rel );
+			if ( false !== strpos( $rel, '__premium_only' ) ) {
+				$this->assertContains( $rel, self::PREMIUM_FILES, $rel );
+			}
 			if ( preg_match( '#^app/Advisor/(Licensing|Contracts)/#', $rel ) ) {
 				continue;
 			}
@@ -843,13 +860,16 @@ class ModuleGrepTest extends TestCase {
 		$this->assertFileExists( $root . '/app/Advisor/Licensing/freemius/start.php' );
 		$this->assertStringContainsString( "\$this_sdk_version = '2.13.5';", file_get_contents( $root . '/app/Advisor/Licensing/freemius/start.php' ) );
 		$this->assertFileDoesNotExist( $root . '/app/Advisor/Licensing/freemius/README.md' );
-		$callers = array( 'app/Advisor/Licensing/Freemius.php', 'app/Advisor/Licensing/FreemiusClient.php', 'app/Advisor/Licensing/Refresh.php' );
+		$callers = array( 'app/Advisor/Licensing/Freemius.php', 'app/Advisor/Licensing/FreemiusClient.php', 'app/Advisor/Licensing/Refresh.php', 'app/Advisor/Licensing/Premium_Gate.php' ); // WP-20b: the gate holds the one premium-suffix call.
 		foreach ( $files as $rel => $src ) {
 			if ( ! in_array( $rel, $callers, true ) ) {
 				$this->assertDoesNotMatchRegularExpression( '/\bbbai_fs\s*\(/', $src, $rel . ' calls the SDK accessor' );
 			}
 			if ( 'app/Advisor/Licensing/FreemiusClient.php' !== $rel ) {
-				$this->assertDoesNotMatchRegularExpression( '/is_plan\(|is_paying\(|can_use_premium_code__premium_only/', $src, $rel );
+				$this->assertDoesNotMatchRegularExpression( '/is_plan\(|is_paying\(/', $src, $rel );
+			}
+			if ( ! in_array( $rel, array( 'app/Advisor/Licensing/FreemiusClient.php', 'app/Advisor/Licensing/Premium_Gate.php' ), true ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/can_use_premium_code__premium_only/', $src, $rel );
 			}
 			$this->assertDoesNotMatchRegularExpression( '/8634[2-9]|86351/', $src, $rel . ' plan id' );
 			$this->assertDoesNotMatchRegularExpression( '/sk_[A-Za-z0-9]{24,}|secret_key|api_token/', $src, $rel . ' secret' );

@@ -57,6 +57,13 @@ final class FakeFreemiusSdk {
 		return in_array( $this->state, array( 'plus', 'pro', 'agency', 'trial_active' ), true );
 	}
 
+	/**
+	 * The premium-build method the stripped block in Licensing\Premium_Gate calls (WP-20b).
+	 */
+	public function can_use_premium_code__premium_only() {
+		return $this->can_use_premium_code();
+	}
+
 	public function get_trial_plan() {
 		$this->tick();
 		return 'trial_active' === $this->state ? self::plan( 'pro', 7 ) : false;
