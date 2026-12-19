@@ -1,0 +1,430 @@
+/**
+ * Visual QA runner (WP-QA-a, D-138). Dev tool only: never shipped (tests/ is in .distignore).
+ *
+ * Takes full-page PNGs of every BuddyBot admin screen on the local screenshot site
+ * (https://buddybot-shots.test) and writes layout checks per run. Flags are warnings; exit 0.
+ *
+ * Run through run.sh (caffeinate keeps the Mac awake):
+ *   bash tests/visual/run.sh --state start --only overview
+ *   bash tests/visual/run.sh --state start --only settings --width 960 --resume
+ *   bash tests/visual/run.sh --state start --tours
+ */
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname( fileURLToPath( import.meta.url ) );
+const PLUGIN = path.resolve( HERE, '../..' );
+const require = createRequire( path.join( PLUGIN, 'app/Advisor/assets/package.json' ) );
+const { chromium } = require( 'playwright' );
+
+const BASE = process.env.BBAI_SHOTS_URL || 'https://buddybot-shots.test';
+const HOST = new URL( BASE ).host;
+const TOOLS = process.env.BBAI_SHOTS_TOOLS || '/Users/vikramsingh/Herd/buddybot-shots/.tools';
+const PLAN = process.env.BBAI_PLAN || '/Users/vikramsingh/Repositories/Work/buddybot-plan/plans/active/buddybot-2.0';
+const WIDTHS = [ 1440, 960, 782 ];
+const STATES = [ 'start' ];
+const CLS_LIMIT = 0.05;
+const SHELL_PAD = 40; // Allowed gap (px) between shell width and #wpbody-content.
+
+// ---- arguments -------------------------------------------------------------
+function parseArgs( argv ) {
+	const a = { state: 'start', only: null, width: null, resume: false, tours: false };
+	for ( let i = 0; i < argv.length; i++ ) {
+		const k = argv[ i ];
+		if ( '--state' === k ) {
+			a.state = argv[ ++i ];
+		} else if ( '--only' === k ) {
+			a.only = argv[ ++i ];
+		} else if ( '--width' === k ) {
+			a.width = Number( argv[ ++i ] );
+		} else if ( '--resume' === k ) {
+			a.resume = true;
+		} else if ( '--tours' === k ) {
+			a.tours = true;
+		}
+	}
+	if ( ! STATES.includes( a.state ) ) {
+		throw new Error( `Unknown --state ${ a.state } (supported: ${ STATES.join( ', ' ) })` );
+	}
+	return a;
+}
+
+const log = ( ...m ) => console.log( new Date().toISOString().slice( 11, 19 ), ...m );
+
+// ---- login -----------------------------------------------------------------
+function credentials() {
+	const txt = fs.readFileSync( path.join( TOOLS, 'shots-login.txt' ), 'utf8' );
+	const get = ( k ) => ( txt.match( new RegExp( `^${ k }=(.*)$`, 'm' ) ) || [] )[ 1 ];
+	return { user: get( 'user' ), pass: get( 'password' ) };
+}
+
+async function context( browser, width ) {
+	const statePath = path.join( TOOLS, 'auth-state.json' );
+	const ctx = await browser.newContext( {
+		viewport: { width, height: 900 },
+		ignoreHTTPSErrors: true,
+		reducedMotion: 'reduce',
+		storageState: fs.existsSync( statePath ) ? statePath : undefined,
+	} );
+	// No external network: only the shots site and inline data.
+	await ctx.route( '**/*', ( route ) => {
+		const u = route.request().url();
+		if ( u.startsWith( 'data:' ) || u.startsWith( 'blob:' ) ) {
+			return route.continue();
+		}
+		try {
+			return new URL( u ).host === HOST ? route.continue() : route.abort();
+		} catch {
+			return route.abort();
+		}
+	} );
+	const page = await ctx.newPage();
+	await page.goto( `${ BASE }/wp-admin/`, { waitUntil: 'domcontentloaded' } );
+	if ( page.url().includes( 'wp-login.php' ) ) {
+		const c = credentials();
+		await page.fill( '#user_login', c.user );
+		await page.fill( '#user_pass', c.pass );
+		await Promise.all( [ page.waitForNavigation(), page.click( '#wp-submit' ) ] );
+		await ctx.storageState( { path: statePath } );
+		fs.chmodSync( statePath, 0o600 );
+	}
+	return { ctx, page };
+}
+
+// ---- page helpers ----------------------------------------------------------
+const NO_ANIM = `*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}`;
+
+async function load( page, url ) {
+	await page.addInitScript( () => {
+		window.__bbaiCls = 0;
+		try {
+			new PerformanceObserver( ( list ) => {
+				for ( const e of list.getEntries() ) {
+					if ( ! e.hadRecentInput ) {
+						window.__bbaiCls += e.value;
+					}
+				}
+			} ).observe( { type: 'layout-shift', buffered: true } );
+		} catch {}
+	} );
+	await page.goto( url, { waitUntil: 'networkidle', timeout: 60000 } );
+	await page.addStyleTag( { content: NO_ANIM } ).catch( () => {} );
+	await page
+		.waitForFunction( () => {
+			const r = document.getElementById( 'bbai-root' );
+			return ! r || r.children.length > 0;
+		}, null, { timeout: 15000 } )
+		.catch( () => {} );
+	await page.waitForLoadState( 'networkidle' ).catch( () => {} );
+	await page.waitForTimeout( 2000 ); // CLS window.
+}
+
+/* eslint-disable no-undef -- runs in the browser */
+function measure( shellPad ) {
+	const flags = [];
+	const de = document.documentElement;
+	if ( de.scrollWidth > de.clientWidth ) {
+		flags.push( { check: 'page-overflow', detail: `scrollWidth ${ de.scrollWidth } > clientWidth ${ de.clientWidth }` } );
+	}
+	const body = document.getElementById( 'wpbody-content' );
+	const desc = ( el ) => {
+		let s = el.tagName.toLowerCase();
+		if ( el.id ) {
+			s += '#' + el.id;
+		}
+		const c = ( el.getAttribute( 'class' ) || '' ).trim().split( /\s+/ ).filter( Boolean ).slice( 0, 3 );
+		if ( c.length ) {
+			s += '.' + c.join( '.' );
+		}
+		const t = ( el.textContent || '' ).trim().replace( /\s+/g, ' ' ).slice( 0, 40 );
+		return t ? `${ s } "${ t }"` : s;
+	};
+	if ( body ) {
+		let n = 0;
+		for ( const el of body.querySelectorAll( '*' ) ) {
+			if ( n > 40 ) {
+				break;
+			}
+			const cs = getComputedStyle( el );
+			// Skip hidden nodes and form-control internals (radio/checkbox boxes report tiny overflow).
+			if ( 'none' === cs.display || 'hidden' === cs.visibility || el.closest( 'svg' ) || el.closest( '.screen-reader-text' ) || el.matches( 'input, .components-checkbox-control__input-container' ) ) {
+				continue;
+			}
+			if ( el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && 'visible' === cs.overflowX ) {
+				flags.push( { check: 'text-overflow', detail: `${ desc( el ) } scrollWidth ${ el.scrollWidth } > ${ el.clientWidth }` } );
+				n++;
+				continue;
+			}
+			const p = el.parentElement;
+			// Positioned elements (popovers, badges) may sit outside their parent by design.
+			if ( p && p !== body && 'static' === cs.position ) {
+				const r = el.getBoundingClientRect();
+				const pr = p.getBoundingClientRect();
+				const pcs = getComputedStyle( p );
+				if ( r.width > 0 && pr.width > 0 && 'visible' === pcs.overflowX && ( r.left < pr.left - 1 || r.right > pr.right + 1 ) ) {
+					flags.push( { check: 'leaves-parent', detail: `${ desc( el ) } [${ Math.round( r.left ) }..${ Math.round( r.right ) }] outside parent [${ Math.round( pr.left ) }..${ Math.round( pr.right ) }]` } );
+					n++;
+				}
+			}
+		}
+	}
+	const root = document.getElementById( 'bbai-root' );
+	const shell = root && root.firstElementChild ? root.firstElementChild : root;
+	const metrics = { cls: Math.round( ( window.__bbaiCls || 0 ) * 1000 ) / 1000 };
+	if ( shell && body ) {
+		const sw = shell.getBoundingClientRect().width;
+		const bw = body.getBoundingClientRect().width;
+		metrics.shellWidth = Math.round( sw );
+		metrics.bodyWidth = Math.round( bw );
+		metrics.shellPct = Math.round( ( sw / bw ) * 1000 ) / 10;
+		if ( sw < bw - shellPad ) {
+			flags.push( { check: 'shell-narrow', detail: `shell ${ Math.round( sw ) }px of #wpbody-content ${ Math.round( bw ) }px (${ metrics.shellPct }%)` } );
+		}
+		// First selector that matches, in priority order (querySelector with a list returns document order).
+		const content = [ '#bbai-settings-panel', '.bbai-settings__panel', 'main', '[role="main"]' ].map( ( q ) => shell.querySelector( q ) ).find( Boolean ) || shell;
+		metrics.shellHeight = Math.round( shell.getBoundingClientRect().height );
+		metrics.contentLeft = Math.round( content.getBoundingClientRect().left );
+		metrics.contentWidth = Math.round( content.getBoundingClientRect().width );
+		// Main content column squeezed (e.g. a two-column grid that collapsed) on wide screens.
+		if ( content !== shell && window.innerWidth >= 960 && metrics.contentWidth < sw * 0.5 ) {
+			flags.push( { check: 'content-narrow', detail: `main content ${ metrics.contentWidth }px of shell ${ Math.round( sw ) }px` } );
+		}
+	}
+	if ( metrics.cls > 0.05 ) {
+		flags.push( { check: 'layout-shift', detail: `CLS ${ metrics.cls } > 0.05` } );
+	}
+	return { flags, metrics };
+}
+
+function measureTour() {
+	const d = document.querySelector( '.bbai-tour__dialog' ) || document.querySelector( '.bbai-tour' );
+	if ( ! d ) {
+		return null;
+	}
+	const r = d.getBoundingClientRect();
+	const over = [];
+	const pop = d.closest( '.components-popover__content' );
+	for ( const el of [ ...( pop ? [ pop ] : [] ), d, ...d.querySelectorAll( '*' ) ] ) {
+		// Form control internals (checkbox boxes) report tiny scroll overflow by design.
+		if ( el.matches( 'input, svg, svg *, .components-checkbox-control__input-container' ) ) {
+			continue;
+		}
+		if ( el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 0 && /(auto|scroll|hidden)/.test( getComputedStyle( el ).overflowY ) ) {
+			over.push( `${ el.tagName.toLowerCase() }.${ ( el.getAttribute( 'class' ) || '' ).split( ' ' )[ 0 ] } clipped ${ el.scrollHeight }>${ el.clientHeight } tall` );
+		}
+		if ( el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && 'visible' === getComputedStyle( el ).overflowX ) {
+			over.push( `${ el.tagName.toLowerCase() }.${ ( el.getAttribute( 'class' ) || '' ).split( ' ' )[ 0 ] } ${ el.scrollWidth }>${ el.clientWidth }` );
+		}
+		const er = el.getBoundingClientRect();
+		if ( el !== d && er.width > 0 && ( er.right > r.right + 1 || er.left < r.left - 1 ) ) {
+			over.push( `${ el.tagName.toLowerCase() }.${ ( el.getAttribute( 'class' ) || '' ).split( ' ' )[ 0 ] } leaves box` );
+		}
+	}
+	return {
+		width: Math.round( r.width ),
+		height: Math.round( r.height ),
+		left: Math.round( r.left ),
+		top: Math.round( r.top ),
+		inViewport: r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight,
+		overflow: over.slice( 0, 10 ),
+	};
+}
+/* eslint-enable no-undef */
+
+function tourFlags( tour ) {
+	const flags = [];
+	if ( ! tour ) {
+		return flags;
+	}
+	if ( tour.width < 280 ) {
+		flags.push( { check: 'tour-narrow', detail: `popover ${ tour.width }px wide` } );
+	}
+	tour.overflow.forEach( ( o ) => flags.push( { check: 'tour-text-overflow', detail: o } ) );
+	if ( ! tour.inViewport ) {
+		flags.push( { check: 'tour-off-viewport', detail: `at ${ tour.left },${ tour.top } size ${ tour.width }x${ tour.height }` } );
+	}
+	return flags;
+}
+
+async function suggestionId( page ) {
+	return page
+		.evaluate( async () => {
+			if ( ! window.wp || ! window.wp.apiFetch ) {
+				return null;
+			}
+			try {
+				const r = await window.wp.apiFetch( { path: '/bbai/v1/suggestions?per_page=1' } );
+				const list = Array.isArray( r ) ? r : ( r && ( r.items || r.suggestions ) ) || [];
+				return list.length ? list[ 0 ].id : null;
+			} catch {
+				return null;
+			}
+		} )
+		.catch( () => null );
+}
+
+// ---- report ----------------------------------------------------------------
+function writeReport( dir, results, mode ) {
+	const stamp = new Date().toISOString().replace( /[:.]/g, '-' ).slice( 0, 19 );
+	const base = path.join( dir, `layout-report-${ mode }` );
+	let prev = [];
+	if ( fs.existsSync( base + '.json' ) ) {
+		try {
+			prev = JSON.parse( fs.readFileSync( base + '.json', 'utf8' ) ).results || [];
+		} catch {}
+	}
+	const keyOf = ( r ) => `${ r.screen }@${ r.width }`;
+	const merged = new Map( prev.map( ( r ) => [ keyOf( r ), r ] ) );
+	results.forEach( ( r ) => merged.set( keyOf( r ), r ) );
+	const all = [ ...merged.values() ].sort( ( a, b ) => keyOf( a ).localeCompare( keyOf( b ) ) );
+
+	// (e) Settings: compare each section with the first at the same width.
+	if ( 'screens' === mode ) {
+		for ( const w of WIDTHS ) {
+			const s = all.filter( ( r ) => r.screen.startsWith( 'settings-' ) && r.width === w && r.metrics );
+			const first = s.find( ( r ) => 'settings-conn' === r.screen ) || s[ 0 ];
+			s.forEach( ( r ) => {
+				r.flags = ( r.flags || [] ).filter( ( f ) => 'settings-jump' !== f.check );
+				if ( r === first || ! first ) {
+					return;
+				}
+				const dl = r.metrics.contentLeft - first.metrics.contentLeft;
+				const dw = r.metrics.contentWidth - first.metrics.contentWidth;
+				const dsw = r.metrics.shellWidth - first.metrics.shellWidth;
+				if ( Math.abs( dl ) > 1 || Math.abs( dw ) > 1 || Math.abs( dsw ) > 1 ) {
+					r.flags.push( { check: 'settings-jump', detail: `vs ${ first.screen }: content left ${ dl > 0 ? '+' : '' }${ dl }px, content width ${ dw > 0 ? '+' : '' }${ dw }px, shell width ${ dsw > 0 ? '+' : '' }${ dsw }px (height ${ r.metrics.shellHeight } vs ${ first.metrics.shellHeight })` } );
+				}
+			} );
+		}
+	}
+	fs.writeFileSync( base + '.json', JSON.stringify( { updated: stamp, mode, results: all }, null, '\t' ) );
+	const lines = [ `# Layout report (${ mode })`, '', `Updated ${ stamp }. Flags are warnings.`, '' ];
+	for ( const r of all ) {
+		const f = r.flags || [];
+		const m = r.metrics || r.tour || {};
+		lines.push( `## ${ r.screen } @ ${ r.width } (${ f.length } flag${ 1 === f.length ? '' : 's' })`, '', '`' + JSON.stringify( m ) + '`', '' );
+		f.forEach( ( x ) => lines.push( `- **${ x.check }**: ${ x.detail }` ) );
+		lines.push( '' );
+	}
+	fs.writeFileSync( base + '.md', lines.join( '\n' ) );
+	const pngs = fs.readdirSync( dir ).filter( ( x ) => x.endsWith( '.png' ) ).sort();
+	fs.writeFileSync( path.join( dir, 'INDEX.md' ), [ `# Screenshots (${ path.basename( dir ) })`, '', `${ pngs.length } PNGs. Reports: layout-report-screens.md, layout-report-tours.md.`, '', ...pngs.map( ( p ) => `- [${ p }](${ p })` ), '' ].join( '\n' ) );
+}
+
+/**
+ * Newest cached headless shell (no browser download). BBAI_CHROME overrides; undefined lets
+ * Playwright use its own pinned build.
+ */
+function headlessShell() {
+	if ( process.env.BBAI_CHROME ) {
+		return process.env.BBAI_CHROME;
+	}
+	const cache = path.join( process.env.HOME || '', 'Library/Caches/ms-playwright' );
+	const dirs = fs.existsSync( cache ) ? fs.readdirSync( cache ).filter( ( d ) => d.startsWith( 'chromium_headless_shell-' ) ).sort( ( a, b ) => Number( b.split( '-' )[ 1 ] ) - Number( a.split( '-' )[ 1 ] ) ) : [];
+	for ( const d of dirs ) {
+		for ( const arch of [ 'chrome-headless-shell-mac-arm64', 'chrome-headless-shell-mac-x64' ] ) {
+			const exe = path.join( cache, d, arch, 'chrome-headless-shell' );
+			if ( fs.existsSync( exe ) ) {
+				return exe;
+			}
+		}
+	}
+	return undefined;
+}
+
+// ---- main ------------------------------------------------------------------
+async function main() {
+	const args = parseArgs( process.argv.slice( 2 ) );
+	const list = JSON.parse( fs.readFileSync( path.join( HERE, 'screens.json' ), 'utf8' ) );
+	const dir = path.join( PLAN, 'build/screenshots/qa', args.state );
+	fs.mkdirSync( dir, { recursive: true } );
+	const widths = args.width ? [ args.width ] : WIDTHS;
+	const pool = args.tours ? list.tours.map( ( t ) => ( { ...t, name: `tour-${ t.id }`, group: 'tours' } ) ) : list.screens;
+	// --only: an exact screen name (or tour id) wins; otherwise a group name.
+	const exact = pool.filter( ( s ) => s.name === args.only || s.id === args.only );
+	const items = ! args.only ? pool : exact.length ? exact : pool.filter( ( s ) => s.group === args.only );
+	if ( ! items.length ) {
+		throw new Error( `--only ${ args.only } matches no screen or group` );
+	}
+	const srcMtime = Math.max( ...[ 'app/Advisor/assets/build', 'tests/visual/shots.mjs' ].map( ( p ) => {
+		try {
+			return fs.statSync( path.join( PLUGIN, p ) ).mtimeMs;
+		} catch {
+			return 0;
+		}
+	} ) );
+	const browser = await chromium.launch( { headless: true, executablePath: headlessShell() } );
+	const results = [];
+	try {
+		for ( const width of widths ) {
+			const { ctx, page } = await context( browser, width );
+			let sid;
+			for ( const s of items ) {
+				const out = path.join( dir, `${ s.name }-${ width }.png` );
+				if ( args.resume && fs.existsSync( out ) && fs.statSync( out ).mtimeMs > srcMtime ) {
+					log( 'skip (resume)', path.basename( out ) );
+					continue;
+				}
+				let p = s.path;
+				if ( s.needs ) {
+					if ( undefined === sid ) {
+						await load( page, `${ BASE }/wp-admin/admin.php?page=bbai-review` );
+						sid = await suggestionId( page );
+					}
+					if ( ! sid ) {
+						log( 'skip (no suggestion)', s.name, width );
+						continue;
+					}
+					p = p.replace( '{suggestion}', encodeURIComponent( sid ) );
+				}
+				await load( page, `${ BASE }/wp-admin/${ p }` );
+				if ( args.tours ) {
+					let open = await page.$( '.bbai-tour__dialog' );
+					if ( ! open ) {
+						const beacon = await page.$( 'button[aria-label^="Show tip"]' );
+						if ( beacon ) {
+							await beacon.click();
+							await page.waitForSelector( '.bbai-tour__dialog', { timeout: 5000 } ).catch( () => {} );
+							open = await page.$( '.bbai-tour__dialog' );
+						}
+					}
+					const tour = await page.evaluate( measureTour );
+					const flags = tourFlags( tour );
+					if ( ! tour ) {
+						flags.push( { check: 'tour-missing', detail: 'no popover opened' } );
+						await page.screenshot( { path: out } );
+					} else {
+						await page.screenshot( { path: out } );
+						await ( await page.$( '.bbai-tour__dialog' ) ).screenshot( { path: out.replace( /\.png$/, '-popover.png' ) } ).catch( () => {} );
+					}
+					results.push( { screen: s.name, width, url: p, tour, flags } );
+				} else {
+					// Measure first: a full-page capture resizes the viewport and adds layout shift.
+					const m = await page.evaluate( measure, SHELL_PAD );
+					await page.screenshot( { path: out, fullPage: true } );
+					const tour = await page.evaluate( measureTour );
+					if ( tour ) {
+						m.metrics.tour = tour;
+						m.flags.push( ...tourFlags( tour ) );
+					}
+					results.push( { screen: s.name, width, url: p, ...m } );
+				}
+				log( 'shot', path.basename( out ), `${ results[ results.length - 1 ].flags.length } flags` );
+			}
+			await ctx.close();
+		}
+	} finally {
+		await browser.close();
+		if ( results.length ) {
+			writeReport( dir, results, args.tours ? 'tours' : 'screens' );
+		}
+	}
+	log( 'done', results.length, 'shots ->', dir );
+}
+
+main().catch( ( e ) => {
+	console.error( e );
+	process.exit( 1 );
+} );

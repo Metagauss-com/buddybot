@@ -1,0 +1,33 @@
+{
+	"screens": [
+		{ "name": "overview", "group": "overview", "path": "admin.php?page=bbai" },
+		{ "name": "setup", "group": "overview", "path": "admin.php?page=bbai&view=setup" },
+		{ "name": "review-workspace", "group": "review", "path": "admin.php?page=bbai-review" },
+		{ "name": "review-list", "group": "review", "path": "admin.php?page=bbai-review&view=list" },
+		{ "name": "review-results", "group": "review", "path": "admin.php?page=bbai-review&view=results" },
+		{ "name": "review-history", "group": "review", "path": "admin.php?page=bbai-review&view=history" },
+		{ "name": "review-detail", "group": "review", "path": "admin.php?page=bbai-review&suggestion={suggestion}", "needs": "suggestion" },
+		{ "name": "settings-conn", "group": "settings", "path": "admin.php?page=bbai-settings&section=conn" },
+		{ "name": "settings-budget", "group": "settings", "path": "admin.php?page=bbai-settings&section=budget" },
+		{ "name": "settings-trig", "group": "settings", "path": "admin.php?page=bbai-settings&section=trig" },
+		{ "name": "settings-auth", "group": "settings", "path": "admin.php?page=bbai-settings&section=auth" },
+		{ "name": "settings-voice", "group": "settings", "path": "admin.php?page=bbai-settings&section=voice" },
+		{ "name": "settings-rules", "group": "settings", "path": "admin.php?page=bbai-settings&section=rules" },
+		{ "name": "settings-notifications", "group": "settings", "path": "admin.php?page=bbai-settings&section=notifications" },
+		{ "name": "settings-plan", "group": "settings", "path": "admin.php?page=bbai-settings&section=plan" },
+		{ "name": "settings-tours", "group": "settings", "path": "admin.php?page=bbai-settings&section=tours" },
+		{ "name": "logs-logs", "group": "logs", "path": "admin.php?page=bbai-logs&tab=logs" },
+		{ "name": "logs-runs", "group": "logs", "path": "admin.php?page=bbai-logs&tab=runs" },
+		{ "name": "logs-ledger", "group": "logs", "path": "admin.php?page=bbai-logs&tab=ledger" },
+		{ "name": "logs-health", "group": "logs", "path": "admin.php?page=bbai-logs&tab=health" }
+	],
+	"tours": [
+		{ "id": "overview", "path": "admin.php?page=bbai&tour=overview" },
+		{ "id": "setup", "path": "admin.php?page=bbai&view=setup&tour=setup" },
+		{ "id": "review", "path": "admin.php?page=bbai-review&suggestion={suggestion}&tour=review", "needs": "suggestion" },
+		{ "id": "settings", "path": "admin.php?page=bbai-settings&tour=settings" },
+		{ "id": "connect", "path": "admin.php?page=bbai-settings&section=conn&tour=connect" },
+		{ "id": "budget", "path": "admin.php?page=bbai-settings&section=budget&tour=budget" },
+		{ "id": "logs", "path": "admin.php?page=bbai-logs&tour=logs" }
+	]
+}

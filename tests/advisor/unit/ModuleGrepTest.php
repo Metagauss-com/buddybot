@@ -902,4 +902,25 @@ class ModuleGrepTest extends TestCase {
 			$this->assertTrue( $found, 'tour target present in a screen: ' . $target );
 		}
 	}
+
+	/**
+	 * WP-QA-a: the visual QA runner (tests/visual) never ships, holds no credentials and
+	 * keeps the screenshot site's login outside the plugin.
+	 */
+	public function test_wpqaa_visual_runner_not_shipped() {
+		$root  = dirname( __DIR__, 3 );
+		$lines = array_map( 'trim', file( $root . '/.distignore' ) );
+		$this->assertTrue( (bool) array_intersect( array( 'tests', '/tests', 'tests/', 'tests/visual' ), $lines ), '.distignore excludes tests/visual' );
+		$files = glob( $root . '/tests/visual/*' );
+		$this->assertNotEmpty( $files );
+		foreach ( $files as $file ) {
+			$src = (string) file_get_contents( $file );
+			$this->assertDoesNotMatchRegularExpression( '/(password|passwd)\s*[=:]\s*[\'"][^\'"]+[\'"]/i', $src, 'no inline password: ' . basename( $file ) );
+			$this->assertStringNotContainsString( 'buddybot_dev', $src, 'runner never targets the dev DB: ' . basename( $file ) );
+		}
+		$runner = (string) file_get_contents( $root . '/tests/visual/shots.mjs' );
+		$this->assertStringContainsString( 'shots-login.txt', $runner );
+		$this->assertStringContainsString( 'route.abort()', $runner, 'no external network' );
+		$this->assertStringContainsString( 'caffeinate -dimsu', (string) file_get_contents( $root . '/tests/visual/run.sh' ) );
+	}
 }

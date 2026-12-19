@@ -1,0 +1,91 @@
+# Visual QA runner (WP-QA-a)
+
+Dev tool only. `tests/` is in `.distignore`, so nothing here ships in the release zip
+(guarded by `ModuleGrepTest::test_wpqaa_visual_runner_not_shipped`).
+
+Takes full-page screenshots of every BuddyBot admin screen with Playwright (headless Chromium)
+on a separate local site and writes layout checks. The owner's dev site is never used.
+
+## Screenshot site (one-time setup)
+
+Herd serves `~/Herd/<name>` as `https://<name>.test`.
+
+```bash
+D=~/Herd/buddybot-dev; S=~/Herd/buddybot-shots
+mkdir -p $S/.tools $S/wp-content/plugins $S/wp-content/themes
+rsync -a --exclude wp-content --exclude wp-config.php --exclude .tools --exclude wp-cli.phar $D/ $S/
+rsync -a $D/wp-content/themes/ $S/wp-content/themes/
+cp $D/wp-cli.phar $S/.tools/wp-cli.phar
+ln -sfn $D/wp-content/plugins/buddybot-ai-custom-ai-assistant-and-chat-agent \
+        $S/wp-content/plugins/buddybot-ai-custom-ai-assistant-and-chat-agent
+```
+
+`wp-config.php`: copy `wp-config-sample.php`, set `DB_NAME` to `buddybot_shots`, `DB_HOST`
+`127.0.0.1` and the same local MySQL user as the dev site (never commit it), fresh salts, and add:
+
+```php
+define( 'BBAI_FREEMIUS_DISABLE', true ); // No Freemius opt-in screens or requests.
+define( 'WP_ENVIRONMENT_TYPE', 'local' );
+```
+
+Create the empty database `buddybot_shots` (Herd has no `mysql` client on PATH; a one-line PHP
+`mysqli` `CREATE DATABASE` works), then:
+
+```bash
+. ~/Herd/buddybot-shots/.tools/env.sh      # defines wpshots()
+PW=$(openssl rand -hex 16)
+printf 'user=shots\npassword=%s\n' "$PW" > ~/Herd/buddybot-shots/.tools/shots-login.txt
+chmod 600 ~/Herd/buddybot-shots/.tools/shots-login.txt
+wpshots core install --url=https://buddybot-shots.test --title="BuddyBot Shots" \
+  --admin_user=shots --admin_password="$PW" --admin_email=shots@example.test --skip-email
+wpshots plugin activate buddybot-ai-custom-ai-assistant-and-chat-agent
+```
+
+`.tools/` holds the login file and the Playwright auth state; it has its own `.gitignore` (`*`)
+and sits outside every repo.
+
+## Running
+
+Always through `run.sh`: it wraps the run in `caffeinate -dimsu` so the Mac stays awake.
+Run one screen group at a time.
+
+```bash
+bash tests/visual/run.sh --state start --only overview          # 3 PNGs (1440, 960, 782)
+bash tests/visual/run.sh --state start --only settings          # groups: overview, review, settings, logs
+bash tests/visual/run.sh --state start --only settings-plan --width 960
+bash tests/visual/run.sh --state start --only logs --resume      # skip PNGs newer than the build
+bash tests/visual/run.sh --state start --tours                   # first popover of every tour
+```
+
+`--only` takes a screen name from `screens.json` (exact match wins) or a group name.
+Output: `$PLAN/build/screenshots/qa/<state>/<screen>-<width>.png`, `INDEX.md`,
+`layout-report-screens.{json,md}` and `layout-report-tours.{json,md}` (reports merge across runs).
+`$PLAN` defaults to the BuddyBot 2.0 planning folder; override with `BBAI_PLAN`.
+
+Browser: the newest cached `chromium_headless_shell-*` under `~/Library/Caches/ms-playwright`
+(no download); override with `BBAI_CHROME`. Playwright is imported from
+`app/Advisor/assets/node_modules` (no new dependency). All requests to hosts other than the
+shots site are aborted.
+
+## Layout checks (warnings only, exit 0)
+
+| Check | Meaning |
+| --- | --- |
+| `page-overflow` | document wider than the viewport |
+| `text-overflow` | element in `#wpbody-content` with visible overflow whose content is wider than its box |
+| `leaves-parent` | static element whose box sticks out of its parent |
+| `shell-narrow` | `#bbai-root` shell narrower than `#wpbody-content` minus 40px |
+| `content-narrow` | main content column under half the shell width at >= 960px |
+| `layout-shift` | CLS over 0.05 within 2 s after load (measured before the capture) |
+| `settings-jump` | a Settings section whose content left, content width or shell width differs from Connections |
+| `tour-*` | popover under 280px wide, text clipped or overflowing, or outside the viewport |
+
+## Lint
+
+`tests/visual/*.mjs` is outside `app/Advisor/assets` and so outside `npm run lint:js`
+(which lints `src`, `bin` and config files only): it is a dev-only Node script that runs in
+Node and in the page, and never ships.
+
+## States
+
+Only `start` (fresh empty site) exists now. The filled state comes with QA-b (`wp bbai demo seed`).
