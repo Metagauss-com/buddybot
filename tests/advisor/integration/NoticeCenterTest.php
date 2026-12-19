@@ -204,6 +204,81 @@ class NoticeCenterTest extends NoticesTestCase {
 		$this->assertSame( 0, $this->svc->unread_count( $this->admin ) );
 	}
 
+	private function spend( int $micros ): void {
+		Bootstrap::container()->set(
+			'budget',
+			static function () use ( $micros ) {
+				return new class( $micros ) {
+					private $m;
+					public function __construct( $m ) {
+						$this->m = $m;
+					}
+					public function spent( $run, $unit ) {
+						return array(
+							'run'   => 0,
+							'day'   => 0,
+							'month' => $this->m,
+						);
+					}
+				};
+			}
+		);
+	}
+
+	/**
+	 * H-50: trigger and text use the configured "Warn me at" percentage.
+	 *
+	 * @dataProvider warn_levels
+	 */
+	public function test_h50_budget_warning_uses_the_configured_percentage( int $pct, int $below, int $at ) {
+		update_option( Options::BUDGET, array( 'month_cap_micros' => 1000000, 'warn_pct' => $pct ) );
+		$this->spend( $below );
+		$this->assertSame( 0, Center::watch_budget( $this->svc ), 'below the threshold' );
+		$this->spend( $at );
+		$this->assertSame( 1, Center::watch_budget( $this->svc ) );
+		$row = $this->rows()[0];
+		$this->assertSame( 'budget_warning', $row['type'] );
+		$this->assertStringContainsString( $pct . '% or more of this month', $row['body'] );
+		$this->assertStringNotContainsString( 'More than 80%', $row['body'] );
+	}
+
+	public function warn_levels() {
+		return array(
+			'50' => array( 50, 490000, 500000 ),
+			'80' => array( 80, 790000, 800000 ),
+			'95' => array( 95, 940000, 950000 ),
+		);
+	}
+
+	public function test_h50_changing_the_setting_rewrites_the_open_notice_text() {
+		update_option( Options::BUDGET, array( 'month_cap_micros' => 1000000, 'warn_pct' => 80 ) );
+		$this->spend( 900000 );
+		Center::watch_budget( $this->svc );
+		$this->assertStringContainsString( '80% or more', $this->rows()[0]['body'] );
+		update_option( Options::BUDGET, array( 'month_cap_micros' => 1000000, 'warn_pct' => 90 ) );
+		Center::watch_budget( $this->svc );
+		$rows = $this->rows();
+		$this->assertCount( 1, $rows, 'same notice, not a second one' );
+		$this->assertStringContainsString( '90% or more', $rows[0]['body'] );
+		update_option( Options::BUDGET, array( 'month_cap_micros' => 1000000, 'warn_pct' => 95 ) );
+		Center::watch_budget( $this->svc );
+		$this->assertSame( 0, $this->svc->unread_count( $this->admin ), 'spend is below the new threshold: resolved' );
+	}
+
+	public function test_h50_percentage_is_clamped_to_1_to_99_and_defaults_to_80_in_text() {
+		update_option( Options::BUDGET, array( 'month_cap_micros' => 1000000, 'warn_pct' => 100 ) );
+		$this->spend( 990000 );
+		$this->assertSame( 1, Center::watch_budget( $this->svc ) );
+		$this->assertStringContainsString( '99% or more', $this->rows()[0]['body'] );
+		$this->assertStringContainsString( '80% or more', \BuddyBot\Advisor\Notifications\Types::text( 'budget_warning' )[1] );
+		$this->assertStringContainsString( '80% or more', \BuddyBot\Advisor\Notifications\Types::text( 'budget_warning', 250 )[1] );
+	}
+
+	public function test_h50_critical_email_carries_the_same_percentage() {
+		$tokens = \BuddyBot\Advisor\Notifications\Email\CriticalMailer::tokens( array( 'type' => 'budget_warning', 'payload' => array( 'count' => 65 ) ) );
+		$this->assertStringContainsString( '65% or more', wp_json_encode( $tokens ) );
+	}
+
 	public function test_watch_health_fail_raises_ok_resolves() {
 		$status = array(
 			'cron'   => 'fail',

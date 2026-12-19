@@ -386,7 +386,9 @@ final class Center {
 	}
 
 	/**
-	 * Month spend >= warn percent (default 80) of a set month cap -> budget_warning (A-17e-2).
+	 * Month spend >= warn percent (default 80, clamped to 1..99) of a set month cap -> budget_warning
+	 * (A-17e-2). The notice text carries that percentage (H-50); when the setting changes while a
+	 * notice is open, the next watch re-raises the same key, which rewrites the open notice text.
 	 *
 	 * @param NoticeService $svc Service.
 	 * @return int
@@ -394,15 +396,19 @@ final class Center {
 	public static function watch_budget( NoticeService $svc ): int {
 		$caps = Budget_Guard::settings();
 		$cap  = (int) $caps['month_cap_micros'];
+		$pct  = max( 1, min( 99, (int) $caps['warn_pct'] ) );
 		$key  = Types::key( 'budget_warning', array( gmdate( 'Y-m', Clock::now() ) ) );
 		if ( $cap > 0 ) {
 			$spent = (int) Bootstrap::container()->get( 'budget' )->spent( 0, 'usd_micros' )['month'];
-			if ( $spent * 100 >= $cap * (int) $caps['warn_pct'] ) {
+			if ( $spent * 100 >= $cap * $pct ) {
 				return is_int(
 					$svc->raise(
 						'budget_warning',
 						$key,
-						array( 'link' => admin_url( 'admin.php?page=bbai' ) )
+						array(
+							'link'  => admin_url( 'admin.php?page=bbai' ),
+							'count' => $pct,
+						)
 					)
 				) ? 1 : 0;
 			}

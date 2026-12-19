@@ -131,7 +131,9 @@ final class CriticalMailer {
 	 */
 	public static function tokens( array $notice ): array {
 		$type                 = (string) ( $notice['type'] ?? '' );
-		list( $title, $text ) = Types::text( $type );
+		$payload              = $notice['payload'] ?? array();
+		$payload              = is_string( $payload ) ? json_decode( $payload, true ) : $payload;
+		list( $title, $text ) = Types::text( $type, is_array( $payload ) ? (int) ( $payload['count'] ?? 0 ) : 0 );
 		$message              = $text;
 		$fix                  = __( 'Open BuddyBot and follow the steps there.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 		$code                 = (string) ( $notice['code'] ?? '' );

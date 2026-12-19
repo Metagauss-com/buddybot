@@ -152,7 +152,9 @@ final class Types {
 			case 'run_failed':
 				return array( __( 'A run didn\'t finish', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Some items couldn\'t be processed. See what happened, then retry them.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'budget_warning':
-				return array( __( 'Spending is close to the monthly limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'More than 80% of this month\'s AI budget is used.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				$pct = $n >= 1 && $n <= 99 ? $n : 80; // The "Warn me at" setting (H-50); 80 is the default.
+				/* translators: %d: the "Warn me at" percentage of the monthly AI budget, for example 80. */
+				return array( __( 'Spending is close to the monthly limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), sprintf( __( '%d%% or more of this month\'s AI budget is used.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $pct ) );
 			case 'budget_paused':
 				return array( __( 'A run paused at the spending limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Raise the limit or wait for the next period, then resume.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'connection_problem':
