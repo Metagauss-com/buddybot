@@ -176,6 +176,8 @@ final class SettingsController {
 		switch ( $key ) {
 			case 'allow_external_clients':
 				return true === $value ? array( 'change' => 'on' ) : null;
+			case 'delete_data_on_uninstall':
+				return true === $value ? array( 'change' => 'on' ) : null;
 			case 'log_level':
 				$rank = array_flip( Settings_Schema::LOG_LEVEL ); // Error, warning, info: later is more verbose.
 				return isset( $rank[ $value ] ) && $rank[ $value ] > ( $rank[ $old ] ?? -1 ) ? array(
@@ -212,7 +214,7 @@ final class SettingsController {
 			return;
 		}
 		$logger->audit(
-			'A setting that widens access or logging was changed.',
+			'delete_data_on_uninstall' === $key ? 'Delete all BuddyBot data on uninstall was switched on.' : 'A setting that widens access or logging was changed.',
 			array(
 				'channel' => 'security',
 				'setting' => $key,

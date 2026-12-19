@@ -2,8 +2,8 @@
  * Plans (section id `plan`; UIX-005, UIX-062: manage_options too; SRS 11 10.1, WP-20c): your plan,
  * allowance meters, the comparison table, trial / account / "Check licence again" buttons and one FAQ.
  * Every plan label, number and date comes from GET /entitlements (the resolver and plans.php); JS holds
- * no plan name, price or plan logic (LIC-004). "Delete all BuddyBot data" and "Download my data" have no
- * route yet and are not rendered (gap).
+ * no plan name, price or plan logic (LIC-004). The "Your data" card holds the delete-data-on-uninstall
+ * checkbox (WP-21b, H-30); "Download my data" has no route yet and is not rendered (gap).
  */
 import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
@@ -15,6 +15,7 @@ import { useToast } from '../../../shell/Toasts';
 import PlansTable from '../../../shell/plans/PlansTable';
 import { dateOnly, meterOf } from '../../../shell/plans/util';
 import Card from '../Card';
+import { Checkbox } from '../fields';
 
 function planLabel( ctx ) {
 	const ent = ctx.entitlements || {};
@@ -356,6 +357,24 @@ export default function Plan( { ctx } ) {
 				<PlansTable plans={ ent.plans } />
 			</Card>
 			<Faq next={ next } />
+			<Card
+				title={ __(
+					'Your data',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			>
+				<Checkbox
+					k="delete_data_on_uninstall"
+					label={ __(
+						'Delete all BuddyBot data when the plugin is deleted',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						"Removes BuddyBot's tables, settings and post meta. Data from BuddyBot 1.x chatbots is never touched.",
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				/>
+			</Card>
 		</>
 	);
 }

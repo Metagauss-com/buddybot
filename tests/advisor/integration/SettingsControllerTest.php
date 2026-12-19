@@ -228,6 +228,42 @@ class SettingsControllerTest extends RestTestCase {
 		$this->assertNull( $m->invoke( null, 'log_level', 'info', 'warning' ) );
 	}
 
+	public function test_h30_delete_data_flag_round_trip_and_audit_row() {
+		delete_option( Options::DELETE_DATA );
+		$this->assertFalse( $this->req( 'GET', '/settings' )->get_data()['delete_data_on_uninstall'], 'off by default' );
+		$base = count( $this->widening_rows() );
+		$res  = $this->req( 'POST', '/settings', array( 'delete_data_on_uninstall' => true ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertTrue( $res->get_data()['delete_data_on_uninstall'] );
+		$this->assertSame( '1', get_option( Options::DELETE_DATA ), 'the option uninstall.php reads' );
+		$rows = $this->widening_rows();
+		$this->assertCount( $base, $rows, 'the destructive switch has its own message' );
+		\BuddyBot\Advisor\Bootstrap::container()->get( 'logger' )->flush();
+		$logs = $this->req( 'GET', '/logs', null, true, array( 'search' => 'Delete all BuddyBot data on uninstall', 'per_page' => 50 ) )->get_data();
+		$this->assertCount( 1, $logs );
+		$this->assertSame( 'security', $logs[0]['channel'] );
+		$this->assertStringContainsString( '"user_id":' . $this->admin, str_replace( '\\', '', $this->raw_logs_json() ) );
+		$this->req( 'POST', '/settings', array( 'delete_data_on_uninstall' => true ) );
+		\BuddyBot\Advisor\Bootstrap::container()->get( 'logger' )->flush();
+		$this->assertCount( 1, $this->req( 'GET', '/logs', null, true, array( 'search' => 'Delete all BuddyBot data on uninstall', 'per_page' => 50 ) )->get_data(), 'saving it again writes no row' );
+		$res = $this->req( 'POST', '/settings', array( 'delete_data_on_uninstall' => false ) );
+		$this->assertFalse( $res->get_data()['delete_data_on_uninstall'] );
+		$this->assertSame( '0', get_option( Options::DELETE_DATA ) );
+		\BuddyBot\Advisor\Bootstrap::container()->get( 'logger' )->flush();
+		$this->assertCount( 1, $this->req( 'GET', '/logs', null, true, array( 'search' => 'Delete all BuddyBot data on uninstall', 'per_page' => 50 ) )->get_data(), 'switching it off writes no row' );
+		$this->assertSame( 400, $this->req( 'POST', '/settings', array( 'delete_data_on_uninstall' => 'yes' ) )->get_status(), 'boolean only' );
+		delete_option( Options::DELETE_DATA );
+	}
+
+	public function test_h30_delete_data_flag_needs_manage() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 403, $this->req( 'POST', '/settings', array( 'delete_data_on_uninstall' => true ) )->get_status() );
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, $this->req( 'POST', '/settings', array( 'delete_data_on_uninstall' => true ), false )->get_status() );
+		wp_set_current_user( $this->admin );
+		$this->assertNotSame( '1', (string) get_option( Options::DELETE_DATA, '0' ) );
+	}
+
 	public function test_h04_debug_logging_on_writes_one_row_with_user() {
 		$this->assertSame( 200, $this->req( 'POST', '/logs/debug', array( 'duration' => '15m' ) )->get_status() );
 		\BuddyBot\Advisor\Bootstrap::container()->get( 'logger' )->flush();

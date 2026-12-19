@@ -37,7 +37,7 @@ final class Settings_Schema {
 	/**
 	 * Keys that widen access or logging; a change is logged with the user id (JOB-416).
 	 */
-	public const WIDENING = array( 'allow_external_clients', 'log_level', Options::SET_EMAIL_RECIPIENTS, 'notify.webhook_url' );
+	public const WIDENING = array( 'allow_external_clients', 'log_level', Options::SET_EMAIL_RECIPIENTS, 'notify.webhook_url', 'delete_data_on_uninstall' );
 
 	/**
 	 * Key list.
@@ -162,6 +162,12 @@ final class Settings_Schema {
 				'store'   => 'settings',
 			),
 			'allow_external_clients'               => $bool(),
+			// WP-21b (H-30): the uninstall flag has its own option (read by uninstall.php without the module).
+			'delete_data_on_uninstall'             => array(
+				'type'    => 'boolean',
+				'default' => false,
+				'store'   => 'delete_data',
+			),
 			Options::SET_EMAIL_RECIPIENTS          => array(
 				'type'    => 'array',
 				'default' => array(),
@@ -285,6 +291,9 @@ final class Settings_Schema {
 				case 'budget':
 					$v = $budget[ substr( $k, 7 ) ] ?? $def['default'];
 					break;
+				case 'delete_data':
+					$v = '1' === (string) get_option( Options::DELETE_DATA, '0' );
+					break;
 				case 'log_level':
 					$v = get_option( Options::LOG_LEVEL, $def['default'] );
 					$v = in_array( $v, self::LOG_LEVEL, true ) ? $v : $def['default'];
@@ -372,6 +381,9 @@ final class Settings_Schema {
 					break;
 				case 'log_level':
 					update_option( Options::LOG_LEVEL, $v, false );
+					break;
+				case 'delete_data':
+					update_option( Options::DELETE_DATA, $v ? '1' : '0', false );
 					break;
 				default:
 					if ( 'object' === $keys[ $k ]['type'] ) {

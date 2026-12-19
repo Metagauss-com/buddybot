@@ -4,6 +4,7 @@
  */
 import { createContext, useContext } from '@wordpress/element';
 import {
+	CheckboxControl,
 	SelectControl,
 	TextControl,
 	TextareaControl,
@@ -179,6 +180,32 @@ export function Toggle( { k, label, help, warning } ) {
 				onChange={ ( v ) => set( k, !! v ) }
 			/>
 			{ warning && <p className="bbai-field-warning">{ warning }</p> }
+			<FieldError k={ k } />
+		</div>
+	);
+}
+
+/**
+ * One checkbox bound to a boolean draft key, with a muted help sentence under it.
+ *
+ * @param {Object} props
+ * @param {string} props.k     Backing key.
+ * @param {string} props.label Label.
+ * @param {string} props.help  Muted sentence.
+ * @return {Element} Checkbox.
+ */
+export function Checkbox( { k, label, help } ) {
+	const { value, set } = useDraft();
+	return (
+		<div className="bbai-field" data-bbai-key={ k }>
+			<CheckboxControl
+				__nextHasNoMarginBottom
+				id={ fieldId( k ) }
+				label={ label }
+				help={ help }
+				checked={ !! value( k ) }
+				onChange={ ( v ) => set( k, !! v ) }
+			/>
 			<FieldError k={ k } />
 		</div>
 	);

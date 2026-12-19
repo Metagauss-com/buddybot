@@ -247,6 +247,10 @@ const SECTIONS = [
 		),
 		labels: [
 			__( 'Your plan', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			__(
+				'Delete all BuddyBot data when the plugin is deleted',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
 		],
 		admin: true,
 		status: planStatus,

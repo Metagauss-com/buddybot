@@ -80,7 +80,7 @@ Yes. BuddyBot reads your Search Console data, through Site Kit by Google, a Goog
 BuddyBot doesn't change builder layouts. It gives you copy-ready text to paste into the builder, and it can still update the SEO title, description and alt text.
 
 = What happens when I uninstall BuddyBot? =
-BuddyBot removes its secrets, caches and scheduled events. To remove everything else (its tables, settings and post meta), run `wp option update bbai_delete_data_on_uninstall 1` before you delete the plugin. To do it without deleting the plugin, set that option and then run `wp bbai purge --yes`. Data left by BuddyBot 1.x is never touched.
+BuddyBot removes its secrets, caches and scheduled events. To remove everything else (its tables, settings and post meta), open BuddyBot > Settings > Plan and licence and tick "Delete all BuddyBot data when the plugin is deleted" before you delete the plugin. You can also run `wp option update bbai_delete_data_on_uninstall 1` instead. To do it without deleting the plugin, turn that setting on and then run `wp bbai purge --yes`. Data left by BuddyBot 1.x is never touched.
 
 = Can I turn BuddyBot off without deactivating it? =
 Yes. Define `BBAI_DISABLE` as true in wp-config.php, or return false from the `bbai_enabled` filter.

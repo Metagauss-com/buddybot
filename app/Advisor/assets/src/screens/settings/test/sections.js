@@ -32,6 +32,7 @@ const SETTINGS = {
 	post_types: [],
 	schedule: { cadence: 'weekly', weekday: 1, hour: 6 },
 	allow_external_clients: false,
+	delete_data_on_uninstall: false,
 	email_recipients: [],
 	email_html: false,
 	email_hour: 9,
@@ -208,6 +209,37 @@ describe( 'settings sections', () => {
 			0
 		);
 		expect( screen.getByText( 'BuddyBot Free plan' ) ).toBeTruthy();
+	} );
+
+	it( 'Your data: one checkbox, off by default, saved through POST /settings (H-30)', async () => {
+		const calls = routes();
+		const { container } = await mount( 'plan' );
+		const box = screen.getByLabelText(
+			'Delete all BuddyBot data when the plugin is deleted'
+		);
+		expect( box.checked ).toBe( false );
+		expect(
+			screen.getByText( /Data from BuddyBot 1\.x chatbots is never touched\./ )
+		).toBeTruthy();
+		expect( await axe( container ) ).toHaveNoViolations();
+		fireEvent.click( box );
+		await save();
+		const writes = calls.filter( ( c ) => c.method === 'POST' );
+		expect( writes.map( ( c ) => c.route ) ).toEqual( [ '/settings' ] );
+		expect( writes[ 0 ].data ).toEqual( {
+			delete_data_on_uninstall: true,
+		} );
+	} );
+
+	it( 'Your data checkbox is found by the settings filter', async () => {
+		routes();
+		await mount( 'conn' );
+		fireEvent.change( screen.getByRole( 'searchbox' ), {
+			target: { value: 'delete all buddybot' },
+		} );
+		expect(
+			screen.getByRole( 'tab', { name: /Plan and licence/ } )
+		).toBeTruthy();
 	} );
 } );
 
