@@ -136,9 +136,7 @@ describe( 'notifications section', () => {
 			} ),
 		} );
 		await mount();
-		fireEvent.click(
-			screen.getByLabelText( 'Send HTML emails' )
-		);
+		fireEvent.click( screen.getByLabelText( 'Send HTML emails' ) );
 		await act( async () =>
 			fireEvent.click(
 				screen.getByRole( 'button', { name: 'Save changes' } )
@@ -170,9 +168,7 @@ describe( 'notifications section', () => {
 		const btn = screen.getByRole( 'button', { name: 'Send test email' } );
 		await act( async () => fireEvent.click( btn ) );
 		expect(
-			screen.getByText(
-				'Test email sent. Check your inbox.'
-			)
+			screen.getByText( 'Test email sent. Check your inbox.' )
 		).toBeTruthy();
 		await act( async () => fireEvent.click( btn ) );
 		expect(

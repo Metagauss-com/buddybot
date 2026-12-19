@@ -225,7 +225,7 @@ describe( 'overview', () => {
 		expect( screen.queryByText( 'Post #5' ) ).toBeNull();
 		expect(
 			screen.getByText(
-				'"secret phrase": posts Blue widget guide, A post you cannot view'
+				'"secret phrase": posts Blue widget guide, A post you can\'t view'
 			)
 		).toBeTruthy();
 		expect(
@@ -241,7 +241,7 @@ describe( 'overview', () => {
 		expect(
 			await screen.findByText( '1 clicks, down from 9' )
 		).toBeTruthy();
-		expect( screen.getByText( 'A post you cannot view' ) ).toBeTruthy();
+		expect( screen.getByText( "A post you can't view" ) ).toBeTruthy();
 	} );
 
 	it( 'Plus plan (D-127 boot keys): decay rows, competing stays gated', async () => {

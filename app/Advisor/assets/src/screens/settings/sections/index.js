@@ -85,10 +85,7 @@ const SECTIONS = [
 				'Overall balance',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
-			__(
-				'Estimate',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
+			__( 'Estimate', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 		],
 		status: budgetStatus,
 		Component: Budget,

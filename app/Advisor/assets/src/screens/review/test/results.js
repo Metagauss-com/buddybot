@@ -186,7 +186,7 @@ describe( 'results and history helpers', () => {
 	it( 'post text falls back without a title', () => {
 		expect( postText( 'A', null, 4 ) ).toBe( 'A' );
 		expect( postText( '', '/e', 4 ) ).toBe( 'Post #4' );
-		expect( postText( '', null, 4 ) ).toBe( 'A post you cannot view' );
+		expect( postText( '', null, 4 ) ).toBe( "A post you can't view" );
 	} );
 
 	it( '429 export text', () => {
@@ -227,7 +227,7 @@ describe( 'results view', () => {
 				.getAttribute( 'href' )
 		).toBe( '/wp-admin/post.php?post=41&action=edit' );
 		expect(
-			within( table ).getByText( 'A post you cannot view' )
+			within( table ).getByText( "A post you can't view" )
 		).toBeTruthy();
 		expect( within( table ).getByText( '14.2 to 9.1 (up)' ) ).toBeTruthy();
 		expect( within( table ).getByText( 'Other change' ) ).toBeTruthy();
@@ -438,7 +438,7 @@ describe( 'history view', () => {
 				.getAttribute( 'href' )
 		).toBe( '/wp-admin/post.php?post=71&action=edit' );
 		expect(
-			within( table ).getByText( 'A post you cannot view' )
+			within( table ).getByText( "A post you can't view" )
 		).toBeTruthy();
 		expect( within( table ).getByText( 'Improved' ) ).toBeTruthy();
 		table.querySelectorAll( 'tbody td' ).forEach( ( td ) => {

@@ -271,9 +271,12 @@ describe( 'budget', () => {
 		fireEvent.change( screen.getByLabelText( 'Run limit (tokens)' ), {
 			target: { value: '1.5M' },
 		} );
-		fireEvent.change( screen.getByLabelText( 'Monthly limit (US dollars)' ), {
-			target: { value: '12.50' },
-		} );
+		fireEvent.change(
+			screen.getByLabelText( 'Monthly limit (US dollars)' ),
+			{
+				target: { value: '12.50' },
+			}
+		);
 		await save();
 		expect( posted( calls ) ).toEqual( [
 			{
@@ -551,7 +554,9 @@ describe( 'form rows and cards (WP-QA-d5)', () => {
 	it( 'DQ-05: rows link the label to the control and the help by id', async () => {
 		routes();
 		await mount( 'budget' );
-		const input = await screen.findByLabelText( 'Monthly limit (US dollars)' );
+		const input = await screen.findByLabelText(
+			'Monthly limit (US dollars)'
+		);
 		const row = input.closest( '.bbai-field--row' );
 		expect( row.classList.contains( 'bbai-field--narrow' ) ).toBe( true );
 		const help = row.querySelector( '.bbai-field__help' );

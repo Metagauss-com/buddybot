@@ -95,7 +95,7 @@ describe( 'screens', () => {
 		} );
 		renderScreen( 'overview', Overview );
 		expect(
-			( await screen.findAllByText( /session has expired/ ) )[ 0 ]
+			( await screen.findAllByText( /session expired/ ) )[ 0 ]
 		).toBeTruthy();
 	} );
 } );
