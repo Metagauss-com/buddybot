@@ -3,16 +3,42 @@
 .bbai-settings {
 	padding-block-end: 72px;
 
+	// Empty while loading: no box that the resume banner could move
+	// (layout shift).
+	&--loading {
+		padding-block-end: 0;
+	}
+
+	// Inline so the filter tour beacon sits beside the box, not on a
+	// new line (no shift).
 	&__filter {
-		max-inline-size: 360px;
+		display: inline-block;
+		vertical-align: middle;
+		inline-size: 360px;
+		max-inline-size: 100%;
 		margin-block: 12px;
 	}
 
 	&__grid {
 		display: grid;
-		grid-template-columns: minmax(200px, 260px) 1fr;
+		grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
 		gap: 24px;
 		align-items: start;
+	}
+
+	// Explicit cells (WP-QA-d1): an extra child can never push the
+	// panel below the list.
+	&__nav,
+	&__none {
+		position: relative;
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	&__main {
+		grid-column: 2;
+		grid-row: 1;
+		min-inline-size: 0;
 	}
 
 	&__disclosure {
@@ -61,6 +87,15 @@
 		padding-block: 16px;
 		padding-inline: 20px;
 		min-inline-size: 0;
+		// Stable height while a section loads (WP-QA-d1 layout shift).
+		min-block-size: 560px;
+		overflow-wrap: anywhere;
+
+		input,
+		select,
+		textarea {
+			max-inline-size: 100%;
+		}
 	}
 
 	mark {
@@ -72,6 +107,20 @@
 
 .bbai-field {
 	margin-block-end: 16px;
+}
+
+// The end mark labels are centred on the track ends and stuck out of
+// the field (31 px, WP-QA-d1): align the first label to the start edge
+// and the last one to the end edge.
+.bbai-field--range .components-range-control__marks {
+
+	.components-range-control__mark-label:nth-child(2) {
+		transform: none;
+	}
+
+	.components-range-control__mark-label:last-child {
+		transform: translateX(-100%);
+	}
 }
 
 .bbai-field-error {
@@ -134,7 +183,16 @@
 	.bbai-settings {
 
 		&__grid {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		&__main {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		&__panel {
+			min-block-size: 0;
 		}
 
 		&__disclosure {
@@ -163,4 +221,10 @@
 			display: block;
 		}
 	}
+}
+
+// Reserve the two default rows (posts, pages) until /wp/v2/types
+// answers (layout shift, WP-QA-d1).
+.bbai-settings__types-loading {
+	min-block-size: 32px;
 }

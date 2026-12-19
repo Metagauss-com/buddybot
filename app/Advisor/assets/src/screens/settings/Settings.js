@@ -19,6 +19,7 @@ import Tour from '../../shell/Tour';
 import { budgetTour, connectTour, settingsTour } from './tour';
 import { readArg } from '../../shell/useUrlState';
 import ConfirmDialog from '../../shell/ConfirmDialog';
+import Skeleton from '../../shell/Skeleton';
 import { useToast } from '../../shell/Toasts';
 import SidebarNav from './SidebarNav';
 import FilterBox from './FilterBox';
@@ -87,6 +88,7 @@ export default function Settings( { sections: all } ) {
 			connections: s.getConnections(),
 			voice: s.getVoice(),
 			discards: s.getDiscards(),
+			onboarding: s.getOnboarding(),
 		};
 	}, [] );
 	const store = useDispatch( STORE_NAME );
@@ -126,6 +128,7 @@ export default function Settings( { sections: all } ) {
 			store.fetchConnections();
 			store.fetchVoice();
 			store.fetchDiscards();
+			store.fetchOnboarding();
 		}
 		store.fetchPrefs();
 		store.fetchUiState();
@@ -282,7 +285,42 @@ export default function Settings( { sections: all } ) {
 		}
 	} );
 	const section = sections.find( ( s ) => s.id === current ) || sections[ 0 ];
+	// The frame renders only after the first load of every resource it and the shell's resume
+	// banner read (WP-QA-d1): nothing on screen moves when the data and the banner arrive.
+	const loaded = (
+		manage
+			? [
+					'settings',
+					'entitlements',
+					'budget',
+					'connections',
+					'voice',
+					'discards',
+					'prefs',
+					'uiState',
+					'onboarding',
+				]
+			: [ 'prefs', 'uiState' ]
+	).every( ( k ) => data[ k ].data !== null || !! data[ k ].error );
 	const Body = section && section.Component;
+
+	if ( ! loaded ) {
+		// No visible placeholder: the resume banner lands above it in the same
+		// moment and would move it (layout shift, WP-QA-d1).
+		return (
+			<div
+				className="bbai-settings bbai-settings--loading"
+				aria-busy="true"
+			>
+				<span className="screen-reader-text">
+					{ __(
+						'Loading…',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</span>
+			</div>
+		);
+	}
 
 	return (
 		<div className="bbai-settings">
@@ -331,43 +369,48 @@ export default function Settings( { sections: all } ) {
 						) }
 					</p>
 				) }
-				{ section && (
-					<div
-						className="bbai-settings__panel"
-						role="tabpanel"
-						id="bbai-settings-panel"
-						aria-labelledby={
-							shown.some( ( s ) => s.id === section.id )
-								? `bbai-tab-${ section.id }`
-								: undefined
-						}
-						aria-label={
-							shown.some( ( s ) => s.id === section.id )
-								? undefined
-								: section.title
-						}
-					>
-						<h2>{ section.title }</h2>
-						{ section.intro && (
-							<p className="bbai-settings__section-intro">
-								{ section.intro }
-							</p>
-						) }
-						<DraftContext.Provider value={ draftApi }>
-							{ Body && <Body ctx={ ctx } query={ query } /> }
-						</DraftContext.Provider>
-					</div>
-				) }
+				<div className="bbai-settings__main">
+					{ section && (
+						<div
+							className="bbai-settings__panel"
+							role="tabpanel"
+							id="bbai-settings-panel"
+							aria-labelledby={
+								shown.some( ( s ) => s.id === section.id )
+									? `bbai-tab-${ section.id }`
+									: undefined
+							}
+							aria-label={
+								shown.some( ( s ) => s.id === section.id )
+									? undefined
+									: section.title
+							}
+						>
+							<h2>{ section.title }</h2>
+							{ section.intro && (
+								<p className="bbai-settings__section-intro">
+									{ section.intro }
+								</p>
+							) }
+							<DraftContext.Provider value={ draftApi }>
+								{ Body && loaded && (
+									<Body ctx={ ctx } query={ query } />
+								) }
+								{ ! loaded && <Skeleton lines={ 6 } /> }
+							</DraftContext.Provider>
+						</div>
+					) }
+					<SaveBar
+						dirty={ dirty }
+						saving={ saving }
+						onSave={ save }
+						onDiscard={ () => {
+							setDraft( {} );
+							setErrors( {} );
+						} }
+					/>
+				</div>
 			</div>
-			<SaveBar
-				dirty={ dirty }
-				saving={ saving }
-				onSave={ save }
-				onDiscard={ () => {
-					setDraft( {} );
-					setErrors( {} );
-				} }
-			/>
 			{ pending && (
 				<ConfirmDialog
 					title={ __(

@@ -334,10 +334,18 @@ export default function Workspace( {
 		/>
 	);
 	const pending = status.data ? Number( status.data.pending_review ) || 0 : 0;
+	// Toolbar actions appear with the first detail answer, all at once: drawn earlier they
+	// changed width while loading and the toolbar wrapped and unwrapped (layout shift,
+	// WP-QA-d1).
+	const actions = !! current && ( !! tourDetail.item || !! tourDetail.error );
 	const showList = narrow ? false : listOpen;
 
 	return (
-		<div className={ `bbai-review${ showList ? '' : ' is-list-closed' }` }>
+		<div
+			className={ `bbai-review${ showList ? '' : ' is-list-closed' }${
+				current ? ' has-current' : ''
+			}${ current && ! actions ? ' is-loading' : '' }` }
+		>
 			<Tour
 				def={ tourDef }
 				ready={
@@ -360,7 +368,7 @@ export default function Workspace( {
 				onShortcuts={ onShortcuts }
 				listButtonRef={ listButton }
 			>
-				{ !! current && ! narrow && (
+				{ actions && ! narrow && (
 					<Button variant="tertiary" onClick={ switchMode }>
 						{ diffMode === 'side'
 							? __(
@@ -373,7 +381,7 @@ export default function Workspace( {
 								) }
 					</Button>
 				) }
-				{ !! current && medium && (
+				{ actions && medium && (
 					<Button
 						variant="secondary"
 						ref={ detailsButton }
@@ -389,7 +397,7 @@ export default function Workspace( {
 						) }
 					</Button>
 				) }
-				{ ! narrow && decisionBar }
+				{ actions && ! narrow && decisionBar }
 			</Toolbar>
 			<div className="bbai-review__grid">
 				{ showList && (

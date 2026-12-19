@@ -18,7 +18,7 @@ import { FieldError, Text, Toggle, useDraft } from '../fields';
 const SKIP_TYPES = [ 'attachment', 'nav_menu_item', 'wp_block', 'wp_template' ];
 
 function useTypes() {
-	const [ types, setTypes ] = useState( [] );
+	const [ types, setTypes ] = useState( null );
 	useEffect( () => {
 		let live = true;
 		apiFetch( { path: '/wp/v2/types?context=view' } ).then(
@@ -185,7 +185,13 @@ export default function Rules( { ctx } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
-				{ types.map( ( t ) => (
+				{ null === types && (
+					<div
+						className="bbai-settings__types-loading"
+						aria-hidden="true"
+					/>
+				) }
+				{ ( types || [] ).map( ( t ) => (
 					<CheckboxControl
 						__nextHasNoMarginBottom
 						key={ t.slug }

@@ -3,6 +3,12 @@
 	margin-block-start: 16px;
 }
 
+// Keep the admin footer below the fold while screens load
+// (layout shift, WP-QA-d1).
+#bbai-root {
+	min-block-size: 100vh;
+}
+
 .bbai-empty {
 	max-inline-size: 560px;
 	padding-block: 32px;
@@ -120,6 +126,18 @@
 	display: inline-block;
 	vertical-align: middle;
 	margin-inline-start: 4px;
+
+	// Inside a grid cell target (WP-QA-d1): never a cell of its own and,
+	// laid over the cell's top corner, never moves the cell's content
+	// when a tour becomes ready.
+	// The screen gives the cell `position: relative`.
+	&--inside {
+		position: absolute;
+		inset-block-start: 4px;
+		inset-inline-end: 4px;
+		z-index: 2;
+		margin: 0;
+	}
 }
 
 .bbai-beacon {

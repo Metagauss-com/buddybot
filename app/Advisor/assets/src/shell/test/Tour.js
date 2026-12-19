@@ -8,7 +8,7 @@ import {
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { RegistryProvider, createRegistry } from '@wordpress/data';
 import { store } from '../../store';
-import Tour from '../Tour';
+import Tour, { placeHost } from '../Tour';
 import { resetTourLoad } from '../useTour';
 import { mockRoutes } from '../../screens/setup/test/helpers';
 
@@ -254,5 +254,48 @@ describe( 'tour component', () => {
 		expect( beacon.className ).toContain( 'bbai-beacon--static' );
 		delete window.matchMedia;
 		expect( await axe( document.body ) ).toHaveNoViolations();
+	} );
+} );
+
+describe( 'beacon placement (WP-QA-d1)', () => {
+	it( 'puts the host inside a grid cell target and after any other target', () => {
+		const grid = document.createElement( 'div' );
+		grid.style.display = 'grid';
+		const cell = document.createElement( 'section' );
+		const input = document.createElement( 'input' );
+		grid.append( cell, input );
+		const block = document.createElement( 'div' );
+		const p = document.createElement( 'p' );
+		block.append( p );
+		document.body.append( grid, block );
+		const a = document.createElement( 'span' );
+		a.className = 'bbai-beacon-host';
+		placeHost( cell, a );
+		expect( cell.firstChild ).toBe( a );
+		expect( a.className ).toContain( 'bbai-beacon-host--inside' );
+		expect( grid.children ).toHaveLength( 2 );
+		const b = document.createElement( 'span' );
+		placeHost( input, b );
+		expect( input.nextSibling ).toBe( b );
+		const c = document.createElement( 'span' );
+		placeHost( p, c );
+		expect( p.nextSibling ).toBe( c );
+		grid.remove();
+		block.remove();
+	} );
+
+	it( 'puts the host inside a flex item target so a toolbar never wraps', () => {
+		const bar = document.createElement( 'div' );
+		bar.style.display = 'flex';
+		const item = document.createElement( 'div' );
+		bar.append( item );
+		document.body.append( bar );
+		const host = document.createElement( 'span' );
+		host.className = 'bbai-beacon-host';
+		placeHost( item, host );
+		expect( item.firstChild ).toBe( host );
+		expect( item.style.position ).toBe( 'relative' );
+		expect( bar.children ).toHaveLength( 1 );
+		bar.remove();
 	} );
 } );

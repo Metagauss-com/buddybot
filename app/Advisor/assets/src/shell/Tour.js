@@ -1,7 +1,8 @@
 /**
  * Guided tour (WP-19e, UIX-100, SRS 09 section 8). Targets are elements with
  * `data-bbai-tour="<target id>"`; each screen passes its own definition. A "Show tip" beacon
- * sits right after each present target in DOM order; it opens a Popover with a
+ * sits right after each present target in DOM order (inside it, first, when the target is a
+ * grid cell, so the beacon never takes a grid cell of its own: WP-QA-d1); it opens a Popover with a
  * `role="dialog"` step (title, text, Step n of m, Back / Next / Done, Skip tour,
  * Don't show again, X). Focus moves in on open, stays inside, and returns to the beacon.
  */
@@ -18,6 +19,35 @@ import useTour, { findTarget } from './useTour';
 
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const VOID_TAGS = /^(INPUT|TEXTAREA|SELECT|IMG|BR|HR)$/;
+
+/**
+ * Puts the beacon host next to its target. A sibling of a grid item would become a grid
+ * item itself and push the real columns into the next cells (WP-QA-d1 root cause), and a
+ * sibling of a flex item can wrap a toolbar onto a new row, so a target whose parent is a
+ * grid or flex container gets the host as its own first child, laid over its corner.
+ *
+ * @param {Element} el   Target.
+ * @param {Element} span Host.
+ */
+export function placeHost( el, span ) {
+	const parent = el.parentElement;
+	const display =
+		parent && window.getComputedStyle
+			? window.getComputedStyle( parent ).display
+			: '';
+	if ( /grid|flex/.test( display || '' ) && ! VOID_TAGS.test( el.tagName ) ) {
+		span.className += ' bbai-beacon-host--inside';
+		const pos = window.getComputedStyle( el ).position;
+		if ( ! pos || 'static' === pos ) {
+			el.style.position = 'relative';
+		}
+		el.prepend( span );
+		return;
+	}
+	el.after( span );
+}
 
 function reducedMotion() {
 	return !! (
@@ -74,7 +104,7 @@ export default function Tour( { def, ready } ) {
 			const span = document.createElement( 'span' );
 			span.className = 'bbai-beacon-host';
 			if ( el ) {
-				el.after( span );
+				placeHost( el, span );
 			}
 			return span;
 		} );

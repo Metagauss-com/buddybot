@@ -63,7 +63,10 @@ function Quality() {
 	const q = value( 'ui.quality' );
 	const at = Math.max( 0, QUALITY_STEPS.indexOf( q ) );
 	return (
-		<div className="bbai-field" data-bbai-tour="budget-slider">
+		<div
+			className="bbai-field bbai-field--range"
+			data-bbai-tour="budget-slider"
+		>
 			<RangeControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize

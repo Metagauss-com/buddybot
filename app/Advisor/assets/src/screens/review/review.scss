@@ -26,6 +26,8 @@
 		border: 1px solid #dcdcde;
 		overflow-y: auto;
 		min-block-size: 0;
+		min-inline-size: 0;
+		position: relative; // Tour beacon host (WP-QA-d1).
 	}
 
 	&__list-title {
@@ -139,6 +141,22 @@
 	margin-block-start: 12px;
 }
 
+// Toolbar and grid show together once the detail answers: the toolbar
+// wraps to its final rows first, so nothing below it moves (WP-QA-d1).
+.bbai-review.is-loading {
+	visibility: hidden;
+}
+
+// Two toolbar rows from the start: the actions that arrive with the
+// detail wrap onto a second row here (layout shift, WP-QA-d1).
+@media (min-width: 783px) and (max-width: 1100px) {
+
+	.bbai-review.has-current .bbai-toolbar {
+		min-block-size: 98px;
+		align-content: flex-start;
+	}
+}
+
 @media (max-width: 1100px) {
 
 	.bbai-review__grid {
@@ -196,6 +214,7 @@
 
 .bbai-review__all {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	margin-block: 12px;
 }
@@ -361,6 +380,7 @@
 	textarea,
 	select {
 		inline-size: 100%;
+		margin-inline: 0; // Core adds 1px each side: 2px over (WP-QA-d1).
 	}
 
 	&__error {
@@ -505,5 +525,14 @@
 			content: attr(data-label) ": ";
 			font-weight: 600;
 		}
+	}
+}
+
+// Core's small-screen list table rules push the row checkbox 4px out of
+// its 32px cell (WP-QA-d1).
+@media (max-width: 782px) {
+
+	.bbai-list__table .check-column input[type="checkbox"] {
+		margin-inline: 0;
 	}
 }
