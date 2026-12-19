@@ -119,18 +119,23 @@ function seedDemo( reset ) {
 const NO_ANIM = `*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}`;
 
 async function load( page, url ) {
-	await page.addInitScript( () => {
-		window.__bbaiCls = 0;
-		try {
-			new PerformanceObserver( ( list ) => {
-				for ( const e of list.getEntries() ) {
-					if ( ! e.hadRecentInput ) {
-						window.__bbaiCls += e.value;
+	// One observer per page: init scripts pile up on every load() of the same page, and each
+	// extra observer counted every shift again (later screens showed N times the real CLS).
+	if ( ! page.__bbaiClsInit ) {
+		page.__bbaiClsInit = true;
+		await page.addInitScript( () => {
+			window.__bbaiCls = 0;
+			try {
+				new PerformanceObserver( ( list ) => {
+					for ( const e of list.getEntries() ) {
+						if ( ! e.hadRecentInput ) {
+							window.__bbaiCls += e.value;
+						}
 					}
-				}
-			} ).observe( { type: 'layout-shift', buffered: true } );
-		} catch {}
-	} );
+				} ).observe( { type: 'layout-shift', buffered: true } );
+			} catch {}
+		} );
+	}
 	await page.goto( url, { waitUntil: 'networkidle', timeout: 60000 } );
 	await page.addStyleTag( { content: NO_ANIM } ).catch( () => {} );
 	await page
