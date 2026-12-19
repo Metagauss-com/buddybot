@@ -95,7 +95,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	align-items: flex-end; // Labels and controls on common edges (WP-QA-d12).
+	align-items: center; // One centre line for search, chips, select, count (WP-QA-d12b).
 	margin-block-end: 12px;
 }
 
@@ -186,6 +186,8 @@
 	background: #fff;
 	color: #50575e;
 
+	min-block-size: 40px;
+
 	&:not(.is-on) span:first-child {
 		text-decoration: line-through;
 	}
@@ -221,6 +223,7 @@
 }
 
 .bbai-filters__count {
+	margin-inline-start: auto;
 	color: #646970;
 }
 

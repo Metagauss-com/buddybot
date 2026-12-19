@@ -80,7 +80,7 @@ export function DebugControl( { onChange = () => {} } ) {
 
 	const on = left > 0;
 	return (
-		<div className="bbai-strip__debug">
+		<div className="bbai-strip__debug bbai-inline-controls">
 			<ToggleControl
 				__nextHasNoMarginBottom
 				label={ __(

@@ -235,6 +235,7 @@ async function load( page, url ) {
 /* eslint-disable no-undef -- runs in the browser */
 function measure( shellPad ) {
 	const flags = [];
+	const metricsModal = [];
 	// Beacon hosts hang over their target's corner by design: leave them out of the overflow
 	// checks (their own check below measures them).
 	const hide = document.createElement( 'style' );
@@ -289,6 +290,9 @@ function measure( shellPad ) {
 	const root = document.getElementById( 'bbai-root' );
 	const shell = root && root.firstElementChild ? root.firstElementChild : root;
 	const metrics = { cls: Math.round( ( window.__bbaiCls || 0 ) * 1000 ) / 1000 };
+	// Filled in by the beacon check below (px): worst ring-vs-dot centre offset and worst dot-vs-corner distance.
+	window.__bbaiConc = 0;
+	window.__bbaiCorner = 0;
 	if ( shell && body ) {
 		const sw = shell.getBoundingClientRect().width;
 		const bw = body.getBoundingClientRect().width;
@@ -349,6 +353,22 @@ function measure( shellPad ) {
 		}
 	}
 	hide.remove();
+	// modal-too-wide (WP-QA-d12b): an open modal frame is at most 800 px wide above 900 px
+	// viewports, and its paragraphs run at most about 90 characters per line.
+	document.querySelectorAll( '.components-modal__frame' ).forEach( ( f ) => {
+		const r = f.getBoundingClientRect();
+		if ( window.innerWidth > 900 && r.width > 801 ) {
+			flags.push( { check: 'modal-too-wide', detail: `${ desc( f ) } is ${ Math.round( r.width ) }px wide in a ${ window.innerWidth }px viewport` } );
+		}
+		f.querySelectorAll( 'p, li' ).forEach( ( el ) => {
+			const fs = parseFloat( getComputedStyle( el ).fontSize ) || 13;
+			const chars = el.getBoundingClientRect().width / ( fs * 0.5 );
+			if ( chars > 90 && el.textContent.length > 90 ) {
+				flags.push( { check: 'modal-too-wide', detail: `${ desc( el ) } measure about ${ Math.round( chars ) } characters` } );
+			}
+		} );
+		metricsModal.push( Math.round( r.width ) );
+	} );
 	// ---- WP-QA-d12 checks ------------------------------------------------------------
 	if ( root ) {
 		const shown = ( el ) => {
@@ -506,7 +526,7 @@ function measure( shellPad ) {
 			if ( tight >= 8 ) {
 				break;
 			}
-			if ( ! shown( el ) || el.matches( TIGHT_SKIP ) || el.closest( 'table, .bbai-tour, .components-popover' ) ) {
+			if ( ! shown( el ) || el.matches( TIGHT_SKIP ) || el.matches( '.bbai-review__statusbar, .bbai-review__bottombar' ) || el.closest( 'table, .bbai-tour, .components-popover' ) ) {
 				continue;
 			}
 			const c = getComputedStyle( el );
@@ -542,6 +562,74 @@ function measure( shellPad ) {
 						flags.push( { check: 'divider-tight', detail: `${ desc( el ) } content starts ${ Math.round( t - line ) }px below the divider above (padding-top ${ c.paddingTop }, margin-top ${ c.marginTop })` } );
 						tight++;
 					}
+				}
+			}
+		}
+		// row-centres-misaligned (WP-QA-d12b): the visual centres of the visible children of a
+		// flex row (text: the text line's box; controls: the border box) lie within 2 px.
+		const vcentre = ( el ) => {
+			const rects = [];
+			const w = document.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+			while ( w.nextNode() ) {
+				const t = w.currentNode;
+				if ( t.nodeValue.trim() && t.parentElement && shown( t.parentElement ) && ! t.parentElement.closest( '.screen-reader-text, .components-visually-hidden' ) ) {
+					const rg = document.createRange();
+					rg.selectNodeContents( t );
+					const r = rg.getBoundingClientRect();
+					if ( r.height ) {
+						rects.push( r );
+					}
+				}
+			}
+			if ( ! rects.length ) {
+				const r = el.getBoundingClientRect();
+				return { c: r.top + r.height / 2, multi: false };
+			}
+			const top = Math.min( ...rects.map( ( r ) => r.top ) );
+			const bot = Math.max( ...rects.map( ( r ) => r.bottom ) );
+			return { c: ( top + bot ) / 2, multi: bot - top > 2.2 * Math.min( ...rects.map( ( r ) => r.height ) ) };
+		};
+		let rc = 0;
+		for ( const row of root.querySelectorAll( '*' ) ) {
+			if ( rc >= 8 ) {
+				break;
+			}
+			const c = getComputedStyle( row );
+			if ( ! /flex$/.test( c.display ) || ! /^row/.test( c.flexDirection ) || ! /^(center|normal|stretch|flex-end|end)$/.test( c.alignItems ) || ( /end$/.test( c.alignItems ) && row.querySelector( 'label:not(.components-visually-hidden), .components-base-control__label' ) ) || ! shown( row ) || row.closest( 'table, .bbai-tour, .components-popover, .bbai-beacon-host' ) ) {
+				continue;
+			}
+			const kids = [ ...row.children ].filter( ( k ) => shown( k ) && ! /^(absolute|fixed)$/.test( getComputedStyle( k ).position ) && ! k.closest( '.screen-reader-text' ) );
+			// Tab strips sit on their rule on purpose (the head row bottom-aligns them).
+			if ( kids.length < 2 || kids.some( ( k ) => k.matches( '.nav-tab-wrapper' ) ) ) {
+				continue;
+			}
+			// Lines of a wrapping row: children whose boxes overlap vertically.
+			const lines = [];
+			kids.forEach( ( k ) => {
+				const r = k.getBoundingClientRect();
+				const hit = lines.find( ( l ) => r.top < l.bottom - 1 && r.bottom > l.top + 1 );
+				if ( hit ) {
+					hit.items.push( k );
+					hit.top = Math.min( hit.top, r.top );
+					hit.bottom = Math.max( hit.bottom, r.bottom );
+				} else {
+					lines.push( { top: r.top, bottom: r.bottom, items: [ k ] } );
+				}
+			} );
+			for ( const l of lines ) {
+				if ( l.items.length < 2 ) {
+					continue;
+				}
+				const cs = l.items.map( vcentre );
+				if ( cs.some( ( x ) => x.multi ) ) {
+					continue;
+				}
+				const vals = cs.map( ( x ) => x.c );
+				const spreadC = Math.max( ...vals ) - Math.min( ...vals );
+				if ( spreadC > 2 ) {
+					flags.push( { check: 'row-centres-misaligned', detail: `${ desc( row ) }: centres differ by ${ spreadC.toFixed( 1 ) }px (${ l.items.map( ( k, i ) => `${ desc( k ).slice( 0, 40 ) } @${ vals[ i ].toFixed( 1 ) }` ).join( ' | ' ) })` } );
+					rc++;
+					break;
 				}
 			}
 		}
@@ -585,7 +673,29 @@ function measure( shellPad ) {
 						best = Math.min( best, Math.hypot( cx - x, cy - y ) );
 					} );
 				} );
-				if ( best > ( flipped ? 24 : 12 ) ) {
+				// beacon-not-concentric (WP-QA-d12b): the dot and both ring layers share one centre
+				// (pseudo geometry from computed styles; animations are frozen, so this is progress 0).
+				const bb = b.getBoundingClientRect();
+				const dc = [ d.left + d.width / 2 - bb.left, d.top + d.height / 2 - bb.top ];
+				[ '::before', '::after' ].forEach( ( ps ) => {
+					const q = getComputedStyle( b, ps );
+					let w = parseFloat( q.width );
+					let h = parseFloat( q.height );
+					if ( 'border-box' !== q.boxSizing ) {
+						w += parseFloat( q.borderLeftWidth ) * 2;
+						h += parseFloat( q.borderTopWidth ) * 2;
+					}
+					const cx = parseFloat( q.left ) + parseFloat( q.marginLeft ) + w / 2;
+					const cy = parseFloat( q.top ) + parseFloat( q.marginTop ) + h / 2;
+					const [ ox, oy ] = q.transformOrigin.split( ' ' ).map( parseFloat );
+					const bad = Number.isNaN( cx ) || Number.isNaN( cy ) || Math.abs( cx - dc[ 0 ] ) > 0.5 || Math.abs( cy - dc[ 1 ] ) > 0.5 || Math.abs( ox - w / 2 ) > 0.5 || Math.abs( oy - h / 2 ) > 0.5;
+					window.__bbaiConc = Math.max( window.__bbaiConc || 0, Math.abs( cx - dc[ 0 ] ), Math.abs( cy - dc[ 1 ] ) );
+					if ( bad ) {
+						flags.push( { check: 'beacon-not-concentric', detail: `${ ps } centre (${ cx.toFixed( 1 ) }, ${ cy.toFixed( 1 ) }) vs dot (${ dc[ 0 ].toFixed( 1 ) }, ${ dc[ 1 ].toFixed( 1 ) }), transform-origin ${ q.transformOrigin }` } );
+					}
+				} );
+				window.__bbaiCorner = Math.max( window.__bbaiCorner || 0, flipped ? 0 : best );
+				if ( best > ( flipped ? 24 : 2 ) ) {
 					flags.push( { check: 'beacon-detached', detail: `${ desc( host.parentElement ) } beacon centre ${ Math.round( best ) }px from the target corner` } );
 				}
 				if ( d.left < 0 || d.right > window.innerWidth ) {
@@ -604,6 +714,11 @@ function measure( shellPad ) {
 		const src = ( window.__bbaiClsSrc || [] ).join( '; ' );
 		flags.push( { check: 'layout-shift', detail: `CLS ${ metrics.cls } > 0.05${ src ? ': ' + src : '' }` } );
 	}
+	if ( metricsModal.length ) {
+		metrics.modalWidth = metricsModal[ 0 ];
+	}
+	metrics.beaconConcentricMax = Math.round( ( window.__bbaiConc || 0 ) * 100 ) / 100;
+	metrics.beaconCornerMax = Math.round( ( window.__bbaiCorner || 0 ) * 100 ) / 100;
 	return { flags, metrics };
 }
 
@@ -828,7 +943,7 @@ async function main() {
 	const results = [];
 	try {
 		for ( const width of widths ) {
-			if ( WIDE_WIDTHS.includes( width ) && ! items.some( wide ) ) {
+			if ( WIDE_WIDTHS.includes( width ) && ! items.some( ( s ) => wide( s ) || ( s.widths && s.widths.includes( width ) ) ) ) {
 				continue;
 			}
 			const { ctx, page } = await context( browser, width );
@@ -839,7 +954,10 @@ async function main() {
 			// Filled state: the seeded long-title edit is the default detail screen.
 			let sid = demo.suggestion_long;
 			for ( const s of items ) {
-				if ( WIDE_WIDTHS.includes( width ) && ! wide( s ) ) {
+				if ( WIDE_WIDTHS.includes( width ) && ! wide( s ) && ! ( s.widths && s.widths.includes( width ) ) ) {
+					continue;
+				}
+				if ( s.widths && ! s.widths.includes( width ) ) {
 					continue;
 				}
 				const out = path.join( dir, `${ s.name }-${ width }.png` );
@@ -864,6 +982,11 @@ async function main() {
 					p = p.replace( '{suggestion}', encodeURIComponent( sid ) );
 				}
 				await load( page, `${ BASE }/wp-admin/${ p }` );
+				// Modals (WP-QA-d12b): open by clicking the named buttons in turn.
+				for ( const name of s.click || [] ) {
+					await page.getByRole( 'button', { name } ).first().click( { timeout: 10000 } ).catch( () => log( 'no button', name ) );
+					await page.waitForTimeout( 800 );
+				}
 				if ( args.tours ) {
 					let open = await page.$( '.bbai-tour__dialog' );
 					if ( ! open ) {

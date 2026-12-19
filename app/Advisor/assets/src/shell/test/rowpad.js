@@ -71,3 +71,48 @@ describe( 'row padding token (WP-QA-d12)', () => {
 		);
 	} );
 } );
+
+describe( 'one centre line (WP-QA-d12b)', () => {
+	const shell = read( 'shell/shell.scss' );
+
+	it( 'inline control rows centre every item and take no space for a screen-reader-only help', () => {
+		const at = shell.indexOf( '.bbai-inline-controls {' );
+		const block = shell.slice(
+			at,
+			shell.indexOf( '.bbai-skeleton__line', at )
+		);
+		expect( block ).toMatch( /align-items: center/ );
+		expect( block ).toMatch(
+			/:has\(\.screen-reader-text\)[^}]*position: absolute/s
+		);
+		expect( read( 'screens/logs/ControlStrip.js' ) ).toContain(
+			'bbai-strip__debug bbai-inline-controls'
+		);
+	} );
+
+	it( 'beacon dot and rings share one centre: inset 0 with auto margins, no translate in the animation', () => {
+		const at = shell.indexOf( '.bbai-beacon {' );
+		const block = shell.slice( at, shell.indexOf( '@media', at ) );
+		expect( block.match( /inset: 0;/g ).length ).toBeGreaterThanOrEqual(
+			2
+		);
+		expect( block.match( /margin: auto;/g ).length ).toBeGreaterThanOrEqual(
+			2
+		);
+		expect( block ).toMatch( /transform-origin: center/ );
+		expect( block ).toMatch( /box-sizing: border-box/ );
+		const frames = block.slice(
+			block.indexOf( '@keyframes bbai-beacon-ping' )
+		);
+		expect( frames ).not.toMatch( /translate/ );
+		expect( block ).not.toMatch( /translate\(-50%/ );
+		expect( block ).not.toMatch( /margin: -6px/ );
+	} );
+
+	it( 'the review bar centres the pill, the meter text and the Run now button', () => {
+		const css = read( 'screens/review/review.scss' );
+		const at = css.indexOf( '.bbai-review-bar {' );
+		expect( css.slice( at, at + 400 ) ).toMatch( /align-items: center/ );
+		expect( css ).toMatch( /\.bbai-meter__bar \{\s*position: absolute/ );
+	} );
+} );

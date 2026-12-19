@@ -200,6 +200,61 @@
 			"name": "overview-notifications",
 			"group": "forms",
 			"path": "admin.php?page=bbai&tab=notifications"
+		},
+		{
+			"name": "modal-consent",
+			"group": "modals",
+			"path": "admin.php?page=bbai&view=setup#task-1",
+			"click": [
+				"Show exactly what is sent"
+			],
+			"widths": [
+				1440,
+				1920,
+				782
+			]
+		},
+		{
+			"name": "modal-apply",
+			"group": "modals",
+			"state": "filled",
+			"path": "admin.php?page=bbai-review&suggestion={suggestion}",
+			"needs": "suggestion",
+			"click": [
+				"Apply selected changes"
+			],
+			"widths": [
+				1440,
+				1920,
+				782
+			]
+		},
+		{
+			"name": "modal-prune",
+			"group": "modals",
+			"path": "admin.php?page=bbai-logs",
+			"click": [
+				"Delete old entries",
+				"Delete older entries now"
+			],
+			"widths": [
+				1440,
+				1920,
+				782
+			]
+		},
+		{
+			"name": "modal-shortcuts",
+			"group": "modals",
+			"path": "admin.php?page=bbai-review",
+			"click": [
+				"Keyboard shortcuts"
+			],
+			"widths": [
+				1440,
+				1920,
+				782
+			]
 		}
 	],
 	"tours": [

@@ -748,8 +748,23 @@
 	min-block-size: 40px;
 	padding-block-end: 4px;
 
+	// One centre line (WP-QA-d12b): the meter box is only its text line;
+	// the 8 px bar hangs above it, so the text centres with the pill.
 	.bbai-meter {
+		position: relative;
 		inline-size: 220px;
+		min-block-size: 24px;
+	}
+
+	.bbai-meter__bar {
+		position: absolute;
+		inset-block-start: -8px;
+		inset-inline: 0;
+	}
+
+	.bbai-meter__label {
+		display: block;
+		line-height: 24px;
 	}
 
 	&__run {
