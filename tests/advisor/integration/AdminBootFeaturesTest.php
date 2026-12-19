@@ -11,9 +11,6 @@ use BuddyBot\Advisor\Licensing\Entitlements;
 use BuddyBot\Advisor\Licensing\FreemiusSource;
 use BuddyBot\Advisor\Licensing\LimitConfig;
 use BuddyBot\Advisor\Licensing\SnapshotStore;
-use BuddyBot\Advisor\Licensing\UsageRepository;
-use BuddyBot\Advisor\Storage\Repository\RunRepository;
-use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Tests\Doubles\FakeLicenseClient;
 
 /**
@@ -27,7 +24,7 @@ class AdminBootFeaturesTest extends AdminTestCase {
 	public function tear_down() {
 		delete_option( 'bbai_plan_snapshot' );
 		remove_all_actions( 'bbai_register_capabilities' );
-		Bootstrap::container()->set( 'entitlements', fn( $c ) => new Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'usage' ), $c->get( 'capabilities.registry' ), array( new FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
+		Bootstrap::container()->set( 'entitlements', fn( $c ) => new Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'capabilities.registry' ), array( new FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
 		parent::tear_down();
 	}
 
@@ -59,7 +56,7 @@ class AdminBootFeaturesTest extends AdminTestCase {
 		}
 		Bootstrap::container()->set(
 			'entitlements',
-			fn() => new Entitlements( $store, $cfg, new UsageRepository( new SuggestionRepository(), new RunRepository() ), new Capability_Registry(), array( new FreemiusSource( $store, $client, $cfg ) ), null, null, fn() => array( null, false ) )
+			fn() => new Entitlements( $store, $cfg, new Capability_Registry(), array( new FreemiusSource( $store, $client, $cfg ) ), null, null, fn() => array( null, false ) )
 		);
 		$ent = Bootstrap::container()->get( 'entitlements' );
 		$this->assertSame( $plan, $ent->plan_key() );

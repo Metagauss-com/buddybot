@@ -35,7 +35,6 @@ final class Types {
 		'budget_paused'      => array( 'error', self::EMAIL_CRITICAL, 'budget_paused', array( 'raise_cap', 'resume' ), true ),
 		'connection_problem' => array( 'error', self::EMAIL_CRITICAL, 'conn', array( 'reconnect' ), true ),
 		'ai_key_invalid'     => array( 'error', self::EMAIL_CRITICAL, 'aikey', array( 'fix_ai' ), true ),
-		'throttle_info'      => array( 'info', self::EMAIL_NONE, 'throttle', array( 'plan_limits' ), false ),
 		'stale_suggestions'  => array( 'warning', self::EMAIL_DIGEST, 'stale', array( 'regenerate' ), false ),
 		'health_issue'       => array( 'warning', self::EMAIL_DIGEST, 'health', array( 'open_health' ), false ),
 		'trial_ending'       => array( 'info', self::EMAIL_NONE, 'trial', array( 'compare_plans' ), false ),
@@ -161,8 +160,6 @@ final class Types {
 				return array( __( 'A Google connection needs attention', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'BuddyBot couldn\'t read data from Google. Reconnect to continue.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'ai_key_invalid':
 				return array( __( 'The AI connection needs attention', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The AI provider refused the key. Check the key and your account credit.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
-			case 'throttle_info':
-				return array( __( 'A run is waiting on your plan limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'It continues when the limit resets.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'stale_suggestions':
 				/* translators: %d: number of stale suggestions. */
 				return array( sprintf( _n( '%d suggestion is out of date', '%d suggestions are out of date', $n, 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $n ), __( 'The posts changed since these were made. Regenerate them to get fresh ones.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );

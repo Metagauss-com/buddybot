@@ -75,7 +75,7 @@ class DigestTest extends EmailTestCase {
 		$this->assertSame( self::T0 + 7 * DAY_IN_SECONDS, $this->recipients->state( $this->admin )['last_digest'] );
 	}
 
-	public function test_daily_vs_weekly_and_free_plan_clamp() {
+	public function test_daily_vs_weekly_and_no_plan_clamp() {
 		$this->prefs( 'daily' );
 		$this->last_digest( self::T0 );
 		$add = function ( $now ) {
@@ -86,12 +86,10 @@ class DigestTest extends EmailTestCase {
 		$this->run_hours( self::T0 + HOUR_IN_SECONDS, 3 * 24, $add );
 		$this->assertCount( 3, $this->mails, 'daily: one per day' );
 
-		$this->mails    = array();
-		$this->min_days = 7; // Free plan: daily clamped to weekly (D-007).
+		$this->mails = array();
 		$this->last_digest( self::T0 + 3 * DAY_IN_SECONDS );
 		$this->run_hours( self::T0 + 3 * DAY_IN_SECONDS + HOUR_IN_SECONDS, 7 * 24, $add );
-		$this->assertCount( 1, $this->mails, 'clamped: one in 7 days' );
-		$this->assertSame( self::T0 + 10 * DAY_IN_SECONDS, $this->recipients->state( $this->admin )['last_digest'] );
+		$this->assertCount( \BuddyBot\Advisor\Notifications\Email\Scheduler::MAX_PER_WEEK, $this->mails, 'daily stays daily on the free plan; only the weekly mail safety rail applies' );
 	}
 
 	public function test_recipient_hour_respected() {

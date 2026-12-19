@@ -162,16 +162,14 @@ final class NotificationPrefsController {
 	 */
 	private static function shape( int $user_id ): array {
 		$r = self::recipients();
-		$p = $r->effective( $user_id );
+		$p = $r->prefs( $user_id );
 		return array(
-			'digest'           => $p['digest'],
-			'effective_digest' => $p['effective_digest'],
-			'clamped'          => $p['clamped'],
-			'critical'         => $p['critical'],
-			'hour'             => $p['hour'],
-			'recipient'        => in_array( $user_id, $r->ids(), true ),
-			'muted'            => Mailer::muted(),
-			'enabled'          => Mailer::enabled(),
+			'digest'    => $p['digest'],
+			'critical'  => $p['critical'],
+			'hour'      => $p['hour'],
+			'recipient' => in_array( $user_id, $r->ids(), true ),
+			'muted'     => Mailer::muted(),
+			'enabled'   => Mailer::enabled(),
 		);
 	}
 
@@ -189,18 +187,16 @@ final class NotificationPrefsController {
 		Schema::add(
 			'EmailPrefs',
 			array(
-				'digest'           => $freq,
-				'effective_digest' => $freq,
-				'clamped'          => $bool,
-				'critical'         => $bool,
-				'hour'             => array(
+				'digest'    => $freq,
+				'critical'  => $bool,
+				'hour'      => array(
 					'type'    => 'integer',
 					'minimum' => 0,
 					'maximum' => 23,
 				),
-				'recipient'        => $bool,
-				'muted'            => $bool,
-				'enabled'          => $bool,
+				'recipient' => $bool,
+				'muted'     => $bool,
+				'enabled'   => $bool,
 			)
 		);
 	}

@@ -9,7 +9,6 @@ use BuddyBot\Advisor\Licensing\FreemiusSource;
 use BuddyBot\Advisor\Licensing\LimitConfig;
 use BuddyBot\Advisor\Licensing\SnapshotStore;
 use BuddyBot\Advisor\Tests\Doubles\FakeFreemiusSdk;
-use BuddyBot\Advisor\Tests\Doubles\FakeUsageRepository;
 use BuddyBot\Advisor\Tests\Doubles\NullLogger;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
@@ -149,11 +148,11 @@ class FreemiusClientTest extends TestCase {
 			$store = new SnapshotStore();
 			$cfg   = new LimitConfig();
 			$now   = fn() => $this->now;
-			$e     = new Entitlements( $store, $cfg, new FakeUsageRepository(), new Capability_Registry(), array( new FreemiusSource( $store, null === $sdk ? null : $this->client( $sdk ), $cfg, null, $now ) ), null, $now, fn() => $force );
+			$e     = new Entitlements( $store, $cfg, new Capability_Registry(), array( new FreemiusSource( $store, null === $sdk ? null : $this->client( $sdk ), $cfg, null, $now ) ), null, $now, fn() => $force );
 			$label = $row['freemius'] . '/' . $row['force'];
 			$this->assertSame( $row['expect_plan'], $e->plan_key(), $label );
 			$this->assertSame( $row['expect_source'], $e->source()['type'], $label );
-			$e->limit( 'suggestions_per_month' );
+			$e->can( 'multi_provider' );
 			$e->snapshot();
 			$this->assertSame( $calls, null === $sdk ? 0 : $sdk->calls, $label . ': read paths never call the SDK' );
 		}

@@ -103,21 +103,6 @@ class RunnerBudgetPauseTest extends RunnerTestCase {
 		$this->assertSame( 'consent_revoked', $kit->runs->find( $run['id'] )['pause_reason'] );
 	}
 
-	public function test_throttle_pauses_only_before_generation() {
-		$kit = $this->erroring( 'bbai_throttled', array( 'deferred_until' => '2027-03-01 00:00:00' ), 'execute' );
-		$run = $kit->run( 'analysis' );
-		$kit->runner->tick( 'cron' );
-		$this->assertSame( 'throttled', $kit->runs->find( $run['id'] )['pause_reason'] );
-
-		$kit2                                      = $this->kit( array( 'execute' => $this->items( 'p', 2 ) ) );
-		$kit2->handlers->get( 'execute' )->script = array( 'p2' => array( array( 'error', 'bbai_throttled', array() ) ) );
-		$r2                                        = $kit2->run( 'analysis' );
-		$kit2->runner->tick( 'cron' );
-		$row = $kit2->runs->find( $r2['id'] );
-		$this->assertSame( 'completed', $row['status'], 'never paused mid-way' );
-		$this->assertSame( 'skipped', $kit2->job_rows( $r2['id'] )[1]['status'] );
-	}
-
 	public function test_half_open_probe_closes_circuit() {
 		$kit = $this->kit( array( 'digest' => $this->items( 'p', 2 ) ) );
 		$run = $kit->run( 'analysis', 'running' );

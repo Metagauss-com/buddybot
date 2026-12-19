@@ -20,32 +20,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Recipients = setting `email_recipients` (user ids), else the user who granted consent; never
  * the site admin address. Every id must hold `bbai_review` (also after the `bbai_email_recipients` filter).
  * Prefs in user meta `bbai_email_prefs` `{digest: off|daily|weekly, critical: bool, hour: 0..23}`;
- * site default weekly. The plan limit `email_digest_min_interval_days` clamps daily to weekly
- * (Free = 7, D-007). Send history in user meta `bbai_email_state`.
+ * site default daily. The digest frequency is the user's own choice on every plan (owner decision F-01).
+ * Send history in user meta `bbai_email_state`.
  */
 final class Recipients {
 
 	public const FREQUENCIES  = array( 'off', 'daily', 'weekly' );
-	public const DEFAULT_FREQ = 'weekly';
+	public const DEFAULT_FREQ = 'daily';
 	public const DEFAULT_HOUR = 9;
-	public const PLAN_KEY     = 'email_digest_min_interval_days';
 	public const HISTORY_DAYS = 7;
-
-	/**
-	 * Returns the plan's minimum digest interval in days (or null: no limit known).
-	 *
-	 * @var callable|null
-	 */
-	private $min_interval;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param callable|null $min_interval Plan limit resolver.
-	 */
-	public function __construct( ?callable $min_interval = null ) {
-		$this->min_interval = $min_interval;
-	}
 
 	/**
 	 * Recipient user ids (validated).
@@ -123,22 +106,7 @@ final class Recipients {
 			}
 		}
 		update_user_meta( $user_id, Options::USER_META_EMAIL_PREFS, $raw );
-		return $this->effective( $user_id );
-	}
-
-	/**
-	 * Prefs plus the effective frequency after the plan clamp.
-	 *
-	 * @param int $user_id User.
-	 * @return array{digest:string,critical:bool,hour:int,effective_digest:string,clamped:bool}
-	 */
-	public function effective( int $user_id ): array {
-		$p     = $this->prefs( $user_id );
-		$clamp = 'daily' === $p['digest'] && $this->min_days() >= 7;
-		return $p + array(
-			'effective_digest' => $clamp ? 'weekly' : $p['digest'],
-			'clamped'          => $clamp,
-		);
+		return $this->prefs( $user_id );
 	}
 
 	/**
@@ -148,21 +116,11 @@ final class Recipients {
 	 * @return int
 	 */
 	public function period_days( int $user_id ): int {
-		$freq = $this->effective( $user_id )['effective_digest'];
+		$freq = $this->prefs( $user_id )['digest'];
 		if ( 'off' === $freq ) {
 			return 0;
 		}
-		return max( 'daily' === $freq ? 1 : 7, $this->min_days() );
-	}
-
-	/**
-	 * Plan minimum interval (days, >= 1).
-	 *
-	 * @return int
-	 */
-	public function min_days(): int {
-		$v = null === $this->min_interval ? 1 : call_user_func( $this->min_interval );
-		return is_numeric( $v ) ? max( 1, (int) $v ) : 1;
+		return 'daily' === $freq ? 1 : 7;
 	}
 
 	/**

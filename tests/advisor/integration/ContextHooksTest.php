@@ -27,7 +27,7 @@ class ContextHooksTest extends \WP_UnitTestCase {
 	}
 
 	public function test_front_registers_hooks_and_builds_nothing() {
-		$ids   = array( 'lock', 'jobs.handlers', 'jobs.queue', 'jobs.backoff', 'jobs.host', 'jobs.exec', 'jobs.batch', 'jobs.throttle', 'jobs.advancer', 'runner', 'runs.factory', 'cron', 'cron.health', 'daily', 'triggers' );
+		$ids   = array( 'lock', 'jobs.handlers', 'jobs.queue', 'jobs.backoff', 'jobs.host', 'jobs.exec', 'jobs.batch', 'jobs.advancer', 'runner', 'runs.factory', 'cron', 'cron.health', 'daily', 'triggers' );
 		$built = array();
 		Bootstrap::reset_for_tests();
 		Bootstrap::run( 'front' );

@@ -276,20 +276,14 @@ final class Candidate_Builder {
 	}
 
 	/**
-	 * Per-run caps (06 6.2 rule 9, PIP-175).
+	 * Per-run caps (06 6.2 rule 9, PIP-175): user settings on every plan, no plan data.
 	 *
 	 * @param int $run_id Run (weekly room excludes it).
 	 * @return array{n: int, new: int, slowed: bool}
 	 */
 	public function caps( int $run_id = 0 ): array {
-		$n   = max( 1, min( self::HARD_MAX, (int) apply_filters( 'bbai_max_candidates', (int) Settings::get( Options::SET_MAX_CANDIDATES, self::DEFAULT_MAX ) ) ) );
-		$new = max( 0, min( 10, (int) apply_filters( 'bbai_max_new_posts_per_run', (int) Settings::get( Options::SET_MAX_NEW_POSTS, self::DEFAULT_NEW ) ) ) );
-		if ( null !== $this->s['ent'] ) {
-			$lim = $this->s['ent']->limit( 'new_posts_per_run' );
-			if ( is_int( $lim ) && $lim >= 0 ) {
-				$new = min( $new, $lim );
-			}
-		}
+		$n      = max( 1, min( self::HARD_MAX, (int) apply_filters( 'bbai_max_candidates', (int) Settings::get( Options::SET_MAX_CANDIDATES, self::DEFAULT_MAX ) ) ) );
+		$new    = max( 0, min( 10, (int) apply_filters( 'bbai_max_new_posts_per_run', (int) Settings::get( Options::SET_MAX_NEW_POSTS, self::DEFAULT_NEW ) ) ) );
 		$new    = min( $new, $this->s['scaled']->weekly_room( Clock::now_gmt(), $run_id ) );
 		$slowed = $this->s['discards']->low_quality_share( self::SLOWDOWN_WINDOW ) > self::SLOWDOWN_LIMIT;
 		if ( $slowed ) {

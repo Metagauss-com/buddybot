@@ -51,7 +51,7 @@ final class Options {
 	public const LOG_SEARCHES       = 'bbai_log_searches'; // { search: bool, not_found: bool }, default off (04 7.2, WP-09).
 	public const BUDGET_WARNED      = 'bbai_budget_warned'; // { "<cap>_<period>": true } warn dedupe (AIP-111 rule 4), WP-06.
 	public const FETCH_STATE        = 'bbai_fetch_state'; // { weeks, last_fetch_gmt, cursor, attempts, requeues, wait_until, ga4_paused_until } (A-10-4), WP-10.
-	public const RUNNER_STATE       = 'bbai_runner_state'; // { last_tick_gmt, last_daily_gmt, last_piggyback_gmt, last_trigger, ticks, last_slice_ms, deferred_until_gmt, deferred_reason, missing_seen }, WP-12.
+	public const RUNNER_STATE       = 'bbai_runner_state'; // { last_tick_gmt, last_daily_gmt, last_piggyback_gmt, last_trigger, ticks, last_slice_ms, missing_seen }, WP-12.
 	public const BANNED_PHRASES     = 'bbai_banned_phrases'; // { lang: { add: [], remove: [] } }, autoload no, read only in WP-14 (PIP-176).
 
 	// Option name prefixes.
@@ -95,6 +95,8 @@ final class Options {
 	// WP-13b settings keys inside bbai_settings (read through Support\Settings::get).
 	public const SET_MAX_CANDIDATES      = 'bbai_max_candidates'; // 25, clamp 1..30.
 	public const SET_MAX_NEW_POSTS       = 'max_new_posts_per_run'; // 5, clamp 0..10; same key Run_Factory reads (WP-12).
+	public const SET_MAX_EDITS           = 'max_edits_per_run'; // 25, clamp 1..50 (F-01: a setting, not plan data).
+	public const SET_HISTORY_RETENTION   = 'history_retention_days'; // 90, clamp 7..730 (F-01: a setting, not plan data).
 	public const SET_MIN_DAYS_SINCE_EDIT = 'bbai_min_days_since_edit'; // 14.
 
 	// WP-16a settings keys inside bbai_settings (no new option; A-16a-2).

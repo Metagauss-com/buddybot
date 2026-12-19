@@ -57,6 +57,7 @@ final class Plan_Stage implements StepHandler {
 	public const SHARD_SIZE     = 10;
 	public const MAX_OUTPUT     = 7000;
 	public const DEFAULT_EDITS  = 25;
+	public const MAX_EDITS      = 50;
 	public const NO_ROOM        = 'Not enough room in this run';
 	public const TRUNCATION_ADD = 'Fewer candidates were sent because the previous answer was cut off. Keep every rationale short.';
 	public const MAX_FINDINGS   = 10;
@@ -68,13 +69,6 @@ final class Plan_Stage implements StepHandler {
 	 * @var array
 	 */
 	private array $s;
-
-	/**
-	 * Entitlements of the current step (caps).
-	 *
-	 * @var \BuddyBot\Advisor\Contracts\Entitlement|null
-	 */
-	private $ent = null;
 
 	/**
 	 * Router: fn( string $tier ): ?AiProvider.
@@ -280,12 +274,11 @@ final class Plan_Stage implements StepHandler {
 	 * @return Step_Result
 	 */
 	private function step( array $job, Step_Context $ctx ): Step_Result {
-		$this->ent = $ctx->entitlements();
-		$run       = $this->s['runs']->find( $ctx->run_id() );
-		$stats     = is_array( $run['stats_json'] ?? null ) ? $run['stats_json'] : array();
-		$in        = is_array( $job['input_json'] ?? null ) ? $job['input_json'] : array();
-		$all       = array_column( (array) ( $stats['candidates'] ?? array() ), null, 'candidate_id' );
-		$ids       = array_values(
+		$run   = $this->s['runs']->find( $ctx->run_id() );
+		$stats = is_array( $run['stats_json'] ?? null ) ? $run['stats_json'] : array();
+		$in    = is_array( $job['input_json'] ?? null ) ? $job['input_json'] : array();
+		$all   = array_column( (array) ( $stats['candidates'] ?? array() ), null, 'candidate_id' );
+		$ids   = array_values(
 			array_filter(
 				array_map( 'strval', (array) ( $in['ids'] ?? array() ) ),
 				static function ( $id ) use ( $all ) {
@@ -579,27 +572,18 @@ final class Plan_Stage implements StepHandler {
 	}
 
 	/**
-	 * Per-run caps: max_edits = suggestions_per_run, max_new_posts = new_posts_per_run (owner, 2026-12-18).
+	 * Per-run safety caps, both user settings on every plan: max_edits = `max_edits_per_run` (25, clamp 1..50),
+	 * max_new_posts = `max_new_posts_per_run` (5, clamp 0..10). No plan data is read (owner decision F-01).
 	 *
 	 * @param Step_Context|null $ctx     Context.
 	 * @param int               $log_run Run id for the one open-draft guard log row (0 = no log).
 	 * @return array{new: int, edits: int}
 	 */
 	public function caps( ?Step_Context $ctx = null, int $log_run = 0 ): array {
-		$ent   = null === $ctx ? $this->ent : $ctx->entitlements();
-		$edits = self::DEFAULT_EDITS;
+		unset( $ctx );
+		$edits = max( 1, min( self::MAX_EDITS, (int) apply_filters( 'bbai_max_edits_per_run', (int) \BuddyBot\Advisor\Support\Settings::get( \BuddyBot\Advisor\Storage\Options::SET_MAX_EDITS, self::DEFAULT_EDITS ) ) ) );
 		$new   = max( 0, min( 10, (int) apply_filters( 'bbai_max_new_posts_per_run', (int) \BuddyBot\Advisor\Support\Settings::get( \BuddyBot\Advisor\Storage\Options::SET_MAX_NEW_POSTS, 5 ) ) ) );
-		if ( null !== $ent ) {
-			$e = $ent->limit( 'suggestions_per_run' );
-			$n = $ent->limit( 'new_posts_per_run' );
-			if ( is_int( $e ) && $e >= 0 ) {
-				$edits = $e;
-			}
-			if ( is_int( $n ) && $n >= 0 ) {
-				$new = min( $new, $n );
-			}
-		}
-		$open = $new > 0 ? \BuddyBot\Advisor\Authoring\DisclosureMeta::open_ai_drafts() : 0; // WP-16a SUG-061 open-draft guard.
+		$open  = $new > 0 ? \BuddyBot\Advisor\Authoring\DisclosureMeta::open_ai_drafts() : 0; // WP-16a SUG-061 open-draft guard.
 		if ( $new > 0 && $open >= max( 0, (int) apply_filters( 'bbai_max_open_ai_drafts', 15 ) ) ) {
 			$new = 0;
 			if ( $log_run > 0 ) {

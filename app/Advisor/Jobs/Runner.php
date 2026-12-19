@@ -109,14 +109,13 @@ final class Runner {
 	 * @param Exec_Mode        $exec     Exec mode.
 	 * @param Batch_Driver     $batch    Batch driver.
 	 * @param Circuit_Breaker  $circuit  Circuit breaker.
-	 * @param Throttle_Gate    $throttle Throttle gate.
 	 * @param JobQueue         $queue    Queue.
 	 * @param Logger           $logger   Logger.
 	 * @param callable|null    $now      Unix time.
 	 * @param callable|null    $clock    Clock seconds (float).
 	 */
-	public function __construct( RunRepository $runs, JobRepository $jobs, Lock $lock, Handler_Registry $handlers, StageAdvancer $advancer, Backoff $backoff, HostProfile $host, Exec_Mode $exec, Batch_Driver $batch, Circuit_Breaker $circuit, Throttle_Gate $throttle, JobQueue $queue, Logger $logger, ?callable $now = null, ?callable $clock = null ) {
-		$this->s     = compact( 'runs', 'jobs', 'lock', 'handlers', 'advancer', 'backoff', 'host', 'exec', 'batch', 'circuit', 'throttle', 'queue', 'logger' );
+	public function __construct( RunRepository $runs, JobRepository $jobs, Lock $lock, Handler_Registry $handlers, StageAdvancer $advancer, Backoff $backoff, HostProfile $host, Exec_Mode $exec, Batch_Driver $batch, Circuit_Breaker $circuit, JobQueue $queue, Logger $logger, ?callable $now = null, ?callable $clock = null ) {
+		$this->s     = compact( 'runs', 'jobs', 'lock', 'handlers', 'advancer', 'backoff', 'host', 'exec', 'batch', 'circuit', 'queue', 'logger' );
 		$this->now   = null === $now ? array( Clock::class, 'now' ) : $now;
 		$this->clock = null === $clock ? array( Step_Context::class, 'microtime' ) : $clock;
 	}
@@ -569,15 +568,6 @@ final class Runner {
 			$this->pause( $run_id, 'consent_revoked' );
 			return;
 		}
-		if ( 'bbai_throttled' === $code ) {
-			if ( $jid > 0 && ! $this->generated( $run_id ) ) {
-				$jobs->unclaim( $jid, $token );
-				$this->pause( $run_id, 'throttled', array( 'resume_after' => (string) ( $data['deferred_until'] ?? '' ) ) );
-			} elseif ( $jid > 0 ) {
-				$jobs->skip( $jid, $token, 'throttled' ); // Never pause mid-way (LIC-064).
-			}
-			return;
-		}
 		if ( $jid > 0 ) {
 			$jobs->fail( $jid, $token, '' === $raw ? $code : $raw, '' );
 		}
@@ -651,7 +641,6 @@ final class Runner {
 				}
 				break;
 			case 'rate_limited':
-			case 'throttled':
 				$after = isset( $stats['resume_after'] ) && '' !== $stats['resume_after'] ? strtotime( $stats['resume_after'] . ' UTC' ) : false;
 				$ok    = false === $after || $now >= $after;
 				break;

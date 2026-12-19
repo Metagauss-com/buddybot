@@ -12,7 +12,7 @@ use BuddyBot\Advisor\Bootstrap;
 class FrontEndNoEntitlementsTest extends \WP_UnitTestCase {
 
 	public function test_front_boot_builds_no_licensing_service() {
-		$ids   = array( 'plans', 'plan.snapshot', 'usage', 'capabilities.registry', 'license.client', 'entitlements' );
+		$ids   = array( 'plans', 'plan.snapshot', 'capabilities.registry', 'license.client', 'entitlements' );
 		$built = array();
 		Bootstrap::reset_for_tests();
 		Bootstrap::run( 'front' );

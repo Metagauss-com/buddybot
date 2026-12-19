@@ -18,16 +18,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Settings {
 
-	public const SNAPSHOT_TOP_N      = 'bbai_snapshot_top_n';
-	public const MIN_IMPRESSIONS     = 'bbai_min_impressions';
-	public const RETENTION_SNAPSHOTS = 'bbai_retention_snapshots_days';
-	public const SNAPSHOT_MAX_ROWS   = 'snapshot_max_rows';
-	public const SIGNALS_ENABLED     = 'bbai_signals_enabled';
-	public const RETENTION_MAX_DAYS  = 485;
-	public const DEFAULT_TOP_N       = 25;
-	public const DEFAULT_RETENTION   = 180;
-	public const DEFAULT_MAX_ROWS    = 400000;
-	public const DEFAULT_MIN_IMPRESS = 5;
+	public const SNAPSHOT_TOP_N       = 'bbai_snapshot_top_n';
+	public const MIN_IMPRESSIONS      = 'bbai_min_impressions';
+	public const RETENTION_SNAPSHOTS  = 'bbai_retention_snapshots_days';
+	public const SNAPSHOT_MAX_ROWS    = 'snapshot_max_rows';
+	public const SIGNALS_ENABLED      = 'bbai_signals_enabled';
+	public const RETENTION_MAX_DAYS   = 485;
+	public const DEFAULT_TOP_N        = 25;
+	public const DEFAULT_RETENTION    = 180;
+	public const DEFAULT_HISTORY_DAYS = 90;
+	public const DEFAULT_MAX_ROWS     = 400000;
+	public const DEFAULT_MIN_IMPRESS  = 5;
 
 	/**
 	 * Raw value or default.
@@ -74,6 +75,16 @@ final class Settings {
 		}
 		$v = (int) apply_filters( 'bbai_retention_snapshots_days', $v );
 		return max( 1, min( self::RETENTION_MAX_DAYS, $v ) );
+	}
+
+	/**
+	 * History retention days: a user setting on every plan, default 90, clamped to 7..730.
+	 *
+	 * @return int
+	 */
+	public static function history_retention_days(): int {
+		$v = (int) self::get( Options::SET_HISTORY_RETENTION, self::DEFAULT_HISTORY_DAYS );
+		return max( 7, min( 730, $v ) );
 	}
 
 	/**

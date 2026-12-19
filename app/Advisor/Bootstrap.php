@@ -122,11 +122,10 @@ final class Bootstrap {
 		// Plans and entitlements (WP-11): lazy; no remote call; the licence client arrives with the SDK (WP-20).
 		self::$container->set( 'plans', fn( $c ) => new Licensing\LimitConfig( null, $c->get( 'logger' ) ) );
 		self::$container->set( 'plan.snapshot', fn() => new Licensing\SnapshotStore() );
-		self::$container->set( 'usage', fn( $c ) => new Licensing\UsageRepository( $c->get( 'repo.suggestions' ), $c->get( 'repo.runs' ) ) );
 		self::$container->set( 'capabilities.registry', fn() => new Licensing\Capability_Registry() );
 		// WP-20a: the Freemius client only when the SDK loaded (Licensing\FreemiusSdk::init() below), else null (free path).
 		self::$container->set( 'license.client', fn( $c ) => Licensing\FreemiusSdk::loaded() ? new Licensing\FreemiusClient( $c->get( 'logger' ) ) : null );
-		self::$container->set( 'entitlements', fn( $c ) => new Licensing\Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'usage' ), $c->get( 'capabilities.registry' ), array( new Licensing\FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
+		self::$container->set( 'entitlements', fn( $c ) => new Licensing\Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'capabilities.registry' ), array( new Licensing\FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
 
 		// Runner, cron and triggers (WP-12): lazy; a front-end request constructs none of these.
 		self::$container->set( 'lock', fn() => new Jobs\Lock( new Storage\Repository\LockRepository() ) );
@@ -136,10 +135,9 @@ final class Bootstrap {
 		self::$container->set( 'jobs.host', fn( $c ) => new Jobs\HostProfile( $c->get( 'repo.jobs' ) ) );
 		self::$container->set( 'jobs.exec', fn( $c ) => new Jobs\Exec_Mode( $c->get( 'jobs.host' ), $c->get( 'repo.jobs' ) ) );
 		self::$container->set( 'jobs.batch', fn( $c ) => new Jobs\Batch_Driver( $c->get( 'repo.jobs' ), $c->get( 'repo.runs' ), $c->get( 'jobs.handlers' ), fn( $id ) => $c->get( 'providers' )->get( (string) $id ), $c->get( 'logger' ) ) );
-		self::$container->set( 'jobs.throttle', fn( $c ) => new Jobs\Throttle_Gate( $c->get( 'entitlements' ), $c->get( 'repo.runs' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'jobs.advancer', fn( $c ) => new Jobs\StageAdvancer( $c->get( 'repo.runs' ), $c->get( 'repo.jobs' ), $c->get( 'jobs.handlers' ), $c->get( 'jobs.backoff' ) ) );
 		self::$container->set( 'runner', array( self::class, 'make_runner' ) );
-		self::$container->set( 'runs.factory', fn( $c ) => new Jobs\Run_Factory( $c->get( 'repo.runs' ), $c->get( 'jobs.throttle' ), $c->get( 'jobs.queue' ), $c->get( 'logger' ) ) );
+		self::$container->set( 'runs.factory', fn( $c ) => new Jobs\Run_Factory( $c->get( 'repo.runs' ), $c->get( 'jobs.queue' ), $c->get( 'logger' ) ) );
 		self::$container->set( 'cron', fn() => Jobs\Cron::class );
 		self::$container->set(
 			'runs.control',
@@ -217,7 +215,7 @@ final class Bootstrap {
 		self::$container->set( 'pipeline.section', fn( $c ) => new Pipeline\Stages\Section_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.router' ) ) );
 		self::$container->set( 'pipeline.execute', fn( $c ) => self::execute_stage( $c ) );
 		self::$container->set( 'pipeline.verify', fn( $c ) => new Pipeline\Stages\Verify_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.validator' ), $c->get( 'pipeline.prompts' ), $c->get( 'pipeline.orchestrator' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.execute' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.newpost' ), $c->get( 'repo.suggestions' ), $c->get( 'pipeline.router' ) ) );
-		self::$container->set( 'pipeline.finalize', fn( $c ) => new Pipeline\Stages\Finalize_Stage( $c->get( 'repo.jobs' ), $c->get( 'repo.suggestions' ), $c->get( 'pipeline.discards' ), $c->get( 'pipeline.gen' ), $c->get( 'jobs.throttle' ) ) );
+		self::$container->set( 'pipeline.finalize', fn( $c ) => new Pipeline\Stages\Finalize_Stage( $c->get( 'repo.jobs' ), $c->get( 'repo.suggestions' ), $c->get( 'pipeline.discards' ), $c->get( 'pipeline.gen' ) ) );
 		add_action( 'bbai_run_completed', array( self::class, 'on_run_completed' ) );
 		// WP-15a: suggestion state machine, in-memory ops engine, discards and daily upkeep (lazy).
 		self::$container->set( 'suggestions.machine', fn( $c ) => new Suggestions\SuggestionStateMachine( $c->get( 'repo.suggestions' ), $c->get( 'logger' ) ) );
@@ -238,14 +236,14 @@ final class Bootstrap {
 		self::$container->set( 'quarantine', fn( $c ) => new Quarantine\QuarantineService( $c->get( 'logger' ) ) ); // WP-17c.
 		self::$container->set( 'notifications', fn( $c ) => new Notifications\NoticeService( $c->get( 'repo.notices' ), $c->get( 'lock' ), fn() => $c->get( 'apply' ), fn( $sid ) => $c->get( 'repo.suggestions' )->find( (int) $sid ) ) ); // WP-17e; D-122.
 		self::$container->set( 'email.mailer', fn( $c ) => new Notifications\Mailer( $c->get( 'logger' ) ) ); // WP-17f.
-		self::$container->set( 'email.recipients', fn( $c ) => new Notifications\Email\Recipients( fn() => $c->get( 'entitlements' )->limit( Notifications\Email\Recipients::PLAN_KEY ) ) ); // WP-17f.
+		self::$container->set( 'email.recipients', fn() => new Notifications\Email\Recipients() ); // WP-17f.
 		self::$container->set( 'email.digest', fn( $c ) => new Notifications\Email\DigestBuilder( $c->get( 'repo.suggestions' ), $c->get( 'repo.notices' ) ) ); // WP-17f.
 		self::$container->set( 'email.critical', fn( $c ) => new Notifications\Email\CriticalMailer( $c->get( 'email.recipients' ), $c->get( 'email.mailer' ), $c->get( 'repo.notices' ), $c->get( 'logger' ) ) ); // WP-17f.
 		self::$container->set( 'cache.purger', fn( $c ) => new Cache\CachePurger( $c->get( 'logger' ) ) );
 		self::$container->set( 'ops.post_type_rules', fn() => Ops\PostTypeRules::class ); // WP-16d: static rule source.
 		self::$container->set( 'suggestions.sensitive', fn() => Suggestions\SensitiveTopicRules::class );
 		self::$container->set( 'apply.rate_note', fn( $c ) => new Apply\ApplyRateNote( $c->get( 'repo.suggestions' ) ) );
-		self::$container->set( 'history', fn( $c ) => new Suggestions\HistoryQuery( $c->get( 'repo.suggestions' ), fn() => (int) $c->get( 'entitlements' )->limit( 'history_retention_days' ) ) );
+		self::$container->set( 'history', fn( $c ) => new Suggestions\HistoryQuery( $c->get( 'repo.suggestions' ), fn() => Support\Settings::history_retention_days() ) );
 		self::$container->set( 'undo', fn( $c ) => new Apply\UndoService( $c->get( 'repo.suggestions' ), $c->get( 'suggestions.machine' ), $c->get( 'lock' ), $c->get( 'logger' ) ) );
 		self::$container->set(
 			'regenerate',
@@ -387,9 +385,7 @@ final class Bootstrap {
 		self::cli_command( 'bbai prune', array( Cli\Commands::class, 'prune' ) );
 		self::cli_command( 'bbai signals run', array( Cli\Commands::class, 'signals_run' ) );
 		self::cli_command( 'bbai plan status', array( Cli\Commands::class, 'plan' ) );
-		self::cli_command( 'bbai plan limits', array( Cli\Commands::class, 'plan_limits' ) );
-		self::cli_command( 'bbai plan usage', array( Cli\Commands::class, 'plan_usage' ) );
-		self::cli_command( 'bbai plan reserve', array( Cli\Commands::class, 'plan_reserve' ) );
+		self::cli_command( 'bbai plan features', array( Cli\Commands::class, 'plan_features' ) );
 		self::cli_command( 'bbai plan refresh', array( Cli\Commands::class, 'plan_refresh' ) );
 		self::cli_command( 'bbai tick', array( Cli\Runner_Commands::class, 'tick' ) );
 		self::cli_command( 'bbai cron status', array( Cli\Runner_Commands::class, 'cron_status' ) );
@@ -530,7 +526,7 @@ final class Bootstrap {
 	 * @return Jobs\Runner
 	 */
 	public static function make_runner( Container $c ): Jobs\Runner {
-		$r = new Jobs\Runner( $c->get( 'repo.runs' ), $c->get( 'repo.jobs' ), $c->get( 'lock' ), $c->get( 'jobs.handlers' ), $c->get( 'jobs.advancer' ), $c->get( 'jobs.backoff' ), $c->get( 'jobs.host' ), $c->get( 'jobs.exec' ), $c->get( 'jobs.batch' ), $c->get( 'circuit' ), $c->get( 'jobs.throttle' ), $c->get( 'jobs.queue' ), $c->get( 'logger' ) );
+		$r = new Jobs\Runner( $c->get( 'repo.runs' ), $c->get( 'repo.jobs' ), $c->get( 'lock' ), $c->get( 'jobs.handlers' ), $c->get( 'jobs.advancer' ), $c->get( 'jobs.backoff' ), $c->get( 'jobs.host' ), $c->get( 'jobs.exec' ), $c->get( 'jobs.batch' ), $c->get( 'circuit' ), $c->get( 'jobs.queue' ), $c->get( 'logger' ) );
 		$r->set_provider_lookup( fn( $id ) => $c->get( 'providers' )->get( (string) $id ) );
 		$r->set_context_services( $c->get( 'entitlements' ), $c->get( 'providers' ) );
 		return $r;
@@ -586,7 +582,7 @@ final class Bootstrap {
 	 * @return Pipeline\Stages\Execute_Stage
 	 */
 	public static function execute_stage( Container $c ): Pipeline\Stages\Execute_Stage {
-		$x       = new Pipeline\Stages\Execute_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.router' ), $c->get( 'jobs.throttle' ) );
+		$x       = new Pipeline\Stages\Execute_Stage( $c->get( 'repo.jobs' ), $c->get( 'pipeline.gen' ), $c->get( 'pipeline.edit' ), $c->get( 'pipeline.router' ) );
 		$outline = $c->get( 'pipeline.newpost' );
 		$x->add_worker( Pipeline\Stages\Section_Stage::ITEM, $c->get( 'pipeline.section' ) );
 		$x->add_worker( Pipeline\Stages\Outline_Stage::ITEM, $outline, array( $outline, 'item' ) );

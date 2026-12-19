@@ -87,7 +87,10 @@ class StatusControllerTest extends RestTestCase {
 		$this->assertArrayHasKey( 'month_cap_micros', $budget['caps'] );
 		$ent = $this->req( 'GET', '/entitlements' )->get_data();
 		$this->assertSame( '', $ent['upgrade_url'] );
-		$this->assertArrayHasKey( 'suggestions', $ent['usage'] );
+		foreach ( array( 'usage', 'limits', 'week_pace' ) as $gone ) {
+			$this->assertArrayNotHasKey( $gone, $ent, 'no plan meters or limits (F-01)' );
+		}
+		$this->assertArrayNotHasKey( 'usage', $status );
 		$ins = $this->req( 'GET', '/insights' )->get_data();
 		$this->assertSame( array( 'close_to_page_one', 'losing_traffic', 'competing_pages', 'unmapped_with_impressions' ), array_keys( $ins['lists'] ) );
 		$this->assertSame( array( 'kpis', 'opportunities', 'status' ), array_keys( $this->req( 'GET', '/dashboard' )->get_data() ) );
@@ -164,7 +167,7 @@ class StatusControllerTest extends RestTestCase {
 		}
 		\BuddyBot\Advisor\Bootstrap::container()->set(
 			'entitlements',
-			fn() => new \BuddyBot\Advisor\Licensing\Entitlements( $store, $cfg, new \BuddyBot\Advisor\Licensing\UsageRepository( new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), new RunRepository() ), new \BuddyBot\Advisor\Licensing\Capability_Registry(), array( new \BuddyBot\Advisor\Licensing\FreemiusSource( $store, $client, $cfg ) ), null, null, fn() => array( null, false ) )
+			fn() => new \BuddyBot\Advisor\Licensing\Entitlements( $store, $cfg, new \BuddyBot\Advisor\Licensing\Capability_Registry(), array( new \BuddyBot\Advisor\Licensing\FreemiusSource( $store, $client, $cfg ) ), null, null, fn() => array( null, false ) )
 		);
 	}
 

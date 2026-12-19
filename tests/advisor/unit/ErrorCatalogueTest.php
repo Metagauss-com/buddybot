@@ -25,7 +25,7 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 class ErrorCatalogueTest extends TestCase {
 
 	/** REST codes of SRS 08 section 5.4 (without the bbai_ prefix). */
-	const REST_CODES = array( 'module_disabled', 'safe_mode', 'forbidden', 'forbidden_post', 'cookie_required', 'consent_required', 'no_provider', 'no_data_source', 'entitlement_required', 'throttled', 'invalid_param', 'not_found', 'invalid_transition', 'run_active', 'run_not_active', 'locked', 'rate_limited', 'budget_exceeded', 'circuit_open', 'stale_suggestion', 'post_locked', 'missing_input', 'no_op_accepted', 'revisions_disabled', 'confirm_required', 'undo_expired', 'regen_limit', 'apply_failed', 'provider_error', 'provider_auth', 'google_unavailable', 'google_auth', 'file_too_large', 'not_available', 'post_changed_since_apply' );
+	const REST_CODES = array( 'module_disabled', 'safe_mode', 'forbidden', 'forbidden_post', 'cookie_required', 'consent_required', 'no_provider', 'no_data_source', 'entitlement_required', 'invalid_param', 'not_found', 'invalid_transition', 'run_active', 'run_not_active', 'locked', 'rate_limited', 'budget_exceeded', 'circuit_open', 'stale_suggestion', 'post_locked', 'missing_input', 'no_op_accepted', 'revisions_disabled', 'confirm_required', 'undo_expired', 'regen_limit', 'apply_failed', 'provider_error', 'provider_auth', 'google_unavailable', 'google_auth', 'file_too_large', 'not_available', 'post_changed_since_apply' );
 
 	/** Internal codes of SRS 08 section 5.4 "Internal codes". */
 	const INTERNAL_CODES = array( 'bad_method', 'bad_url', 'insecure_url', 'forbidden_tools', 'transport', 'module_disabled', 'missing', 'stale_version', 'provider_not_consented', 'scope_not_consented', 'payload_level_exceeded', 'consent_blocked', 'capability_filter_invalid', 'empty', 'too_long', 'constant', 'cannot_encrypt', 'unknown_id', 'write_failed' );
@@ -48,7 +48,7 @@ class ErrorCatalogueTest extends TestCase {
 
 	public function test_log_102_and_new_rows_present() {
 		$all = ErrorCatalogue::all();
-		foreach ( array( 'AI-SYS-001', 'AI-SYS-009', 'AI-SYS-099', 'AI-GOO-013', 'AI-AIP-014', 'AI-RUN-012', 'AI-SUG-012', 'AI-APL-022', 'AI-NTF-002', 'AI-LIC-004', 'AI-SET-003', 'AI-SYS-007', 'AI-SYS-008', 'AI-SYS-017', 'AI-SYS-018', 'AI-SET-004', 'AI-SET-005', 'AI-SET-006', 'AI-SET-007', 'AI-SET-008', 'AI-SET-009', 'AI-SET-010' ) as $code ) {
+		foreach ( array( 'AI-SYS-001', 'AI-SYS-009', 'AI-SYS-099', 'AI-GOO-013', 'AI-AIP-014', 'AI-SUG-012', 'AI-APL-022', 'AI-NTF-002', 'AI-LIC-004', 'AI-SET-003', 'AI-SYS-007', 'AI-SYS-008', 'AI-SYS-017', 'AI-SYS-018', 'AI-SET-004', 'AI-SET-005', 'AI-SET-006', 'AI-SET-007', 'AI-SET-008', 'AI-SET-009', 'AI-SET-010' ) as $code ) {
 			$this->assertArrayHasKey( $code, $all );
 		}
 	}

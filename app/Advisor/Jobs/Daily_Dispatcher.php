@@ -274,7 +274,7 @@ final class Daily_Dispatcher {
 	}
 
 	/**
-	 * (5) Scheduled analysis when due: no active run, a refresh within 7 days, not throttled.
+	 * (5) Scheduled analysis when due: no active run, a refresh within 7 days.
 	 *
 	 * @return string
 	 */
@@ -285,10 +285,6 @@ final class Daily_Dispatcher {
 		}
 		if ( null !== $this->s['runs']->active() ) {
 			return 'run_active';
-		}
-		$state = Runner_State::get();
-		if ( '' !== $state['deferred_until_gmt'] && $this->now() < Runner_State::ts( 'deferred_until_gmt' ) ) {
-			return 'deferred';
 		}
 		$refresh = $this->s['runs']->latest_by_mode( 'refresh' );
 		$at      = null === $refresh ? false : strtotime( (string) ( $refresh['finished_gmt'] ?? '' ) . ' UTC' );

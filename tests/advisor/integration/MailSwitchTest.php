@@ -70,26 +70,18 @@ class MailSwitchTest extends EmailTestCase {
 		$this->assertSame( array( $this->admin ), $this->recipients->ids() );
 	}
 
-	public function test_prefs_defaults_and_plan_clamp() {
-		$p = $this->recipients->effective( $this->admin );
-		$this->assertSame( 'weekly', $p['digest'] );
+	public function test_prefs_defaults_and_every_plan_can_choose_daily() {
+		$p = $this->recipients->prefs( $this->admin );
+		$this->assertSame( 'daily', $p['digest'], 'the default digest is daily on every plan' );
 		$this->assertTrue( $p['critical'] );
 		$this->assertSame( 9, $p['hour'] );
-		$this->recipients->save_prefs( $this->admin, array( 'digest' => 'daily', 'hour' => 7, 'bogus' => 1 ) );
-		$this->assertSame( 'daily', $this->recipients->effective( $this->admin )['effective_digest'] );
 		$this->assertSame( 1, $this->recipients->period_days( $this->admin ) );
-		$this->min_days = 7; // Free plan (D-007).
-		$p              = $this->recipients->effective( $this->admin );
-		$this->assertSame( 'daily', $p['digest'] );
-		$this->assertSame( 'weekly', $p['effective_digest'] );
-		$this->assertTrue( $p['clamped'] );
+		$this->recipients->save_prefs( $this->admin, array( 'digest' => 'weekly', 'hour' => 7, 'bogus' => 1 ) );
 		$this->assertSame( 7, $this->recipients->period_days( $this->admin ) );
+		$this->recipients->save_prefs( $this->admin, array( 'digest' => 'daily' ) );
+		$this->assertSame( 1, $this->recipients->period_days( $this->admin ), 'no plan limit stretches a daily digest' );
+		$this->assertSame( array( 'digest', 'critical', 'hour' ), array_keys( $this->recipients->prefs( $this->admin ) ) );
 		$this->assertArrayNotHasKey( 'bogus', get_user_meta( $this->admin, Options::USER_META_EMAIL_PREFS, true ) );
-	}
-
-	public function test_container_plan_key_free_is_weekly() {
-		$this->assertSame( 7, (int) \BuddyBot\Advisor\Bootstrap::container()->get( 'entitlements' )->limit( 'email_digest_min_interval_days' ) );
-		$this->assertSame( 'email_digest_min_interval_days', \BuddyBot\Advisor\Notifications\Email\Recipients::PLAN_KEY );
 	}
 
 	public function test_settings_route_accepts_email_keys() {

@@ -15,8 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Who, what, when, post, scope and outcome verdict for decided rows inside the plan's
- * `history_retention_days`. Never post content, input values or reasoning text.
+ * Who, what, when, post, scope and outcome verdict for decided rows inside the
+ * `history_retention_days` setting. Never post content, input values or reasoning text.
  */
 final class HistoryQuery {
 
@@ -42,7 +42,7 @@ final class HistoryQuery {
 	 * Constructor.
 	 *
 	 * @param SuggestionRepository $repo      Suggestions.
-	 * @param callable             $retention fn(): int (Entitlements limit history_retention_days).
+	 * @param callable             $retention fn(): int (the history_retention_days setting).
 	 */
 	public function __construct( SuggestionRepository $repo, callable $retention ) {
 		$this->repo      = $repo;

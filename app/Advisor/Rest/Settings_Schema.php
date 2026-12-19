@@ -24,8 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Every key the module reads from `bbai_settings`, the budget option and the log level, with
  * type, range/enum, default and label key. Stores: `settings` (inside bbai_settings), `budget`
- * (bbai_budget sub key), `log_level` (option), `consent` and `plan` (read only here: consent has
- * its own route, retention comes from the plan). Unknown keys and bad types are refused by name.
+ * (bbai_budget sub key), `log_level` (option) and `consent` (read only here: consent has its own
+ * route). Retention and per-run safety caps are plain settings on every plan (owner decision F-01). Unknown keys and bad types are refused by name.
  */
 final class Settings_Schema {
 
@@ -66,6 +66,8 @@ final class Settings_Schema {
 		$keys = array(
 			Options::SET_MAX_CANDIDATES            => $int( 25, 1, 30 ),
 			Options::SET_MAX_NEW_POSTS             => $int( 5, 0, 10 ),
+			Options::SET_MAX_EDITS                 => $int( 25, 1, 50 ),
+			Options::SET_HISTORY_RETENTION         => $int( 90, 7, 730 ),
 			Options::SET_MIN_DAYS_SINCE_EDIT       => $int( 14, 0, 365 ),
 			Options::SET_AUTHORSHIP                => array(
 				'type'       => 'object',
@@ -199,12 +201,6 @@ final class Settings_Schema {
 				'store'    => 'consent',
 				'readonly' => true,
 			),
-			'history_retention_days'               => array(
-				'type'     => 'integer',
-				'default'  => 30,
-				'store'    => 'plan',
-				'readonly' => true,
-			),
 		);
 		foreach ( array( 'run_cap_micros', 'day_cap_micros', 'month_cap_micros', 'run_cap_tokens' ) as $k ) {
 			$keys[ 'budget.' . $k ] = $int( (int) $b[ $k ], 0, PHP_INT_MAX, 'budget' );
@@ -305,10 +301,6 @@ final class Settings_Schema {
 				case 'consent':
 					$rec = ConsentGate::record();
 					$v   = is_array( $rec ) && in_array( $rec['payload_level'] ?? '', Options::PAYLOAD_LEVELS, true ) ? $rec['payload_level'] : $def['default'];
-					break;
-				case 'plan':
-					$c = Bootstrap::container();
-					$v = null !== $c && $c->has( 'entitlements' ) ? (int) $c->get( 'entitlements' )->limit( 'history_retention_days' ) : $def['default'];
 					break;
 				default:
 					$v = array_key_exists( $k, $set ) ? $set[ $k ] : $def['default'];

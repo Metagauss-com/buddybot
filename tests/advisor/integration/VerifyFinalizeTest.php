@@ -78,7 +78,7 @@ class VerifyFinalizeTest extends EditStageTest {
 		}
 	}
 
-	public function test_pass_creates_one_suggestion_and_consumes_allowance() {
+	public function test_pass_creates_one_suggestion() {
 		list( $st, $run, $c ) = $this->one_edit();
 		$st->provider->queue( $this->answer( (int) $c['post_id'] ) );
 		$st->provider->queue( self::verdict( 'pass' ) );
@@ -114,7 +114,7 @@ class VerifyFinalizeTest extends EditStageTest {
 		$this->assertTrue( \BuddyBot\Advisor\Suggestions\ReasoningSchema::valid( $r['reasoning'], $r['evidence'] ) );
 		$this->assertCount( 1, $ready );
 		$this->assertSame( 1, (int) $done['stats_json']['generation']['created'] );
-		$this->assertTrue( (bool) $done['stats_json']['throttle']['released'] );
+		$this->assertArrayNotHasKey( 'throttle', $done['stats_json'], 'no plan allowance is reserved or released (F-01)' );
 	}
 
 	/**

@@ -7,7 +7,6 @@ use BuddyBot\Advisor\Licensing\FreemiusSource;
 use BuddyBot\Advisor\Licensing\LimitConfig;
 use BuddyBot\Advisor\Licensing\SnapshotStore;
 use BuddyBot\Advisor\Tests\Doubles\FakeLicenseClient;
-use BuddyBot\Advisor\Tests\Doubles\FakeUsageRepository;
 use BuddyBot\Advisor\Tests\Doubles\NullLogger;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
@@ -88,7 +87,7 @@ class EntitlementsResolverTest extends TestCase {
 		$now   = fn() => $this->now;
 		$store = new SnapshotStore();
 		$cfg   = new LimitConfig();
-		return new Entitlements( $store, $cfg, new FakeUsageRepository(), $caps ?? new Capability_Registry(), array( new FreemiusSource( $store, $client, $cfg, $log, $now ) ), $log, $now, $force ?? fn() => array( null, false ) );
+		return new Entitlements( $store, $cfg, $caps ?? new Capability_Registry(), array( new FreemiusSource( $store, $client, $cfg, $log, $now ) ), $log, $now, $force ?? fn() => array( null, false ) );
 	}
 
 	public function test_matrix() {
@@ -109,11 +108,8 @@ class EntitlementsResolverTest extends TestCase {
 			$label = $row['freemius'] . '/' . $row['force'];
 			$this->assertSame( $row['expect_plan'], $e->plan_key(), $label );
 			$this->assertSame( $row['expect_source'], $e->source()['type'], $label );
-			$e->limit( 'suggestions_per_month' );
 			$e->can( 'multi_provider' );
 			$e->snapshot();
-			$e->usage( 'suggestions' );
-			$e->reserve( 'suggestions', 2 );
 			$this->assertSame( $calls, null === $fake ? 0 : $fake->calls, $label . ': Entitlements read methods never call the client' );
 		}
 	}
@@ -138,7 +134,7 @@ class EntitlementsResolverTest extends TestCase {
 		$this->seed( 'plus' );
 		$e = $this->ent();
 		$this->assertSame( 'plus', $e->plan_key() );
-		$this->assertSame( 50, $e->limit( 'suggestions_per_month' ), 'plus value, not free + plus' );
+		$this->assertSame( 'BuddyBot Plus', $e->plan_label(), 'plus value, not free + plus' );
 		// Cached per request: a new snapshot is not seen until reset/refresh.
 		$this->seed( 'agency' );
 		$this->assertSame( 'plus', $e->plan_key() );
@@ -203,7 +199,7 @@ class EntitlementsResolverTest extends TestCase {
 
 	public function test_force_reader_default_ignores_undefined_constant() {
 		$store = new SnapshotStore();
-		$e     = new Entitlements( $store, new LimitConfig(), new FakeUsageRepository(), new Capability_Registry(), array() );
+		$e     = new Entitlements( $store, new LimitConfig(), new Capability_Registry(), array() );
 		$this->assertSame( 'free', $e->plan_key() );
 		$this->assertSame( 'default', $e->source()['type'] );
 	}
@@ -224,8 +220,6 @@ class EntitlementsResolverTest extends TestCase {
 		$this->assertFalse( $free->can( 'detector.content_decay' ) );
 		$this->assertFalse( $free->can( 'multi_provider' ) );
 		$this->assertFalse( $free->can( 'no_such_feature' ) );
-		$this->assertSame( 'basic', $free->limit( 'impact_estimates' ) );
-		$this->assertFalse( $free->limit( 'no_such_key' ) );
 
 		$pro = $this->ent( null, fn() => array( 'pro', true ), null, $caps );
 		$this->assertFalse( $pro->can( 'multi_provider' ), 'flag ahead of code is harmless' );
@@ -247,10 +241,11 @@ class EntitlementsResolverTest extends TestCase {
 	public function test_snapshot_has_no_secrets() {
 		$this->seed( 'pro' );
 		$s = $this->ent()->snapshot();
-		foreach ( array( 'plan', 'label', 'source', 'is_trial', 'trial_ends_gmt', 'refresh_due', 'in_grace', 'limits', 'usage' ) as $k ) {
+		foreach ( array( 'plan', 'label', 'source', 'is_trial', 'trial_ends_gmt', 'refresh_due', 'in_grace' ) as $k ) {
 			$this->assertArrayHasKey( $k, $s );
 		}
-		$this->assertSame( array( 'suggestions', 'new_posts', 'runs' ), array_keys( $s['usage'] ) );
+		$this->assertArrayNotHasKey( 'limits', $s );
+		$this->assertArrayNotHasKey( 'usage', $s );
 		$this->assertFalse( $s['refresh_due'] );
 		$this->assertTrue( $s['in_grace'] );
 		$flat = wp_json_encode( $s );

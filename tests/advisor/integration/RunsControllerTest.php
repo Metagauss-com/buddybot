@@ -5,13 +5,11 @@ require_once __DIR__ . '/RestTestCase.php';
 
 use BuddyBot\Advisor\Jobs\CronQueue;
 use BuddyBot\Advisor\Jobs\Run_Factory;
-use BuddyBot\Advisor\Jobs\Throttle_Gate;
 use BuddyBot\Advisor\Rest\RunsController;
 use BuddyBot\Advisor\Rest\Schema;
 use BuddyBot\Advisor\Storage\Repository\JobRepository;
 use BuddyBot\Advisor\Storage\Repository\RunRepository;
 use BuddyBot\Advisor\Support\Clock;
-use BuddyBot\Advisor\Tests\Doubles\FakeEntitlement;
 
 /**
  * Run routes (WP-17b): list/active/show shapes, create, dry run, refusals, admin control.
@@ -26,7 +24,6 @@ class RunsControllerTest extends RestTestCase {
 	/** @var RunRepository */
 	private $runs;
 
-	private $ent;
 
 	private $ready = array(
 		'consent' => true,
@@ -41,8 +38,7 @@ class RunsControllerTest extends RestTestCase {
 		$ready      = function () {
 			return $this->ready;
 		};
-		$this->ent  = new FakeEntitlement();
-		$factory    = new Run_Factory( $this->runs, new Throttle_Gate( $this->ent, $this->runs, $this->log ), new CronQueue(), $this->log, $ready );
+		$factory    = new Run_Factory( $this->runs, new CronQueue(), $this->log, $ready );
 		RunsController::set_services( $factory, null, $ready );
 		delete_option( 'bbai_budget' );
 	}
@@ -178,14 +174,11 @@ class RunsControllerTest extends RestTestCase {
 		$this->assertSame( 'bbai_run_active', $this->code( $res ) );
 		$this->assertSame( $active['id'], $res->get_data()['data']['run_id'] );
 
-		// D-007: a plan interval limit answers throttled 429, never entitlement_required.
+		// F-01: no plan limits how often a run starts; a run an hour after the last one is created.
 		$this->runs->transition( $active['id'], 'running', 'completed', array( 'started_gmt' => gmdate( 'Y-m-d H:i:s', Clock::now() - 3600 ), 'finished_gmt' => Clock::now_gmt() ) );
-		$this->ent->grant['runs'] = 0;
 		$res = $this->req( 'POST', '/runs', array( 'mode' => 'analysis', 'estimate_id' => $this->est() ) );
-		$this->assertSame( 429, $res->get_status() );
-		$this->assertSame( 'bbai_throttled', $this->code( $res ) );
-		$this->assertArrayHasKey( 'resets_gmt', $res->get_data()['data'] );
-		$this->assertSame( 1, $this->runs->count_rows() );
+		$this->assertSame( 201, $res->get_status() );
+		$this->assertSame( 2, $this->runs->count_rows() );
 	}
 
 	public function test_control_transitions_legal_and_illegal() {

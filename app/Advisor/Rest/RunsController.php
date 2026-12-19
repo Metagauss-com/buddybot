@@ -526,16 +526,12 @@ final class RunsController {
 	}
 
 	/**
-	 * Run_Factory refusal -> REST error (D-007: throttled 429, not entitlement_required).
+	 * Run_Factory refusal -> REST error.
 	 *
 	 * @param \WP_Error $e Error.
 	 * @return \WP_Error
 	 */
 	private static function refusal( \WP_Error $e ): \WP_Error {
-		$data = (array) $e->get_error_data();
-		if ( 'bbai_throttled' === $e->get_error_code() ) {
-			return BaseController::error( 'throttled', array( 'resets_gmt' => (string) ( $data['deferred_until'] ?? '' ) ) );
-		}
 		return BaseController::from_service( $e );
 	}
 

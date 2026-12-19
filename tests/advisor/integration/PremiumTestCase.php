@@ -12,9 +12,6 @@ use BuddyBot\Advisor\Licensing\FreemiusSource;
 use BuddyBot\Advisor\Licensing\LimitConfig;
 use BuddyBot\Advisor\Licensing\Premium_Gate;
 use BuddyBot\Advisor\Licensing\SnapshotStore;
-use BuddyBot\Advisor\Licensing\UsageRepository;
-use BuddyBot\Advisor\Storage\Repository\RunRepository;
-use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Tests\Doubles\FakeFreemiusSdk;
 use BuddyBot\Advisor\Tests\Doubles\FakeLicenseClient;
 
@@ -42,7 +39,7 @@ trait PremiumFixtures {
 		$this->unload_premium();
 		$bbai_fs = $this->saved_fs; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test restores the accessor global.
 		delete_option( 'bbai_plan_snapshot' );
-		Bootstrap::container()->set( 'entitlements', fn( $c ) => new Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'usage' ), $c->get( 'capabilities.registry' ), array( new FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
+		Bootstrap::container()->set( 'entitlements', fn( $c ) => new Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'capabilities.registry' ), array( new FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
 		Bootstrap::container()->set( 'capabilities.registry', fn() => new Capability_Registry() );
 	}
 
@@ -94,7 +91,7 @@ trait PremiumFixtures {
 		}
 		$caps = new Capability_Registry();
 		Bootstrap::container()->set( 'capabilities.registry', fn() => $caps );
-		$ent = new Entitlements( $store, $cfg, new UsageRepository( new SuggestionRepository(), new RunRepository() ), $caps, array( new FreemiusSource( $store, $client, $cfg ) ), null, null, fn() => array( null, false ) );
+		$ent = new Entitlements( $store, $cfg, $caps, array( new FreemiusSource( $store, $client, $cfg ) ), null, null, fn() => array( null, false ) );
 		Bootstrap::container()->set( 'entitlements', fn() => $ent );
 		$this->assertSame( $plan, $ent->plan_key() );
 		return $ent;

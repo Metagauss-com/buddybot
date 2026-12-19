@@ -232,7 +232,7 @@ final class ReportsController {
 	}
 
 	/**
-	 * GET /history: decided rows inside the plan's retention window.
+	 * GET /history: decided rows inside the history retention window.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response

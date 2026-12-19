@@ -15,11 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * { last_tick_gmt, last_daily_gmt, last_piggyback_gmt, last_trigger, ticks, last_slice_ms,
- *   deferred_until_gmt, deferred_reason, missing_seen } (autoload no). Timestamps and counters only.
+ *   missing_seen } (autoload no). Timestamps and counters only.
  */
 final class Runner_State {
 
-	public const KEYS = array( 'last_tick_gmt', 'last_daily_gmt', 'last_piggyback_gmt', 'last_trigger', 'ticks', 'last_slice_ms', 'deferred_until_gmt', 'deferred_reason', 'missing_seen' );
+	public const KEYS = array( 'last_tick_gmt', 'last_daily_gmt', 'last_piggyback_gmt', 'last_trigger', 'ticks', 'last_slice_ms', 'missing_seen' );
 
 	/**
 	 * State with defaults.
@@ -36,8 +36,6 @@ final class Runner_State {
 			'last_trigger'       => '',
 			'ticks'              => 0,
 			'last_slice_ms'      => 0,
-			'deferred_until_gmt' => '',
-			'deferred_reason'    => '',
 			'missing_seen'       => array(),
 		);
 	}

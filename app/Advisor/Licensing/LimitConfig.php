@@ -14,7 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Loads plans.php once per request, applies `bbai_plan_config`, validates and clamps to `bounds`.
+ * Loads plans.php once per request, applies `bbai_plan_config` and validates it. The config holds plan
+ * order, rank, display data and feature flags only: no numeric usage caps (owner decision F-01).
  * No remote override in this build (A-11-10).
  */
 final class LimitConfig {
@@ -91,36 +92,28 @@ final class LimitConfig {
 	}
 
 	/**
-	 * Validates a config. Missing/non-numeric limits copy the free value (warning); missing in free or
-	 * non-increasing ranks are errors; values over `bounds` are clamped (warning); unknown keys dropped.
+	 * Validates a config. A missing free plan, a missing plan or non-increasing ranks are errors; feature
+	 * keys the free plan does not define are dropped and missing ones copy the free value.
 	 *
 	 * @param array      $c       Config.
-	 * @param array|null $shipped Shipped config; its bounds cap any filtered bounds (null = file).
+	 * @param array|null $shipped Unused; kept so existing callers keep working.
 	 * @return array|\WP_Error array{config:array,warnings:string[]}
 	 */
 	public function validate( array $c, ?array $shipped = null ) {
-		$shipped  = null === $shipped ? $this->raw() : $shipped;
+		unset( $shipped );
 		$warnings = array();
 		$order    = isset( $c['order'] ) && is_array( $c['order'] ) ? array_values( $c['order'] ) : array();
 		$plans    = isset( $c['plans'] ) && is_array( $c['plans'] ) ? $c['plans'] : array();
 		if ( array() === $order || 'free' !== $order[0] ) {
 			return new \WP_Error( 'bbai_plan_config_invalid', 'order must start with free.' );
 		}
-		if ( ! isset( $plans['free']['limits'] ) || ! is_array( $plans['free']['limits'] ) || array() === $plans['free']['limits'] ) {
-			return new \WP_Error( 'bbai_plan_config_invalid', 'free plan limits missing.' );
-		}
-		$free_limits = array();
-		foreach ( $plans['free']['limits'] as $key => $v ) {
-			if ( ! is_int( $v ) && ! ( is_string( $v ) && is_numeric( $v ) ) ) {
-				return new \WP_Error( 'bbai_plan_config_invalid', 'free limit not numeric: ' . $key );
-			}
-			$free_limits[ (string) $key ] = (int) $v;
+		if ( ! isset( $plans['free'] ) || ! is_array( $plans['free'] ) ) {
+			return new \WP_Error( 'bbai_plan_config_invalid', 'free plan missing.' );
 		}
 		$free_features = isset( $plans['free']['features'] ) && is_array( $plans['free']['features'] ) ? $plans['free']['features'] : array();
 
-		$bounds = $this->bounds_from( $c, $shipped );
-		$out    = array();
-		$last   = -1;
+		$out  = array();
+		$last = -1;
 		foreach ( $order as $key ) {
 			$key = (string) $key;
 			if ( ! isset( $plans[ $key ] ) || ! is_array( $plans[ $key ] ) ) {
@@ -131,24 +124,7 @@ final class LimitConfig {
 			if ( $rank <= $last ) {
 				return new \WP_Error( 'bbai_plan_config_invalid', 'ranks must strictly increase in order: ' . $key );
 			}
-			$last   = $rank;
-			$limits = array();
-			$given  = isset( $p['limits'] ) && is_array( $p['limits'] ) ? $p['limits'] : array();
-			foreach ( $free_limits as $lk => $free_value ) {
-				if ( ! array_key_exists( $lk, $given ) ) {
-					$warnings[]    = $key . '.' . $lk . ' missing; free value used';
-					$limits[ $lk ] = $free_value;
-					continue;
-				}
-				$v = $given[ $lk ];
-				if ( ! is_int( $v ) && ! ( is_string( $v ) && is_numeric( $v ) ) ) {
-					$warnings[]    = $key . '.' . $lk . ' not numeric; free value used';
-					$limits[ $lk ] = $free_value;
-					continue;
-				}
-				$limits[ $lk ] = (int) $v;
-			}
-			$limits   = $this->clamp( $key, $limits, $bounds, $warnings );
+			$last     = $rank;
 			$features = isset( $p['features'] ) && is_array( $p['features'] ) ? $p['features'] : array();
 			$features = array_intersect_key( $features, $free_features ) + $free_features;
 			$display  = isset( $p['display'] ) && is_array( $p['display'] ) ? $p['display'] : array();
@@ -160,7 +136,6 @@ final class LimitConfig {
 					'price_usd_year' => isset( $display['price_usd_year'] ) ? (int) $display['price_usd_year'] : 0,
 					'sites'          => isset( $display['sites'] ) ? (int) $display['sites'] : 1,
 				),
-				'limits'   => $limits,
 				'features' => $features,
 			);
 		}
@@ -169,7 +144,6 @@ final class LimitConfig {
 				'version' => isset( $c['version'] ) ? (int) $c['version'] : 1,
 				'order'   => array_map( 'strval', $order ),
 				'plans'   => $out,
-				'bounds'  => $bounds,
 			),
 			'warnings' => $warnings,
 		);
@@ -207,15 +181,6 @@ final class LimitConfig {
 	}
 
 	/**
-	 * Bounds in force.
-	 *
-	 * @return array<string,int>
-	 */
-	public function bounds(): array {
-		return $this->config()['bounds'];
-	}
-
-	/**
 	 * Warnings of the last load.
 	 *
 	 * @return string[]
@@ -244,53 +209,6 @@ final class LimitConfig {
 	private function raw(): array {
 		$data = is_readable( $this->file ) ? require $this->file : array();
 		return is_array( $data ) ? $data : array();
-	}
-
-	/**
-	 * Bounds: the shipped values; a filter may only lower them.
-	 *
-	 * @param array $c       Config.
-	 * @param array $shipped Shipped config.
-	 * @return array<string,int>
-	 */
-	private function bounds_from( array $c, array $shipped ): array {
-		$base  = isset( $shipped['bounds'] ) && is_array( $shipped['bounds'] ) ? $shipped['bounds'] : array();
-		$given = isset( $c['bounds'] ) && is_array( $c['bounds'] ) ? $c['bounds'] : array();
-		$out   = array();
-		foreach ( $base as $k => $v ) {
-			$v = (int) $v;
-			if ( isset( $given[ $k ] ) && is_numeric( $given[ $k ] ) && (int) $given[ $k ] >= 0 ) {
-				$v = min( $v, (int) $given[ $k ] );
-			}
-			$out[ (string) $k ] = $v;
-		}
-		return $out;
-	}
-
-	/**
-	 * Clamps limits to bounds; -1 (unlimited) counts as above any bound.
-	 *
-	 * @param string   $plan     Plan key.
-	 * @param array    $limits   Limits.
-	 * @param array    $bounds   Bounds.
-	 * @param string[] $warnings Warnings (appended).
-	 * @return array
-	 */
-	private function clamp( string $plan, array $limits, array $bounds, array &$warnings ): array {
-		$map = array(
-			'new_posts_per_run'         => 'new_posts_per_run_max',
-			'regenerate_per_suggestion' => 'regenerate_max',
-		);
-		foreach ( $map as $lk => $bk ) {
-			if ( ! isset( $limits[ $lk ], $bounds[ $bk ] ) ) {
-				continue;
-			}
-			if ( $limits[ $lk ] < 0 || $limits[ $lk ] > $bounds[ $bk ] ) {
-				$warnings[]    = $plan . '.' . $lk . ' clamped to ' . $bounds[ $bk ];
-				$limits[ $lk ] = $bounds[ $bk ];
-			}
-		}
-		return $limits;
 	}
 
 	/**

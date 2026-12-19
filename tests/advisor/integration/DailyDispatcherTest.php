@@ -141,17 +141,6 @@ class DailyDispatcherTest extends RunnerTestCase {
 		$this->assertSame( 'no_recent_refresh', $d->task_cadence(), 'refresh older than 7 days' );
 	}
 
-	public function test_scheduled_throttled_is_deferred_and_not_retried_before_deferral() {
-		update_option( Options::SETTINGS, array( 'schedule' => array( 'cadence' => 'daily' ) ) );
-		$d = $this->dispatcher();
-		$r = $d->task_google_refresh();
-		$this->finish( (int) substr( $r['created'], 4 ) );
-		$this->kit->entitlement->grant['runs'] = 0;
-		$this->assertSame( 'bbai_throttled', $d->task_cadence() );
-		$this->assertSame( 'deferred', $d->task_cadence() );
-		$this->assertNull( $this->kit->runs->active() );
-	}
-
 	public function test_budget_day_pause_resumes_after_day_change() {
 		$d   = $this->dispatcher();
 		$run = $this->kit->runs->create( array( 'trigger_type' => 'schedule', 'idempotency_key' => 'sched:bd', 'mode' => 'analysis', 'status' => 'running' ) );

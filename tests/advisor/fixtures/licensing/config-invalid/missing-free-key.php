@@ -1,5 +1,5 @@
 <?php
-// A limit missing in the free plan itself: error (AC-11-E).
+// The free plan itself is absent: error (AC-11-E).
 $c = require dirname( __DIR__, 5 ) . '/app/Advisor/Licensing/plans.php';
-$c['plans']['free']['limits'] = array();
+unset( $c['plans']['free'] );
 return array( 'expect' => 'error', 'config' => $c );

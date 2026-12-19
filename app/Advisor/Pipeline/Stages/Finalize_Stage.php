@@ -10,7 +10,6 @@ namespace BuddyBot\Advisor\Pipeline\Stages;
 use BuddyBot\Advisor\Contracts\StepHandler;
 use BuddyBot\Advisor\Jobs\Step_Context;
 use BuddyBot\Advisor\Jobs\Step_Result;
-use BuddyBot\Advisor\Jobs\Throttle_Gate;
 use BuddyBot\Advisor\Ops\PostTypeRules;
 use BuddyBot\Advisor\Pipeline\Builder_Task_Converter;
 use BuddyBot\Advisor\Pipeline\Discard_Matcher;
@@ -30,8 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * One SuggestionRepository::insert() per surviving item (idempotent on run + plan_item_key),
- * Throttle_Gate::consume() for quota-bearing rows, action `bbai_suggestion_ready( array $row )`
- * (SRS 08 8.1 name). on_run_completed() writes the run end: release of the unused grant,
+ * action `bbai_suggestion_ready( array $row )` (SRS 08 8.1 name). on_run_completed() writes the run end:
  * completed_with_errors when items were dropped or failed, note failed_quality (A-14-9).
  */
 final class Finalize_Stage implements StepHandler {
@@ -59,15 +57,13 @@ final class Finalize_Stage implements StepHandler {
 	 * @param SuggestionRepository $suggestions Suggestions.
 	 * @param Discard_Matcher      $discards    Discard matcher (place 3).
 	 * @param Generation_Inputs    $gen         Inputs.
-	 * @param Throttle_Gate|null   $gate        Gate.
 	 */
-	public function __construct( JobRepository $jobs, SuggestionRepository $suggestions, Discard_Matcher $discards, Generation_Inputs $gen, ?Throttle_Gate $gate = null ) {
+	public function __construct( JobRepository $jobs, SuggestionRepository $suggestions, Discard_Matcher $discards, Generation_Inputs $gen ) {
 		$this->s = array(
 			'jobs'        => $jobs,
 			'suggestions' => $suggestions,
 			'discards'    => $discards,
 			'gen'         => $gen,
-			'gate'        => $gate,
 		);
 	}
 
@@ -160,9 +156,6 @@ final class Finalize_Stage implements StepHandler {
 				return Step_Result::failed( 'internal', 'The suggestion could not be stored.' );
 			}
 			$first = 0 === $first ? $id : $first;
-			if ( null !== $this->s['gate'] && 'manual_task' !== $one['type'] ) {
-				$this->s['gate']->consume( $run_id, $id );
-			}
 			$gen->record( $run_id, 'created' );
 			$stored = $this->s['suggestions']->find( $id );
 			do_action( 'bbai_suggestion_ready', is_array( $stored ) ? $stored : $one + array( 'id' => $id ) );
@@ -392,7 +385,7 @@ final class Finalize_Stage implements StepHandler {
 	}
 
 	/**
-	 * Run end (action bbai_run_completed): release the unused grant, completed_with_errors when
+	 * Run end (action bbai_run_completed): completed_with_errors when
 	 * items were dropped or failed, note failed_quality when every drafted item failed.
 	 *
 	 * @param mixed $run Run row.
@@ -403,10 +396,7 @@ final class Finalize_Stage implements StepHandler {
 			return;
 		}
 		$id = (int) $run['id'];
-		if ( null !== $this->s['gate'] ) {
-			$this->s['gate']->release( $id );
-		}
-		$g = is_array( $run['stats_json']['generation'] ?? null ) ? $run['stats_json']['generation'] : null;
+		$g  = is_array( $run['stats_json']['generation'] ?? null ) ? $run['stats_json']['generation'] : null;
 		if ( null === $g ) {
 			return;
 		}

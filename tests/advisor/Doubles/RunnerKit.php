@@ -10,7 +10,6 @@ use BuddyBot\Advisor\Jobs\Lock;
 use BuddyBot\Advisor\Jobs\Run_Factory;
 use BuddyBot\Advisor\Jobs\Runner;
 use BuddyBot\Advisor\Jobs\StageAdvancer;
-use BuddyBot\Advisor\Jobs\Throttle_Gate;
 use BuddyBot\Advisor\Providers\Circuit_Breaker;
 use BuddyBot\Advisor\Storage\Repository\JobRepository;
 use BuddyBot\Advisor\Storage\Repository\LockRepository;
@@ -38,7 +37,6 @@ class RunnerKit {
 	public $exec;
 	public $batch;
 	public $circuit;
-	public $throttle;
 	public $queue;
 	public $logger;
 	public $runner;
@@ -71,9 +69,8 @@ class RunnerKit {
 		$this->batch       = new Batch_Driver( $this->jobs, $this->runs, $this->handlers, $lookup, $this->logger );
 		$this->circuit     = new Circuit_Breaker( $this->clock->now_fn() );
 		$this->entitlement = new FakeEntitlement();
-		$this->throttle    = new Throttle_Gate( $this->entitlement, $this->runs, $this->logger );
 		$this->queue       = new SpyQueue();
-		$this->runner      = new Runner( $this->runs, $this->jobs, $this->lock, $this->handlers, $this->advancer, $this->backoff, $this->host, $this->exec, $this->batch, $this->circuit, $this->throttle, $this->queue, $this->logger, $this->clock->now_fn(), $this->clock->seconds_fn() );
+		$this->runner      = new Runner( $this->runs, $this->jobs, $this->lock, $this->handlers, $this->advancer, $this->backoff, $this->host, $this->exec, $this->batch, $this->circuit, $this->queue, $this->logger, $this->clock->now_fn(), $this->clock->seconds_fn() );
 		$this->runner->set_provider_lookup( $lookup );
 		$this->runner->set_memory_probe(
 			function () {
@@ -82,7 +79,6 @@ class RunnerKit {
 		);
 		$this->factory     = new Run_Factory(
 			$this->runs,
-			$this->throttle,
 			$this->queue,
 			$this->logger,
 			function () {

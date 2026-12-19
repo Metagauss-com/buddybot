@@ -89,14 +89,14 @@ class PipelineStack {
 				if ( $part3 ) {
 					$this->gen     = new \BuddyBot\Advisor\Pipeline\Generation_Inputs( $this->kit->runs, $this->digests, new \BuddyBot\Advisor\Pipeline\Voice_Profile( $this->digests ) );
 					$this->edit    = new \BuddyBot\Advisor\Pipeline\Stages\Edit_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $o, $this->registry, $this->gen, $router );
-					$this->execute = new \BuddyBot\Advisor\Pipeline\Stages\Execute_Stage( $this->kit->jobs, $this->gen, $this->edit, $router, $this->kit->throttle );
+					$this->execute = new \BuddyBot\Advisor\Pipeline\Stages\Execute_Stage( $this->kit->jobs, $this->gen, $this->edit, $router );
 					$this->outline = new \BuddyBot\Advisor\Pipeline\Stages\Outline_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->factory, $this->edit, $this->gen, new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), $router );
 					$this->section = new \BuddyBot\Advisor\Pipeline\Stages\Section_Stage( $this->kit->jobs, $this->validator, $this->prompts, $this->edit, $this->gen, $router );
 					$this->execute->add_worker( 'section', $this->section );
 					$this->execute->add_worker( 'outline', $this->outline, array( $this->outline, 'item' ) );
 					$out[]         = $this->execute;
 					$this->verify   = new \BuddyBot\Advisor\Pipeline\Stages\Verify_Stage( $this->kit->jobs, $this->validator, $this->prompts, $o, $this->gen, $this->execute, $this->edit, $this->outline, new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), $router );
-					$this->finalize = new \BuddyBot\Advisor\Pipeline\Stages\Finalize_Stage( $this->kit->jobs, new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), new \BuddyBot\Advisor\Pipeline\Discard_Matcher( new \BuddyBot\Advisor\Storage\Repository\DiscardRepository() ), $this->gen, $this->kit->throttle );
+					$this->finalize = new \BuddyBot\Advisor\Pipeline\Stages\Finalize_Stage( $this->kit->jobs, new \BuddyBot\Advisor\Storage\Repository\SuggestionRepository(), new \BuddyBot\Advisor\Pipeline\Discard_Matcher( new \BuddyBot\Advisor\Storage\Repository\DiscardRepository() ), $this->gen );
 					add_action( 'bbai_run_completed', array( $this->finalize, 'on_run_completed' ) );
 					$out[] = $this->verify;
 					$out[] = $this->finalize;

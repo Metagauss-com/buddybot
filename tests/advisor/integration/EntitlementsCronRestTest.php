@@ -8,10 +8,7 @@ use BuddyBot\Advisor\Licensing\Entitlements;
 use BuddyBot\Advisor\Licensing\FreemiusSource;
 use BuddyBot\Advisor\Licensing\LimitConfig;
 use BuddyBot\Advisor\Licensing\SnapshotStore;
-use BuddyBot\Advisor\Licensing\UsageRepository;
 use BuddyBot\Advisor\Storage\Migrator;
-use BuddyBot\Advisor\Storage\Repository\RunRepository;
-use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Support\Clock;
 use BuddyBot\Advisor\Tests\Doubles\FakeLicenseClient;
 
@@ -41,7 +38,7 @@ class EntitlementsCronRestTest extends RealTablesTestCase {
 	private function ent( FakeLicenseClient $client ): Entitlements {
 		$store = new SnapshotStore();
 		$cfg   = new LimitConfig();
-		return new Entitlements( $store, $cfg, new UsageRepository( new SuggestionRepository(), new RunRepository() ), new Capability_Registry(), array( new FreemiusSource( $store, $client, $cfg ) ), null, null, fn() => array( null, false ) );
+		return new Entitlements( $store, $cfg, new Capability_Registry(), array( new FreemiusSource( $store, $client, $cfg ) ), null, null, fn() => array( null, false ) );
 	}
 
 	private function seed_pro(): void {
@@ -83,20 +80,6 @@ class EntitlementsCronRestTest extends RealTablesTestCase {
 		remove_filter( 'pre_http_request', $cb );
 	}
 
-	public function test_real_rows_free_month_and_regenerations() {
-		update_option( 'timezone_string', 'Europe/Berlin' );
-		$repo = new SuggestionRepository();
-		$e    = $this->ent( new FakeLicenseClient() );
-		for ( $i = 0; $i < 9; $i++ ) {
-			$repo->insert( array( 'run_id' => 1, 'plan_item_key' => 'a' . $i, 'type' => 'edit_existing', 'origin' => 0 === $i ? 'regenerate' : 'generation', 'created_gmt' => '2026-12-31 23:30:00' ) ); // Jan 1 local.
-		}
-		$repo->insert( array( 'run_id' => 1, 'plan_item_key' => 'm', 'type' => 'manual_task', 'created_gmt' => '2026-12-31 23:30:00' ) );
-		$repo->insert( array( 'run_id' => 1, 'plan_item_key' => 'f', 'type' => 'edit_existing', 'status' => 'failed', 'created_gmt' => '2026-12-31 23:30:00' ) );
-		$this->assertSame( 9, $e->usage( 'suggestions' )->used() );
-		$this->assertTrue( $e->usage( 'suggestions' )->crossed_80() );
-		update_option( 'timezone_string', '' );
-	}
-
 	public function test_container_and_cli_bodies() {
 		Bootstrap::reset_for_tests();
 		Bootstrap::run( 'cli' );
@@ -105,12 +88,11 @@ class EntitlementsCronRestTest extends RealTablesTestCase {
 		$this->assertInstanceOf( Entitlements::class, $c->get( 'entitlements' ) );
 		$this->assertSame( 'free', Commands::plan_data()['plan'] );
 		$this->assertSame( 'default', Commands::plan_data()['source']['type'] );
-		$this->assertSame( 10, Commands::plan_limits_data( '' )['limits']['suggestions_per_month'] );
-		$this->assertSame( 250, Commands::plan_limits_data( 'agency' )['limits']['new_posts_per_month'] );
-		$this->assertNull( Commands::plan_limits_data( 'enterprise' ) );
-		$this->assertSame( array( 'suggestions', 'new_posts', 'runs' ), array_keys( Commands::plan_usage_data() ) );
-		$d = Commands::plan_reserve_data( 'suggestions', 5, 2 );
-		$this->assertSame( 3, $d['granted'] );
+		$free = Commands::plan_features_data( '' );
+		$this->assertSame( array( 'plan', 'features' ), array_keys( $free ) );
+		$this->assertFalse( $free['features']['multi_provider'] );
+		$this->assertTrue( Commands::plan_features_data( 'agency' )['features']['multi_provider'] );
+		$this->assertNull( Commands::plan_features_data( 'enterprise' ) );
 		$this->assertSame( 'license client unavailable', Commands::plan_refresh_data() );
 		$this->assertFalse( get_option( 'bbai_plan_snapshot' ) );
 		Bootstrap::reset_for_tests();

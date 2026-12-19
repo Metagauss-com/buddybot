@@ -10,7 +10,6 @@ namespace BuddyBot\Advisor\Pipeline\Stages;
 use BuddyBot\Advisor\Contracts\StepHandler;
 use BuddyBot\Advisor\Jobs\Step_Context;
 use BuddyBot\Advisor\Jobs\Step_Result;
-use BuddyBot\Advisor\Jobs\Throttle_Gate;
 use BuddyBot\Advisor\Pipeline\Attempts;
 use BuddyBot\Advisor\Pipeline\Generation_Inputs;
 use BuddyBot\Advisor\Pipeline\Plan_Items;
@@ -24,8 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Handlers are keyed by job stage, so one handler owns `execute` and dispatches by item_type
- * (A-14-1). next_items() asks the throttle gate once per run for the suggestion allowance
- * (Throttle_Gate::grant, context new_posts) and builds at most that many items, plan order.
+ * (A-14-1). next_items() builds every planned item in plan order (the plan stage already applied the per-run settings).
  * Items for builder-managed posts are generated; Finalize_Stage turns their content ops into a copy task (WP-16d).
  */
 final class Execute_Stage implements StepHandler {
@@ -54,13 +52,6 @@ final class Execute_Stage implements StepHandler {
 	private Generation_Inputs $gen;
 
 	/**
-	 * Gate (null = no allowance check, tests).
-	 *
-	 * @var Throttle_Gate|null
-	 */
-	private ?Throttle_Gate $gate;
-
-	/**
 	 * Edit worker.
 	 *
 	 * @var Edit_Stage
@@ -84,18 +75,16 @@ final class Execute_Stage implements StepHandler {
 	/**
 	 * Constructor.
 	 *
-	 * @param JobRepository      $jobs    Jobs.
-	 * @param Generation_Inputs  $gen     Inputs.
-	 * @param Edit_Stage         $edit    Edit worker.
-	 * @param callable           $router  Router.
-	 * @param Throttle_Gate|null $gate    Gate.
+	 * @param JobRepository     $jobs   Jobs.
+	 * @param Generation_Inputs $gen    Inputs.
+	 * @param Edit_Stage        $edit   Edit worker.
+	 * @param callable          $router Router.
 	 */
-	public function __construct( JobRepository $jobs, Generation_Inputs $gen, Edit_Stage $edit, callable $router, ?Throttle_Gate $gate = null ) {
+	public function __construct( JobRepository $jobs, Generation_Inputs $gen, Edit_Stage $edit, callable $router ) {
 		$this->jobs                        = $jobs;
 		$this->gen                         = $gen;
 		$this->edit                        = $edit;
 		$this->router                      = $router;
-		$this->gate                        = $gate;
 		$this->workers[ Edit_Stage::ITEM ] = $edit;
 	}
 
@@ -160,25 +149,9 @@ final class Execute_Stage implements StepHandler {
 				}
 			)
 		);
-		$news  = count(
-			array_filter(
-				$plan,
-				static function ( $it ) {
-					return 'new_post' === (string) ( $it['action'] ?? '' );
-				}
-			)
-		);
-		$grant = count( $plan );
-		if ( null !== $this->gate && $grant > 0 ) {
-			$grant = $this->gate->grant( $id, count( $plan ), array( 'new_posts' => $news ) )->granted();
-		}
 		$items = array();
 		foreach ( $plan as $it ) {
 			$cid = (string) ( $it['candidate_id'] ?? '' );
-			if ( count( $items ) >= $grant ) {
-				$this->gen->record( $id, 'dropped', 'allowance', $cid );
-				continue;
-			}
 			$pid = (int) ( $it['target_post_id'] ?? 0 );
 			if ( 'new_post' === (string) ( $it['action'] ?? '' ) ) {
 				$job = null === $this->newpost ? null : call_user_func( $this->newpost, $it );

@@ -71,7 +71,6 @@ class RegenerateEndToEndTest extends VerifyFinalizeTest {
 		add_action( 'bbai_suggestion_ready', array( $job, 'on_ready' ) );
 		add_action( 'bbai_run_completed', array( $job, 'on_run_completed' ) );
 		$before_calls = count( $st->provider->calls() );
-		$consumed     = count( $st->kit->entitlement->consumed );
 
 		$res = $job->request( (int) $parent['id'], array( 'too_generic' ), 'Name the cloth type.', $admin );
 		$this->assertIsArray( $res );
@@ -101,7 +100,6 @@ class RegenerateEndToEndTest extends VerifyFinalizeTest {
 		$this->assertSame( (int) $parent['regen_count'] + 1, (int) $new[0]['regen_count'] );
 		$this->assertSame( array( 'n1' => 'kept' ), $new[0]['input_values'] );
 		$this->assertSame( 'superseded', $repo->find( (int) $parent['id'] )['status'] );
-		$this->assertSame( $consumed + 1, count( $st->kit->entitlement->consumed ) );
 		$this->assertSame( 0, $job->queued_for_user( $admin ) );
 	}
 

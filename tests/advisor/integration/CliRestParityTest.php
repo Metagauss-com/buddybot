@@ -81,13 +81,12 @@ class CliRestParityTest extends RestTestCase {
 		}
 	}
 
-	public function test_plan_status_and_usage() {
+	public function test_plan_status() {
 		$cli  = Commands::plan_data();
 		$rest = $this->req( 'GET', '/entitlements', null, false )->get_data();
 		foreach ( array( 'plan', 'label', 'is_trial', 'trial_ends_gmt' ) as $k ) {
 			$this->assertSame( $cli[ $k ], $rest[ $k ], $k );
 		}
-		$this->assertSame( Commands::plan_usage_data(), $rest['usage'] );
 	}
 
 	public function test_seo_status() {

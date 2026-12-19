@@ -959,15 +959,15 @@ final class Commands {
 	}
 
 	/**
-	 * `wp bbai plan limits [--plan=<key>]`.
+	 * `wp bbai plan features [--plan=<key>]`.
 	 *
 	 * @param array $args       Positional.
 	 * @param array $assoc_args Named.
 	 * @return void
 	 */
-	public static function plan_limits( array $args, array $assoc_args ): void {
+	public static function plan_features( array $args, array $assoc_args ): void {
 		unset( $args );
-		$data = self::plan_limits_data( isset( $assoc_args['plan'] ) ? (string) $assoc_args['plan'] : '' );
+		$data = self::plan_features_data( isset( $assoc_args['plan'] ) ? (string) $assoc_args['plan'] : '' );
 		if ( null === $data ) {
 			\WP_CLI::error( 'Unknown plan.' );
 		}
@@ -975,69 +975,19 @@ final class Commands {
 	}
 
 	/**
-	 * Limits body: the given plan, or the effective one.
+	 * Features body: the given plan, or the effective one.
 	 *
 	 * @param string $plan Plan key or ''.
 	 * @return array|null
 	 */
-	public static function plan_limits_data( string $plan ): ?array {
+	public static function plan_features_data( string $plan ): ?array {
 		$c    = Bootstrap::container();
 		$plan = '' === $plan ? $c->get( 'entitlements' )->plan_key() : $plan;
 		$p    = $c->get( 'plans' )->plan( $plan );
 		return null === $p ? null : array(
 			'plan'     => $plan,
-			'limits'   => $p['limits'],
 			'features' => $p['features'],
 		);
-	}
-
-	/**
-	 * `wp bbai plan usage`.
-	 *
-	 * @return void
-	 */
-	public static function plan_usage(): void {
-		\WP_CLI::log( (string) wp_json_encode( self::plan_usage_data() ) );
-	}
-
-	/**
-	 * Usage body.
-	 *
-	 * @return array
-	 */
-	public static function plan_usage_data(): array {
-		return Bootstrap::container()->get( 'entitlements' )->snapshot()['usage'];
-	}
-
-	/**
-	 * `wp bbai plan reserve --meter=suggestions --requested=<n> [--new-posts=<n>] --dry-run`: prints
-	 * the decision; stores nothing (reservations live in memory only).
-	 *
-	 * @param array $args       Positional.
-	 * @param array $assoc_args Named.
-	 * @return void
-	 */
-	public static function plan_reserve( array $args, array $assoc_args ): void {
-		unset( $args );
-		if ( empty( $assoc_args['dry-run'] ) ) {
-			\WP_CLI::error( 'Only --dry-run is supported.' );
-		}
-		\WP_CLI::log( (string) wp_json_encode( self::plan_reserve_data( (string) ( $assoc_args['meter'] ?? 'suggestions' ), (int) ( $assoc_args['requested'] ?? 0 ), (int) ( $assoc_args['new-posts'] ?? 0 ) ) ) );
-	}
-
-	/**
-	 * Reserve body (dry run).
-	 *
-	 * @param string $meter     Meter.
-	 * @param int    $requested Units.
-	 * @param int    $new_posts New posts among them.
-	 * @return array
-	 */
-	public static function plan_reserve_data( string $meter, int $requested, int $new_posts ): array {
-		$e = Bootstrap::container()->get( 'entitlements' );
-		$d = $e->reserve( $meter, $requested, array( 'new_posts' => $new_posts ) );
-		$e->release( $d );
-		return $d->to_array();
 	}
 
 	/**

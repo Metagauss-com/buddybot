@@ -60,12 +60,21 @@ class PlansRouteTest extends RestTestCase {
 		$this->assertSame( array( 'free', 'plus', 'pro', 'agency' ), array_column( $plans, 'plan' ) );
 		$this->assertSame( array( 'BuddyBot Free', 'BuddyBot Plus', 'BuddyBot Pro', 'BuddyBot Agency' ), array_column( $plans, 'label' ) );
 		$this->assertSame( array( true, false, false, false ), array_column( $plans, 'current' ) );
-		$this->assertSame( 10, $plans[0]['suggestions_per_month'] );
-		$this->assertSame( 1000, $plans[3]['suggestions_per_month'] );
+		foreach ( $plans as $p ) {
+			foreach ( array( 'suggestions_per_month', 'new_posts_per_month', 'scheduled_min_interval_hours', 'providers_connected', 'history_retention_days' ) as $gone ) {
+				$this->assertArrayNotHasKey( $gone, $p, 'no numeric caps in the plan rows (F-01)' );
+			}
+		}
+		$this->assertSame( array( 'basic', 'full', 'full', 'full' ), array_column( $plans, 'impact_estimates' ) );
+		$this->assertFalse( $plans[0]['extras']['multi_provider'] );
+		$this->assertTrue( $plans[2]['extras']['multi_provider'] );
+		$this->assertFalse( $plans[2]['extras']['white_label'] );
+		$this->assertTrue( $plans[3]['extras']['white_label'] );
 		$this->assertSame( array( 'content_decay' => false, 'cannibalisation' => false, 'yoy' => false ), $plans[0]['detectors'] );
 		$this->assertTrue( $plans[2]['detectors']['yoy'] );
-		$this->assertSame( 3, $ent['week_pace']['limit'], 'week pace meter for the Plans screen' );
-		$this->assertSame( 0, $ent['week_pace']['used'] );
+		foreach ( array( 'limits', 'usage', 'week_pace' ) as $gone ) {
+			$this->assertArrayNotHasKey( $gone, $ent );
+		}
 		$json = wp_json_encode( $ent );
 		$this->assertSame( 0, preg_match( '/\b(?:86342|86347|86349|86351)\b/', $json ), 'no plan ids' );
 		$this->assertFalse( Plans_Payload::PRICES_APPROVED );

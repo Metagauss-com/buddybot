@@ -2,10 +2,11 @@
 /**
  * BuddyBot plan configuration. Data only.
  *
- * -1 = unlimited (fair use). Keys are stable API; do not rename without a migration (SRS 11 LIC-080).
- * Plans are matched to the Freemius plan by slug/name (free, plus, pro, agency); no Freemius plan IDs
- * live in code (D-088). Labels are translated in Entitlements::plan_label(). Billing lives in Freemius;
- * `display` is display only. Present in both builds: limits are numbers, not locked functionality.
+ * No numeric usage caps live here: every plan runs on the user's own AI key and plans differ by features only
+ * (owner decision F-01, 2026-12-20; WordPress.org Guideline 5). Keys are stable API; do not rename without a
+ * migration (SRS 11 LIC-080). Version 2 removed the `limits` and `bounds` blocks. Plans are matched to the
+ * Freemius plan by slug/name (free, plus, pro, agency); no Freemius plan IDs live in code (D-088). Labels are translated in Entitlements::plan_label(). Billing lives in Freemius;
+ * `display` is display only. Premium features are gated by the feature flags and the capability registry.
  *
  * @package BuddyBot\Advisor
  */
@@ -13,7 +14,7 @@
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'version' => 1,
+	'version' => 2,
 	'order'   => array( 'free', 'plus', 'pro', 'agency' ),
 	'plans'   => array(
 		'free'   => array(
@@ -22,21 +23,6 @@ return array(
 			'display'  => array(
 				'price_usd_year' => 0,
 				'sites'          => 1,
-			),
-			'limits'   => array(
-				'suggestions_per_month'          => 10,
-				'suggestions_per_week_pace'      => 3,
-				'suggestions_per_run'            => 3,
-				'new_posts_per_month'            => 3,
-				'new_posts_per_run'              => 1,
-				'runs_min_interval_hours'        => 168,
-				'scheduled_min_interval_hours'   => 168,
-				'regenerate_per_suggestion'      => 1,
-				'google_properties'              => 1,
-				'providers_connected'            => 1,
-				'history_retention_days'         => 30,
-				'refine_turns_per_suggestion'    => 0,
-				'email_digest_min_interval_days' => 7,
 			),
 			'features' => array(
 				'detector.striking_distance' => true,
@@ -65,21 +51,6 @@ return array(
 				'price_usd_year' => 49,
 				'sites'          => 1,
 			),
-			'limits'   => array(
-				'suggestions_per_month'          => 50,
-				'suggestions_per_week_pace'      => 14,
-				'suggestions_per_run'            => 10,
-				'new_posts_per_month'            => 15,
-				'new_posts_per_run'              => 2,
-				'runs_min_interval_hours'        => 72,
-				'scheduled_min_interval_hours'   => 72,
-				'regenerate_per_suggestion'      => 2,
-				'google_properties'              => 1,
-				'providers_connected'            => 1,
-				'history_retention_days'         => 90,
-				'refine_turns_per_suggestion'    => 0,
-				'email_digest_min_interval_days' => 1,
-			),
 			'features' => array(
 				'detector.striking_distance' => true,
 				'detector.ctr_gap'           => true,
@@ -106,21 +77,6 @@ return array(
 			'display'  => array(
 				'price_usd_year' => 99,
 				'sites'          => 5,
-			),
-			'limits'   => array(
-				'suggestions_per_month'          => 200,
-				'suggestions_per_week_pace'      => 50,
-				'suggestions_per_run'            => 25,
-				'new_posts_per_month'            => 50,
-				'new_posts_per_run'              => 5,
-				'runs_min_interval_hours'        => 24,
-				'scheduled_min_interval_hours'   => 24,
-				'regenerate_per_suggestion'      => 2,
-				'google_properties'              => 3,
-				'providers_connected'            => 4,
-				'history_retention_days'         => 365,
-				'refine_turns_per_suggestion'    => 5,
-				'email_digest_min_interval_days' => 1,
 			),
 			'features' => array(
 				'detector.striking_distance' => true,
@@ -149,21 +105,6 @@ return array(
 				'price_usd_year' => 249,
 				'sites'          => 25,
 			),
-			'limits'   => array(
-				'suggestions_per_month'          => 1000,
-				'suggestions_per_week_pace'      => 250,
-				'suggestions_per_run'            => 50,
-				'new_posts_per_month'            => 250,
-				'new_posts_per_run'              => 10,
-				'runs_min_interval_hours'        => 12,
-				'scheduled_min_interval_hours'   => 12,
-				'regenerate_per_suggestion'      => 3,
-				'google_properties'              => 10,
-				'providers_connected'            => 4,
-				'history_retention_days'         => 730,
-				'refine_turns_per_suggestion'    => 10,
-				'email_digest_min_interval_days' => 1,
-			),
 			'features' => array(
 				'detector.striking_distance' => true,
 				'detector.ctr_gap'           => true,
@@ -184,10 +125,5 @@ return array(
 				'client_reports'             => true,
 			),
 		),
-	),
-	'bounds'  => array( // Absolute ceilings that no plan or filter may exceed.
-		'new_posts_per_run_max' => 10,
-		'open_ai_drafts_max'    => 15,
-		'regenerate_max'        => 3,
 	),
 );

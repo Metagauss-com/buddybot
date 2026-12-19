@@ -21,7 +21,7 @@ final class Run_Errors {
 	/**
 	 * Builds an error.
 	 *
-	 * @param string $code Short code (throttled, run_active, consent_required, no_data_source, locked, not_found, run_not_active).
+	 * @param string $code Short code (run_active, consent_required, no_data_source, locked, not_found, run_not_active).
 	 * @param array  $data Data (status, ids, dates; never secrets).
 	 * @return \WP_Error
 	 */

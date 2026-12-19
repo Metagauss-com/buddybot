@@ -27,9 +27,6 @@ abstract class EmailTestCase extends NoticesTestCase {
 	/** @var bool|null Result returned by pre_wp_mail (true sent, false failed). */
 	protected $mail_result = true;
 
-	/** @var int */
-	protected $min_days = 1;
-
 	/** @var NullLogger */
 	protected $log;
 
@@ -60,13 +57,8 @@ abstract class EmailTestCase extends NoticesTestCase {
 			delete_option( $o );
 		}
 		$this->set_setting( Options::SET_EMAIL_RECIPIENTS, array( $this->admin ) );
-		$self             = $this;
 		$this->log        = new NullLogger();
-		$this->recipients = new Recipients(
-			static function () use ( $self ) {
-				return $self->min_days;
-			}
-		);
+		$this->recipients = new Recipients();
 		$this->mailer     = new Mailer( $this->log );
 		$this->builder    = new DigestBuilder( new SuggestionRepository(), $this->notices );
 	}

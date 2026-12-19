@@ -21,7 +21,7 @@ final class NoticeRepository extends BaseRepository {
 	protected const NAME = 'notices';
 
 	public const LEVELS = array( 'info', 'success', 'warning', 'error' );
-	public const TYPES  = array( 'review_ready', 'review_pending', 'manual_task', 'run_completed', 'run_failed', 'budget_warning', 'budget_paused', 'connection_problem', 'ai_key_invalid', 'throttle_info', 'stale_suggestions', 'health_issue', 'trial_ending', 'update_notes', 'outcomes_ready', 'quarantine', 'host_limit' );
+	public const TYPES  = array( 'review_ready', 'review_pending', 'manual_task', 'run_completed', 'run_failed', 'budget_warning', 'budget_paused', 'connection_problem', 'ai_key_invalid', 'stale_suggestions', 'health_issue', 'trial_ending', 'update_notes', 'outcomes_ready', 'quarantine', 'host_limit' );
 
 	// Retention defaults in days (03 section 7, 10 NTF-030/031).
 	public const KEEP_READ_DAYS      = 30;

@@ -68,7 +68,6 @@ abstract class BaseController {
 		'no_provider'              => array( 'no_provider', 412 ),
 		'no_data_source'           => array( 'no_data_source', 412 ),
 		'entitlement_required'     => array( 'entitlement_required', 403 ),
-		'throttled'                => array( 'throttled', 429 ),
 		'run_active'               => array( 'run_active', 409 ),
 		'run_not_active'           => array( 'run_not_active', 409 ),
 		'budget_exceeded'          => array( 'budget_exceeded', 409 ),

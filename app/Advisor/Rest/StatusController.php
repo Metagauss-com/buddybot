@@ -150,7 +150,6 @@ final class StatusController {
 				'is_trial'       => (bool) ( $s['is_trial'] ?? false ),
 				'trial_ends_gmt' => $s['trial_ends_gmt'] ?? null,
 			),
-			'usage'          => $s['usage'] ?? array(),
 			'active_run'     => RunsController::status( self::runs()->active() ),
 			'unread_count'   => max( 0, (int) apply_filters( 'bbai_unread_count', 0, get_current_user_id() ) ),
 			'pending_review' => self::pending_review(),
@@ -215,14 +214,11 @@ final class StatusController {
 			'is_trial'        => (bool) ( $s['is_trial'] ?? false ),
 			'trial_ends_gmt'  => $s['trial_ends_gmt'] ?? null,
 			'source'          => (string) ( $s['source']['type'] ?? '' ),
-			'limits'          => $s['limits'] ?? array(),
-			'usage'           => $s['usage'] ?? array(),
-			'week_pace'       => null === $ent ? array() : $ent->usage( 'suggestions_week' )->to_array(), // WP-20c: the Plans screen pace meter.
 			'upgrade_url'     => esc_url_raw( (string) apply_filters( 'bbai_upgrade_url', '' ) ),
 			// WP-20a: paid licence without the premium code (free zip), and the plan-change toast source (LIC-070).
 			'premium_missing' => \BuddyBot\Advisor\Licensing\Refresh::premium_missing(),
 			'plan_toast'      => \BuddyBot\Advisor\Licensing\Refresh::toast_once( (string) ( $s['label'] ?? '' ), get_current_user_id() ),
-			// WP-20c: the Plans screen and the plan meter.
+			// WP-20c: the Plans screen.
 			'plans'           => Plans_Payload::plans( $plan ),
 			'trial'           => self::trial( $client ),
 			'account_url'     => null === $client ? '' : esc_url_raw( $client->account_url() ),

@@ -68,7 +68,7 @@ final class RegenerateJob {
 	/**
 	 * Lazy service.
 	 *
-	 * @param string $id discards | factory | edit | entitlements.
+	 * @param string $id discards | factory | edit.
 	 * @return mixed
 	 */
 	private function get( string $id ) {
@@ -76,14 +76,12 @@ final class RegenerateJob {
 	}
 
 	/**
-	 * Regenerate limit: min( 2, plan regenerate_per_suggestion ) (free 1).
+	 * Regenerate safety rail: a fixed 2 per suggestion on every plan. Not plan data (owner decision F-01).
 	 *
 	 * @return int
 	 */
 	public function limit(): int {
-		$e   = $this->get( 'entitlements' );
-		$lim = is_object( $e ) && method_exists( $e, 'limit' ) ? $e->limit( 'regenerate_per_suggestion' ) : false;
-		return min( self::MAX, is_int( $lim ) ? max( 0, $lim ) : 0 );
+		return self::MAX;
 	}
 
 	/**

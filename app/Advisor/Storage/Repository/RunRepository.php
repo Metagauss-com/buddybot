@@ -24,7 +24,7 @@ final class RunRepository extends BaseRepository {
 	public const STATUSES       = array( 'queued', 'running', 'paused', 'waiting', 'completed', 'completed_with_errors', 'failed', 'cancelled' );
 	public const ACTIVE         = array( 'queued', 'running', 'paused', 'waiting' );
 	public const FINAL_STATUSES = array( 'completed', 'completed_with_errors', 'failed', 'cancelled' );
-	public const PAUSE_REASONS  = array( 'budget_run', 'budget_day', 'budget_month', 'circuit_open', 'admin', 'rate_limited', 'consent_revoked', 'no_cron', 'host_time_limit', 'throttled' );
+	public const PAUSE_REASONS  = array( 'budget_run', 'budget_day', 'budget_month', 'circuit_open', 'admin', 'rate_limited', 'consent_revoked', 'no_cron', 'host_time_limit' );
 	public const TRIGGER_TYPES  = array( 'daily', 'schedule', 'manual', 'publish', 'retry', 'onboarding' );
 	public const MODES          = array( 'refresh', 'analysis', 'dry_run', 'post' );
 

@@ -10,7 +10,6 @@ namespace BuddyBot\Advisor\Jobs;
 use BuddyBot\Advisor\Contracts\JobQueue;
 use BuddyBot\Advisor\Contracts\Logger;
 use BuddyBot\Advisor\Http\ConsentGate;
-use BuddyBot\Advisor\Providers\Budget_Guard;
 use BuddyBot\Advisor\Storage\Repository\RunRepository;
 use BuddyBot\Advisor\Support\Clock;
 use BuddyBot\Advisor\Support\Settings;
@@ -21,9 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Gates (consent + AI connection + data source; refresh runs need only a data source), one active
- * run (JOB-052), idempotency keys (JOB-021), throttle (runs meter), settings copy (JOB-022), then
- * the first slice is scheduled. A throttled scheduled run is not created (info AI-RUN-004, the
- * deferral is kept in the runner state); a throttled manual run answers bbai_throttled.
+ * run (JOB-052), idempotency keys (JOB-021), settings copy (JOB-022), then
+ * the first slice is scheduled. No plan limits how often or how many runs are created.
  */
 final class Run_Factory {
 
@@ -35,13 +33,6 @@ final class Run_Factory {
 	 * @var RunRepository
 	 */
 	private RunRepository $runs;
-
-	/**
-	 * Throttle gate.
-	 *
-	 * @var Throttle_Gate
-	 */
-	private Throttle_Gate $throttle;
 
 	/**
 	 * Queue.
@@ -68,17 +59,15 @@ final class Run_Factory {
 	 * Constructor.
 	 *
 	 * @param RunRepository $runs     Runs.
-	 * @param Throttle_Gate $throttle Throttle.
 	 * @param JobQueue      $queue    Queue.
 	 * @param Logger        $logger   Logger.
 	 * @param callable|null $ready    Readiness seam (default: consent record).
 	 */
-	public function __construct( RunRepository $runs, Throttle_Gate $throttle, JobQueue $queue, Logger $logger, ?callable $ready = null ) {
-		$this->runs     = $runs;
-		$this->throttle = $throttle;
-		$this->queue    = $queue;
-		$this->logger   = $logger;
-		$this->ready    = null === $ready ? array( self::class, 'default_ready' ) : $ready;
+	public function __construct( RunRepository $runs, JobQueue $queue, Logger $logger, ?callable $ready = null ) {
+		$this->runs   = $runs;
+		$this->queue  = $queue;
+		$this->logger = $logger;
+		$this->ready  = null === $ready ? array( self::class, 'default_ready' ) : $ready;
 	}
 
 	/**
@@ -137,27 +126,6 @@ final class Run_Factory {
 					'run_id' => (int) $active['id'],
 				)
 			);
-		}
-		$denied = $this->throttle->admit_run( $mode, $trigger_type );
-		if ( null !== $denied ) {
-			$data = (array) $denied->get_error_data();
-			if ( in_array( $trigger_type, Budget_Guard::SCHEDULED_TYPES, true ) ) {
-				Runner_State::update(
-					array(
-						'deferred_until_gmt' => (string) ( $data['deferred_until'] ?? '' ),
-						'deferred_reason'    => 'throttled',
-					)
-				);
-				$this->logger->info(
-					'Scheduled run deferred by the plan allowance.',
-					array(
-						'channel'        => 'runner',
-						'code'           => 'AI-RUN-004',
-						'deferred_until' => (string) ( $data['deferred_until'] ?? '' ),
-					)
-				);
-			}
-			return $denied;
 		}
 		$row = array(
 			'idempotency_key' => $key,
