@@ -401,6 +401,16 @@ final class SuggestionRepository extends BaseRepository {
 	}
 
 	/**
+	 * Deletes rows by id (WP-QA-b demo clear; additive).
+	 *
+	 * @param int[] $ids Ids.
+	 * @return int Rows deleted.
+	 */
+	public function delete_by_ids( array $ids ): int {
+		return $this->delete_ids( $ids );
+	}
+
+	/**
 	 * Child versions of a row (parent_id index).
 	 *
 	 * @param int $parent_id Parent id.

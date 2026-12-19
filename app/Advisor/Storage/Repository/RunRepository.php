@@ -423,4 +423,14 @@ final class RunRepository extends BaseRepository {
 		}
 		return array( implode( ' AND ', $where ), $args );
 	}
+
+	/**
+	 * Deletes rows by id (WP-QA-b demo clear; additive).
+	 *
+	 * @param int[] $ids Ids.
+	 * @return int Rows deleted.
+	 */
+	public function delete_by_ids( array $ids ): int {
+		return $this->delete_ids( $ids );
+	}
 }

@@ -411,6 +411,8 @@ final class Bootstrap {
 		\WP_CLI::add_command( 'bbai seo status', array( Cli\Suggestion_Commands::class, 'seo_status' ) );
 		\WP_CLI::add_command( 'bbai outcome show', array( Cli\Suggestion_Commands::class, 'outcome_show' ) );
 		\WP_CLI::add_command( 'bbai history export', array( Cli\Suggestion_Commands::class, 'history_export' ) );
+		\WP_CLI::add_command( 'bbai demo seed', array( Cli\DemoCommand::class, 'seed' ) );
+		\WP_CLI::add_command( 'bbai demo clear', array( Cli\DemoCommand::class, 'clear' ) );
 	}
 
 	/**
