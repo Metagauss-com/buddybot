@@ -8,10 +8,9 @@ import { TabPanel } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
-import Sparkline from '../../shell/Sparkline';
 import PostLink, { postText } from '../../shell/PostLink';
 import NoticeItem from '../notices/NoticeItem';
-import { adminPage, deltaText } from './util';
+import { adminPage, deltaChip, deltaText } from './util';
 
 /**
  * Whether boot says the plan includes a feature (missing = no).
@@ -22,6 +21,49 @@ import { adminPage, deltaText } from './util';
  */
 export function hasFeature( boot, key ) {
 	return !! ( boot && boot.features && boot.features[ key ] === true );
+}
+
+/**
+ * Coloured change chip (DQ-16): arrow + percent; the full sentence is screen-reader text
+ * in the card, so the chip itself is hidden from assistive tech. Colour is never alone:
+ * the arrow shows direction.
+ *
+ * @param {Object} props        Props.
+ * @param {number} props.now    This window.
+ * @param {number} props.before Previous window.
+ * @return {Element|null} Chip.
+ */
+export function DeltaChip( { now, before } ) {
+	const c = deltaChip( now, before );
+	if ( c.pct === null ) {
+		return null;
+	}
+	return (
+		<span className={ `bbai-delta is-${ c.tone }` } aria-hidden="true">
+			{ c.tone !== 'same' && (
+				<svg
+					width="12"
+					height="12"
+					viewBox="0 0 12 12"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="1.5"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					focusable="false"
+				>
+					<path
+						d={
+							c.up
+								? 'M2 9l3.5-3.5 2 2L10 3M7 3h3v3'
+								: 'M2 3l3.5 3.5 2-2L10 9M7 9h3V6'
+						}
+					/>
+				</svg>
+			) }
+			{ c.pct.toLocaleString() + '%' }
+		</span>
+	);
 }
 
 function Kpi( { title, now, before, unit } ) {
@@ -40,10 +82,11 @@ function Kpi( { title, now, before, unit } ) {
 			<h3 className="bbai-card__title">{ title }</h3>
 			<p className="bbai-card__big">
 				{ ( Number( now ) || 0 ).toLocaleString() }
+				<DeltaChip now={ now } before={ before } />
 			</p>
-			<Sparkline values={ [ before, now ] } summary={ summary } />
-			<p className="bbai-kpi__delta">{ deltaText( now, before ) }</p>
-			<p className="screen-reader-text">{ summary }</p>
+			<p className="screen-reader-text">
+				{ summary } { deltaText( now, before ) }
+			</p>
 		</div>
 	);
 }

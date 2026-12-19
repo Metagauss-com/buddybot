@@ -67,6 +67,28 @@ export function deltaText( now, before, lowerIsBetter = false ) {
 }
 
 /**
+ * Delta chip data (WP-QA-d7, DQ-16): percent change vs the window before, rounded to one
+ * decimal. `pct` is null when there is no earlier value to compare with.
+ *
+ * @param {number}  now           This window.
+ * @param {number}  before        Previous window.
+ * @param {boolean} lowerIsBetter Lower is better (position).
+ * @return {{pct:(number|null),tone:string,up:boolean}} Chip data; tone good|bad|same.
+ */
+export function deltaChip( now, before, lowerIsBetter = false ) {
+	const a = Number( now ) || 0;
+	const b = Number( before ) || 0;
+	const diff = a - b;
+	const pct =
+		b > 0 ? Math.round( ( Math.abs( diff ) / b ) * 1000 ) / 10 : null;
+	if ( diff === 0 ) {
+		return { pct: 0, tone: 'same', up: false };
+	}
+	const better = lowerIsBetter ? diff < 0 : diff > 0;
+	return { pct, tone: better ? 'good' : 'bad', up: diff > 0 };
+}
+
+/**
  * Admin URL helper.
  *
  * @param {string} adminUrl Boot adminUrl.

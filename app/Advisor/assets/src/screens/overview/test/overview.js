@@ -4,6 +4,7 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import { mockRoutes, onboarding, renderWith } from '../../setup/test/helpers';
 import { selectors } from '../../../store';
 import Overview from '../Screen';
+import { deltaChip } from '../util';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 expect.extend( toHaveNoViolations );
@@ -254,16 +255,37 @@ describe( 'overview', () => {
 		).toBeNull();
 	} );
 
-	it( 'sparkline has a text summary', async () => {
+	it( 'KPI shows a delta chip, no fake trend line, and a text summary', async () => {
 		routes();
-		renderWith( Overview, BOOT );
-		const img = await screen.findByRole( 'img', {
-			name: 'Clicks: 120 in the last 28 days, 100 in the 28 days before.',
-		} );
-		expect( img.tagName.toLowerCase() ).toBe( 'svg' );
+		const { container } = renderWith( Overview, BOOT );
+		await screen.findByText(
+			/Clicks: 120 in the last 28 days, 100 in the 28 days before\. 20 better than the 28 days before/
+		);
+		// Only two totals exist (no daily series), so no sparkline is drawn (DQ-15).
 		expect(
-			screen.getByText( '20 better than the 28 days before' )
-		).toBeTruthy();
+			container.querySelector( '.bbai-kpi svg[role="img"]' )
+		).toBeNull();
+		const chips = container.querySelectorAll( '.bbai-delta' );
+		expect( chips ).toHaveLength( 2 );
+		expect( chips[ 0 ].textContent ).toBe( '20%' );
+		expect( chips[ 0 ].className ).toContain( 'is-good' );
+		expect( chips[ 0 ].getAttribute( 'aria-hidden' ) ).toBe( 'true' );
+	} );
+
+	it( 'deltaChip: tone, percent and no percent without a base', () => {
+		expect( deltaChip( 90, 100 ) ).toEqual( {
+			pct: 10,
+			tone: 'bad',
+			up: false,
+		} );
+		expect( deltaChip( 5, 5 ) ).toEqual( {
+			pct: 0,
+			tone: 'same',
+			up: false,
+		} );
+		expect( deltaChip( 5, 0 ).pct ).toBeNull();
+		expect( deltaChip( 8, 10, true ).tone ).toBe( 'good' );
+		expect( deltaChip( 3676, 4784 ).pct ).toBe( 23.2 );
 	} );
 
 	it( 'no-data state, partial GA4 and error states are accessible', async () => {
