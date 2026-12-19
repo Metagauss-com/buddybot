@@ -538,9 +538,12 @@ describe( 'needs you task cards (DQ-19)', () => {
 			container.querySelector( '.bbai-needs .bbai-count' ).textContent
 		).toBe( '1' );
 		expect( screen.getByText( '1 task' ) ).toBeTruthy();
-		expect(
-			await axe( container.querySelector( '.bbai-needs' ) )
-		).toHaveNoViolations();
+		// Late tab-panel updates land inside act (flaked under full-suite load).
+		let res;
+		await act( async () => {
+			res = await axe( container.querySelector( '.bbai-needs' ) );
+		} );
+		expect( res ).toHaveNoViolations();
 	}, 30000 );
 } );
 
