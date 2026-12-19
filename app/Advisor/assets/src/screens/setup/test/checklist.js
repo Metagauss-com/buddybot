@@ -60,12 +60,36 @@ describe( 'setup checklist frame', () => {
 		} );
 	} );
 
+	it( 'DQ-10: header card names the count and offers Next on the first open step', async () => {
+		mockRoutes( { 'GET /onboarding': onboarding( { consent: true } ) } );
+		const { container } = renderWith( Setup );
+		expect(
+			await screen.findByRole( 'heading', { name: '1 of 7 steps done' } )
+		).toBeTruthy();
+		expect(
+			container.querySelector( '.bbai-ring__text' ).textContent
+		).toBe( '1/7' );
+		const next = screen.getByRole( 'button', {
+			name: 'Next: Connect Google',
+		} );
+		await act( async () => {
+			fireEvent.click( next );
+		} );
+		expect(
+			screen
+				.getByRole( 'button', { name: /^2/ } )
+				.getAttribute( 'aria-expanded' )
+		).toBe( 'true' );
+	} );
+
 	it( 'DQ-12: a done step is never shown as Locked; chips agree with the count', async () => {
 		// Google connected (e.g. through Site Kit) before consent: done and locked.
 		mockRoutes( { 'GET /onboarding': onboarding( { google: true } ) } );
 		const { container } = renderWith( Setup );
 		await screen.findAllByText( '1 of 7 steps done' );
-		const google = screen.getByRole( 'button', { name: /Connect Google/ } );
+		const google = screen.getByRole( 'button', {
+			name: /^2\s*Connect Google/,
+		} );
 		expect( google.textContent ).toMatch( /Done/ );
 		expect( google.textContent ).not.toMatch( /Locked/ );
 		expect( google.getAttribute( 'aria-describedby' ) ).toBeNull();
@@ -74,7 +98,7 @@ describe( 'setup checklist frame', () => {
 		).filter( ( el ) => /Done/.test( el.textContent ) );
 		expect( doneChips ).toHaveLength( 1 );
 		const consent = screen.getByRole( 'button', {
-			name: /Welcome and data use/,
+			name: /^1\s*Welcome and data use/,
 		} );
 		expect( consent.textContent ).toMatch( /To do/ );
 		expect( await axe( container ) ).toHaveNoViolations();
@@ -90,11 +114,11 @@ describe( 'setup checklist frame', () => {
 		renderWith( Setup );
 		await screen.findByText( '1 of 7 steps done' );
 		const header4 = screen.getByRole( 'button', {
-			name: /Voice and tone/,
+			name: /^4\s*Voice and tone/,
 		} );
 		expect( header4.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
 		const header2 = screen.getByRole( 'button', {
-			name: /Connect Google/,
+			name: /^2\s*Connect Google/,
 		} );
 		header2.focus();
 		fireEvent.keyDown( header2, { key: 'ArrowDown' } );

@@ -97,6 +97,20 @@ function chipIcon( task, needsAttention ) {
 	}[ chipState( task, needsAttention ) ];
 }
 
+/**
+ * First step that is open to do: not done and not locked (DQ-10, DQ-13).
+ *
+ * @param {Object} byId Tasks by id.
+ * @return {string} Task id or ''.
+ */
+export function nextTask( byId ) {
+	return (
+		TASK_IDS.find(
+			( id ) => byId[ id ] && ! byId[ id ].done && ! byId[ id ].locked
+		) || ''
+	);
+}
+
 function LoadingRows() {
 	return (
 		<div className="bbai-setup bbai-setup--loading" aria-busy="true">
@@ -220,18 +234,23 @@ export default function Checklist() {
 	const data = onboarding.data;
 	const byId = {};
 	( data.tasks || [] ).forEach( ( t ) => ( byId[ t.id ] = t ) );
-	const fresh = ! data.done;
+	const next = nextTask( byId );
 
 	return (
 		<div className="bbai-setup">
 			<div className="bbai-setup__main">
 				<div className="bbai-setup__hero">
 					<ProgressRing done={ data.done } total={ data.total } />
-					<div>
+					<div className="bbai-setup__intro">
 						<h2>
-							{ __(
-								"Let's get you started",
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							{ sprintf(
+								/* translators: 1: steps done, 2: total steps. */
+								__(
+									'%1$d of %2$d steps done',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								data.done,
+								data.total
 							) }
 						</h2>
 						<p>
@@ -240,18 +259,23 @@ export default function Checklist() {
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</p>
-						{ fresh && ! open && (
-							<Button
-								variant="primary"
-								onClick={ () => openTask( 'consent' ) }
-							>
-								{ __(
-									'Start with step 1',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								) }
-							</Button>
-						) }
 					</div>
+					{ next && (
+						<Button
+							variant="primary"
+							className="bbai-setup__next-step"
+							onClick={ () => openTask( next ) }
+						>
+							{ sprintf(
+								/* translators: %s: setup step title. */
+								__(
+									'Next: %s',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								taskTitle( next )
+							) }
+						</Button>
+					) }
 				</div>
 				<Tour def={ tour } ready />
 				<ol className="bbai-tasks" data-bbai-tour="setup-checklist">

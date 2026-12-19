@@ -103,7 +103,9 @@ describe( 'task 1: consent', () => {
 			expect( c.path.startsWith( '/bbai/v1/' ) ).toBe( true )
 		);
 		expect( screen.getByText( 'Step 1 saved' ) ).toBeTruthy();
-		const google = screen.getByRole( 'button', { name: /Connect Google/ } );
+		const google = screen.getByRole( 'button', {
+			name: /^2\s*Connect Google/,
+		} );
 		expect( google.getAttribute( 'aria-describedby' ) ).toBeNull();
 		const finish = screen.getByRole( 'button', { name: /Finish/ } );
 		expect( finish.getAttribute( 'aria-describedby' ) ).toBeTruthy();
