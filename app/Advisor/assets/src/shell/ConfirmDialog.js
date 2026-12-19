@@ -4,6 +4,7 @@
  */
 import { Button, Modal } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import useOverlayFlag from './overlay';
 
 /**
  * @param {Object}   props
@@ -29,6 +30,7 @@ export default function ConfirmDialog( {
 	describedBy,
 	children,
 } ) {
+	useOverlayFlag( true );
 	return (
 		<Modal
 			title={ title }

@@ -3,6 +3,7 @@
  * returns to the element that opened it. 420px wide; full screen at 782px and below (CSS).
  */
 import { useEffect, useRef } from '@wordpress/element';
+import useOverlayFlag from './overlay';
 
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -25,6 +26,7 @@ export default function Drawer( {
 } ) {
 	const ref = useRef( null );
 	const closeRef = useRef( onClose );
+	useOverlayFlag( isOpen );
 	closeRef.current = onClose;
 
 	useEffect( () => {

@@ -70,7 +70,13 @@ const DEFAULT_STATE = {
 		tab: LIST,
 		needs: LIST,
 	},
-	app: { sessionExpired: false, moduleOff: false },
+	// WP-19e: open Drawer/ConfirmDialog count; tours never auto-start while one is open.
+	app: {
+		sessionExpired: false,
+		moduleOff: false,
+		overlays: 0,
+		overlayOpen: false,
+	},
 };
 
 export function reducer( state = DEFAULT_STATE, action ) {
@@ -190,6 +196,16 @@ export function reducer( state = DEFAULT_STATE, action ) {
 			return { ...state, detail: detailReducer( state.detail, action ) };
 		case 'SET_APP':
 			return { ...state, app: { ...state.app, ...action.app } };
+		case 'OVERLAY': {
+			const overlays = Math.max(
+				0,
+				( state.app.overlays || 0 ) + action.delta
+			);
+			return {
+				...state,
+				app: { ...state.app, overlays, overlayOpen: overlays > 0 },
+			};
+		}
 	}
 	return state;
 }
@@ -233,6 +249,7 @@ async function pagedGet( route, query ) {
 
 export const actions = {
 	setBoot: ( boot ) => ( { type: 'SET_BOOT', boot } ),
+	overlay: ( delta ) => ( { type: 'OVERLAY', delta } ),
 	noteError:
 		( error ) =>
 		( { dispatch } ) => {

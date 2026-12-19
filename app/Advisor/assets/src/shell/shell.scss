@@ -112,3 +112,99 @@
 	gap: 8px;
 	margin-block-start: 16px;
 }
+
+// Guided tours (WP-19e). Beacon: 24px minimum target, visible text,
+// pulsing ring (static under reduced motion). Popover readable at 200%
+// zoom: width in rem, wraps.
+.bbai-beacon-host {
+	display: inline-block;
+	vertical-align: middle;
+	margin-inline-start: 4px;
+}
+
+.bbai-beacon {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: 24px;
+	min-inline-size: 24px;
+	padding-block: 2px;
+	padding-inline: 8px;
+	border: 1px solid #2271b1;
+	border-radius: 12px;
+	background: #fff;
+	color: #2271b1;
+	font-size: 12px;
+	line-height: 1.4;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid #2271b1;
+		outline-offset: 2px;
+	}
+
+	&__ring {
+		inline-size: 8px;
+		block-size: 8px;
+		border-radius: 50%;
+		background: #2271b1;
+		box-shadow: 0 0 0 0 rgba(34, 113, 177, 0.6);
+		animation: bbai-beacon-pulse 1.6s ease-out infinite;
+	}
+
+	&--static &__ring {
+		animation: none;
+		box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.35);
+	}
+}
+
+@keyframes bbai-beacon-pulse {
+
+	to {
+		box-shadow: 0 0 0 8px rgba(34, 113, 177, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.bbai-beacon__ring {
+		animation: none;
+		box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.35);
+	}
+}
+
+.bbai-tour__dialog {
+	max-inline-size: min(22rem, 90vw);
+	padding: 12px 16px;
+	overflow-wrap: anywhere;
+
+	&:focus {
+		outline: none;
+	}
+}
+
+.bbai-tour__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.bbai-tour__title {
+	margin-block: 0 4px;
+	font-size: 14px;
+}
+
+.bbai-tour__count {
+	color: #50575e;
+}
+
+.bbai-tour__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-block-start: 8px;
+}
