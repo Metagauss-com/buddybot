@@ -963,4 +963,24 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( 'route.abort()', $runner, 'no external network' );
 		$this->assertStringContainsString( 'caffeinate -dimsu', (string) file_get_contents( $root . '/tests/visual/run.sh' ) );
 	}
+
+	/**
+	 * WP-QA-copy (part a): wording guard for Setup, Overview and the tours. Retired words and the
+	 * old button names must not return (D-163).
+	 */
+	public function test_wpqacopy_a_setup_overview_tours_wording() {
+		$src   = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src';
+		$files = array_merge(
+			glob( $src . '/screens/setup/*.js' ),
+			glob( $src . '/screens/setup/tasks/*.js' ),
+			glob( $src . '/screens/overview/*.js' ),
+			glob( $src . '/screens/*/tour.js' ),
+			array( $src . '/shell/RunProgress.js', $src . '/shell/ResumeBanner.js' )
+		);
+		$this->assertNotEmpty( $files );
+		$banned = '/What happens next:|Save this step|Cancel run|Cancel this run|first analysis|Run first analysis|the automator|AI Content Automator|\bideas?\b|robot login|Monthly cap|in five stages/i';
+		foreach ( $files as $file ) {
+			$this->assertDoesNotMatchRegularExpression( $banned, (string) file_get_contents( $file ), basename( dirname( $file ) ) . '/' . basename( $file ) );
+		}
+	}
 }
