@@ -31,8 +31,23 @@ describe( 'setup checklist frame', () => {
 		expect(
 			screen.getByRole( 'img', { name: '0 of 7 steps done' } )
 		).toBeTruthy();
-		const headers = screen.getAllByRole( 'button', { expanded: false } );
+		const headers = Array.from(
+			container.querySelectorAll( '.bbai-task__header' )
+		);
 		expect( headers ).toHaveLength( 7 );
+		// DQ-13: the first open step starts expanded; focus is not moved into it.
+		expect( headers[ 0 ].getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+		expect(
+			headers.filter(
+				( h ) => h.getAttribute( 'aria-expanded' ) === 'true'
+			)
+		).toHaveLength( 1 );
+		expect(
+			container
+				.querySelector( '#bbai-task-p-1' )
+				.contains( document.activeElement )
+		).toBe( false );
+		expect( window.location.hash ).toBe( '' );
 		expect( headers[ 0 ].getAttribute( 'aria-describedby' ) ).toBeNull();
 		for ( let i = 1; i < 7; i++ ) {
 			const id = headers[ i ].getAttribute( 'aria-describedby' );
@@ -46,9 +61,12 @@ describe( 'setup checklist frame', () => {
 
 	it( 'after consent, 2-5 unlock and 6-7 stay locked until Google and AI', async () => {
 		mockRoutes( { 'GET /onboarding': onboarding( { consent: true } ) } );
-		renderWith( Setup );
+		const { container } = renderWith( Setup );
 		await screen.findByText( '1 of 7 steps done' );
-		const headers = screen.getAllByRole( 'button', { expanded: false } );
+		const headers = Array.from(
+			container.querySelectorAll( '.bbai-task__header' )
+		);
+		expect( headers[ 1 ].getAttribute( 'aria-expanded' ) ).toBe( 'true' );
 		[ 1, 2, 3, 4 ].forEach( ( i ) =>
 			expect( headers[ i ].getAttribute( 'aria-describedby' ) ).toBeNull()
 		);
@@ -83,6 +101,12 @@ describe( 'setup checklist frame', () => {
 	} );
 
 	it( 'DQ-11: rows carry a subtitle, a pill chip and muted locked rows', async () => {
+		// A locked step in the hash keeps every task panel empty (no task fetches).
+		window.history.replaceState(
+			null,
+			'',
+			'/wp-admin/admin.php?page=bbai#task-7'
+		);
 		mockRoutes( { 'GET /onboarding': onboarding( { consent: true } ) } );
 		const { container } = renderWith( Setup );
 		await screen.findAllByText( '1 of 7 steps done' );

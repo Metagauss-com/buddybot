@@ -178,6 +178,27 @@ export default function Checklist() {
 		}
 	}, [ open, onboarding.data ] );
 
+	// DQ-13: on first load without a #task-n, open the first step that is open to do.
+	// Focus is not moved (it stays on the page heading) and the URL is not changed.
+	const autoOpened = useRef( false );
+	useEffect( () => {
+		if ( autoOpened.current || ! onboarding.data ) {
+			return;
+		}
+		autoOpened.current = true;
+		if ( taskFromHash( window.location.hash ) ) {
+			return;
+		}
+		const byId = {};
+		( onboarding.data.tasks || [] ).forEach(
+			( t ) => ( byId[ t.id ] = t )
+		);
+		const first = nextTask( byId );
+		if ( first ) {
+			setOpen( first );
+		}
+	}, [ onboarding.data ] );
+
 	const openTask = useCallback( ( id, focus = true ) => {
 		const url = new URL( window.location.href );
 		url.hash = id ? `task-${ taskNumber( id ) }` : '';
