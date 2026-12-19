@@ -11,7 +11,7 @@ import { STORE_NAME } from '../../store';
 import { Skeleton } from '../../shell';
 import EntryDrawer from './EntryDrawer';
 import Level from './Level';
-import { PER_PAGE, levelOptions, timeText } from './util';
+import { PER_PAGE, levelOptions, shortTime, timeText } from './util';
 
 /**
  * Reads the entry=<id> deep link.
@@ -191,6 +191,13 @@ export default function LogTable( { reloadKey = 0 } ) {
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</caption>
+					<colgroup>
+						<col className="bbai-col--time" />
+						<col className="bbai-col--level" />
+						<col className="bbai-col--stage" />
+						<col className="bbai-col--run" />
+						<col />
+					</colgroup>
 					<thead>
 						<tr>
 							<th scope="col">
@@ -238,12 +245,20 @@ export default function LogTable( { reloadKey = 0 } ) {
 								onKeyDown={ ( e ) => onRowKey( e, i, row.id ) }
 							>
 								<td
+									className="bbai-col-time"
 									data-label={ __(
 										'Time',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									) }
 								>
-									{ timeText( row.time ) }
+									<time
+										dateTime={ `${ String(
+											row.time || ''
+										).replace( ' ', 'T' ) }Z` }
+										title={ timeText( row.time ) }
+									>
+										{ shortTime( row.time ) }
+									</time>
 								</td>
 								<td
 									data-label={ __(

@@ -312,6 +312,55 @@ export function durationText( s ) {
 }
 
 /**
+ * Short one-line time for the log table (WP-QA-d9 DQ-23): "Today 09:14:20",
+ * "Yesterday 18:22:40", otherwise "Dec 10 09:14:20" (year added when not this year).
+ *
+ * @param {string} gmt GMT "Y-m-d H:i:s".
+ * @param {number} now Now in ms.
+ * @return {string} Text.
+ */
+export function shortTime( gmt, now = Date.now() ) {
+	const t = Date.parse( String( gmt || '' ).replace( ' ', 'T' ) + 'Z' );
+	if ( ! Number.isFinite( t ) ) {
+		return String( gmt || '' );
+	}
+	const d = new Date( t );
+	const clock = new Intl.DateTimeFormat( undefined, {
+		hour: '2-digit',
+		minute: '2-digit',
+		second: '2-digit',
+		hour12: false,
+	} ).format( d );
+	const day = ( x ) =>
+		new Date( x.getFullYear(), x.getMonth(), x.getDate() ).getTime();
+	const n = new Date( now );
+	const diff = Math.round( ( day( n ) - day( d ) ) / 86400000 );
+	if ( diff === 0 ) {
+		return sprintf(
+			/* translators: %s: time of day. */
+			__( 'Today %s', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			clock
+		);
+	}
+	if ( diff === 1 ) {
+		return sprintf(
+			/* translators: %s: time of day. */
+			__(
+				'Yesterday %s',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			clock
+		);
+	}
+	const date = new Intl.DateTimeFormat( undefined, {
+		month: 'short',
+		day: 'numeric',
+		year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric',
+	} ).format( d );
+	return `${ date } ${ clock }`;
+}
+
+/**
  * Site-local display of a GMT time.
  *
  * @param {string} gmt GMT "Y-m-d H:i:s".

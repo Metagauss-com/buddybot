@@ -467,3 +467,27 @@ describe( 'logs helpers', () => {
 		expect( attachmentName( null, 'f.json' ) ).toBe( 'f.json' );
 	} );
 } );
+
+describe( 'log time (DQ-23)', () => {
+	const { shortTime } = require( '../util' );
+	it( 'is one short line: Today, Yesterday, then month and day', () => {
+		const now = new Date( 2026, 11, 19, 12, 0, 0 ).getTime();
+		const gmt = ( d ) =>
+			d.toISOString().slice( 0, 19 ).replace( 'T', ' ' );
+		expect(
+			shortTime( gmt( new Date( 2026, 11, 19, 9, 14, 20 ) ), now )
+		).toMatch( /^Today 09:14:20$/ );
+		expect(
+			shortTime( gmt( new Date( 2026, 11, 18, 18, 22, 40 ) ), now )
+		).toMatch( /^Yesterday 18:22:40$/ );
+		const older = shortTime(
+			gmt( new Date( 2026, 11, 10, 9, 14, 20 ) ),
+			now
+		);
+		expect( older ).toMatch( /Dec/ );
+		expect( older ).not.toMatch( /2026/ );
+		expect(
+			shortTime( gmt( new Date( 2025, 11, 10, 9, 14, 20 ) ), now )
+		).toMatch( /2025/ );
+	} );
+} );

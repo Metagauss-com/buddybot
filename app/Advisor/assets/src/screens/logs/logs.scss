@@ -71,6 +71,38 @@
 	}
 }
 
+// WP-QA-d9 DQ-23: one-line time, fixed narrow columns, Message takes the rest.
+.bbai-table--logs {
+	table-layout: fixed;
+
+	.bbai-col--time {
+		inline-size: 12.5em;
+	}
+
+	.bbai-col--level {
+		inline-size: 7.5em;
+	}
+
+	.bbai-col--stage {
+		inline-size: 8em;
+	}
+
+	.bbai-col--run {
+		inline-size: 5em;
+	}
+
+	td {
+		overflow-wrap: anywhere;
+	}
+
+	td.bbai-col-time {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
 .bbai-level {
 	display: inline-flex;
 	gap: 4px;
