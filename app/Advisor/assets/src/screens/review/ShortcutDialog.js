@@ -14,7 +14,7 @@ export default function ShortcutDialog( { onClose } ) {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			) }
 			onRequestClose={ onClose }
-			className="bbai-shortcuts"
+			className="bbai-shortcuts bbai-modal bbai-modal--medium"
 		>
 			<table className="widefat striped">
 				<caption className="screen-reader-text">

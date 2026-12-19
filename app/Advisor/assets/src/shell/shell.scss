@@ -53,6 +53,31 @@
 	}
 }
 
+// Inline control row (WP-QA-d12b): a toggle or checkbox followed by an inline
+// label and control on one line. Every item shares one centre line, and a
+// screen-reader-only help line (core still renders its paragraph, 18 px tall)
+// takes no space, so the toggle's own box is centred with its neighbours.
+.bbai-inline-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+
+	.components-base-control {
+		margin: 0;
+	}
+
+	.components-base-control__help:has(.screen-reader-text) {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
+
 .bbai-skeleton__line {
 	block-size: 12px;
 	margin-block: 8px;
@@ -146,6 +171,54 @@ body {
 	}
 }
 
+// Modal widths by size (WP-QA-d12b). Core sizes the frame to its
+// content, so a wide code sample made it span the viewport. Every modal
+// carries one size class: small 480 px (confirm dialogs), medium 640 px,
+// preview 720 px (the data sample), large 800 px; under 600 px the frame
+// is full width with a 16 px margin.
+.components-modal__frame.bbai-modal {
+	box-sizing: border-box;
+	inline-size: min(100% - 32px, 480px);
+	max-inline-size: calc(100vw - 32px);
+	max-block-size: calc(100vh - 64px);
+
+	&.bbai-modal--medium {
+		inline-size: min(100% - 32px, 640px);
+	}
+
+	&.bbai-modal--preview {
+		inline-size: min(100% - 32px, 720px);
+	}
+
+	&.bbai-modal--large {
+		inline-size: min(100% - 32px, 800px);
+	}
+
+	// A readable line length; long code wraps instead of widening the frame.
+	.components-modal__content {
+		overflow-wrap: anywhere;
+
+		p {
+			max-inline-size: 65ch;
+		}
+
+		pre {
+			max-inline-size: 100%;
+			white-space: pre-wrap;
+		}
+	}
+}
+
+@media (max-width: 599px) {
+
+	.components-modal__frame.bbai-modal,
+	.components-modal__frame.bbai-modal.bbai-modal--medium,
+	.components-modal__frame.bbai-modal.bbai-modal--preview,
+	.components-modal__frame.bbai-modal.bbai-modal--large {
+		inline-size: calc(100% - 32px);
+	}
+}
+
 .bbai-confirm__actions {
 	display: flex;
 	justify-content: flex-end;
@@ -200,12 +273,16 @@ body {
 	&::before,
 	&::after {
 		content: "";
+		// Same centre as the dot: both fill the 24 px hit box (`inset: 0`
+		// with auto margins); the scale turns about the middle and no
+		// translate shares the animated transform (WP-QA-d12b).
 		position: absolute;
-		inset-block-start: 50%;
-		inset-inline-start: 50%;
+		inset: 0;
+		box-sizing: border-box;
 		inline-size: 12px;
 		block-size: 12px;
-		margin: -6px 0 0 -6px;
+		margin: auto;
+		transform-origin: center;
 		border: 1px solid var(--bbai-accent);
 		border-radius: 50%;
 		background: color-mix(in srgb, var(--bbai-accent) 25%, transparent);
@@ -225,10 +302,13 @@ body {
 	}
 
 	&__ring {
-		position: relative;
+		position: absolute;
+		inset: 0;
 		z-index: 1;
+		box-sizing: border-box;
 		inline-size: 12px;
 		block-size: 12px;
+		margin: auto;
 		border: 2px solid #fff;
 		border-radius: 50%;
 		background: var(--bbai-accent);

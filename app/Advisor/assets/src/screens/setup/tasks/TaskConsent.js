@@ -127,6 +127,7 @@ function Preview( { onClose } ) {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			) }
 			onRequestClose={ onClose }
+			className="bbai-modal bbai-modal--preview"
 		>
 			<p>
 				{ __(
