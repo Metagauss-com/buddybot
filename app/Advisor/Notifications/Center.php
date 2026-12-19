@@ -8,6 +8,7 @@
 namespace BuddyBot\Advisor\Notifications;
 
 use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Providers\Budget_Guard;
 use BuddyBot\Advisor\Storage\Migrator;
 use BuddyBot\Advisor\Storage\Options;
@@ -70,6 +71,9 @@ final class Center {
 	 * @return void
 	 */
 	public static function on_run_completed( $run ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( NoticeService $svc ) use ( $run ) {
 				if ( ! is_array( $run ) || ! in_array( (string) ( $run['mode'] ?? '' ), self::RUN_MODES, true ) ) {
@@ -125,6 +129,9 @@ final class Center {
 	 * @return void
 	 */
 	public static function on_run_status( $id, $to, $from = '' ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( NoticeService $svc ) use ( $id, $to, $from ) {
 				$id  = (int) $id;
@@ -161,6 +168,9 @@ final class Center {
 	 * @return void
 	 */
 	public static function on_budget_paused( $run_id, $scope = '' ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( NoticeService $svc ) use ( $run_id, $scope ) {
 				$svc->raise(
@@ -185,6 +195,9 @@ final class Center {
 	 * @return void
 	 */
 	public static function on_circuit_opened( $id, $state = array() ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( NoticeService $svc ) use ( $id, $state ) {
 				if ( ! is_array( $state ) || 'auth' !== (string) ( $state['kind'] ?? '' ) ) {
@@ -211,6 +224,9 @@ final class Center {
 	 * @return void
 	 */
 	public static function on_circuit_closed( $id ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( NoticeService $svc ) use ( $id ) {
 				$svc->resolve( self::auth_key( sanitize_key( (string) $id ) ) );
@@ -226,6 +242,9 @@ final class Center {
 	 * @return void
 	 */
 	public static function on_suggestion_ready( $row ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		if ( ! is_array( $row ) || 'manual_task' !== (string) ( $row['type'] ?? '' ) ) {
 			return;
 		}
@@ -262,6 +281,9 @@ final class Center {
 	 * @return void
 	 */
 	public static function on_suggestion_status( $id, $to ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( NoticeService $svc ) use ( $id, $to ) {
 				$key = Types::key( 'manual_task', array( (int) $id ) );
@@ -287,6 +309,9 @@ final class Center {
 	 * @return void
 	 */
 	public static function on_quarantined( $post_id, $stage = '', $run_id = 0 ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( NoticeService $svc ) use ( $post_id, $run_id ) {
 				$pid = (int) $post_id;

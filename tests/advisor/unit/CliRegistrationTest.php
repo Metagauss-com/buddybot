@@ -75,4 +75,46 @@ final class CliRegistrationTest extends TestCase {
 			$this->assertTrue( is_callable( $cb ), $name );
 		}
 	}
+
+	/**
+	 * WP-21d (F-04): every command except purge carries a before_invoke kill switch hook.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_every_command_but_purge_has_the_kill_switch_hook() {
+		self::fake_wp_cli();
+		class_exists( \BuddyBot\Advisor\Cli\Commands::class );
+		class_exists( \BuddyBot\Advisor\Cli\Runner_Commands::class );
+		class_exists( \BuddyBot\Advisor\Cli\Pipeline_Commands::class );
+		class_exists( \BuddyBot\Advisor\Cli\Suggestion_Commands::class );
+		class_exists( \BuddyBot\Advisor\Cli\DemoCommand::class );
+		\WP_CLI::add_command( 'bbai purge', array( \BuddyBot\Advisor\Loader::class, 'cli_purge' ) );
+		\BuddyBot\Advisor\Bootstrap::register_cli_commands();
+
+		$this->assertGreaterThan( 40, count( \WP_CLI::$commands ) );
+		foreach ( array_keys( \WP_CLI::$commands ) as $name ) {
+			if ( 'bbai purge' === $name ) {
+				$this->assertArrayNotHasKey( 'before_invoke:bbai purge', \WP_CLI::$hooks, 'purge must keep working when the module is off' );
+				continue;
+			}
+			$this->assertSame( array( array( \BuddyBot\Advisor\Bootstrap::class, 'cli_kill_switch' ) ), \WP_CLI::$hooks[ 'before_invoke:' . $name ], $name );
+		}
+	}
+
+	/**
+	 * WP-21d (F-04): the hook refuses once the filter is added after load, and passes otherwise.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_kill_switch_hook_refuses_after_a_late_filter_and_passes_otherwise() {
+		self::fake_wp_cli();
+		\BuddyBot\Advisor\Bootstrap::cli_kill_switch();
+		$this->assertTrue( true, 'enabled: no error' );
+		$GLOBALS['bbai_test_filter_returns']['bbai_enabled'] = false;
+		$this->expectException( \RuntimeException::class );
+		$this->expectExceptionMessage( 'BuddyBot is switched off' );
+		\BuddyBot\Advisor\Bootstrap::cli_kill_switch();
+	}
 }

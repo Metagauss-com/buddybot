@@ -8,6 +8,7 @@
 namespace BuddyBot\Advisor\Suggestions;
 
 use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Storage\Migrator;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 
@@ -68,6 +69,9 @@ final class Stale_Watcher {
 	 * @return void
 	 */
 	public static function on_updated( $post_id, $after, $before ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		if ( ! $after instanceof \WP_Post || ! $before instanceof \WP_Post || 'revision' === $after->post_type || ! Migrator::is_installed() ) {
 			return;
 		}

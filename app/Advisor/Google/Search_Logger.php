@@ -7,6 +7,7 @@
 
 namespace BuddyBot\Advisor\Google;
 
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
 use BuddyBot\Advisor\Support\Clock;
@@ -91,6 +92,9 @@ final class Search_Logger {
 	 * @return void
 	 */
 	public static function on_template_redirect(): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		$s = self::settings();
 		if ( $s['search'] && is_search() ) {
 			self::record( 'search', (string) get_search_query( false ) );
@@ -109,6 +113,9 @@ final class Search_Logger {
 	 * @return bool Whether a write happened.
 	 */
 	public static function record( string $type, string $term, ?SnapshotRepository $repo = null ): bool {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return false;
+		}
 		$term = trim( (string) preg_replace( '/\s+/u', ' ', function_exists( 'mb_strtolower' ) ? mb_strtolower( $term, 'UTF-8' ) : strtolower( $term ) ) );
 		$len  = function_exists( 'mb_strlen' ) ? mb_strlen( $term, 'UTF-8' ) : strlen( $term );
 		if ( '' === $term || $len > self::MAX_LEN || '' !== PiiFilter::reason( $term ) ) {

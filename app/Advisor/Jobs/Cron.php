@@ -9,6 +9,7 @@ namespace BuddyBot\Advisor\Jobs;
 
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Triggers\Dispatcher;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,6 +53,9 @@ final class Cron {
 	 * @return void
 	 */
 	public static function on_tick( $run_id = 0, $slice_no = 0 ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		unset( $run_id, $slice_no );
 		if ( 'admin' === self::mode() ) {
 			return;
@@ -68,6 +72,9 @@ final class Cron {
 	 * @return void
 	 */
 	public static function on_daily(): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::ensure_scheduled();
 		if ( 'admin' === self::mode() ) {
 			return;
@@ -84,6 +91,9 @@ final class Cron {
 	 * @return void
 	 */
 	public static function on_dirty(): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		$p = apply_filters( 'bbai_dirty_processor', null );
 		if ( is_callable( $p ) ) {
 			call_user_func( $p, 5.0 );
@@ -120,6 +130,9 @@ final class Cron {
 	 * @return void
 	 */
 	public static function admin_upkeep(): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::ensure_scheduled();
 		if ( ! ConsentGate::is_valid() ) {
 			self::unschedule_work();

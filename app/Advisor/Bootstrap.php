@@ -362,60 +362,86 @@ final class Bootstrap {
 		if ( ! class_exists( '\WP_CLI' ) ) {
 			return;
 		}
-		\WP_CLI::add_command( 'bbai status', array( Cli\Commands::class, 'status' ) );
-		\WP_CLI::add_command( 'bbai install', array( Cli\Commands::class, 'install' ) );
-		\WP_CLI::add_command( 'bbai secrets status', array( Cli\Commands::class, 'secrets_status' ) );
-		\WP_CLI::add_command( 'bbai secrets rotate', array( Cli\Commands::class, 'secrets_rotate' ) );
-		\WP_CLI::add_command( 'bbai i18n-check', array( Cli\Commands::class, 'i18n_check' ) );
-		\WP_CLI::add_command( 'bbai log tail', array( Cli\Commands::class, 'log_tail' ) );
-		\WP_CLI::add_command( 'bbai log prune', array( Cli\Commands::class, 'log_prune' ) );
-		\WP_CLI::add_command( 'bbai health', array( Cli\Commands::class, 'health' ) );
-		\WP_CLI::add_command( 'bbai budget', array( Cli\Commands::class, 'budget' ) );
-		\WP_CLI::add_command( 'bbai estimate', array( Cli\Commands::class, 'estimate' ) );
-		\WP_CLI::add_command( 'bbai ledger void-stale', array( Cli\Commands::class, 'ledger_void_stale' ) );
-		\WP_CLI::add_command( 'bbai ledger rollup', array( Cli\Commands::class, 'ledger_rollup' ) );
-		\WP_CLI::add_command( 'bbai provider status', array( Cli\Commands::class, 'provider_status' ) );
-		\WP_CLI::add_command( 'bbai provider test', array( Cli\Commands::class, 'provider_test' ) );
-		\WP_CLI::add_command( 'bbai provider batch-status', array( Cli\Commands::class, 'provider_batch_status' ) );
-		\WP_CLI::add_command( 'bbai google status', array( Cli\Commands::class, 'google_status' ) );
-		\WP_CLI::add_command( 'bbai google test', array( Cli\Commands::class, 'google_test' ) );
-		\WP_CLI::add_command( 'bbai google import-csv', array( Cli\Commands::class, 'google_import_csv' ) );
-		\WP_CLI::add_command( 'bbai fetch plan', array( Cli\Commands::class, 'fetch_plan' ) );
-		\WP_CLI::add_command( 'bbai fetch step', array( Cli\Commands::class, 'fetch_step' ) );
-		\WP_CLI::add_command( 'bbai fetch reset', array( Cli\Commands::class, 'fetch_reset' ) );
-		\WP_CLI::add_command( 'bbai map', array( Cli\Commands::class, 'map' ) );
-		\WP_CLI::add_command( 'bbai prune', array( Cli\Commands::class, 'prune' ) );
-		\WP_CLI::add_command( 'bbai signals run', array( Cli\Commands::class, 'signals_run' ) );
-		\WP_CLI::add_command( 'bbai plan status', array( Cli\Commands::class, 'plan' ) );
-		\WP_CLI::add_command( 'bbai plan limits', array( Cli\Commands::class, 'plan_limits' ) );
-		\WP_CLI::add_command( 'bbai plan usage', array( Cli\Commands::class, 'plan_usage' ) );
-		\WP_CLI::add_command( 'bbai plan reserve', array( Cli\Commands::class, 'plan_reserve' ) );
-		\WP_CLI::add_command( 'bbai plan refresh', array( Cli\Commands::class, 'plan_refresh' ) );
-		\WP_CLI::add_command( 'bbai tick', array( Cli\Runner_Commands::class, 'tick' ) );
-		\WP_CLI::add_command( 'bbai cron status', array( Cli\Runner_Commands::class, 'cron_status' ) );
-		\WP_CLI::add_command( 'bbai cron reschedule', array( Cli\Runner_Commands::class, 'cron_reschedule' ) );
-		\WP_CLI::add_command( 'bbai lock list', array( Cli\Runner_Commands::class, 'lock_list' ) );
-		\WP_CLI::add_command( 'bbai circuit status', array( Cli\Runner_Commands::class, 'circuit_status' ) );
-		\WP_CLI::add_command( 'bbai circuit reset', array( Cli\Runner_Commands::class, 'circuit_reset' ) );
-		\WP_CLI::add_command( 'bbai pipeline digest', array( Cli\Commands::class, 'pipeline_digest' ) );
-		\WP_CLI::add_command( 'bbai pipeline plan', array( Cli\Pipeline_Commands::class, 'plan' ) );
-		\WP_CLI::add_command( 'bbai candidates run', array( Cli\Pipeline_Commands::class, 'candidates_run' ) );
-		\WP_CLI::add_command( 'bbai candidates instant', array( Cli\Pipeline_Commands::class, 'candidates_instant' ) );
-		\WP_CLI::add_command( 'bbai fingerprint', array( Cli\Pipeline_Commands::class, 'fingerprint' ) );
-		\WP_CLI::add_command( 'bbai generate show', array( Cli\Pipeline_Commands::class, 'generate_show' ) );
-		\WP_CLI::add_command( 'bbai verify checks', array( Cli\Pipeline_Commands::class, 'verify_checks' ) );
-		\WP_CLI::add_command( 'bbai blocks', array( Cli\Pipeline_Commands::class, 'blocks' ) );
-		\WP_CLI::add_command( 'bbai voice show', array( Cli\Commands::class, 'voice_show' ) );
-		\WP_CLI::add_command( 'bbai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
-		\WP_CLI::add_command( 'bbai suggestion show', array( Cli\Suggestion_Commands::class, 'show' ) );
-		\WP_CLI::add_command( 'bbai suggestion transitions', array( Cli\Suggestion_Commands::class, 'transitions' ) );
-		\WP_CLI::add_command( 'bbai suggestion preview', array( Cli\Suggestion_Commands::class, 'preview' ) );
-		\WP_CLI::add_command( 'bbai authorship show', array( Cli\Suggestion_Commands::class, 'authorship_show' ) );
-		\WP_CLI::add_command( 'bbai seo status', array( Cli\Suggestion_Commands::class, 'seo_status' ) );
-		\WP_CLI::add_command( 'bbai outcome show', array( Cli\Suggestion_Commands::class, 'outcome_show' ) );
-		\WP_CLI::add_command( 'bbai history export', array( Cli\Suggestion_Commands::class, 'history_export' ) );
-		\WP_CLI::add_command( 'bbai demo seed', array( Cli\DemoCommand::class, 'seed' ) );
-		\WP_CLI::add_command( 'bbai demo clear', array( Cli\DemoCommand::class, 'clear' ) );
+		self::cli_command( 'bbai status', array( Cli\Commands::class, 'status' ) );
+		self::cli_command( 'bbai install', array( Cli\Commands::class, 'install' ) );
+		self::cli_command( 'bbai secrets status', array( Cli\Commands::class, 'secrets_status' ) );
+		self::cli_command( 'bbai secrets rotate', array( Cli\Commands::class, 'secrets_rotate' ) );
+		self::cli_command( 'bbai i18n-check', array( Cli\Commands::class, 'i18n_check' ) );
+		self::cli_command( 'bbai log tail', array( Cli\Commands::class, 'log_tail' ) );
+		self::cli_command( 'bbai log prune', array( Cli\Commands::class, 'log_prune' ) );
+		self::cli_command( 'bbai health', array( Cli\Commands::class, 'health' ) );
+		self::cli_command( 'bbai budget', array( Cli\Commands::class, 'budget' ) );
+		self::cli_command( 'bbai estimate', array( Cli\Commands::class, 'estimate' ) );
+		self::cli_command( 'bbai ledger void-stale', array( Cli\Commands::class, 'ledger_void_stale' ) );
+		self::cli_command( 'bbai ledger rollup', array( Cli\Commands::class, 'ledger_rollup' ) );
+		self::cli_command( 'bbai provider status', array( Cli\Commands::class, 'provider_status' ) );
+		self::cli_command( 'bbai provider test', array( Cli\Commands::class, 'provider_test' ) );
+		self::cli_command( 'bbai provider batch-status', array( Cli\Commands::class, 'provider_batch_status' ) );
+		self::cli_command( 'bbai google status', array( Cli\Commands::class, 'google_status' ) );
+		self::cli_command( 'bbai google test', array( Cli\Commands::class, 'google_test' ) );
+		self::cli_command( 'bbai google import-csv', array( Cli\Commands::class, 'google_import_csv' ) );
+		self::cli_command( 'bbai fetch plan', array( Cli\Commands::class, 'fetch_plan' ) );
+		self::cli_command( 'bbai fetch step', array( Cli\Commands::class, 'fetch_step' ) );
+		self::cli_command( 'bbai fetch reset', array( Cli\Commands::class, 'fetch_reset' ) );
+		self::cli_command( 'bbai map', array( Cli\Commands::class, 'map' ) );
+		self::cli_command( 'bbai prune', array( Cli\Commands::class, 'prune' ) );
+		self::cli_command( 'bbai signals run', array( Cli\Commands::class, 'signals_run' ) );
+		self::cli_command( 'bbai plan status', array( Cli\Commands::class, 'plan' ) );
+		self::cli_command( 'bbai plan limits', array( Cli\Commands::class, 'plan_limits' ) );
+		self::cli_command( 'bbai plan usage', array( Cli\Commands::class, 'plan_usage' ) );
+		self::cli_command( 'bbai plan reserve', array( Cli\Commands::class, 'plan_reserve' ) );
+		self::cli_command( 'bbai plan refresh', array( Cli\Commands::class, 'plan_refresh' ) );
+		self::cli_command( 'bbai tick', array( Cli\Runner_Commands::class, 'tick' ) );
+		self::cli_command( 'bbai cron status', array( Cli\Runner_Commands::class, 'cron_status' ) );
+		self::cli_command( 'bbai cron reschedule', array( Cli\Runner_Commands::class, 'cron_reschedule' ) );
+		self::cli_command( 'bbai lock list', array( Cli\Runner_Commands::class, 'lock_list' ) );
+		self::cli_command( 'bbai circuit status', array( Cli\Runner_Commands::class, 'circuit_status' ) );
+		self::cli_command( 'bbai circuit reset', array( Cli\Runner_Commands::class, 'circuit_reset' ) );
+		self::cli_command( 'bbai pipeline digest', array( Cli\Commands::class, 'pipeline_digest' ) );
+		self::cli_command( 'bbai pipeline plan', array( Cli\Pipeline_Commands::class, 'plan' ) );
+		self::cli_command( 'bbai candidates run', array( Cli\Pipeline_Commands::class, 'candidates_run' ) );
+		self::cli_command( 'bbai candidates instant', array( Cli\Pipeline_Commands::class, 'candidates_instant' ) );
+		self::cli_command( 'bbai fingerprint', array( Cli\Pipeline_Commands::class, 'fingerprint' ) );
+		self::cli_command( 'bbai generate show', array( Cli\Pipeline_Commands::class, 'generate_show' ) );
+		self::cli_command( 'bbai verify checks', array( Cli\Pipeline_Commands::class, 'verify_checks' ) );
+		self::cli_command( 'bbai blocks', array( Cli\Pipeline_Commands::class, 'blocks' ) );
+		self::cli_command( 'bbai voice show', array( Cli\Commands::class, 'voice_show' ) );
+		self::cli_command( 'bbai voice sample', array( Cli\Commands::class, 'voice_sample' ) );
+		self::cli_command( 'bbai suggestion show', array( Cli\Suggestion_Commands::class, 'show' ) );
+		self::cli_command( 'bbai suggestion transitions', array( Cli\Suggestion_Commands::class, 'transitions' ) );
+		self::cli_command( 'bbai suggestion preview', array( Cli\Suggestion_Commands::class, 'preview' ) );
+		self::cli_command( 'bbai authorship show', array( Cli\Suggestion_Commands::class, 'authorship_show' ) );
+		self::cli_command( 'bbai seo status', array( Cli\Suggestion_Commands::class, 'seo_status' ) );
+		self::cli_command( 'bbai outcome show', array( Cli\Suggestion_Commands::class, 'outcome_show' ) );
+		self::cli_command( 'bbai history export', array( Cli\Suggestion_Commands::class, 'history_export' ) );
+		self::cli_command( 'bbai demo seed', array( Cli\DemoCommand::class, 'seed' ) );
+		self::cli_command( 'bbai demo clear', array( Cli\DemoCommand::class, 'clear' ) );
+	}
+
+	/**
+	 * Registers one `wp bbai ...` command and, where WP-CLI supports it, a run-time kill switch check
+	 * before it runs (WP-21d, F-04): a filter added after load still stops the command.
+	 *
+	 * @param string $name     Full command name.
+	 * @param mixed  $callable Callable.
+	 * @return void
+	 */
+	private static function cli_command( string $name, $callable ): void {
+		\WP_CLI::add_command( $name, $callable );
+		if ( method_exists( '\WP_CLI', 'add_hook' ) ) {
+			\WP_CLI::add_hook( 'before_invoke:' . $name, array( self::class, 'cli_kill_switch' ) );
+		}
+	}
+
+	/**
+	 * `before_invoke` hook of every `wp bbai ...` command except purge: stops when BuddyBot is switched off.
+	 *
+	 * @return void
+	 */
+	public static function cli_kill_switch(): void {
+		if ( ! Loader::is_enabled() ) {
+			\WP_CLI::error( 'BuddyBot is switched off (BBAI_DISABLE, the bbai_enabled filter or the module option), so this command does not run. wp bbai purge still works.' );
+		}
 	}
 
 	/**

@@ -9,6 +9,7 @@ namespace BuddyBot\Advisor\Notifications\Email;
 
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Jobs\CronQueue;
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Notifications\Mailer;
 use BuddyBot\Advisor\Storage\Migrator;
 use BuddyBot\Advisor\Storage\Options;
@@ -48,6 +49,9 @@ final class Scheduler {
 	 * @return bool Whether an event is scheduled.
 	 */
 	public static function ensure(): bool {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return false;
+		}
 		if ( ! Migrator::is_installed() ) {
 			return false;
 		}
@@ -64,6 +68,9 @@ final class Scheduler {
 	 * @return void
 	 */
 	public static function on_tick(): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		$c = Bootstrap::container();
 		if ( null === $c || ! Migrator::is_installed() ) {
 			return;
@@ -83,6 +90,9 @@ final class Scheduler {
 	 * @return void
 	 */
 	public static function on_critical( $notice, $is_new = true ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		unset( $is_new );
 		$c = Bootstrap::container();
 		if ( null === $c || ! is_array( $notice ) ) {

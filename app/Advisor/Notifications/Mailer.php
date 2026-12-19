@@ -8,6 +8,7 @@
 namespace BuddyBot\Advisor\Notifications;
 
 use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Support\Clock;
 use BuddyBot\Advisor\Support\Settings;
@@ -65,6 +66,9 @@ final class Mailer {
 	 */
 	public static function enabled(): bool {
 		if ( defined( 'BBAI_NO_EMAIL' ) && constant( 'BBAI_NO_EMAIL' ) ) {
+			return false;
+		}
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time: no BuddyBot email once the module is off (WP-21d, F-04).
 			return false;
 		}
 		return (bool) apply_filters( 'bbai_email_enabled', true );

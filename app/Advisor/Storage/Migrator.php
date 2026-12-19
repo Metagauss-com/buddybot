@@ -7,6 +7,7 @@
 
 namespace BuddyBot\Advisor\Storage;
 
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Support\Clock;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -90,6 +91,9 @@ final class Migrator {
 	 * @return void
 	 */
 	public static function maybe_upgrade(): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		if ( ! self::is_installed() ) {
 			return;
 		}

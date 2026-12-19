@@ -9,6 +9,7 @@
 namespace BuddyBot\Advisor\Jobs;
 
 use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Support\Capabilities;
 use BuddyBot\Advisor\Support\Clock;
 
@@ -32,6 +33,9 @@ final class Piggyback {
 	 * @return bool True when registered.
 	 */
 	public static function maybe_register( ?Cron_Health $health = null, ?int $now = null ): bool {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return false;
+		}
 		if ( wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! is_admin() ) {
 			return false;
 		}

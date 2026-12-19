@@ -7,6 +7,7 @@
 
 namespace BuddyBot\Advisor\Authoring;
 
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Storage\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,6 +69,9 @@ final class DisclosureFilter {
 	 * @return string
 	 */
 	public static function filter( $content ) {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return $content;
+		}
 		$content = (string) $content;
 		if ( ! is_singular() || ! in_the_loop() || ! is_main_query() ) {
 			return $content;

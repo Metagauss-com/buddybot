@@ -10,6 +10,7 @@ namespace BuddyBot\Advisor\Triggers;
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Contracts\JobQueue;
 use BuddyBot\Advisor\Jobs\CronQueue;
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Storage\Migrator;
 use BuddyBot\Advisor\Storage\Repository\DigestRepository;
 
@@ -91,6 +92,9 @@ final class PostHooks {
 	 * @return void
 	 */
 	public static function on_transition( $new_status, $old_status, $post ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		if ( $new_status === $old_status || ( 'publish' !== $new_status && 'publish' !== $old_status ) || ! self::eligible( $post ) ) {
 			return;
 		}
@@ -110,6 +114,9 @@ final class PostHooks {
 	 * @return void
 	 */
 	public static function on_updated( $post_id, $after, $before ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		if ( ! $after instanceof \WP_Post || ! $before instanceof \WP_Post || 'publish' !== $after->post_status || 'publish' !== $before->post_status || ! self::eligible( $after ) ) {
 			return;
 		}
@@ -129,6 +136,9 @@ final class PostHooks {
 	 * @return void
 	 */
 	public static function on_delete( $post_id ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		$post = get_post( (int) $post_id );
 		if ( ! $post instanceof \WP_Post || self::ignored( $post ) || ! self::supported( $post ) ) {
 			return;
@@ -143,6 +153,9 @@ final class PostHooks {
 	 * @return void
 	 */
 	public static function on_trashed( $post_id ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		$post = get_post( (int) $post_id );
 		if ( ! $post instanceof \WP_Post || self::ignored( $post ) || ! self::supported( $post ) ) {
 			return;
@@ -157,6 +170,9 @@ final class PostHooks {
 	 * @return void
 	 */
 	public static function on_untrashed( $post_id ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		unset( $post_id ); // The status transition that follows marks the post.
 	}
 

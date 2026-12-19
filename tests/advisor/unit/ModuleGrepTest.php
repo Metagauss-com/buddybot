@@ -1282,4 +1282,34 @@ class ModuleGrepTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/\bwe\b|\bWe\b|[Pp]lease|\x{2014}|!\s*[\'"]|localStorage|sessionStorage/u', $notice );
 		$this->assertStringContainsString( 'legacy_notice', $notice );
 	}
+
+	/**
+	 * WP-21d group 2 (F-04): every entry point hooked at load re-checks the kill switch at run time.
+	 */
+	public function test_wp21d_kill_switch_rechecks() {
+		$root  = dirname( __DIR__, 3 ) . '/app/Advisor/';
+		$guard = array(
+			'Triggers/PostHooks.php'            => array( 'on_transition', 'on_updated', 'on_delete', 'on_trashed', 'on_untrashed' ),
+			'Suggestions/Stale_Watcher.php'     => array( 'on_updated' ),
+			'Notifications/Center.php'          => array( 'on_run_completed', 'on_run_status', 'on_budget_paused', 'on_circuit_opened', 'on_circuit_closed', 'on_suggestion_ready', 'on_suggestion_status', 'on_quarantined' ),
+			'Notifications/Email/Scheduler.php' => array( 'ensure', 'on_tick', 'on_critical' ),
+			'Google/Search_Logger.php'          => array( 'on_template_redirect', 'record' ),
+			'Jobs/Cron.php'                     => array( 'on_tick', 'on_daily', 'on_dirty', 'admin_upkeep' ),
+			'Jobs/Piggyback.php'                => array( 'maybe_register' ),
+			'Google/Page_Mapper.php'            => array( 'on_post_updated', 'on_delete_post', 'on_recheck', 'on_set_object_terms' ),
+			'Authoring/DisclosureFilter.php'    => array( 'filter' ),
+			'Storage/Migrator.php'              => array( 'maybe_upgrade' ),
+		);
+		foreach ( $guard as $rel => $functions ) {
+			$src = (string) file_get_contents( $root . $rel );
+			foreach ( $functions as $fn ) {
+				$this->assertMatchesRegularExpression( '/function ' . $fn . '\([^{]*\{\n\s*if \( ! Loader::is_enabled\(\) \)/', $src, $rel . '::' . $fn . ' re-checks Loader::is_enabled() first' );
+			}
+		}
+		$this->assertStringContainsString( 'Loader::is_enabled()', (string) file_get_contents( $root . 'Notifications/Mailer.php' ) );
+		$loader = (string) file_get_contents( $root . 'Loader.php' );
+		$this->assertMatchesRegularExpression( '/function boot\(\) \{[^}]*self::is_enabled\(\)/s', $loader );
+		$boot = (string) file_get_contents( $root . 'Bootstrap.php' );
+		$this->assertStringNotContainsString( '\\WP_CLI::add_command( \'bbai ', $boot, 'commands register through cli_command() so each gets the kill switch hook' );
+	}
 }

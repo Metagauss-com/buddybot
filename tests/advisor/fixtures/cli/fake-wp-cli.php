@@ -28,6 +28,35 @@ class WP_CLI {
 	public static $errors = array();
 
 	/**
+	 * Registered hooks: name => callables.
+	 *
+	 * @var array
+	 */
+	public static $hooks = array();
+
+	/**
+	 * Records a hook (WP-CLI's `before_invoke:<command>` and friends).
+	 *
+	 * @param string   $when     Hook name.
+	 * @param callable $callback Callback.
+	 * @return void
+	 */
+	public static function add_hook( $when, $callback ) {
+		self::$hooks[ $when ][] = $callback;
+	}
+
+	/**
+	 * Records an error and stops like WP-CLI (an exception so tests can catch it).
+	 *
+	 * @param string $message Message.
+	 * @return void
+	 * @throws \RuntimeException Always.
+	 */
+	public static function error( $message ) {
+		throw new \RuntimeException( (string) $message );
+	}
+
+	/**
 	 * Records a command.
 	 *
 	 * @param string $name     Command.

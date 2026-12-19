@@ -51,7 +51,7 @@ class KillSwitchSurfaceTest extends AbilitiesTestCase {
 	 *
 	 * @return array{0:array,1:array,2:bool} routes, ability ids, category registered.
 	 */
-	private function fresh_load() {
+	private function fresh_load( $late_filter = false ) {
 		self::clear();
 		foreach ( array( 'rest_api_init', 'wp_abilities_api_init', 'wp_abilities_api_categories_init', 'plugins_loaded' ) as $hook ) {
 			remove_all_actions( $hook );
@@ -60,6 +60,10 @@ class KillSwitchSurfaceTest extends AbilitiesTestCase {
 		Bootstrap::reset_for_tests();
 		self::seed_gate();
 		Loader::register();
+		if ( $late_filter ) {
+			// A plugin sorted after BuddyBot (or a theme) adds the filter after register() ran (WP-21d, F-04).
+			add_filter( 'bbai_enabled', '__return_false' );
+		}
 		do_action( 'plugins_loaded' );
 		$GLOBALS['wp_rest_server'] = null;
 		$routes                    = rest_get_server()->get_routes( 'bbai/v1' );
@@ -85,6 +89,13 @@ class KillSwitchSurfaceTest extends AbilitiesTestCase {
 	public function test_filter_switch_registers_nothing() {
 		add_filter( 'bbai_enabled', '__return_false' );
 		$this->assert_nothing( $this->fresh_load(), 'filter' );
+	}
+
+	/**
+	 * WP-21d (F-04): the filter added after Loader::register() still stops the boot.
+	 */
+	public function test_filter_added_after_register_still_stops_the_boot() {
+		$this->assert_nothing( $this->fresh_load( true ), 'late filter' );
 	}
 
 	public function test_option_switch_registers_nothing() {

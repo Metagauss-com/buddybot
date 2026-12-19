@@ -9,6 +9,7 @@ namespace BuddyBot\Advisor\Google;
 
 use BuddyBot\Advisor\Analytics\PageResolver;
 use BuddyBot\Advisor\Analytics\Redirects\Redirect_Adapter;
+use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Storage\Repository\PageMapRepository;
 use BuddyBot\Advisor\Support\Clock;
 use BuddyBot\Advisor\Support\Hasher;
@@ -244,6 +245,9 @@ final class Page_Mapper {
 	 * @return void
 	 */
 	public static function on_post_updated( $post_id, $after, $before ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		if ( ! $after instanceof \WP_Post || ! $before instanceof \WP_Post ) {
 			return;
 		}
@@ -262,6 +266,9 @@ final class Page_Mapper {
 	 * @return void
 	 */
 	public static function on_delete_post( $post_id ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( PageMapRepository $r ) use ( $post_id ) {
 				$r->mark_gone( (int) $post_id );
@@ -276,6 +283,9 @@ final class Page_Mapper {
 	 * @return void
 	 */
 	public static function on_recheck( $post_id ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		self::guarded(
 			static function ( PageMapRepository $r ) use ( $post_id ) {
 				$r->mark_recheck_for_post( (int) $post_id );
@@ -293,6 +303,9 @@ final class Page_Mapper {
 	 * @return void
 	 */
 	public static function on_set_object_terms( $object_id, $terms, $tt_ids, $taxonomy ): void {
+		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
+			return;
+		}
 		unset( $terms, $tt_ids );
 		if ( in_array( (string) $taxonomy, PageResolver::LANG_TAXONOMIES, true ) ) {
 			self::on_recheck( (int) $object_id );

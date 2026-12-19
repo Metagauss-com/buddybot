@@ -117,6 +117,11 @@ final class Loader {
 	 * @return void
 	 */
 	public static function boot() {
+		// Re-check the kill switch: a plugin sorted after this one adds its `bbai_enabled` filter after register() ran (WP-21d, F-04).
+		if ( ! self::is_enabled() ) {
+			return;
+		}
+
 		$reason = self::gate_reason();
 
 		if ( '' !== $reason ) {
