@@ -185,12 +185,16 @@ describe( 'suggestion detail', () => {
 		).toBeTruthy();
 		// Defaults: passed op accepted, claim op rejected with the flag, conflict disabled.
 		expect(
-			within( c1 ).getByLabelText( 'Accept this change' ).checked
-		).toBe( true );
+			within( c1 )
+				.getByRole( 'button', { name: 'Accept this change' } )
+				.getAttribute( 'aria-pressed' )
+		).toBe( 'true' );
 		const c2 = card( 2 );
 		expect(
-			within( c2 ).getByLabelText( 'Reject this change' ).checked
-		).toBe( true );
+			within( c2 )
+				.getByRole( 'button', { name: 'Reject this change' } )
+				.getAttribute( 'aria-pressed' )
+		).toBe( 'true' );
 		expect(
 			within( c2 ).getByText( 'Check this fact before you accept.' )
 		).toBeTruthy();
@@ -205,7 +209,7 @@ describe( 'suggestion detail', () => {
 			)
 		).toBeTruthy();
 		within( c3 )
-			.getAllByRole( 'radio' )
+			.getAllByRole( 'button', { name: /(Accept|Reject) this change/ } )
 			.forEach( ( r ) => expect( r.disabled ).toBe( true ) );
 		expect( screen.getByText( '1 unchanged block hidden' ) ).toBeTruthy();
 		expect(
@@ -243,11 +247,15 @@ describe( 'suggestion detail', () => {
 		} );
 		await mount();
 		expect(
-			within( card( 1 ) ).getByLabelText( 'Reject this change' ).checked
-		).toBe( true );
+			within( card( 1 ) )
+				.getByRole( 'button', { name: 'Reject this change' } )
+				.getAttribute( 'aria-pressed' )
+		).toBe( 'true' );
 		expect(
-			within( card( 2 ) ).getByLabelText( 'Accept this change' ).checked
-		).toBe( true );
+			within( card( 2 ) )
+				.getByRole( 'button', { name: 'Accept this change' } )
+				.getAttribute( 'aria-pressed' )
+		).toBe( 'true' );
 	} );
 
 	it( 'toggles PATCH the whole list once after the debounce; Accept all skips conflicts', async () => {
@@ -257,6 +265,8 @@ describe( 'suggestion detail', () => {
 			fireEvent.click(
 				within( card( 2 ) ).getByLabelText( 'Accept this change' )
 			);
+		} );
+		await act( async () => {
 			fireEvent.click(
 				within( card( 1 ) ).getByLabelText( 'Reject this change' )
 			);

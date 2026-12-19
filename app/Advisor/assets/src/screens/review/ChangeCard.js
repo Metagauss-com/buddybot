@@ -1,7 +1,10 @@
 /**
- * One change card (WP-19b, UIX-051): a group labelled "Change n: <operation>", the diff, a
- * "Why this change" line and an Accept / Reject radio pair with a visible state word.
+ * One change card (WP-19b, UIX-051; header controls WP-QA-d11, DQ-33): a group labelled
+ * "Change n: <operation>" whose header holds an Accept / Reject toggle pair (`aria-pressed`)
+ * and a state chip, then the diff and a "Why this change" line. A grey rail turns green or red
+ * with the decision.
  */
+import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import BlockDiff from './BlockDiff';
 
@@ -93,7 +96,6 @@ export default function ChangeCard( {
 } ) {
 	const label = opLabel( op.op, op.before_markup );
 	const headId = `bbai-change-${ op.index }`;
-	const name = `bbai-decision-${ op.index }`;
 	const blocked = op.status !== 'ok';
 	const disabled = readOnly || blocked || op.readOnly;
 	const accepted = decision === 'accept';
@@ -102,20 +104,69 @@ export default function ChangeCard( {
 			role="group"
 			aria-labelledby={ headId }
 			className={ `bbai-change${ accepted ? ' is-accepted' : '' }${
-				blocked ? ' is-blocked' : ''
-			}` }
+				decision === 'reject' && ! blocked ? ' is-rejected' : ''
+			}${ blocked ? ' is-blocked' : '' }` }
 		>
-			<h3 id={ headId } className="bbai-change__title">
-				{ sprintf(
-					/* translators: 1: change number, 2: operation label. */
-					__(
-						'Change %1$d: %2$s',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					),
-					n,
-					label
-				) }
-			</h3>
+			<div className="bbai-change__head">
+				<h3 id={ headId } className="bbai-change__title">
+					{ sprintf(
+						/* translators: 1: change number, 2: operation label. */
+						__(
+							'Change %1$d: %2$s',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						),
+						n,
+						label
+					) }
+				</h3>
+				<div className="bbai-change__controls">
+					<span className="bbai-change__state">
+						{ accepted
+							? __(
+									'Accepted',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								)
+							: __(
+									'Rejected',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+					</span>
+					<Button
+						variant="secondary"
+						size="compact"
+						aria-pressed={ accepted }
+						aria-label={ __(
+							'Accept this change',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+						className="bbai-change__btn is-accept"
+						disabled={ disabled }
+						onClick={ () => onDecide( op.index, 'accept' ) }
+					>
+						{ __(
+							'Accept',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</Button>
+					<Button
+						variant="secondary"
+						size="compact"
+						aria-pressed={ decision === 'reject' }
+						aria-label={ __(
+							'Reject this change',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+						className="bbai-change__btn is-reject"
+						disabled={ disabled }
+						onClick={ () => onDecide( op.index, 'reject' ) }
+					>
+						{ __(
+							'Reject',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</Button>
+				</div>
+			</div>
 			{ op.status === 'conflict' && (
 				<p className="bbai-change__note is-warning">
 					{ __(
@@ -159,50 +210,6 @@ export default function ChangeCard( {
 					) }
 				</p>
 			) }
-			<div
-				role="radiogroup"
-				aria-labelledby={ headId }
-				className="bbai-change__toggle"
-			>
-				{ [ 'accept', 'reject' ].map( ( d ) => (
-					// eslint-disable-next-line jsx-a11y/label-has-associated-control -- the input is nested.
-					<label
-						key={ d }
-						className={ `bbai-seg${
-							decision === d ? ' is-checked' : ''
-						}` }
-					>
-						<input
-							type="radio"
-							name={ name }
-							value={ d }
-							checked={ decision === d }
-							disabled={ disabled }
-							onChange={ () => onDecide( op.index, d ) }
-						/>
-						{ d === 'accept'
-							? __(
-									'Accept this change',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								)
-							: __(
-									'Reject this change',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								) }
-					</label>
-				) ) }
-				<strong className="bbai-change__state">
-					{ accepted
-						? __(
-								'Accepted',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							)
-						: __(
-								'Rejected',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-				</strong>
-			</div>
 		</div>
 	);
 }

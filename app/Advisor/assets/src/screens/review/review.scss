@@ -330,7 +330,7 @@
 
 .bbai-change {
 	border: 1px solid #dcdcde;
-	border-inline-start-width: 4px;
+	border-inline-start: 3px solid #c3c4c7;
 	padding: 12px;
 	margin-block-end: 12px;
 
@@ -338,13 +338,44 @@
 		border-inline-start-color: #00a32a;
 	}
 
+	&.is-rejected {
+		border-inline-start-color: #d63638;
+	}
+
 	&.is-blocked {
 		background: #f6f7f7;
 	}
 
+	&__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 12px;
+		margin-block-end: 8px;
+	}
+
 	&__title {
 		font-size: 1em;
-		margin: 0 0 8px;
+		margin: 0;
+	}
+
+	&__controls {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	&__state {
+		color: #646970;
+		font-size: 12px;
+	}
+
+	// Pressed = the current decision (accent fill; text says Accept/Reject too).
+	&__btn[aria-pressed="true"] {
+		background: var(--bbai-accent);
+		border-color: var(--bbai-accent);
+		color: #fff;
 	}
 
 	&__note {
@@ -355,31 +386,6 @@
 	&__why {
 		font-size: 0.92em;
 		color: #50575e;
-	}
-
-	&__toggle {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px;
-	}
-
-	&__state {
-		margin-inline-start: auto;
-	}
-}
-
-.bbai-seg {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 4px 8px;
-	border: 1px solid #8c8f94;
-	border-radius: 2px;
-
-	&.is-checked {
-		border-color: #1d2327;
-		font-weight: 600;
 	}
 }
 
