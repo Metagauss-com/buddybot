@@ -25,6 +25,21 @@ function renderScreen( name, Screen, registry = createRegistry() ) {
 	};
 }
 
+/**
+ * Runs axe inside act after flushing late ariakit / Popover state updates (flaked under load).
+ *
+ * @param {Element} node Node to check.
+ * @return {Promise<Object>} axe result.
+ */
+async function check( node ) {
+	let res;
+	await act( async () => {} );
+	await act( async () => {
+		res = await axe( node );
+	} );
+	return res;
+}
+
 describe( 'screens', () => {
 	it( 'overview: loading, then empty state, both accessible', async () => {
 		let resolve;
@@ -40,10 +55,10 @@ describe( 'screens', () => {
 		} );
 		const { container } = renderScreen( 'overview', Overview );
 		expect( container.querySelector( '[aria-busy="true"]' ) ).toBeTruthy();
-		expect( await axe( container ) ).toHaveNoViolations();
+		expect( await check( container ) ).toHaveNoViolations();
 		await act( async () => resolve( { active_run: null } ) );
 		await screen.findByText( /No Google data yet/ );
-		expect( await axe( container ) ).toHaveNoViolations();
+		expect( await check( container ) ).toHaveNoViolations();
 		apiFetch.mockReset();
 	} );
 
@@ -58,7 +73,7 @@ describe( 'screens', () => {
 		expect(
 			screen.getByRole( 'button', { name: 'Try again' } )
 		).toBeTruthy();
-		expect( await axe( container ) ).toHaveNoViolations();
+		expect( await check( container ) ).toHaveNoViolations();
 	} );
 
 	it( 'module off replaces the screen', async () => {
@@ -70,7 +85,7 @@ describe( 'screens', () => {
 		await waitFor( () =>
 			expect( screen.getAllByText( /switched off/ ).length ).toBe( 1 )
 		);
-		expect( await axe( container ) ).toHaveNoViolations();
+		expect( await check( container ) ).toHaveNoViolations();
 	} );
 
 	it( 'session expired shows the reload notice', async () => {

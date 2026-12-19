@@ -111,9 +111,29 @@ function primaries( container ) {
 	return container.querySelectorAll( '.is-primary' );
 }
 
+/**
+ * Flushes late ariakit TabPanel / Popover state updates (they land after the first render and,
+ * under load, outside any act), then runs axe inside act so no update is left unwrapped.
+ *
+ * @param {Element} node Node to check.
+ * @return {Promise<Object>} axe result.
+ */
+async function check( node ) {
+	let res;
+	await act( async () => {} );
+	await act( async () => {
+		res = await axe( node );
+	} );
+	return res;
+}
+
 afterEach( () => {
 	jest.useRealTimers();
 	apiFetch.mockReset();
+	Object.defineProperty( document, 'visibilityState', {
+		value: 'visible',
+		configurable: true,
+	} );
 } );
 
 describe( 'overview', () => {
@@ -131,11 +151,7 @@ describe( 'overview', () => {
 				.closest( 'a' )
 				.getAttribute( 'href' )
 		).toContain( 'page=bbai-review' );
-		let res;
-		await act( async () => {
-			res = await axe( container );
-		} );
-		expect( res ).toHaveNoViolations();
+		expect( await check( container ) ).toHaveNoViolations();
 	} );
 
 	it( 'zero pending: Run BuddyBot now is the one primary and runs after a dry-run confirm', async () => {
@@ -289,7 +305,7 @@ describe( 'overview', () => {
 		expect( screen.getByText( 'In 3 hours' ) ).toBeTruthy();
 		expect( screen.getByText( /Run #4/ ) ).toBeTruthy();
 		expect( container.textContent ).not.toMatch( /ended/ );
-		expect( await axe( container ) ).toHaveNoViolations();
+		expect( await check( container ) ).toHaveNoViolations();
 	} );
 
 	it( 'runBadge and timeUntil', () => {
@@ -354,7 +370,7 @@ describe( 'overview', () => {
 		} );
 		let r = renderWith( Overview, BOOT );
 		await screen.findByText( 'No Google data yet' );
-		expect( await axe( r.container ) ).toHaveNoViolations();
+		expect( await check( r.container ) ).toHaveNoViolations();
 		r.unmount();
 
 		routes( {
@@ -377,7 +393,7 @@ describe( 'overview', () => {
 		expect( head ).not.toBeNull();
 		expect( head.querySelector( '.bbai-age' ) ).not.toBeNull();
 		expect( ga4[ 0 ].closest( '.components-notice' ) ).toBeNull();
-		expect( await axe( r.container ) ).toHaveNoViolations();
+		expect( await check( r.container ) ).toHaveNoViolations();
 		r.unmount();
 
 		routes( {
@@ -395,7 +411,7 @@ describe( 'overview', () => {
 		r = renderWith( Overview, BOOT );
 		await screen.findByText( 'Reconnect Google' );
 		await screen.findAllByText( 'Could not load your Google numbers.' );
-		expect( await axe( r.container ) ).toHaveNoViolations();
+		expect( await check( r.container ) ).toHaveNoViolations();
 	} );
 
 	it( 'setup line shows n of 7 for users who see the overview before setup ends', async () => {
@@ -479,7 +495,9 @@ describe( 'overview', () => {
 			value: 'hidden',
 			configurable: true,
 		} );
-		document.dispatchEvent( new Event( 'visibilitychange' ) );
+		await act( async () => {
+			document.dispatchEvent( new Event( 'visibilitychange' ) );
+		} );
 		const hidden = count();
 		await act( async () => jest.advanceTimersByTime( 30000 ) );
 		expect( count() ).toBe( hidden );
@@ -539,11 +557,9 @@ describe( 'needs you task cards (DQ-19)', () => {
 		).toBe( '1' );
 		expect( screen.getByText( '1 task' ) ).toBeTruthy();
 		// Late tab-panel updates land inside act (flaked under full-suite load).
-		let res;
-		await act( async () => {
-			res = await axe( container.querySelector( '.bbai-needs' ) );
-		} );
-		expect( res ).toHaveNoViolations();
+		expect(
+			await check( container.querySelector( '.bbai-needs' ) )
+		).toHaveNoViolations();
 	}, 30000 );
 } );
 
