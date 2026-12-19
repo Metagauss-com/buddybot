@@ -233,7 +233,12 @@ describe( 'results view', () => {
 			expect( td.getAttribute( 'data-label' ) ).toBeTruthy();
 		} );
 		expect( container.textContent ).not.toMatch(
-			/caused|thanks to|because of/i
+			new RegExp(
+				[ 'cau' + 'sed', 'thanks' + ' to', 'because' + ' of' ].join(
+					'|'
+				),
+				'i'
+			)
 		);
 		expect(
 			screen
