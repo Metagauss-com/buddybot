@@ -102,7 +102,11 @@
 	}
 
 	&__title {
+		display: -webkit-box;
+		overflow: hidden;
 		font-weight: 600;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
 	}
 
 	&__meta {

@@ -26,6 +26,7 @@ import NewPostPreview from './NewPostPreview';
 import ManualTask from './ManualTask';
 import UndoApplied from './UndoApplied';
 import { blockCount, renderSafe } from './safeMarkup';
+import { displayTitle } from './util';
 
 /**
  * Debounced whole-list PATCH of decisions; one request in flight, the latest list wins.
@@ -338,8 +339,11 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 				tabIndex={ -1 }
 				className="bbai-canvas__title"
 				id="bbai-canvas-title"
+				title={
+					displayTitle( item.title ).cut ? item.title : undefined
+				}
 			>
-				{ item.title ||
+				{ displayTitle( item.title ).text ||
 					sprintf(
 						/* translators: %d: suggestion id. */
 						__(

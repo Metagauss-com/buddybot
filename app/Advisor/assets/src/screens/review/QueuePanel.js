@@ -4,6 +4,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { StatusChip, TypeLabel } from './Chips';
+import { displayTitle } from './util';
 
 export const optionId = ( id ) => `bbai-sug-${ id }`;
 
@@ -53,8 +54,13 @@ export default function QueuePanel( { items, current, onSelect, labelId } ) {
 					className={ `bbai-queue__item${ r.id === current ? ' is-current' : '' }` }
 					onClick={ () => onSelect( r.id ) }
 				>
-					<span className="bbai-queue__title">
-						{ r.title ||
+					<span
+						className="bbai-queue__title"
+						title={
+							displayTitle( r.title ).cut ? r.title : undefined
+						}
+					>
+						{ displayTitle( r.title ).text ||
 							__(
 								'(no title)',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'

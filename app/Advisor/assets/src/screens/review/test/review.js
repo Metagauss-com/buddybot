@@ -10,7 +10,7 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import { speak } from '@wordpress/a11y';
 import Screen from '../Screen';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
-import { readArgs, listQuery, QUEUE_STATUSES } from '../util';
+import { displayTitle, readArgs, listQuery, QUEUE_STATUSES } from '../util';
 import { ignoreEvent } from '../useShortcuts';
 
 // D-158: generous async limits so axe and findBy* do not flake under full-suite load.
@@ -542,5 +542,41 @@ describe( 'review screen', () => {
 		expect( document.activeElement ).not.toBe( stops[ 0 ] );
 		expect( document.activeElement.getAttribute( 'tabindex' ) ).toBe( '0' );
 		await settleTooltips();
+	} );
+} );
+
+describe( 'long titles (DQ-29)', () => {
+	const long = 'Rewrite the opening of the pruning guide so it answers '
+		.repeat( 4 )
+		.slice( 0, 190 );
+
+	it( 'cuts a 190-character title at a word boundary with an ellipsis', () => {
+		const d = displayTitle( long );
+		expect( d.cut ).toBe( true );
+		expect( d.text.endsWith( '\u2026' ) ).toBe( true );
+		const words = long.split( ' ' );
+		const last = d.text.slice( 0, -1 ).split( ' ' ).pop();
+		expect( words ).toContain( last );
+		expect( displayTitle( 'Short title' ) ).toEqual( {
+			text: 'Short title',
+			cut: false,
+		} );
+	} );
+
+	it( 'queue row shows the cut text and the stored title as a tooltip', async () => {
+		setUrl( '?page=bbai-review' );
+		window.scrollTo = jest.fn();
+		window.matchMedia = undefined;
+		routes( {}, [ row( 1, { title: long } ), row( 2 ) ] );
+		await mount();
+		const box = await screen.findByRole( 'listbox' );
+		const t = box.querySelector( '.bbai-queue__title' );
+		expect( t.textContent ).toBe( displayTitle( long ).text );
+		expect( t.getAttribute( 'title' ) ).toBe( long );
+		expect(
+			box
+				.querySelectorAll( '.bbai-queue__title' )[ 1 ]
+				.hasAttribute( 'title' )
+		).toBe( false );
 	} );
 } );

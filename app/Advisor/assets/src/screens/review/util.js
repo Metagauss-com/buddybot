@@ -22,6 +22,30 @@ export const QUEUE_STATUSES = [
 // Queue rows that cannot be accepted until refreshed (DQ-28): not in the menu badge count.
 export const REFRESH_STATUSES = [ 'stale', 'expired', 'regenerate_requested' ];
 
+// Titles are stored cut at 190 characters (Finalize_Stage, mb_substr); DQ-29.
+export const TITLE_CUT = 190;
+
+/**
+ * Display title: a stored title that reached the 190-character cut ends mid-word, so it is
+ * shortened to the last word boundary with an ellipsis. `cut` tells the caller to add the stored
+ * text as a tooltip.
+ *
+ * @param {string} title Stored title.
+ * @return {{text:string,cut:boolean}} Display text.
+ */
+export function displayTitle( title ) {
+	const t = String( title || '' );
+	if ( [ ...t ].length < TITLE_CUT ) {
+		return { text: t, cut: false };
+	}
+	const space = t.lastIndexOf( ' ' );
+	const base = ( space > 0 ? t.slice( 0, space ) : t ).replace(
+		/[\s,;:.\-]+$/,
+		''
+	);
+	return { text: base + '\u2026', cut: true };
+}
+
 // List view filter: every status except `superseded`.
 export const LIST_STATUSES = [
 	'proposed',

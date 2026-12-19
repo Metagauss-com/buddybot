@@ -27,6 +27,7 @@ import {
 	LIST_STATUSES,
 	MAX_BULK,
 	PER_PAGE,
+	displayTitle,
 	TYPES,
 	failText,
 	listQuery,
@@ -282,7 +283,7 @@ export default function ListView( { args, sort, onSort, onOpen } ) {
 					<tbody>
 						{ items.map( ( r ) => {
 							const title =
-								r.title ||
+								displayTitle( r.title ).text ||
 								__(
 									'(no title)',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -324,6 +325,11 @@ export default function ListView( { args, sort, onSort, onOpen } ) {
 									>
 										<a
 											href={ `?page=bbai-review&suggestion=${ r.id }` }
+											title={
+												displayTitle( r.title ).cut
+													? r.title
+													: undefined
+											}
 											onClick={ ( e ) => {
 												e.preventDefault();
 												onOpen( r.id );
