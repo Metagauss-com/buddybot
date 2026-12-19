@@ -205,6 +205,35 @@ final class LogRepository extends BaseRepository {
 	 * @return int[]
 	 */
 	public function prune_ids( array $level_cutoffs_gmt, int $limit = 1000 ): array {
+		list( $where, $args ) = self::prune_where( $level_cutoffs_gmt );
+		if ( '' === $where ) {
+			return array();
+		}
+		return $this->select_ids( $where, $args, $limit );
+	}
+
+	/**
+	 * How many rows prune_ids() would offer in total: the same condition, no viewer window (H-49).
+	 *
+	 * @param array<int,string> $level_cutoffs_gmt Level (exact, e.g. 100) => cutoff GMT.
+	 * @return int
+	 */
+	public function count_prunable( array $level_cutoffs_gmt ): int {
+		list( $where, $args ) = self::prune_where( $level_cutoffs_gmt );
+		if ( '' === $where ) {
+			return 0;
+		}
+		$table = $this->table();
+		return (int) $this->value( "SELECT COUNT(*) FROM {$table} WHERE {$where}", $args );
+	}
+
+	/**
+	 * The one WHERE of the prune candidates: rows of each level older than that level's cutoff.
+	 *
+	 * @param array<int,string> $level_cutoffs_gmt Level => cutoff GMT.
+	 * @return array{0:string,1:array}
+	 */
+	private static function prune_where( array $level_cutoffs_gmt ): array {
 		$or   = array();
 		$args = array();
 		foreach ( $level_cutoffs_gmt as $level => $cutoff ) {
@@ -212,10 +241,7 @@ final class LogRepository extends BaseRepository {
 			$args[] = (int) $level;
 			$args[] = (string) $cutoff;
 		}
-		if ( array() === $or ) {
-			return array();
-		}
-		return $this->select_ids( implode( ' OR ', $or ), $args, $limit );
+		return array( implode( ' OR ', $or ), $args );
 	}
 
 	/**

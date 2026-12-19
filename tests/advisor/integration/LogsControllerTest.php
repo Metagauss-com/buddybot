@@ -129,6 +129,54 @@ class LogsControllerTest extends RestTestCase {
 		$this->assertSame( 1, ( new LogRepository() )->count_rows(), 'clear keeps one "Logs cleared" row' );
 	}
 
+	/**
+	 * H-49: the count behind "Delete old entries" uses the delete's own condition, so rows older
+	 * than the viewer window (hidden from GET /logs) are counted and then really deleted.
+	 */
+	public function test_h49_older_count_matches_the_delete_including_rows_hidden_from_the_viewer() {
+		$this->seed( array( 'created_gmt' => Clock::now_gmt( -90 * DAY_IN_SECONDS ) ) );
+		$this->seed( array( 'created_gmt' => Clock::now_gmt( -45 * DAY_IN_SECONDS ), 'level' => LogRepository::LEVELS['error'] ) );
+		$this->seed( array( 'created_gmt' => Clock::now_gmt( -10 * DAY_IN_SECONDS ) ) );
+		$this->seed( array() );
+		$viewer = $this->req( 'GET', '/logs', null, false );
+		$this->assertSame( '2', $viewer->get_headers()['X-WP-Total'], 'the viewer hides rows past the retention window' );
+		$this->assertSame( 3, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 7 ) )->get_data()['count'] );
+		$this->assertSame( 2, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 30 ) )->get_data()['count'] );
+		$this->assertSame( 1, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 60 ) )->get_data()['count'] );
+		$this->assertSame( 0, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 365 ) )->get_data()['count'] );
+		$res = $this->req( 'DELETE', '/logs', array( 'confirm' => true, 'older_than_days' => 30 ) );
+		$this->assertSame( 2, $res->get_data()['deleted'], 'deletes what the count promised' );
+		$this->assertSame( 0, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 30 ) )->get_data()['count'] );
+	}
+
+	public function test_h49_older_route_validates_days_and_is_manage_only() {
+		$this->assertSame( 400, $this->req( 'GET', '/logs/older', null, false )->get_status(), 'days is required' );
+		$this->assertSame( 400, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 0 ) )->get_status() );
+		$this->assertSame( 400, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 5000 ) )->get_status() );
+		$subscriber = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		wp_set_current_user( $subscriber );
+		$this->assertSame( 403, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 7 ) )->get_status() );
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, $this->req( 'GET', '/logs/older', null, false, array( 'days' => 7 ) )->get_status() );
+		wp_set_current_user( $this->admin );
+	}
+
+	public function test_h49_older_count_costs_one_count_query() {
+		$this->seed( array() );
+		$this->req( 'GET', '/logs/older', null, false, array( 'days' => 7 ) ); // Warm caches.
+		$sql = array();
+		$cb  = static function ( $q ) use ( &$sql ) {
+			$sql[] = $q;
+			return $q;
+		};
+		add_filter( 'query', $cb );
+		$this->req( 'GET', '/logs/older', null, false, array( 'days' => 7 ) );
+		remove_filter( 'query', $cb );
+		$counts = array_filter( $sql, static fn( $q ) => false !== stripos( $q, 'COUNT(*)' ) );
+		$this->assertCount( 1, $counts );
+		$this->assertLessThanOrEqual( 3, count( $sql ), 'route total: one count plus the limiter' );
+	}
+
 	public function test_debug_window_auto_expiry() {
 		$res = $this->req( 'POST', '/logs/debug', array( 'duration' => '1h' ) );
 		$this->assertSame( 200, $res->get_status() );

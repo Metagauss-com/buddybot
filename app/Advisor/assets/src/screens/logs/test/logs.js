@@ -223,6 +223,7 @@ describe( 'logs screen', () => {
 
 	it( 'prune asks first and calls only DELETE /logs', async () => {
 		const calls = routes( {
+			'GET /logs/older': { days: 7, count: 7 },
 			'DELETE /logs': { deleted: 7 },
 		} );
 		const { container } = await mount();
@@ -231,7 +232,7 @@ describe( 'logs screen', () => {
 		const dialog = await screen.findByRole( 'dialog' );
 		expect(
 			within( dialog ).getByText(
-				/permanently deletes 7 entries older than 30 days/
+				/permanently deletes 7 entries older than 7 days/
 			)
 		).toBeTruthy();
 		expect( await a11y( container ) ).toHaveNoViolations();
@@ -244,9 +245,25 @@ describe( 'logs screen', () => {
 			'DELETE /logs',
 		] );
 		expect( writes[ 0 ].data ).toEqual( {
-			older_than_days: 30,
+			older_than_days: 7,
 			confirm: true,
 		} );
+		// H-49: the count came from /logs/older with the same number of days, not from the viewer list.
+		const asks = calls.filter( ( c ) => c.route === '/logs/older' );
+		expect( asks.length ).toBe( 1 );
+		expect( asks[ 0 ].path ).toMatch( /days=7/ );
+		expect(
+			calls.some( ( c ) => c.route === '/logs' && /to=/.test( c.path ) )
+		).toBe( false );
+	} );
+
+	it( 'prune says nothing to delete when the count is zero', async () => {
+		routes( { 'GET /logs/older': { days: 7, count: 0 } } );
+		await mount();
+		fireEvent.click( screen.getByText( 'Delete old entries' ) );
+		fireEvent.click( screen.getByText( 'Delete older entries now' ) );
+		await act( async () => {} );
+		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
 	} );
 
 	it( 'bundle sits in the page head; the strip is one row (DQ-24)', async () => {

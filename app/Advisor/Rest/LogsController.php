@@ -44,6 +44,7 @@ final class LogsController {
 	public const ROUTES = array(
 		'list'   => array( 'GET', '/logs', Capabilities::MANAGE, false, array( 120, 60 ), 'list_logs' ),
 		'purge'  => array( 'DELETE', '/logs', Capabilities::MANAGE, true, array( 6, 3600 ), 'purge' ),
+		'older'  => array( 'GET', '/logs/older', Capabilities::MANAGE, false, array( 60, 60 ), 'older' ),
 		'show'   => array( 'GET', '/logs/(?P<id>\d+)', Capabilities::MANAGE, false, array( 120, 60 ), 'show' ),
 		'debug'  => array( 'POST', '/logs/debug', Capabilities::MANAGE, true, array( 12, 3600 ), 'debug' ),
 		'client' => array( 'POST', '/logs/client', Capabilities::REVIEW, true, array( 10, 600 ), 'client' ),
@@ -100,6 +101,16 @@ final class LogsController {
 			$args['from']    = $str;
 			$args['to']      = $str;
 			return $args;
+		}
+		if ( 'older' === $key ) {
+			return array(
+				'days' => array(
+					'type'     => 'integer',
+					'minimum'  => 1,
+					'maximum'  => 3650,
+					'required' => true,
+				),
+			);
 		}
 		if ( 'ledger' === $key ) {
 			return array(
@@ -231,11 +242,7 @@ final class LogsController {
 		if ( ! is_int( $days ) || $days < 1 || $days > 3650 ) {
 			return BaseController::invalid( 'older_than_days' );
 		}
-		$cutoff = Clock::now_gmt( -$days * DAY_IN_SECONDS );
-		$levels = array();
-		foreach ( LogRepository::LEVELS as $level ) {
-			$levels[ $level ] = $cutoff;
-		}
+		$levels  = self::older_levels( $days );
 		$deleted = 0;
 		for ( $i = 0; $i < 50; $i++ ) {
 			$ids = $repo->prune_ids( $levels, 1000 );
@@ -253,6 +260,37 @@ final class LogsController {
 			)
 		);
 		return array( 'deleted' => $deleted );
+	}
+
+	/**
+	 * GET /logs/older?days=N: how many entries DELETE /logs with the same `older_than_days` removes (H-49).
+	 * It counts with the delete's own condition, so rows hidden from the viewer by the retention
+	 * window are counted too.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array
+	 */
+	public static function older( $request ) {
+		$days = (int) $request['days'];
+		return array(
+			'days'  => $days,
+			'count' => ( new LogRepository() )->count_prunable( self::older_levels( $days ) ),
+		);
+	}
+
+	/**
+	 * Level => cutoff map of an older-than-days delete (shared by the count and the delete).
+	 *
+	 * @param int $days Days.
+	 * @return array<int,string>
+	 */
+	private static function older_levels( int $days ): array {
+		$cutoff = Clock::now_gmt( -$days * DAY_IN_SECONDS );
+		$levels = array();
+		foreach ( LogRepository::LEVELS as $level ) {
+			$levels[ $level ] = $cutoff;
+		}
+		return $levels;
 	}
 
 	/**

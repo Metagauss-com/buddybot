@@ -16,7 +16,7 @@ import { speak } from '@wordpress/a11y';
 import {
 	del,
 	download,
-	getWithHeaders,
+	get,
 	post,
 	saveBlob,
 } from '../../api/client';
@@ -247,20 +247,6 @@ export function BundleControl() {
 }
 
 /**
- * Cut-off "Y-m-d H:i:s" (UTC) for an older-than-days prune.
- *
- * @param {number} days Days.
- * @param {number} now  Now in ms.
- * @return {string} GMT text.
- */
-export function cutoffGmt( days, now = Date.now() ) {
-	return new Date( now - days * 86400000 )
-		.toISOString()
-		.slice( 0, 19 )
-		.replace( 'T', ' ' );
-}
-
-/**
  * Retention select + "Delete older entries now" with confirm. Only DELETE /logs is called
  * (UIX-073: run history and the ledger are kept).
  *
@@ -270,7 +256,7 @@ export function cutoffGmt( days, now = Date.now() ) {
  */
 export function RetentionControl( { onDeleted = () => {} } ) {
 	const toast = useToast();
-	const [ days, setDays ] = useState( '30' );
+	const [ days, setDays ] = useState( '7' );
 	const [ count, setCount ] = useState( null );
 	const [ busy, setBusy ] = useState( false );
 	const [ panel, setPanel ] = useState( false );
@@ -278,11 +264,9 @@ export function RetentionControl( { onDeleted = () => {} } ) {
 	const ask = async () => {
 		setBusy( true );
 		try {
-			const { header } = await getWithHeaders( '/logs', {
-				to: cutoffGmt( Number( days ) ),
-				per_page: 1,
-			} );
-			const n = Number( header( 'X-WP-Total' ) ) || 0;
+			// H-49: the count uses the delete's own condition (rows past the viewer window included).
+			const out = await get( '/logs/older', { days: Number( days ) } );
+			const n = Number( out && out.count ) || 0;
 			if ( n === 0 ) {
 				toast(
 					__(
