@@ -19,7 +19,7 @@ import Sidebar from './Sidebar';
 import Toolbar from './Toolbar';
 import DecisionBar from './DecisionBar';
 import { useShortcut } from './useShortcuts';
-import { queueQuery, setArgs } from './util';
+import { queueQuery, REFRESH_STATUSES, setArgs } from './util';
 import Tour from '../../shell/Tour';
 import { reviewTour } from './tour';
 
@@ -334,6 +334,11 @@ export default function Workspace( {
 		/>
 	);
 	const pending = status.data ? Number( status.data.pending_review ) || 0 : 0;
+	// DQ-28: the menu badge and `pending` count proposed + needs_input; the queue also lists
+	// rows that need a refresh first (stale, expired, regenerate_requested). Count those apart.
+	const refresh = items.filter( ( r ) =>
+		REFRESH_STATUSES.includes( r.status )
+	).length;
 	// Toolbar actions appear with the first detail answer, all at once: drawn earlier they
 	// changed width while loading and the toolbar wrapped and unwrapped (layout shift,
 	// WP-QA-d1).
@@ -459,14 +464,28 @@ export default function Workspace( {
 			) }
 			<div className="bbai-review__statusbar">
 				{ sprintf(
-					/* translators: %d: suggestions waiting. */
+					/* translators: %d: suggestions ready to act on (proposed + needs input). */
 					_n(
-						'%d suggestion waiting for review',
-						'%d suggestions waiting for review',
+						'%d waiting for review',
+						'%d waiting for review',
 						pending,
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					),
 					pending
+				) }
+				{ refresh > 0 && (
+					<span className="bbai-review__statusbar-muted">
+						{ sprintf(
+							/* translators: %d: queue rows that must be refreshed before they can be accepted. */
+							_n(
+								', %d needs a refresh',
+								', %d need a refresh',
+								refresh,
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+							refresh
+						) }
+					</span>
 				) }
 			</div>
 			<Drawer

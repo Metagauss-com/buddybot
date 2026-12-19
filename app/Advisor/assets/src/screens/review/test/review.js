@@ -75,7 +75,12 @@ function routes( extra = {}, rows = ROWS, ui = { v: 1 } ) {
 						'X-WP-Total': String( rows.length ),
 					} )
 				: resp( rows, { 'X-WP-Total': String( rows.length ) } ),
-		'GET /status': { active_run: null, pending_review: rows.length },
+		'GET /status': {
+			active_run: null,
+			pending_review: rows.filter( ( r ) =>
+				[ 'proposed', 'needs_input' ].includes( r.status )
+			).length,
+		},
 		'GET /ui-state': ui,
 		'PUT /ui-state': ( o ) => ( { v: 1, ...o.data } ),
 		...extra,
@@ -134,7 +139,12 @@ describe( 'review screen', () => {
 		).toBeTruthy();
 		expect( within( box ).getByText( 'Check again' ) ).toBeTruthy();
 		expect( within( box ).getByText( 'Post changed' ) ).toBeTruthy();
-		expect( screen.getByText( 'Suggestion 1 of 3' ) ).toBeTruthy();
+		// DQ-28: position counts the whole queue; the status bar splits ready from refresh.
+		expect( screen.getByText( '1 of 3 in queue' ) ).toBeTruthy();
+		const bar = container.querySelector( '.bbai-review__statusbar' );
+		expect( bar.textContent ).toBe(
+			'2 waiting for review, 1 needs a refresh'
+		);
 		expect( container.querySelector( '#bbai-review-canvas' ) ).toBeTruthy();
 		expect( await a11y( container ) ).toHaveNoViolations();
 	} );

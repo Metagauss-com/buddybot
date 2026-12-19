@@ -19,6 +19,9 @@ export const QUEUE_STATUSES = [
 	'regenerate_requested',
 ];
 
+// Queue rows that cannot be accepted until refreshed (DQ-28): not in the menu badge count.
+export const REFRESH_STATUSES = [ 'stale', 'expired', 'regenerate_requested' ];
+
 // List view filter: every status except `superseded`.
 export const LIST_STATUSES = [
 	'proposed',

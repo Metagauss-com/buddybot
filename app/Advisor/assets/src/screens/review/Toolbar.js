@@ -142,9 +142,9 @@ export default function Toolbar( {
 			{ total > 0 && position > 0 && (
 				<span className="bbai-toolbar__position">
 					{ sprintf(
-						/* translators: 1: position, 2: total in the queue. */
+						/* translators: 1: position, 2: number of rows in the queue. */
 						__(
-							'Suggestion %1$d of %2$d',
+							'%1$d of %2$d in queue',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						),
 						position,
