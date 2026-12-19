@@ -3,7 +3,7 @@
  * Up/Down, Home and End move the selection (selection follows focus), click selects.
  */
 import { __ } from '@wordpress/i18n';
-import { StatusChip, TypeLabel } from './Chips';
+import { ImpactPill, StatusChip, TypeLabel } from './Chips';
 import { displayTitle } from './util';
 
 export const optionId = ( id ) => `bbai-sug-${ id }`;
@@ -54,6 +54,10 @@ export default function QueuePanel( { items, current, onSelect, labelId } ) {
 					className={ `bbai-queue__item${ r.id === current ? ' is-current' : '' }` }
 					onClick={ () => onSelect( r.id ) }
 				>
+					<span className="bbai-queue__pills">
+						<TypeLabel type={ r.type } pill />
+						<ImpactPill priority={ r.priority } />
+					</span>
 					<span
 						className="bbai-queue__title"
 						title={
@@ -67,10 +71,10 @@ export default function QueuePanel( { items, current, onSelect, labelId } ) {
 							) }
 					</span>
 					<span className="bbai-queue__meta">
-						<TypeLabel type={ r.type } />
 						<StatusChip
 							status={ r.status }
 							recheck={ !! Number( r.needs_recheck ) }
+							pill
 						/>
 					</span>
 				</li>

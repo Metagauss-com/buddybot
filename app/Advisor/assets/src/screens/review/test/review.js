@@ -10,7 +10,13 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import { speak } from '@wordpress/a11y';
 import Screen from '../Screen';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
-import { displayTitle, readArgs, listQuery, QUEUE_STATUSES } from '../util';
+import {
+	displayTitle,
+	impactInfo,
+	readArgs,
+	listQuery,
+	QUEUE_STATUSES,
+} from '../util';
 import { ignoreEvent } from '../useShortcuts';
 
 // D-158: generous async limits so axe and findBy* do not flake under full-suite load.
@@ -578,5 +584,41 @@ describe( 'long titles (DQ-29)', () => {
 				.querySelectorAll( '.bbai-queue__title' )[ 1 ]
 				.hasAttribute( 'title' )
 		).toBe( false );
+	} );
+} );
+
+describe( 'queue pills (DQ-32)', () => {
+	it( 'maps priority to an impact level; none without a priority', () => {
+		expect( impactInfo( 90 ).level ).toBe( 'high' );
+		expect( impactInfo( 50 ).level ).toBe( 'medium' );
+		expect( impactInfo( 20 ).level ).toBe( 'low' );
+		expect( impactInfo( 0 ) ).toBeNull();
+		expect( impactInfo( undefined ) ).toBeNull();
+	} );
+
+	it( 'rows show type, impact and status pills with words; axe clean', async () => {
+		setUrl( '?page=bbai-review' );
+		window.scrollTo = jest.fn();
+		window.matchMedia = undefined;
+		routes( {}, [
+			row( 1, { priority: 90 } ),
+			row( 2, { status: 'needs_input', priority: 0 } ),
+		] );
+		const { container } = await mount();
+		const box = await screen.findByRole( 'listbox' );
+		const [ a, b ] = within( box ).getAllByRole( 'option' );
+		expect(
+			within( a ).getByText( 'Edit existing' ).closest( '.bbai-pill' )
+		).toBeTruthy();
+		expect(
+			within( a )
+				.getByText( 'High impact' )
+				.closest( '.bbai-impact--high' )
+		).toBeTruthy();
+		expect( b.querySelector( '.bbai-impact' ) ).toBeNull();
+		expect(
+			within( b ).getByText( 'Needs your input' ).closest( '.bbai-pill' )
+		).toBeTruthy();
+		expect( await a11y( container ) ).toHaveNoViolations();
 	} );
 } );

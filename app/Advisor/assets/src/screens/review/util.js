@@ -46,6 +46,48 @@ export function displayTitle( title ) {
 	return { text: base + '\u2026', cut: true };
 }
 
+/**
+ * Impact level from the stored priority (Finalize_Stage::priority: plan order plus the
+ * expected-impact bonus; the "Impact" sort orders by it). DQ-32.
+ *
+ * @param {*} priority Stored priority.
+ * @return {?{level:string,bars:number,label:string}} Level or null without a priority.
+ */
+export function impactInfo( priority ) {
+	const p = Number( priority );
+	if ( ! Number.isFinite( p ) || p <= 0 ) {
+		return null;
+	}
+	if ( p >= 70 ) {
+		return {
+			level: 'high',
+			bars: 3,
+			label: __(
+				'High impact',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+		};
+	}
+	if ( p >= 40 ) {
+		return {
+			level: 'medium',
+			bars: 2,
+			label: __(
+				'Medium impact',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+		};
+	}
+	return {
+		level: 'low',
+		bars: 1,
+		label: __(
+			'Low impact',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+	};
+}
+
 // List view filter: every status except `superseded`.
 export const LIST_STATUSES = [
 	'proposed',
