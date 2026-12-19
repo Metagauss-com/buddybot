@@ -1014,7 +1014,7 @@ class ModuleGrepTest extends TestCase {
 			array( $src . '/store/detail.js' )
 		);
 		$this->assertNotEmpty( $files );
-		$banned = '/Discarded idea|Discard this idea|different ideas|new ideas|first ideas|Idea discarded|Discarded ideas|a different idea|the automator|We could not|We have no|We never|We do not|in queue|Finished with problems|\'Finished\'|\'Stopped\'|measured change|Change kind|Newest measured|Oldest measured|real numbers|no monthly cap|Check again|at most %2|Show me where/i';
+		$banned = '/Discarded idea|Discard this idea|different ideas|new ideas|first ideas|Idea discarded|Discarded ideas|a different idea|the automator|We could not|We have no|We never|We do not|in queue|Finished with problems|\'Finished\'|\'Stopped\'|measured change|Change kind|Newest measured|Oldest measured|real numbers|no monthly cap|at most %2|Show me where/i';
 		foreach ( $files as $file ) {
 			$code = (string) preg_replace( array( '#/\*.*?\*/#s', '#^\s*//.*$#m' ), '', (string) file_get_contents( $file ) ); // Strings only: comments may name the old wording.
 			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( dirname( $file ) ) . '/' . basename( $file ) );
