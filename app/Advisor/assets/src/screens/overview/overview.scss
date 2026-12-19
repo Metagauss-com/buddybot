@@ -180,3 +180,29 @@
 		order: -1;
 	}
 }
+
+// Tabs (WP-QA-d7, DQ-22): flush with the cards;
+// unread count as a core-style badge.
+.bbai-overview-tabs {
+
+	.nav-tab:first-child {
+		margin-inline-start: 0;
+	}
+}
+
+.bbai-tabcount {
+	display: inline-block;
+	box-sizing: border-box;
+	min-inline-size: 18px;
+	block-size: 18px;
+	margin-inline-start: 6px;
+	padding-inline: 5px;
+	border-radius: 9px;
+	background: #d63638;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	text-align: center;
+	vertical-align: 1px;
+}

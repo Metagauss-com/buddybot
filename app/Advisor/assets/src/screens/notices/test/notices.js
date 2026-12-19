@@ -81,8 +81,11 @@ function counts() {
 	return {
 		bar: bell.querySelector( '.ab-label' ).textContent,
 		label: bell.getAttribute( 'aria-label' ),
-		tab: screen.getByRole( 'link', { name: /Notifications \(/ } )
-			.textContent,
+		tab: (
+			screen
+				.getByRole( 'link', { name: /^Notifications/ } )
+				.querySelector( '.pending-count' ) || { textContent: '0' }
+		).textContent,
 	};
 }
 
@@ -203,7 +206,7 @@ describe( 'notifications tab', () => {
 			const c = counts();
 			expect( c.bar ).toBe( k ? `BuddyBot: ${ k } new` : 'BuddyBot' );
 			expect( c.label ).toBe( `Notifications, ${ k } unread` );
-			expect( c.tab ).toBe( `Notifications (${ k })` );
+			expect( c.tab ).toBe( String( k ) );
 		};
 		await waitFor( () => same( 3 ) );
 		const row = ( id ) =>

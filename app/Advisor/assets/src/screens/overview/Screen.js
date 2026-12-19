@@ -1,10 +1,10 @@
 /**
  * Overview entry (page=bbai): setup checklist until setup is complete for bbai_manage users
- * (WP-18b), then nav tabs Overview / Notifications (n) (URL tab=notifications; WP-18c).
+ * (WP-18b), then nav tabs Overview / Notifications with a count badge (URL tab=notifications; WP-18c).
  */
 import { useEffect } from '@wordpress/element';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import { Skeleton } from '../../shell';
 import useUrlState from '../../shell/useUrlState';
@@ -62,7 +62,7 @@ export function Tabs() {
 		event.preventDefault();
 		setTab( next );
 	};
-	const link = ( key, label ) => (
+	const link = ( key, label, count = 0 ) => (
 		<a
 			href={ adminPage(
 				boot.adminUrl,
@@ -75,12 +75,33 @@ export function Tabs() {
 			onClick={ go( key ) }
 		>
 			{ label }
+			{ count > 0 && (
+				<span
+					className={ `awaiting-mod bbai-tabcount count-${ count }` }
+				>
+					<span className="pending-count" aria-hidden="true">
+						{ count }
+					</span>
+					<span className="screen-reader-text">
+						{ sprintf(
+							/* translators: %d: unread notifications. */
+							_n(
+								'%d unread',
+								'%d unread',
+								count,
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+							count
+						) }
+					</span>
+				</span>
+			) }
 		</a>
 	);
 	return (
 		<>
 			<nav
-				className="nav-tab-wrapper"
+				className="nav-tab-wrapper bbai-overview-tabs"
 				aria-label={ __(
 					'BuddyBot sections',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -95,14 +116,11 @@ export function Tabs() {
 				) }
 				{ link(
 					'notifications',
-					sprintf(
-						/* translators: %d: unread notifications. */
-						__(
-							'Notifications (%d)',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						unread
-					)
+					__(
+						'Notifications',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					),
+					Number( unread ) || 0
 				) }
 			</nav>
 			{ tab === 'notifications' ? <NoticeList /> : <Overview /> }
