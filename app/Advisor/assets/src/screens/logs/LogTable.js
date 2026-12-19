@@ -169,6 +169,7 @@ export default function LogTable( { reloadKey = 0 } ) {
 				<SelectControl
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
+					hideLabelFromVision
 					label={ __(
 						'Filter by run',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'

@@ -99,11 +99,16 @@ export function DebugControl( { onChange = () => {} } ) {
 				disabled={ busy }
 				onChange={ ( v ) => send( v ? duration : 'off' ) }
 			/>
+			<span className="bbai-strip__muted" aria-hidden="true">
+				{ __(
+					'Switch off after',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</span>
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
-				labelPosition="side"
-				className="bbai-strip__inline"
+				hideLabelFromVision
 				label={ __(
 					'Switch off after',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'

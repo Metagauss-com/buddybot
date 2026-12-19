@@ -46,17 +46,9 @@
 		margin: 0;
 	}
 
-	&__inline {
-
-		.components-base-control__label,
-		.components-input-control__label {
-			margin: 0;
-			font-size: 13px;
-			font-weight: 400;
-			text-transform: none;
-			color: #646970;
-			white-space: nowrap;
-		}
+	&__muted {
+		color: #646970;
+		white-space: nowrap;
 	}
 
 	&__countdown {
@@ -185,40 +177,42 @@
 	gap: 8px;
 }
 
-.bbai-levelchip.components-button {
+// Core paints aria-pressed buttons dark; chips keep their own tint.
+.bbai-levelchips .components-button.bbai-levelchip {
 	gap: 6px;
 	border: 1px solid #c3c4c7;
 	border-radius: 2px;
+	box-shadow: none;
 	background: #fff;
 	color: #50575e;
-
-	&.is-on {
-		border-color: currentcolor;
-	}
-
-	&--error.is-on {
-		background: #fcf0f1;
-		color: #b32d2e;
-	}
-
-	&--warning.is-on {
-		background: #fcf9e8;
-		color: #8a6100;
-	}
-
-	&--info.is-on {
-		background: var(--bbai-accent-tint);
-		color: var(--bbai-accent-dark);
-	}
-
-	&--debug.is-on {
-		background: #f6f7f7;
-		color: #1d2327;
-	}
 
 	&:not(.is-on) span:first-child {
 		text-decoration: line-through;
 	}
+}
+
+.bbai-levelchips .components-button.bbai-levelchip.is-on {
+	border-color: currentcolor;
+}
+
+.bbai-levelchips .components-button.bbai-levelchip--error.is-on {
+	background: #fcf0f1;
+	color: #b32d2e;
+}
+
+.bbai-levelchips .components-button.bbai-levelchip--warning.is-on {
+	background: #fcf9e8;
+	color: #8a6100;
+}
+
+.bbai-levelchips .components-button.bbai-levelchip--info.is-on {
+	background: var(--bbai-accent-tint);
+	color: var(--bbai-accent-dark);
+}
+
+.bbai-levelchips .components-button.bbai-levelchip--debug.is-on {
+	background: #f6f7f7;
+	color: #1d2327;
 }
 
 .bbai-levelchip__n {
@@ -320,10 +314,12 @@
 	.bbai-table--runs,
 	.bbai-table--ledger {
 
-		thead {
+		thead,
+		colgroup {
 			display: none;
 		}
 
+		tbody,
 		tr,
 		td {
 			display: block;
@@ -348,4 +344,15 @@
 // WP-QA-d9: field spacing (D-154) below the month meter.
 .bbai-ledger > .bbai-meter {
 	margin-block-end: 16px;
+}
+
+@media (max-width: 782px) {
+
+	.bbai-table--logs {
+		table-layout: auto;
+
+		td.bbai-col-time {
+			white-space: normal;
+		}
+	}
 }
