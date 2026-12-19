@@ -240,9 +240,9 @@ final class Settings_Schema {
 			}
 		}
 		foreach ( $keys as $k => $def ) {
-			$keys[ $k ]['label']    = 'settings.' . $k;
-			$keys[ $k ]['readonly'] = ! empty( $def['readonly'] );
-			$keys[ $k ]['secret']   = ! empty( $def['secret'] ); // Core settings are never secrets; an extra key may be (masked on read, bbai_secrets to change).
+			$keys[ $k ]['label']     = 'settings.' . $k;
+			$keys[ $k ]['readonly']  = ! empty( $def['readonly'] );
+			$keys[ $k ]['secret']    = ! empty( $def['secret'] ); // Core settings are never secrets; an extra key may be (masked on read, bbai_secrets to change).
 			$keys[ $k ]['secret_id'] = isset( $def['secret_id'] ) && is_string( $def['secret_id'] ) && '' !== Secret_Store::option_for( $def['secret_id'] ) ? $def['secret_id'] : ''; // H-51: the value lives encrypted in the Secret_Store, never in bbai_settings.
 		}
 		return $keys;
@@ -443,7 +443,7 @@ final class Settings_Schema {
 			$store->delete( $id );
 			return true;
 		}
-		if ( $old === trim( $value ) ) {
+		if ( trim( $value ) === $old ) {
 			return false;
 		}
 		return $store->set( $id, $value )->ok;
