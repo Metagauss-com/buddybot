@@ -192,6 +192,7 @@ export default function NoticeBell( { doc = document } ) {
 		node.setAttribute( 'role', 'button' );
 		node.setAttribute( 'aria-haspopup', 'dialog' );
 		node.setAttribute( 'aria-expanded', 'false' );
+		node.setAttribute( 'data-bbai-tour', 'bell' );
 		const open = ( event ) => {
 			event.preventDefault();
 			setOpen( true );

@@ -181,7 +181,10 @@ export default function LogTable( { reloadKey = 0 } ) {
 				</p>
 			) }
 			{ items.length > 0 && (
-				<table className="widefat striped bbai-table bbai-table--logs">
+				<table
+					className="widefat striped bbai-table bbai-table--logs"
+					data-bbai-tour="log-table"
+				>
 					<caption className="screen-reader-text">
 						{ __(
 							'Log entries. Press Enter on a row to open it.',

@@ -181,7 +181,7 @@ export function BundleControl() {
 		setBusy( false );
 	};
 	return (
-		<div className="bbai-strip__bundle">
+		<div className="bbai-strip__bundle" data-bbai-tour="bundle-btn">
 			<Button
 				variant="secondary"
 				isBusy={ busy }

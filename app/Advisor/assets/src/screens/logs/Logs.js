@@ -4,7 +4,7 @@
  * banner shared with Overview, and the entry deep link `entry=<id>`.
  */
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import { useUrlState } from '../../shell';
@@ -15,6 +15,8 @@ import RunHistory from './RunHistory';
 import Ledger from './Ledger';
 import Health from './Health';
 import { TABS } from './util';
+import Tour from '../../shell/Tour';
+import { logsTour } from './tour';
 
 function tabLabel( tab ) {
 	switch ( tab ) {
@@ -51,6 +53,8 @@ export default function Logs() {
 	const [ tab, setTab ] = useUrlState( 'tab', TABS, 'logs' );
 	const [ reloadKey, setReloadKey ] = useState( 0 );
 	const caps = boot.caps || {};
+	const logs = useSelect( ( select ) => select( STORE_NAME ).getLogs(), [] );
+	const tour = useMemo( logsTour, [] );
 	useEffect( () => {
 		fetchDashboard();
 	}, [ fetchDashboard ] );
@@ -59,6 +63,15 @@ export default function Logs() {
 
 	return (
 		<div className="bbai-logs">
+			<Tour
+				def={ tour }
+				ready={
+					tab === 'logs' &&
+					!! logs.data &&
+					! logs.isLoading &&
+					! logs.error
+				}
+			/>
 			<p className="bbai-logs__intro">
 				{ __(
 					'See what BuddyBot did, what it cost and why something failed. Select any entry for a plain explanation.',
@@ -83,6 +96,9 @@ export default function Logs() {
 						href={ `?page=bbai-logs&tab=${ t }` }
 						className={ `nav-tab${ t === tab ? ' nav-tab-active' : '' }` }
 						aria-current={ t === tab ? 'page' : undefined }
+						data-bbai-tour={
+							t === 'runs' ? 'run-history-tab' : undefined
+						}
 						onClick={ ( e ) => {
 							e.preventDefault();
 							setTab( t );

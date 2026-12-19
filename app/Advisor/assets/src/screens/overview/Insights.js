@@ -51,7 +51,7 @@ function Kpi( { title, now, before, unit } ) {
 export function Kpis( { kpis, adminUrl } ) {
 	const k = kpis || {};
 	return (
-		<div className="bbai-row bbai-row--kpis">
+		<div className="bbai-row bbai-row--kpis" data-bbai-tour="kpis">
 			<Kpi
 				title={ __(
 					'Clicks, last 28 days',
@@ -234,7 +234,7 @@ export function Opportunities( { lists, boot } ) {
 	const decay = hasFeature( boot, 'detector.content_decay' );
 	const l = lists || {};
 	return (
-		<section className="bbai-card bbai-opportunities">
+		<section className="bbai-card bbai-opportunities" data-bbai-tour="opps">
 			<h2 className="bbai-card__title">
 				{ __(
 					'Top opportunities',
@@ -371,7 +371,7 @@ export function NeedsYou() {
 	}, [ fetchNotices ] );
 	const items = list.items.filter( ( n ) => ! n.done );
 	return (
-		<section className="bbai-card bbai-needs">
+		<section className="bbai-card bbai-needs" data-bbai-tour="needs-you">
 			<h2 className="bbai-card__title">
 				{ __(
 					'Needs you',

@@ -2,7 +2,7 @@
  * Overview after setup (SRS 09 4.2, WP-18c): setup line (UIX-130), failure banner, Google
  * banners, run line, status cards, KPIs, opportunities, Needs you and competing pages.
  */
-import { useEffect } from '@wordpress/element';
+import { useEffect, useMemo } from '@wordpress/element';
 import { Button, Notice } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
@@ -13,6 +13,8 @@ import { LastRunCard, NextRunCard, PendingCard, UsageCard } from './Cards';
 import { Competing, Kpis, NeedsYou, Opportunities } from './Insights';
 import RunLine, { FailureBanner } from './RunLine';
 import { adminPage } from './util';
+import Tour from '../../shell/Tour';
+import { overviewTour } from './tour';
 
 const BROKEN = [ 'needs_reauth', 'permission_denied', 'error' ];
 
@@ -80,6 +82,7 @@ export default function Overview() {
 			};
 		}, [] );
 	const d = useDispatch( STORE_NAME );
+	const tour = useMemo( overviewTour, [] );
 	useEffect( () => {
 		d.fetchStatus();
 		d.fetchInsights();
@@ -132,6 +135,17 @@ export default function Overview() {
 
 	return (
 		<div className="bbai-overview">
+			<Tour
+				def={ tour }
+				ready={
+					!! status.data &&
+					!! dashboard.data &&
+					!! insights.data &&
+					! status.error &&
+					! dashboard.error &&
+					! insights.error
+				}
+			/>
 			<SetupLine
 				setup={ st.setup }
 				canManage={ canManage }
@@ -168,7 +182,10 @@ export default function Overview() {
 				</Notice>
 			) }
 			<RunLine run={ st.active_run } canManage={ canManage } />
-			<div className="bbai-row bbai-row--status">
+			<div
+				className="bbai-row bbai-row--status"
+				data-bbai-tour="status-row"
+			>
 				<PendingCard
 					pending={ Number( st.pending_review ) || 0 }
 					adminUrl={ boot.adminUrl }

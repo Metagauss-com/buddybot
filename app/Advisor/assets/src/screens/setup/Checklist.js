@@ -2,12 +2,20 @@
  * Setup checklist (SRS 09 4.1, UIX-030..037; WP-18b): progress ring, accordion of seven
  * independent tasks, locks with reasons, open task in the URL hash, live region.
  */
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { Button, Icon, Notice } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import ProgressRing from './ProgressRing';
+import Tour from '../../shell/Tour';
+import { setupTour } from './tour';
 import PANELS from './tasks';
 import {
 	TASK_IDS,
@@ -82,6 +90,7 @@ function LoadingRows() {
 }
 
 export default function Checklist() {
+	const tour = useMemo( setupTour, [] );
 	const onboarding = useSelect(
 		( select ) => select( STORE_NAME ).getOnboarding(),
 		[]
@@ -217,7 +226,8 @@ export default function Checklist() {
 						) }
 					</div>
 				</div>
-				<ol className="bbai-tasks">
+				<Tour def={ tour } ready />
+				<ol className="bbai-tasks" data-bbai-tour="setup-checklist">
 					{ TASK_IDS.map( ( id, index ) => {
 						const task = byId[ id ] || {
 							id,
