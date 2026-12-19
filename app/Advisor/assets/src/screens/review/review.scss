@@ -46,9 +46,32 @@
 	}
 
 	&__statusbar {
-		padding: 6px 12px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 16px;
+		padding: 8px 12px;
 		border-block-start: 1px solid #dcdcde;
 		background: #f6f7f7;
+		font-size: 12px;
+	}
+
+	&__hints {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		margin-inline-start: auto;
+		color: #646970;
+	}
+
+	&__hint kbd {
+		margin-inline-end: 2px;
+		padding: 0 4px;
+		border: 1px solid #c3c4c7;
+		border-radius: 2px;
+		background: #fff;
+		font-size: 11px;
+		line-height: 16px;
 	}
 
 	&__statusbar-muted {
@@ -648,6 +671,50 @@
 // Results and history (WP-19d): nav, caution, verdicts, tables.
 .bbai-review-nav {
 	margin-block-end: 16px;
+}
+
+// Tab row with the run, budget and Run now group at its end (WP-QA-d11, DQ-31).
+.bbai-review-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px 16px;
+	margin-block-end: 16px;
+	border-block-end: 1px solid #c3c4c7;
+
+	.bbai-review-nav {
+		flex: 1 1 auto;
+		margin: 0;
+		border-block-end: 0;
+	}
+}
+
+.bbai-review-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	padding-block-end: 4px;
+
+	.bbai-meter {
+		inline-size: 220px;
+	}
+
+	&__run {
+		padding: 0 8px;
+		border: 1px solid #c3c4c7;
+		border-radius: 2px;
+		background: #fff;
+		color: #50575e;
+		font-size: 12px;
+		line-height: 20px;
+
+		&.is-active {
+			border-color: var(--bbai-accent-border);
+			background: var(--bbai-accent-tint);
+			color: var(--bbai-accent-dark);
+		}
+	}
 }
 
 .bbai-results__caution {

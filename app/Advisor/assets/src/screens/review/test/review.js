@@ -127,6 +127,85 @@ describe( 'review screen', () => {
 		speak.mockClear();
 	} );
 
+	it( 'top bar: run state, budget meter and Run now for managers; status bar facts and key hints (DQ-31, DQ-35)', async () => {
+		const calls = routes( {
+			'GET /budget': {
+				caps: { month_cap_micros: 10000000 },
+				spent_month: 3420000,
+			},
+			'GET /connections': {
+				google: [ { status: 'connected', active: [ 'gsc' ] } ],
+				ai: [],
+			},
+		} );
+		const { container } = await mount();
+		await screen.findByRole( 'listbox' );
+		const bar = container.querySelector( '.bbai-review-bar' );
+		expect( within( bar ).getByText( 'No run in progress' ) ).toBeTruthy();
+		expect(
+			within( bar ).getByRole( 'meter', {
+				name: '$3.42 of $10.00 monthly budget',
+			} )
+		).toBeTruthy();
+		expect(
+			within( bar ).getByRole( 'button', { name: 'Run BuddyBot now' } )
+		).toBeTruthy();
+		const status = container.querySelector( '.bbai-review__statusbar' );
+		expect(
+			within( status ).getByText( '34% of the monthly budget used' )
+		).toBeTruthy();
+		expect( within( status ).getByText( 'Google connected' ) ).toBeTruthy();
+		expect(
+			[ ...status.querySelectorAll( 'kbd' ) ].map(
+				( k ) => k.textContent
+			)
+		).toEqual( [ 'j', 'k', 'a', 'd' ] );
+		expect( calls.filter( ( c ) => c.route === '/budget' ) ).toHaveLength(
+			1
+		);
+		expect( await a11y( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'top bar for a reviewer without manage: no budget, no Run now, no extra requests', async () => {
+		const calls = routes();
+		const { container } = await mount( {
+			caps: { review: true },
+			adminUrl: '/wp-admin/',
+		} );
+		await screen.findByRole( 'listbox' );
+		const bar = container.querySelector( '.bbai-review-bar' );
+		expect( within( bar ).queryByRole( 'meter' ) ).toBeNull();
+		expect( within( bar ).queryByRole( 'button' ) ).toBeNull();
+		expect( calls.some( ( c ) => c.route === '/budget' ) ).toBe( false );
+		expect( calls.some( ( c ) => c.route === '/connections' ) ).toBe(
+			false
+		);
+	} );
+
+	it( 'top bar shows the active run in words and hides Run now', async () => {
+		routes( {
+			'GET /status': {
+				active_run: {
+					id: 14,
+					status: 'running',
+					stage: 'plan',
+					jobs_done: 4,
+					jobs_total: 11,
+				},
+				pending_review: 2,
+			},
+		} );
+		const { container } = await mount();
+		await screen.findByRole( 'listbox' );
+		const bar = container.querySelector( '.bbai-review-bar' );
+		expect(
+			within( bar ).getByText(
+				'Run #14: planning changes (4 of 11 jobs)'
+			)
+		).toBeTruthy();
+		expect( within( bar ).queryByRole( 'button' ) ).toBeNull();
+	} );
+
 	it( 'sends the default queue query and shows an accessible listbox', async () => {
 		const calls = routes();
 		const { container } = await mount();
@@ -147,7 +226,7 @@ describe( 'review screen', () => {
 		expect( within( box ).getByText( 'Post changed' ) ).toBeTruthy();
 		// DQ-28: position counts the whole queue; the status bar splits ready from refresh.
 		expect( screen.getByText( '1 of 3 in queue' ) ).toBeTruthy();
-		const bar = container.querySelector( '.bbai-review__statusbar' );
+		const bar = container.querySelector( '.bbai-review__statusbar-item' );
 		expect( bar.textContent ).toBe(
 			'2 waiting for review, 1 needs a refresh'
 		);

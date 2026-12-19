@@ -22,6 +22,7 @@ import { useShortcut } from './useShortcuts';
 import { queueQuery, REFRESH_STATUSES, setArgs } from './util';
 import Tour from '../../shell/Tour';
 import { reviewTour } from './tour';
+import { ShortcutHints, StatusFacts } from './ReviewMeta';
 
 /**
  * True while the viewport is at most `px` wide (matchMedia; false without it).
@@ -53,6 +54,7 @@ export default function Workspace( {
 	onToggleList,
 	initialId,
 	onShortcuts,
+	shortcutsOn = true,
 } ) {
 	const { fetchSuggestions, setReview, fetchStatus, saveUiState } =
 		useDispatch( STORE_NAME );
@@ -449,30 +451,34 @@ export default function Workspace( {
 				<div className="bbai-review__bottombar">{ decisionBar }</div>
 			) }
 			<div className="bbai-review__statusbar">
-				{ sprintf(
-					/* translators: %d: suggestions ready to act on (proposed + needs input). */
-					_n(
-						'%d waiting for review',
-						'%d waiting for review',
-						pending,
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					),
-					pending
-				) }
-				{ refresh > 0 && (
-					<span className="bbai-review__statusbar-muted">
-						{ sprintf(
-							/* translators: %d: queue rows that must be refreshed before they can be accepted. */
-							_n(
-								', %d needs a refresh',
-								', %d need a refresh',
-								refresh,
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							),
-							refresh
-						) }
-					</span>
-				) }
+				<span className="bbai-review__statusbar-item">
+					{ sprintf(
+						/* translators: %d: suggestions ready to act on (proposed + needs input). */
+						_n(
+							'%d waiting for review',
+							'%d waiting for review',
+							pending,
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						),
+						pending
+					) }
+					{ refresh > 0 && (
+						<span className="bbai-review__statusbar-muted">
+							{ sprintf(
+								/* translators: %d: queue rows that must be refreshed before they can be accepted. */
+								_n(
+									', %d needs a refresh',
+									', %d need a refresh',
+									refresh,
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								refresh
+							) }
+						</span>
+					) }
+				</span>
+				<StatusFacts canManage={ !! caps.manage } />
+				{ shortcutsOn && ! narrow && <ShortcutHints /> }
 			</div>
 			<Drawer
 				isOpen={ narrow && overlay }

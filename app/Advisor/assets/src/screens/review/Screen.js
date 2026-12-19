@@ -13,6 +13,7 @@ import { useUrlState } from '../../shell';
 import Workspace from './Workspace';
 import ListView from './ListView';
 import ReviewNav from './ReviewNav';
+import { ReviewBar } from './ReviewMeta';
 import Results from './Results';
 import History from './History';
 import ExportButton from './ExportButton';
@@ -25,6 +26,10 @@ export default function Screen() {
 	const { fetchStatus, fetchUiState, saveUiState, setReview } =
 		useDispatch( STORE_NAME );
 	const ui = useSelect( ( select ) => select( STORE_NAME ).getUiState(), [] );
+	const queue = useSelect(
+		( select ) => select( STORE_NAME ).getSuggestions(),
+		[]
+	);
 	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
 	const canManage = !! ( boot && boot.caps && boot.caps.manage );
 	const [ args ] = useState( () => readArgs( window.location.search ) );
@@ -69,6 +74,12 @@ export default function Screen() {
 		return () => window.clearTimeout( t );
 	}, [ listOpen, sort, saveUiState ] );
 
+	// The empty workspace already offers the one primary Run BuddyBot now (UIX-040).
+	const emptyQueue =
+		view === 'workspace' &&
+		!! queue.data &&
+		! queue.isLoading &&
+		( queue.data.items || [] ).length === 0;
 	const shortcutsOn = ! ( stored && stored.shortcuts === false );
 	useShortcuts( shortcutsOn && ! help );
 	useShortcut(
@@ -88,15 +99,18 @@ export default function Screen() {
 
 	return (
 		<div className="bbai-review-screen">
-			<ReviewNav
-				view={ view }
-				onChange={ ( v ) => {
-					if ( v !== 'list' ) {
-						setArgs( { status: '', type: '', s: '' } );
-					}
-					setView( v );
-				} }
-			/>
+			<div className="bbai-review-head">
+				<ReviewNav
+					view={ view }
+					onChange={ ( v ) => {
+						if ( v !== 'list' ) {
+							setArgs( { status: '', type: '', s: '' } );
+						}
+						setView( v );
+					} }
+				/>
+				<ReviewBar canManage={ canManage } runNow={ ! emptyQueue } />
+			</div>
 			{ view === 'list' && (
 				<>
 					<div className="bbai-report__export">
@@ -122,6 +136,7 @@ export default function Screen() {
 					onToggleList={ () => setListOpen( ! listOpen ) }
 					initialId={ args.suggestion }
 					onShortcuts={ () => setHelp( true ) }
+					shortcutsOn={ shortcutsOn }
 				/>
 			) }
 			{ help && <ShortcutDialog onClose={ () => setHelp( false ) } /> }

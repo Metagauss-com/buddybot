@@ -31,7 +31,7 @@ const STAGES = [
  * @param {string} stage Stage key.
  * @return {string} Name.
  */
-function stageName( stage ) {
+export function stageName( stage ) {
 	const names = {
 		collect: __(
 			'reading your posts and Google data',

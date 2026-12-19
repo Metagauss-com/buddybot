@@ -651,7 +651,9 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 				icon="update"
 				disabled={ discardBlocked }
 				accessibleWhenDisabled
-				aria-describedby={ discardBlocked ? discardReasonId : undefined }
+				aria-describedby={
+					discardBlocked ? discardReasonId : undefined
+				}
 				label={ __(
 					'Regenerate this suggestion',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'

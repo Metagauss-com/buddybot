@@ -847,7 +847,9 @@ describe( 'review decisions', () => {
 			);
 		} );
 		expect(
-			screen.getByRole( 'dialog', { name: 'Regenerate this suggestion?' } )
+			screen.getByRole( 'dialog', {
+				name: 'Regenerate this suggestion?',
+			} )
 		).toBeTruthy();
 	} );
 
