@@ -33,7 +33,7 @@ class ApplyRateNoteTest extends ApplyTestCase {
 		$this->applied( 'edit_existing', 10, 30 );
 		$this->assertNull( $note->note( $this->admin ) );
 		$this->applied( 'edit_existing', 1 );
-		$this->assertSame( 'You have applied many AI changes today. Reviewing each one carefully protects your rankings.', $note->note( $this->admin ) );
+		$this->assertSame( 'You\'ve applied many AI changes today. Review each one carefully to protect your rankings.', $note->note( $this->admin ) );
 		add_filter( 'bbai_apply_soft_cap', $cap = static fn() => 40 );
 		$this->assertNull( $note->note( $this->admin ) );
 		remove_filter( 'bbai_apply_soft_cap', $cap );

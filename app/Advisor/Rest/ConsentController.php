@@ -84,7 +84,7 @@ final class ConsentController {
 			return rest_ensure_response( array( 'granted' => false ) );
 		}
 		if ( ! Migrator::ensure() ) {
-			return new \WP_Error( 'bbai_safe_mode', __( 'The AI Content Automator could not prepare its database tables. Check Tools > Site Health or run wp bbai status.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'bbai_safe_mode', __( 'BuddyBot couldn\'t prepare its database tables. Check Tools > Site Health or run wp bbai status.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
 		}
 		$previous = ConsentGate::record();
 		$record   = ConsentGate::save( $user_id, $valid['providers'], $valid['scopes'], $valid['payload_level'] );

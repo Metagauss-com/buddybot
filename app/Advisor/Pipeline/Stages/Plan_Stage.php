@@ -604,7 +604,7 @@ final class Plan_Stage implements StepHandler {
 			$new = 0;
 			if ( $log_run > 0 ) {
 				$this->s['orch']->logger()->info(
-					'New article ideas paused: too many AI drafts are waiting for review.',
+					'New-article suggestions paused: too many AI drafts are waiting for review.',
 					array(
 						'channel' => 'pipeline',
 						'code'    => 'AI-SUG-014',
@@ -899,7 +899,7 @@ final class Plan_Stage implements StepHandler {
 				$items[ $i ]['action']      = 'ignore';
 				$items[ $i ]['skip_reason'] = 'sensitive_new_post_blocked';
 				$this->s['orch']->logger()->info(
-					'A new-article idea on a sensitive topic was skipped because the setting is off.',
+					'A new-article suggestion on a sensitive topic was skipped because the setting is off.',
 					array(
 						'channel' => 'pipeline',
 						'code'    => 'AI-SUG-016',

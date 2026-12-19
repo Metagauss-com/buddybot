@@ -145,7 +145,7 @@ abstract class BaseController {
 			$response = new \WP_REST_Response(
 				array(
 					'code'    => 'bbai_rate_limited',
-					'message' => __( 'Too many requests. Please wait and try again.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					'message' => __( 'Too many requests. Wait a moment, then try again.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'data'    => array(
 						'status'      => 429,
 						'retry_after' => $retry,

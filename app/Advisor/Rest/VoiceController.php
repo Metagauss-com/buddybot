@@ -189,7 +189,7 @@ final class VoiceController {
 		}
 		$c = Bootstrap::container();
 		if ( null === $c->get( 'router' )->for_tier( Tiers::ANALYSIS ) ) {
-			return new \WP_Error( 'bbai_no_provider', __( 'Connect an AI provider first.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'bbai_no_provider', __( 'Connect an AI service first.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
 		}
 		$lang = (string) $request->get_param( 'lang' );
 		$run  = $c->get( 'runs.factory' )->create(

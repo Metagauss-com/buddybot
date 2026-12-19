@@ -82,7 +82,7 @@ final class Privacy {
 	public static function register_exporter( $exporters ) {
 		$exporters             = is_array( $exporters ) ? $exporters : array();
 		$exporters[ self::ID ] = array(
-			'exporter_friendly_name' => __( 'AI Content Automator activity', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			'exporter_friendly_name' => __( 'BuddyBot activity', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 			'callback'               => array( __CLASS__, 'export' ),
 		);
 		return $exporters;
@@ -97,7 +97,7 @@ final class Privacy {
 	public static function register_eraser( $erasers ) {
 		$erasers             = is_array( $erasers ) ? $erasers : array();
 		$erasers[ self::ID ] = array(
-			'eraser_friendly_name' => __( 'AI Content Automator activity', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			'eraser_friendly_name' => __( 'BuddyBot activity', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 			'callback'             => array( __CLASS__, 'erase' ),
 		);
 		return $erasers;
@@ -137,7 +137,7 @@ final class Privacy {
 			foreach ( DisclosureMeta::approved_by( $user_id ) as $pid ) { // WP-16a: plugin-created post metadata (_bbai_assisted).
 				$items[] = array(
 					'group_id'    => self::ID,
-					'group_label' => __( 'AI Content Automator', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					'group_label' => __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'item_id'     => 'postmeta-assisted-' . $pid,
 					'data'        => array(
 						array(
@@ -158,7 +158,7 @@ final class Privacy {
 				}
 				$items[] = array(
 					'group_id'    => self::ID,
-					'group_label' => __( 'AI Content Automator', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					'group_label' => __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'item_id'     => 'usermeta-' . $key,
 					'data'        => array(
 						array(
@@ -245,7 +245,7 @@ final class Privacy {
 		$label  = $labels[ $key ] ?? array( (string) $ref['table'], (string) $ref['column'] );
 		return array(
 			'group_id'    => self::ID,
-			'group_label' => __( 'AI Content Automator', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+			'group_label' => __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 			'item_id'     => $ref['table'] . '-' . $ref['id'],
 			'data'        => array(
 				array(

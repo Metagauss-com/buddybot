@@ -41,7 +41,7 @@ export function DrawerBody( { onClose } ) {
 		}
 		toast(
 			__(
-				'All notifications are marked as read.',
+				'All notifications marked as read.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			{
@@ -115,7 +115,7 @@ export function DrawerBody( { onClose } ) {
 				{ list.error && (
 					<p>
 						{ __(
-							'Could not load your notifications.',
+							"Couldn't load your notifications.",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -123,7 +123,7 @@ export function DrawerBody( { onClose } ) {
 				{ ! list.isLoading && ! list.error && ! list.items.length && (
 					<p>
 						{ __(
-							'You are up to date.',
+							"You're up to date.",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>

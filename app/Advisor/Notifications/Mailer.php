@@ -262,8 +262,8 @@ final class Mailer {
 				'health_issue',
 				'health:email',
 				array(
-					'title' => __( 'Emails are not leaving this site', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
-					'body'  => __( 'Three emails in a row could not be sent, so BuddyBot paused email for 7 days. Check the site mail setup, then send a test email.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					'title' => __( 'Emails aren\'t leaving this site', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					'body'  => __( 'Three emails in a row couldn\'t be sent, so BuddyBot paused email for 7 days. Check your site\'s email setup, then send a test email.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					'link'  => admin_url( 'admin.php?page=bbai' ),
 				)
 			);

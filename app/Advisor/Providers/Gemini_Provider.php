@@ -111,7 +111,7 @@ final class Gemini_Provider extends Http_Adapter {
 	 * @return string
 	 */
 	public static function free_tier_warning(): string {
-		return __( 'Google may use prompts sent with a free-tier Gemini key to improve its products. Use a key from a billed project for site content.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+		return __( 'Google may use prompts sent with a free Gemini key to improve its products. For site content, use a key from a billed project.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 	}
 
 	/**

@@ -133,7 +133,7 @@ final class CriticalMailer {
 		$type                 = (string) ( $notice['type'] ?? '' );
 		list( $title, $text ) = Types::text( $type );
 		$message              = $text;
-		$fix                  = __( 'Open BuddyBot and follow the steps shown there.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+		$fix                  = __( 'Open BuddyBot and follow the steps there.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 		$code                 = (string) ( $notice['code'] ?? '' );
 		if ( '' !== $code ) {
 			$e = ErrorCatalogue::get( $code );

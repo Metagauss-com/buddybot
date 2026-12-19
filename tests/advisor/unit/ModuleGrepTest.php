@@ -863,7 +863,7 @@ class ModuleGrepTest extends TestCase {
 		$this->assertMatchesRegularExpression( "/PUBLIC_KEY  = 'pk_[A-Za-z0-9]+'/", $sdk );
 		$this->assertStringContainsString( "'premium_suffix'      => 'Premium'", $sdk );
 		$this->assertStringNotContainsString( "'Pro'", $sdk );
-		$this->assertStringContainsString( 'Your trial has ended. BuddyBot continues with the free plan allowances.', $files['app/Advisor/Support/ErrorCatalogue.php'] );
+		$this->assertStringContainsString( 'Your trial has ended. BuddyBot continues with the free plan.', $files['app/Advisor/Support/ErrorCatalogue.php'] );
 		$this->assertSame( 1, substr_count( $files['app/Advisor/Bootstrap.php'], "\t\tLicensing\\FreemiusSdk::init();\n" ) );
 	}
 
@@ -1018,6 +1018,57 @@ class ModuleGrepTest extends TestCase {
 		foreach ( $files as $file ) {
 			$code = (string) preg_replace( array( '#/\*.*?\*/#s', '#^\s*//.*$#m' ), '', (string) file_get_contents( $file ) ); // Strings only: comments may name the old wording.
 			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( dirname( $file ) ) . '/' . basename( $file ) );
+		}
+	}
+
+	/**
+	 * WP-QA-copy part c2: no "automator" wording in any user-facing string (PHP or JS), the notification
+	 * and email wording, and the repair button name. The older Licensing-only ban (above) missed the
+	 * ErrorCatalogue because it only walks app/Advisor/Licensing. Identifiers such as `automator_apply`
+	 * (a dirty-reason value) are not user-facing and stay; comments are stripped first.
+	 */
+	public function test_wpqacopy_c2_no_automator_and_notification_wording() {
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor';
+		$it   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
+		$seen = 0;
+		foreach ( $it as $file ) {
+			$path = $file->getPathname();
+			$ext  = pathinfo( $path, PATHINFO_EXTENSION );
+			if ( ! in_array( $ext, array( 'php', 'js' ), true ) || false !== strpos( $path, '/freemius/' ) || false !== strpos( $path, '/build/' ) || false !== strpos( $path, '/test/' ) || false !== strpos( $path, '/node_modules/' ) ) {
+				continue;
+			}
+			$raw  = (string) file_get_contents( $path );
+			$code = 'php' === $ext ? '' : (string) preg_replace( array( '#/\*.*?\*/#s', '#^\s*//.*$#m' ), '', $raw );
+			if ( 'php' === $ext ) {
+				foreach ( token_get_all( $raw ) as $tok ) {
+					if ( is_array( $tok ) && in_array( $tok[0], array( T_COMMENT, T_DOC_COMMENT ), true ) ) {
+						continue;
+					}
+					$code .= is_array( $tok ) ? $tok[1] : $tok;
+				}
+			}
+			$rel = substr( $path, strlen( $root ) + 1 );
+			$this->assertDoesNotMatchRegularExpression( '/(?<!\w)automator(?!\w)|AI Content Automator/i', $code, $rel . ' says automator' );
+			++$seen;
+		}
+		$this->assertGreaterThan( 100, $seen );
+
+		$notes = array(
+			$root . '/Templates/critical.txt.php',
+			$root . '/Templates/digest.txt.php',
+			$root . '/Templates/test.txt.php',
+			$root . '/Notifications/Types.php',
+			$root . '/Notifications/Mailer.php',
+			$root . '/Support/ErrorCatalogue.php',
+			$root . '/assets/src/screens/notices/NoticeDrawer.js',
+			$root . '/assets/src/screens/notices/NoticeList.js',
+			$root . '/assets/src/screens/notices/NoticeItem.js',
+			$root . '/assets/src/screens/logs/util.js',
+		);
+		$banned = '/Hello %s|WHAT HAPPENED|WHAT YOU CAN DO|NEW SUGGESTIONS READY|REVIEW THEM|STILL WAITING|THINGS ONLY YOU CAN DO|OTHER UPDATES|This mail was sent|We will not send|finished a check of|Show me where|Show me how|Manual steps|Rebuild tables|Open health tab|Open the running check|\bWe (could|will|are|cannot)\b|\bOur Google\b|Please /';
+		foreach ( $notes as $file ) {
+			$code = (string) preg_replace( array( '#/\*.*?\*/#s', '#^\s*//.*$#m' ), '', (string) file_get_contents( $file ) );
+			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( $file ) );
 		}
 	}
 }

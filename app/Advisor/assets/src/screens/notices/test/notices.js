@@ -252,7 +252,7 @@ describe( 'notifications tab', () => {
 		expect(
 			screen.getByText( 'Add an image' ).closest( 'ol' )
 		).toBeTruthy();
-		expect( screen.queryByText( 'Show me where' ) ).toBeNull();
+		expect( screen.queryByText( 'Go to the post' ) ).toBeNull();
 		expect(
 			container.querySelector( 'a[href^="https://evil"]' )
 		).toBeNull();
@@ -319,14 +319,14 @@ describe( 'notifications tab', () => {
 			'/wp-admin/admin.php?page=bbai&tab=notifications'
 		);
 		const r = renderWith( Tabs, BOOT );
-		await screen.findByText( 'You are up to date.' );
+		await screen.findByText( "You're up to date." );
 		expect( await axe( r.container ) ).toHaveNoViolations();
 		r.unmount();
 		mockRoutes( {
 			'GET /notices': { reject: { code: 'x', message: 'Boom' } },
 		} );
 		const e = renderWith( Tabs, BOOT );
-		await screen.findAllByText( 'Could not load your notifications.' );
+		await screen.findAllByText( "Couldn't load your notifications." );
 		expect( await axe( e.container ) ).toHaveNoViolations();
 	} );
 } );

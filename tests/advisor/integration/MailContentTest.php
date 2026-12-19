@@ -105,7 +105,7 @@ class MailContentTest extends EmailTestCase {
 				}
 			}
 		}
-		$this->assertStringContainsString( 'STILL WAITING (1 older than 7 days)', $this->mails[0]['message'] );
+		$this->assertStringContainsString( 'Still waiting (1 older than 7 days)', $this->mails[0]['message'] );
 		$this->assertStringContainsString( '...and 2 more.', $this->mails[0]['message'] );
 	}
 }

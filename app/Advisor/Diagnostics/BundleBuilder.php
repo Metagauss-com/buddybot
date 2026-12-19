@@ -151,7 +151,7 @@ final class BundleBuilder {
 		}
 		$last  = $bundle['log'][0] ?? array();
 		$lines = array(
-			'AI Content Automator diagnostics summary',
+			'BuddyBot diagnostics summary',
 			'Generated (UTC): ' . ( $m['generated_gmt'] ?? '' ),
 			'Site host: ' . ( $m['site_url_host'] ?? '' ) . ( ! empty( $m['is_multisite'] ) ? ' (multisite)' : '' ),
 			'Module: ' . ( $m['module_version'] ?? '' ) . ', schema: ' . ( $m['db_version'] ?? '' ),

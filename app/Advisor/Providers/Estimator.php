@@ -192,8 +192,8 @@ final class Estimator {
 			$tightest = min( array_column( $e->caps, 'remaining' ) );
 			if ( $e->max_micros > $tightest ) {
 				$e->banner = $has_lower
-					? __( 'This run may cost more than your remaining AI provider budget, so it will switch to a cheaper model when it gets close and pause if the limit is still reached.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' )
-					: __( 'This run may cost more than your remaining AI provider budget, so it will pause when the limit is reached.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+					? __( 'This run may cost more than your remaining budget. It switches to a cheaper model near the limit and pauses if the limit is reached.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' )
+					: __( 'This run may cost more than your remaining budget. It pauses when the limit is reached.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 			}
 		}
 		return $e;

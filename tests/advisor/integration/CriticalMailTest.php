@@ -18,8 +18,8 @@ class CriticalMailTest extends EmailTestCase {
 		$this->assertCount( 1, $this->mails );
 		$m = $this->mails[0];
 		$this->assertStringContainsString( 'Action needed: A Google connection needs attention', $m['subject'] );
-		$this->assertStringContainsString( 'WHAT HAPPENED', $m['message'] );
-		$this->assertStringContainsString( 'We will not send another message about this for 7 days.', $m['message'] );
+		$this->assertStringContainsString( 'What happened', $m['message'] );
+		$this->assertStringContainsString( 'BuddyBot won\'t email you about this again for 7 days.', $m['message'] );
 		$this->assertStringContainsString( admin_url( 'admin.php?page=bbai&tab=settings&section=notifications' ), $m['message'] );
 		$this->assertNotNull( $this->notices->find( $id )['emailed_gmt'] );
 

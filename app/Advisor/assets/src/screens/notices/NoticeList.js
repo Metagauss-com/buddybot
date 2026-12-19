@@ -1,7 +1,7 @@
 /**
- * Notifications tab (UIX-041): filters All / Unread / Manual steps, cursor "Load more",
+ * Notifications tab (UIX-041): filters All / Unread / Manual tasks, cursor "Load more",
  * rows with actions, done manual tasks in a collapsed Done list.
- * "Manual steps" = `group=needs_you` filtered to `manual_task` on the client (the route has
+ * "Manual tasks" = `group=needs_you` filtered to `manual_task` on the client (the route has
  * no type filter).
  */
 import { useEffect } from '@wordpress/element';
@@ -49,7 +49,7 @@ export default function NoticeList() {
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		manual: __(
-			'Manual steps',
+			'Manual tasks',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 	};
@@ -71,7 +71,7 @@ export default function NoticeList() {
 			<Notice status="error" isDismissible={ false }>
 				<p>
 					{ __(
-						'Could not load your notifications.',
+						"Couldn't load your notifications.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -95,7 +95,7 @@ export default function NoticeList() {
 			<EmptyState
 				icon="bell"
 				title={ __(
-					'You are up to date.',
+					"You're up to date.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			/>
@@ -114,7 +114,7 @@ export default function NoticeList() {
 					<details className="bbai-notices__done">
 						<summary>
 							{ sprintf(
-								/* translators: %d: number of finished manual steps. */
+								/* translators: %d: number of finished manual tasks. */
 								__(
 									'Done (%d)',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'

@@ -420,10 +420,10 @@ describe( 'logs screen', () => {
 			'/wp-admin/admin.php?page=bbai-settings&section=trig'
 		);
 		expect( await a11y( container ) ).toHaveNoViolations();
-		fireEvent.click( screen.getByText( 'Rebuild tables' ) );
+		fireEvent.click( screen.getByText( 'Repair tables' ) );
 		const dialog = await screen.findByRole( 'dialog' );
 		expect( calls.some( ( c ) => c.method === 'POST' ) ).toBe( false );
-		fireEvent.click( within( dialog ).getByText( 'Rebuild tables' ) );
+		fireEvent.click( within( dialog ).getByText( 'Repair tables' ) );
 		await act( async () => {} );
 		const post = calls.find( ( c ) => c.method === 'POST' );
 		expect( post.data ).toEqual( {

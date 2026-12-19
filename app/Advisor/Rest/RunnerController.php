@@ -92,16 +92,16 @@ final class RunnerController {
 		$runner = self::runner();
 		$runs   = self::runs();
 		if ( null === $runner || null === $runs ) {
-			return new \WP_Error( 'bbai_internal', __( 'The runner is not available.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 500 ) );
+			return new \WP_Error( 'bbai_internal', __( 'The runner isn\'t available.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 500 ) );
 		}
 		$id  = (int) $request['id'];
 		$run = $runs->find( $id );
 		if ( null === $run ) {
-			return new \WP_Error( 'bbai_not_found', __( 'That run does not exist.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'bbai_not_found', __( 'That run doesn\'t exist.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 404 ) );
 		}
 		$active = $runs->active();
 		if ( null === $active || (int) $active['id'] !== $id ) {
-			return new \WP_Error( 'bbai_run_not_active', __( 'That run is not the active run.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'bbai_run_not_active', __( 'That run isn\'t active.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
 		}
 		$host   = Bootstrap::container() && Bootstrap::container()->has( 'jobs.host' ) ? Bootstrap::container()->get( 'jobs.host' ) : null;
 		$budget = null === $host ? null : (float) $host->web_budget_s();

@@ -95,10 +95,10 @@ final class Commands {
 	public static function install(): void {
 		if ( Migrator::ensure() ) {
 			/* translators: %d: schema version. */
-			\WP_CLI::success( sprintf( __( 'AI Content Automator schema installed (version %d).', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), Migrator::installed_version() ) );
+			\WP_CLI::success( sprintf( __( 'BuddyBot schema installed (version %d).', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), Migrator::installed_version() ) );
 			return;
 		}
-		\WP_CLI::error( __( 'AI Content Automator schema was not installed (read-only, locked or failed; see status).', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+		\WP_CLI::error( __( 'BuddyBot schema was not installed (read-only, locked or failed; see status).', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 	}
 
 	/**
@@ -134,7 +134,7 @@ final class Commands {
 	 */
 	public static function log_prune(): void {
 		if ( ! Migrator::is_installed() ) {
-			\WP_CLI::error( __( 'AI Content Automator is not installed.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+			\WP_CLI::error( __( 'BuddyBot is not installed.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
 		$res = ( new LogPruner( new LogRepository() ) )->prune();
 		/* translators: %d: number of deleted log rows. */
@@ -258,7 +258,7 @@ final class Commands {
 	 * @return void
 	 */
 	public static function secrets_rotate( array $args, array $assoc_args ): void {
-		\WP_CLI::confirm( __( 'Re-encrypt all stored AI Content Automator secrets with the current key?', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $assoc_args );
+		\WP_CLI::confirm( __( 'Re-encrypt all stored BuddyBot secrets with the current key?', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $assoc_args );
 		$rows = array();
 		foreach ( self::store()->rotate() as $id => $result ) {
 			$rows[] = array(

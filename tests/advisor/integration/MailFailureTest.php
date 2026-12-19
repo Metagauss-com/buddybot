@@ -28,7 +28,7 @@ class MailFailureTest extends EmailTestCase {
 		}
 		$health = array_values( array_filter( $this->rows(), static fn( $r ) => 'health:email' === $r['dedupe_key'] ) );
 		$this->assertCount( 1, $health );
-		$this->assertSame( 'Emails are not leaving this site', $health[0]['title'] );
+		$this->assertSame( 'Emails aren\'t leaving this site', $health[0]['title'] );
 
 		// Muted: further sends do not even try (no loop), no second notice.
 		for ( $i = 0; $i < 5; $i++ ) {

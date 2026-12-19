@@ -125,7 +125,7 @@ class LicenseRefreshTest extends RestTestCase {
 		$rows = $this->open_trial_rows();
 		$this->assertCount( 1, $rows, 'ending notice resolved, ended notice raised' );
 		$this->assertSame( 'AI-LIC-003', $rows[0]['code'] );
-		$this->assertStringContainsString( 'BuddyBot continues with the free plan allowances', $rows[0]['body'] );
+		$this->assertStringContainsString( 'BuddyBot continues with the free plan.', $rows[0]['body'] );
 		Refresh::run();
 		$this->assertCount( 1, $this->open_trial_rows(), 'AI-LIC-003 once' );
 		$this->assertSame( 0, $this->mails, 'no email for either (LIC-091)' );

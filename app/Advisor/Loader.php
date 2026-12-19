@@ -245,7 +245,7 @@ final class Loader {
 			return;
 		}
 
-		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'BuddyBot needs WordPress 6.6+ and PHP 7.4+. It stays inactive until the site is updated.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) . '</p></div>';
+		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'BuddyBot needs WordPress 6.6 or newer and PHP 7.4 or newer. It stays inactive until your site is updated.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) . '</p></div>';
 	}
 
 	/**

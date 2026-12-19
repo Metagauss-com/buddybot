@@ -250,7 +250,7 @@ final class Uninstaller {
 	 */
 	public static function cli_purge( $args, $assoc_args ) {
 		if ( empty( $assoc_args['yes'] ) ) {
-			\WP_CLI::error( __( 'This deletes AI Content Automator data. Run again with --yes to confirm.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+			\WP_CLI::error( __( 'This deletes BuddyBot data. Run again with --yes to confirm.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			return;
 		}
 		self::run();
@@ -263,7 +263,7 @@ final class Uninstaller {
 			$parts[] = 'incomplete_sites=' . implode( ',', $r['incomplete'] );
 		}
 		/* translators: %s: counts of removed items, e.g. "options=3 tables=10". */
-		\WP_CLI::success( sprintf( __( 'AI Content Automator data purged: %s', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), implode( ' ', $parts ) ) );
+		\WP_CLI::success( sprintf( __( 'BuddyBot data purged: %s', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), implode( ' ', $parts ) ) );
 	}
 
 	/**

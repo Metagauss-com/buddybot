@@ -141,7 +141,7 @@ final class DemoCommand {
 			return __( 'Demo data is only for local QA sites (needs a local environment and BBAI_DEMO).', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 		}
 		if ( ! Migrator::is_installed() ) {
-			return __( 'AI Content Automator is not installed.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+			return __( 'BuddyBot is not installed.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 		}
 		return '';
 	}

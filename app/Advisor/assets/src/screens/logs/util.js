@@ -414,11 +414,11 @@ export function repairText( action ) {
 		case 'recreate_tables':
 			return {
 				button: __(
-					'Rebuild tables',
+					'Repair tables',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				title: __(
-					'Rebuild missing tables?',
+					'Repair missing tables?',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				body: __(

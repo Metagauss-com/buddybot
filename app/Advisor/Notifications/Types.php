@@ -141,42 +141,42 @@ final class Types {
 		switch ( $type ) {
 			case 'review_ready':
 				/* translators: %d: number of new suggestions. */
-				return array( sprintf( _n( '%d new suggestion is ready to review', '%d new suggestions are ready to review', $n, 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $n ), __( 'A run finished and found changes worth a look.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( sprintf( _n( '%d new suggestion is ready to review', '%d new suggestions are ready to review', $n, 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $n ), __( 'A run finished and found changes to review.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'review_pending':
 				/* translators: %d: number of waiting suggestions. */
-				return array( sprintf( _n( '%d suggestion has waited a week', '%d suggestions have waited a week', $n, 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $n ), __( 'Review them or discard the ones you do not want.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( sprintf( _n( '%d suggestion has waited a week', '%d suggestions have waited a week', $n, 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $n ), __( 'Review them or discard the ones you don\'t want.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'manual_task':
-				return array( __( 'A task needs you', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'This change cannot be made automatically. Follow the steps, then mark it as done.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'A task needs you', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'BuddyBot can\'t make this change automatically. Follow the steps, then mark it as done.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'run_completed':
-				return array( __( 'Run finished', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The run finished and found nothing that needs a change right now.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'Run completed', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The run found nothing to change right now.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'run_failed':
-				return array( __( 'A run did not finish', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Some items could not be processed. See what happened, then retry the failed items.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'A run didn\'t finish', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Some items couldn\'t be processed. See what happened, then retry them.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'budget_warning':
 				return array( __( 'Spending is close to the monthly limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'More than 80% of this month\'s AI budget is used.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'budget_paused':
 				return array( __( 'A run paused at the spending limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Raise the limit or wait for the next period, then resume.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'connection_problem':
-				return array( __( 'A Google connection needs attention', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The site could not read data from Google. Reconnect to continue.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'A Google connection needs attention', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'BuddyBot couldn\'t read data from Google. Reconnect to continue.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'ai_key_invalid':
-				return array( __( 'The AI connection needs attention', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The AI provider refused the key. Check the key or its credit.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'The AI connection needs attention', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The AI provider refused the key. Check the key and your account credit.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'throttle_info':
-				return array( __( 'A run was deferred by the plan limits', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'It will continue when the limit resets.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'A run is waiting on your plan limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'It continues when the limit resets.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'stale_suggestions':
 				/* translators: %d: number of stale suggestions. */
-				return array( sprintf( _n( '%d suggestion went out of date', '%d suggestions went out of date', $n, 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $n ), __( 'The posts changed since these were made. Regenerate them to get fresh ones.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( sprintf( _n( '%d suggestion is out of date', '%d suggestions are out of date', $n, 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $n ), __( 'The posts changed since these were made. Regenerate them to get fresh ones.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'health_issue':
-				return array( __( 'A health check failed', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Open the health tab to see what needs attention.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'A health check failed', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Open Health to see what needs attention.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'trial_ending':
 				return array( __( 'Your trial ends soon', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Compare plans to keep the features you use.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'update_notes':
-				return array( __( 'See what is new', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The plugin was updated.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'What\'s new', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'BuddyBot was updated.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'outcomes_ready':
 				/* translators: %d: number of measured changes. */
 				return array( sprintf( _n( '%d applied change has results', '%d applied changes have results', $n, 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $n ), __( 'See how your changes performed after 28 days.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'quarantine':
-				return array( __( 'A post was skipped', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The post contained text aimed at AI tools, so it was left out. Review the post.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'A post was skipped', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The post contained text aimed at AI tools, so BuddyBot left it out. Review the post.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 			case 'host_limit':
-				return array( __( 'A run paused at the host time limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'The server stopped the work early. It continues when the host allows more time.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+				return array( __( 'A run paused at your host\'s time limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), __( 'Your server stopped the work early. It continues when it can.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
 		return array( '', '' );
 	}

@@ -45,7 +45,7 @@ export function ManualTask( { notice, adminUrl } ) {
 				<p>
 					<a href={ link }>
 						{ __(
-							'Show me where',
+							'Go to the post',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</a>
@@ -81,7 +81,7 @@ export default function NoticeItem( {
 			toast(
 				( out && out.error && out.error.message ) ||
 					__(
-						'Could not update the notification.',
+						"Couldn't update the notification.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					),
 				{ status: 'error' }

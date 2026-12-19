@@ -83,15 +83,15 @@ final class Secret_Store {
 			return new Secret_Result( false, 'too_long', __( 'The value is too long.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
 		if ( $this->constant_defined( $id ) ) {
-			return new Secret_Result( false, 'constant', __( 'This secret is set in wp-config.php and cannot be changed here.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+			return new Secret_Result( false, 'constant', __( 'This secret is set in wp-config.php and can\'t be changed here.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
 		if ( '' === Encryption::available_method() ) {
-			return new Secret_Result( false, 'cannot_encrypt', __( 'This server cannot encrypt secrets (no sodium or OpenSSL). Define the key in wp-config.php instead.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+			return new Secret_Result( false, 'cannot_encrypt', __( 'This server can\'t encrypt secrets (no sodium or OpenSSL). Define the key in wp-config.php instead.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
 		try {
 			$envelope = Encryption::encrypt( $value, $id );
 		} catch ( Encryption_Unavailable $e ) {
-			return new Secret_Result( false, 'cannot_encrypt', __( 'This server cannot encrypt secrets (no sodium or OpenSSL). Define the key in wp-config.php instead.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
+			return new Secret_Result( false, 'cannot_encrypt', __( 'This server can\'t encrypt secrets (no sodium or OpenSSL). Define the key in wp-config.php instead.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
 		$this->write( $id, $envelope );
 		return new Secret_Result( true, 'stored', __( 'Saved.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
@@ -205,7 +205,7 @@ final class Secret_Store {
 			return '';
 		}
 		/* translators: %s: expected key prefix, e.g. sk-ant-. */
-		return sprintf( __( 'This does not look like a key for this provider (keys usually start with %s). It was not checked further.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::KEY_PREFIXES[ $provider ] );
+		return sprintf( __( 'This doesn\'t look like a key for this provider. Keys usually start with %s. It wasn\'t checked further.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::KEY_PREFIXES[ $provider ] );
 	}
 
 	/**

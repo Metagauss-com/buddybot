@@ -66,7 +66,7 @@ class DigestTest extends EmailTestCase {
 		$this->assertCount( 1, $this->mails );
 		$m = $this->mails[0];
 		$this->assertStringContainsString( '10 new suggestions are ready to review', $m['subject'] );
-		$this->assertStringContainsString( 'NEW SUGGESTIONS READY (10)', $m['message'] );
+		$this->assertStringContainsString( 'New suggestions (10)', $m['message'] );
 		foreach ( array( 10, 9, 8, 7, 6 ) as $p ) {
 			$this->assertStringContainsString( '- Suggestion P' . $p . ' ', $m['message'] );
 		}
@@ -133,7 +133,7 @@ class DigestTest extends EmailTestCase {
 		$id = $this->svc->raise( 'outcomes_ready', 'outcomes:2026-W23', array( 'count' => 2 ) );
 		$this->tick();
 		$this->assertCount( 1, $this->mails );
-		$this->assertStringContainsString( 'OTHER UPDATES (1)', $this->mails[0]['message'] );
+		$this->assertStringContainsString( 'Other updates (1)', $this->mails[0]['message'] );
 		$this->assertStringContainsString( '2 applied changes have results', $this->mails[0]['message'] );
 		$this->assertStringContainsString( 'Change how often you get these: ' . admin_url( 'admin.php?page=bbai&tab=settings&section=notifications' ), $this->mails[0]['message'] );
 		$this->assertNotNull( $this->notices->find( $id )['emailed_gmt'] );
