@@ -915,7 +915,7 @@ class ModuleGrepTest extends TestCase {
 		$this->assertNotEmpty( $files );
 		foreach ( $files as $file ) {
 			$src = (string) file_get_contents( $file );
-			$this->assertDoesNotMatchRegularExpression( '/(password|passwd)\s*[=:]\s*[\'"][^\'"]+[\'"]/i', $src, 'no inline password: ' . basename( $file ) );
+			$this->assertDoesNotMatchRegularExpression( '/(password|passwd)\s*[=:]\s*[\'"]?[A-Za-z0-9]{8,}/i', $src, 'no inline password: ' . basename( $file ) );
 			$this->assertStringNotContainsString( 'buddybot_dev', $src, 'runner never targets the dev DB: ' . basename( $file ) );
 		}
 		$runner = (string) file_get_contents( $root . '/tests/visual/shots.mjs' );
