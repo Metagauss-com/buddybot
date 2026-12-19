@@ -218,6 +218,7 @@ export default function Rules( { ctx } ) {
 			<Text
 				k="max_new_posts_per_run"
 				type="number"
+				size="narrow"
 				min={ 0 }
 				max={ 10 }
 				label={ __(
@@ -233,6 +234,7 @@ export default function Rules( { ctx } ) {
 			<Text
 				k="bbai_max_candidates"
 				type="number"
+				size="narrow"
 				min={ 1 }
 				max={ 30 }
 				label={ __(
@@ -248,6 +250,7 @@ export default function Rules( { ctx } ) {
 			<Text
 				k="bbai_min_days_since_edit"
 				type="number"
+				size="narrow"
 				min={ 0 }
 				max={ 365 }
 				label={ __(

@@ -157,6 +157,157 @@
 	margin-block-end: 16px;
 }
 
+// Label-left / control-right rows (WP-QA-d5, DQ-05): sentence-case
+// label and muted help on the left, the control sized to its content.
+.bbai-field--row {
+	display: grid;
+	grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+	gap: 8px 24px;
+	align-items: start;
+	margin: 0;
+	padding-block: 14px;
+	border-block-end: 1px solid #f0f0f1;
+
+	label {
+		display: block;
+		font-weight: 600;
+	}
+}
+
+.bbai-field__help {
+	margin-block: 4px 0;
+	color: #646970;
+	font-size: 12px;
+}
+
+.bbai-field__control {
+	min-inline-size: 0;
+}
+
+.bbai-field--narrow .bbai-field__control > :first-child {
+	max-inline-size: 160px;
+}
+
+.bbai-field--select .bbai-field__control > :first-child {
+	max-inline-size: 360px;
+}
+
+.bbai-field--wide .bbai-field__control > :first-child {
+	max-inline-size: 420px;
+}
+
+// Core controls still rendering their own label: normal case, 13 px
+// (WP 11 px uppercase is for the block editor sidebar).
+.bbai-settings {
+
+	.components-base-control__label,
+	.components-input-control__label {
+		font-size: 13px;
+		font-weight: 600;
+		text-transform: none;
+	}
+
+	.components-base-control__help {
+		color: #646970;
+		font-size: 12px;
+	}
+}
+
+// Sub-group card (WP-QA-d5, DQ-04).
+.bbai-settings__card {
+	margin-block-end: 16px;
+	padding-block: 16px 4px;
+	padding-inline: 20px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+
+	> :last-child,
+	> .bbai-field--row:last-child {
+		border-block-end: 0;
+	}
+}
+
+.bbai-settings__card-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-block-end: 8px;
+
+	h3 {
+		margin: 0;
+		font-size: 14px;
+	}
+
+	.bbai-badge {
+		padding-block: 1px;
+		padding-inline: 6px 8px;
+		border-radius: 10px;
+		background: #f0f0f1;
+		color: #50575e;
+		font-size: 12px;
+	}
+
+	.bbai-badge--pass {
+		background: #edfaef;
+		color: #00450c;
+	}
+
+	.bbai-badge--warn {
+		background: #fcf9e8;
+		color: #614200;
+	}
+
+	.bbai-badge--fail {
+		background: #fcf0f1;
+		color: #8a2424;
+	}
+}
+
+// Action rows (WP-QA-d5, DQ-06): buttons get air, help sits beside.
+.bbai-settings__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-block: 12px 16px;
+}
+
+.bbai-settings__subgroup {
+	margin-block-start: 16px;
+	padding-block-start: 12px;
+	border-block-start: 1px solid #f0f0f1;
+
+	h4 {
+		margin-block: 0 4px;
+		font-size: 13px;
+	}
+}
+
+// Budget meter (WP-QA-d5, DQ-07).
+.bbai-budget-meter {
+	margin-block-end: 12px;
+
+	.bbai-meter__bar {
+		block-size: 10px;
+		border-radius: 5px;
+		overflow: hidden;
+	}
+
+	.bbai-meter__label {
+		display: block;
+		margin-block-start: 6px;
+	}
+
+	&.is-warn .bbai-meter__bar span {
+		background: #dba617;
+	}
+
+	&.is-over .bbai-meter__bar span {
+		background: #d63638;
+	}
+}
+
 // The end mark labels are centred on the track ends and stuck out of
 // the field (31 px, WP-QA-d1): align the first label to the start edge
 // and the last one to the end edge.
@@ -226,7 +377,18 @@
 	}
 }
 
+@media (max-width: 959px) {
+
+	.bbai-field--row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
 @media (max-width: 782px) {
+
+	.bbai-settings__card {
+		padding-inline: 12px;
+	}
 
 	.bbai-settings {
 

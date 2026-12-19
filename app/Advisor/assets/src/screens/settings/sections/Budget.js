@@ -46,6 +46,7 @@ function MoneyCap( { k, label, help } ) {
 			k={ k }
 			label={ label }
 			help={ help }
+			size="narrow"
 			inputMode="decimal"
 			fromValue={ ( v ) =>
 				typeof v === 'number' ? moneyField( v ) : ( v ?? '' )
@@ -238,6 +239,7 @@ export default function Budget( { ctx } ) {
 			</div>
 			<Text
 				k="budget.run_cap_tokens"
+				size="narrow"
 				label={ __(
 					'Per run (tokens)',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -262,6 +264,7 @@ export default function Budget( { ctx } ) {
 			/>
 			<Text
 				k="budget.warn_pct"
+				size="narrow"
 				type="number"
 				min={ 1 }
 				max={ 100 }
@@ -277,6 +280,7 @@ export default function Budget( { ctx } ) {
 			/>
 			<Text
 				k="budget.downgrade_pct"
+				size="narrow"
 				type="number"
 				min={ 1 }
 				max={ 100 }

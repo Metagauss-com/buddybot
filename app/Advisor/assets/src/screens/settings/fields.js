@@ -34,57 +34,108 @@ export function FieldError( { k } ) {
 }
 
 /**
- * Props that link a control to its error.
+ * Props that link a control to its help and error.
  *
  * @param {Object} errors Errors.
  * @param {string} k      Key.
+ * @param {*}      help   Help text (adds the help id).
  * @return {Object} Props.
  */
-function errorProps( errors, k ) {
-	return errors[ k ]
-		? {
-				'aria-invalid': true,
-				'aria-describedby': fieldId( k ) + '-error',
-			}
-		: {};
+function errorProps( errors, k, help ) {
+	const ids = [];
+	if ( help ) {
+		ids.push( fieldId( k ) + '-help' );
+	}
+	if ( errors[ k ] ) {
+		ids.push( fieldId( k ) + '-error' );
+	}
+	const out = ids.length ? { 'aria-describedby': ids.join( ' ' ) } : {};
+	if ( errors[ k ] ) {
+		out[ 'aria-invalid' ] = true;
+	}
+	return out;
 }
 
-export function Text( { k, label, help, toValue, fromValue, ...rest } ) {
+/**
+ * Label-left / control-right row (WP-QA-d5, DQ-05): sentence-case label and muted help on the
+ * left, the control on the right; stacks below 960px. The control gets no label of its own,
+ * the row label points at it with htmlFor.
+ *
+ * @param {Object}  props          Props.
+ * @param {string}  props.id       Control id.
+ * @param {string}  props.label    Label.
+ * @param {*}       props.help     Help text.
+ * @param {string}  props.k        Backing key (data-bbai-key), optional.
+ * @param {string}  props.size     Control width: narrow | select | wide.
+ * @param {Element} props.children Control.
+ * @return {Element} Row.
+ */
+export function FieldRow( { id, label, help, k, size = 'wide', children } ) {
+	return (
+		<div
+			className={ `bbai-field bbai-field--row bbai-field--${ size }` }
+			data-bbai-key={ k }
+		>
+			<div className="bbai-field__label">
+				<label htmlFor={ id }>{ label }</label>
+				{ help && (
+					<p className="bbai-field__help" id={ id + '-help' }>
+						{ help }
+					</p>
+				) }
+			</div>
+			<div className="bbai-field__control">{ children }</div>
+		</div>
+	);
+}
+
+export function Text( {
+	k,
+	label,
+	help,
+	toValue,
+	fromValue,
+	size = 'wide',
+	...rest
+} ) {
 	const { value, set, errors } = useDraft();
 	const raw = value( k );
 	return (
-		<div className="bbai-field" data-bbai-key={ k }>
+		<FieldRow
+			id={ fieldId( k ) }
+			label={ label }
+			help={ help }
+			k={ k }
+			size={ size }
+		>
 			<TextControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 				id={ fieldId( k ) }
-				label={ label }
-				help={ help }
 				value={ fromValue ? fromValue( raw ) : ( raw ?? '' ) }
 				onChange={ ( v ) => set( k, toValue ? toValue( v ) : v ) }
-				{ ...errorProps( errors, k ) }
+				{ ...errorProps( errors, k, help ) }
 				{ ...rest }
 			/>
 			<FieldError k={ k } />
-		</div>
+		</FieldRow>
 	);
 }
 
 export function TextArea( { k, label, help, ...rest } ) {
 	const { value, set, errors } = useDraft();
 	return (
-		<div className="bbai-field" data-bbai-key={ k }>
+		<FieldRow id={ fieldId( k ) } label={ label } help={ help } k={ k }>
 			<TextareaControl
 				__nextHasNoMarginBottom
-				label={ label }
-				help={ help }
+				id={ fieldId( k ) }
 				value={ value( k ) ?? '' }
 				onChange={ ( v ) => set( k, v ) }
-				{ ...errorProps( errors, k ) }
+				{ ...errorProps( errors, k, help ) }
 				{ ...rest }
 			/>
 			<FieldError k={ k } />
-		</div>
+		</FieldRow>
 	);
 }
 
@@ -92,23 +143,27 @@ export function Select( { k, label, help, options, toValue, ...rest } ) {
 	const { value, set, errors } = useDraft();
 	const v = value( k );
 	return (
-		<div className="bbai-field" data-bbai-key={ k }>
+		<FieldRow
+			id={ fieldId( k ) }
+			label={ label }
+			help={ help }
+			k={ k }
+			size="select"
+		>
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 				id={ fieldId( k ) }
-				label={ label }
-				help={ help }
 				value={ v === undefined || v === null ? '' : String( v ) }
 				options={ options }
 				onChange={ ( next ) =>
 					set( k, toValue ? toValue( next ) : next )
 				}
-				{ ...errorProps( errors, k ) }
+				{ ...errorProps( errors, k, help ) }
 				{ ...rest }
 			/>
 			<FieldError k={ k } />
-		</div>
+		</FieldRow>
 	);
 }
 
