@@ -515,6 +515,17 @@ final class NoticeService {
 	}
 
 	/**
+	 * Icon category of a notice for the screens (WP-QA-d7b): one of error, warning, info, success.
+	 * The stored level already uses these four words; anything else falls back to info.
+	 *
+	 * @param string $level Stored level.
+	 * @return string
+	 */
+	public static function category( string $level ): string {
+		return in_array( $level, array( 'error', 'warning', 'info', 'success' ), true ) ? $level : 'info';
+	}
+
+	/**
 	 * Shaped notice for REST (per-user read flag; payload only for manual tasks). Step text and
 	 * `why` of a post-bound manual task only for users who can edit_post the target (D-122).
 	 *
@@ -533,6 +544,7 @@ final class NoticeService {
 			'id'            => $id,
 			'type'          => $type,
 			'level'         => (string) ( $r['level'] ?? 'info' ),
+			'category'      => self::category( (string) ( $r['level'] ?? 'info' ) ),
 			'group'         => in_array( $type, Types::needs_you(), true ) ? 'needs_you' : 'fyi',
 			'title'         => (string) ( $r['title'] ?? '' ),
 			'body'          => (string) ( $r['body'] ?? '' ),

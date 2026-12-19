@@ -3,6 +3,7 @@ namespace BuddyBot\Advisor\Tests\Integration;
 
 require_once __DIR__ . '/NoticesTestCase.php';
 
+use BuddyBot\Advisor\Notifications\NoticeService;
 use BuddyBot\Advisor\Tests\Doubles\ApplyKit;
 
 /**
@@ -23,7 +24,7 @@ class NoticesControllerTest extends NoticesTestCase {
 		$this->assertSame( '2', $res->get_headers()['X-WP-Total'] );
 		$items = $res->get_data();
 		$this->assertSame( array( $b, $a ), array_column( $items, 'id' ) );
-		foreach ( array( 'id', 'type', 'level', 'group', 'title', 'body', 'link', 'actions', 'occurrences', 'count', 'steps', 'why', 'suggestion_id', 'run_id', 'read', 'done', 'done_gmt', 'created_gmt', 'updated_gmt' ) as $k ) {
+		foreach ( array( 'id', 'type', 'level', 'category', 'group', 'title', 'body', 'link', 'actions', 'occurrences', 'count', 'steps', 'why', 'suggestion_id', 'run_id', 'read', 'done', 'done_gmt', 'created_gmt', 'updated_gmt' ) as $k ) {
 			$this->assertArrayHasKey( $k, $items[0], $k );
 		}
 		$this->assertSame( array( $b ), array_column( $this->req( 'GET', '/notices', null, false, array( 'group' => 'needs_you' ) )->get_data(), 'id' ) );
@@ -84,6 +85,38 @@ class NoticesControllerTest extends NoticesTestCase {
 		$this->assertSame( 401, $this->req( 'GET', '/notices', null, false )->get_status() );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->assertSame( 403, $this->req( 'GET', '/notices/unread-count', null, false )->get_status() );
+	}
+
+	public function test_category_comes_from_level_per_role() {
+		$this->svc->raise( 'ai_key_invalid', 'aikey:openai:auth' );
+		$this->svc->raise( 'review_ready', 'review_ready:2' );
+		$items = $this->req( 'GET', '/notices', null, false )->get_data();
+		foreach ( $items as $i ) {
+			$this->assertSame( $i['level'], $i['category'] );
+			$this->assertContains( $i['category'], array( 'error', 'warning', 'info', 'success' ) );
+		}
+		$this->assertContains( 'error', array_column( $items, 'category' ) );
+		$this->assertSame( 'info', NoticeService::category( 'unheard-of' ) );
+		$this->assertSame( 'success', NoticeService::category( 'success' ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( 403, $this->req( 'GET', '/notices', null, false )->get_status(), 'default review cap is the manage cap' );
+		add_filter(
+			'bbai_capability',
+			static function ( $cap, $context ) {
+				return 'review' === $context ? 'edit_others_posts' : $cap;
+			},
+			10,
+			2
+		);
+		$editor = $this->req( 'GET', '/notices', null, false );
+		$this->assertSame( 200, $editor->get_status() );
+		foreach ( $editor->get_data() as $i ) {
+			$this->assertArrayHasKey( 'category', $i );
+		}
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 403, $this->req( 'GET', '/notices', null, false )->get_status() );
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, $this->req( 'GET', '/notices', null, false )->get_status() );
 	}
 
 	public function test_status_route_unread_count_uses_seam() {

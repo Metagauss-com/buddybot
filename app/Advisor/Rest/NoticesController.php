@@ -272,6 +272,10 @@ final class NoticesController {
 					'enum' => array_keys( Types::CATALOGUE ),
 				),
 				'level'         => $str,
+				'category'      => array(
+					'type' => 'string',
+					'enum' => array( 'error', 'warning', 'info', 'success' ),
+				),
 				'group'         => array(
 					'type' => 'string',
 					'enum' => array( 'needs_you', 'fyi' ),
