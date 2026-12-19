@@ -373,6 +373,11 @@ final class Schema {
 			),
 			'InsightRow'     => array(
 				'post_id'            => $int,
+				'query'              => $str,
+				'position'           => array( 'type' => 'number' ),
+				'impressions'        => $int,
+				'clicks'             => $int,
+				'potential'          => $int,
 				'post_ids'           => array( 'type' => 'array' ),
 				'post_title'         => $str,
 				'edit_link'          => $strnull,

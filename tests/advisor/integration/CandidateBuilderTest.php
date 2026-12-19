@@ -178,4 +178,25 @@ class CandidateBuilderTest extends CandidateTestCase {
 		$this->assertNotEmpty( $out['close_to_page_one'] );
 		$this->assertSame( $calls, did_action( 'bbai_provider_request' ) );
 	}
+
+	public function test_close_to_page_one_clicks_and_potential_formula() {
+		$this->site_a();
+		$rows = Candidate_Builder::instant( 10, new Window_Aggregator( null, null, self::TODAY ) )['close_to_page_one'];
+		$this->assertNotEmpty( $rows );
+		foreach ( $rows as $r ) {
+			$this->assertIsInt( $r['clicks'] );
+			$this->assertIsInt( $r['potential'] );
+			$this->assertSame( max( 0, (int) round( $r['impressions'] * 0.10 - $r['clicks'] ) ), $r['potential'], 'impressions x CTR at position 3 minus clicks' );
+		}
+		add_filter(
+			'bbai_ctr_curve',
+			static function ( $curve ) {
+				$curve[3] = 0.20;
+				return $curve;
+			}
+		);
+		$again = Candidate_Builder::instant( 10, new Window_Aggregator( null, null, self::TODAY ) )['close_to_page_one'];
+		remove_all_filters( 'bbai_ctr_curve' );
+		$this->assertSame( max( 0, (int) round( $again[0]['impressions'] * 0.20 - $again[0]['clicks'] ) ), $again[0]['potential'], 'the curve filter is honoured' );
+	}
 }

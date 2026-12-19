@@ -15,6 +15,7 @@ use BuddyBot\Advisor\Pipeline\Guards\Protected_Page_Guard;
 use BuddyBot\Advisor\Pipeline\Guards\Scaled_Content_Guard;
 use BuddyBot\Advisor\Signals\Engine;
 use BuddyBot\Advisor\Signals\Signal;
+use BuddyBot\Advisor\Signals\Thresholds;
 use BuddyBot\Advisor\Signals\Window_Aggregator;
 use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\DigestRepository;
@@ -43,6 +44,11 @@ final class Candidate_Builder {
 	public const PRECHECK_SCORE  = 0.6;
 	public const SLOWDOWN_LIMIT  = 3;
 	public const SLOWDOWN_WINDOW = 10;
+
+	/**
+	 * Position used by the "potential" estimate of instant insights.
+	 */
+	public const POTENTIAL_POSITION = 3;
 
 	/**
 	 * Services.
@@ -568,14 +574,19 @@ final class Candidate_Builder {
 		$limit = max( 1, min( 50, $limit ) );
 		$close = array();
 		$by_q  = array();
+		$ctr3  = ( new Thresholds() )->expected_ctr( self::POTENTIAL_POSITION );
 		foreach ( $w->pairs( 'W90', 10 ) as $r ) {
 			$pid = (int) ( $r['post_id'] ?? 0 );
 			if ( $pid > 0 && $r['position'] > 10 && $r['position'] <= 20 ) {
+				$clicks  = (int) ( $r['clicks'] ?? 0 );
 				$close[] = array(
 					'post_id'     => $pid,
 					'query'       => (string) $r['query'],
 					'position'    => round( (float) $r['position'], 1 ),
 					'impressions' => (int) $r['impressions'],
+					'clicks'      => $clicks,
+					// Estimate only: extra clicks if the page sat at position 3 (README-MODULE, "potential").
+					'potential'   => max( 0, (int) round( (int) $r['impressions'] * $ctr3 - $clicks ) ),
 				);
 			}
 			if ( $pid > 0 ) {

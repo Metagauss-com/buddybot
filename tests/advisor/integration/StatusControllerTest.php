@@ -93,6 +93,46 @@ class StatusControllerTest extends RestTestCase {
 		$this->assertSame( array( 'kpis', 'opportunities', 'status' ), array_keys( $this->req( 'GET', '/dashboard' )->get_data() ) );
 	}
 
+	public function test_insights_rows_carry_clicks_and_potential_per_role() {
+		delete_transient( StatusController::INSIGHTS_KEY );
+		set_transient(
+			StatusController::INSIGHTS_KEY,
+			array(
+				'lists'         => array(
+					'close_to_page_one'         => array(
+						array(
+							'post_id'     => 0,
+							'query'       => 'q',
+							'position'    => 12.0,
+							'impressions' => 100,
+							'clicks'      => 2,
+							'potential'   => 8,
+						),
+					),
+					'losing_traffic'            => array(),
+					'competing_pages'           => array(),
+					'unmapped_with_impressions' => array(),
+				),
+				'kpis'          => array(),
+				'generated_gmt' => '2026-01-01 00:00:00',
+			),
+			60
+		);
+		foreach ( array( '/insights', '/dashboard' ) as $route ) {
+			$data = $this->req( 'GET', $route )->get_data();
+			$row  = '/insights' === $route ? $data['lists']['close_to_page_one'][0] : $data['opportunities']['close_to_page_one']['top'][0];
+			$this->assertSame( 2, $row['clicks'], $route );
+			$this->assertSame( 8, $row['potential'], $route );
+		}
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 403, $this->req( 'GET', '/insights' )->get_status() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( 403, $this->req( 'GET', '/insights' )->get_status(), 'review cap defaults to the manage cap' );
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, $this->req( 'GET', '/insights', null, false )->get_status() );
+		delete_transient( StatusController::INSIGHTS_KEY );
+	}
+
 	public function test_estimate_and_consent_preview_make_no_http_call_and_no_run_row() {
 		$runs = new RunRepository();
 		$pid  = self::factory()->post->create(
