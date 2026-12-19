@@ -220,6 +220,19 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 		);
 	};
 
+	const isEdit =
+		! generating &&
+		status !== 'failed' &&
+		item.type !== 'new_post' &&
+		item.type !== 'manual_task';
+	const usable = ops.filter( decidable );
+	const accepted = usable.filter(
+		( o ) => decisions[ o.index ] === 'accept'
+	).length;
+	const rejected = usable.filter(
+		( o ) => decisions[ o.index ] === 'reject'
+	).length;
+
 	let body;
 	if ( generating ) {
 		body = (
@@ -259,31 +272,8 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 		const changed = ops.filter( ( o ) => o.op !== 'delete_block' ).length;
 		const after = entry.preview ? entry.preview.after_content : '';
 		const hidden = Math.max( 0, blockCount( after ) - changed );
-		const usable = ops.filter( decidable ).length;
 		body = (
 			<>
-				{ ! readOnly && usable > 0 && (
-					<div className="bbai-review__all">
-						<Button
-							variant="secondary"
-							onClick={ () => all( 'accept' ) }
-						>
-							{ __(
-								'Accept all changes',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</Button>
-						<Button
-							variant="tertiary"
-							onClick={ () => all( 'reject' ) }
-						>
-							{ __(
-								'Reject all changes',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</Button>
-					</div>
-				) }
 				{ ops.map( ( op, i ) => (
 					<ChangeCard
 						key={ op.op_id || i }
@@ -353,6 +343,63 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 						id
 					) }
 			</h2>
+			{ isEdit && (
+				<div className="bbai-canvas__meta">
+					<p className="bbai-canvas__hint">
+						{ __(
+							'Showing only the blocks BuddyBot wants to change',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</p>
+					<p className="bbai-canvas__counts">
+						<span>
+							{ sprintf(
+								/* translators: %d: number of proposed changes. */
+								_n(
+									'%d proposed change',
+									'%d proposed changes',
+									ops.length,
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								ops.length
+							) }
+						</span>
+						<span className="bbai-canvas__tally">
+							{ sprintf(
+								/* translators: 1: number accepted, 2: number rejected. */
+								__(
+									'%1$d accepted, %2$d rejected',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								accepted,
+								rejected
+							) }
+						</span>
+						{ ! readOnly && usable.length > 0 && (
+							<span className="bbai-canvas__all">
+								<Button
+									variant="link"
+									onClick={ () => all( 'accept' ) }
+								>
+									{ __(
+										'Accept all changes',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									) }
+								</Button>
+								<Button
+									variant="link"
+									onClick={ () => all( 'reject' ) }
+								>
+									{ __(
+										'Reject all changes',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									) }
+								</Button>
+							</span>
+						) }
+					</p>
+				</div>
+			) }
 			{ stale && (
 				<Notice status="warning" isDismissible={ false }>
 					<p>

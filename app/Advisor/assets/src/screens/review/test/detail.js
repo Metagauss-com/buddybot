@@ -263,6 +263,15 @@ describe( 'suggestion detail', () => {
 		} );
 		expect( speak ).toHaveBeenCalledWith( 'Change 1 rejected' );
 		expect( speak ).toHaveBeenCalledWith( 'Change 2 accepted' );
+		// DQ-30: header line counts the changes and the decisions.
+		expect( screen.getByText( '4 proposed changes' ) ).toBeTruthy();
+		// One op cannot be decided (not counted).
+		expect( screen.getByText( '2 accepted, 1 rejected' ) ).toBeTruthy();
+		expect(
+			screen.getByText(
+				'Showing only the blocks BuddyBot wants to change'
+			)
+		).toBeTruthy();
 		const patches = () => calls.filter( ( c ) => c.method === 'PATCH' );
 		expect( patches() ).toHaveLength( 0 );
 		await waitFor( () => expect( patches() ).toHaveLength( 1 ), {
