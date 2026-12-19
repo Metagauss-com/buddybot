@@ -36,7 +36,7 @@ export default function SaveBar( { dirty, saving, onSave, onDiscard } ) {
 			</p>
 			<div className="bbai-savebar__actions">
 				<Button
-					variant="tertiary"
+					variant="secondary"
 					onClick={ onDiscard }
 					disabled={ ! dirty || saving }
 				>
