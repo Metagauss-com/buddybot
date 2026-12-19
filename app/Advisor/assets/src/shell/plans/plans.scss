@@ -1,0 +1,136 @@
+// Plans UI (WP-20c): comparison table, allowance meters, plan meter popover.
+// Theme accent tokens and the spacing scale only (no hard-coded blues).
+
+.bbai-plans-table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+
+	th,
+	td {
+		padding-block: var(--bbai-row-pad-y, 16px);
+		padding-inline: 12px;
+		border-block-end: 1px solid #f0f0f1;
+		text-align: start;
+		vertical-align: top;
+	}
+
+	thead th {
+		color: #50575e;
+		font-weight: 500;
+	}
+
+	tbody th {
+		font-weight: 600;
+	}
+
+	&.is-compact {
+
+		th,
+		td {
+			padding-block: 8px;
+			padding-inline: 8px;
+		}
+	}
+
+	tr.is-current {
+		background: var(--bbai-accent-tint);
+	}
+
+	&__you {
+		display: block;
+		color: #50575e;
+		font-size: 12px;
+		font-weight: 400;
+	}
+
+	&__list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+}
+
+@media (max-width: 782px) {
+
+	.bbai-plans-table {
+
+		thead {
+			display: none;
+		}
+
+		tr {
+			display: block;
+			margin-block-end: 8px;
+			border: 1px solid #dcdcde;
+			border-radius: 4px;
+		}
+
+		th,
+		td {
+			display: block;
+			padding-block: 8px;
+			border-block-end: 0;
+		}
+
+		td::before {
+			content: attr(data-label);
+			display: block;
+			color: #50575e;
+			font-size: 12px;
+		}
+	}
+}
+
+// Native progress bar (Settings > Plan meters).
+.bbai-progress {
+	display: block;
+	inline-size: 100%;
+	block-size: 8px;
+	border: 0;
+	border-radius: 4px;
+	overflow: hidden;
+	background: #f0f0f1;
+	appearance: none;
+
+	&::-webkit-progress-bar {
+		background: #f0f0f1;
+	}
+
+	&::-webkit-progress-value {
+		background: var(--bbai-accent);
+	}
+
+	&::-moz-progress-bar {
+		background: var(--bbai-accent);
+	}
+}
+
+.bbai-plan-meter {
+
+	&__line {
+		margin-block: 0 4px;
+	}
+
+	&__quiet {
+		margin-block-start: 8px;
+		padding: 0;
+		height: auto;
+		font-size: 13px;
+	}
+}
+
+.bbai-plan-popover {
+	box-sizing: border-box;
+	max-inline-size: min(640px, calc(100vw - 32px));
+	padding: 16px;
+
+	p {
+		margin-block: 0 12px;
+		max-inline-size: 65ch;
+	}
+
+	&__links {
+		margin-block: 12px 0;
+	}
+}

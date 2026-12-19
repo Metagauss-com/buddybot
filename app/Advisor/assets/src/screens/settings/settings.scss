@@ -349,8 +349,42 @@ hr + * {
 	}
 }
 
-.bbai-plan-table {
-	inline-size: 100%;
+// Plans section (WP-20c): table styles live in shell/plans/plans.scss.
+.bbai-plan-name {
+	margin-block: 0 4px;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.bbai-plan-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-block: 12px 4px;
+}
+
+.bbai-plan-meter__result {
+	color: #50575e;
+	font-size: 13px;
+}
+
+.bbai-plan-faq {
+
+	details {
+		padding-block: 8px;
+		border-block-end: 1px solid #f0f0f1;
+	}
+
+	summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	p {
+		margin-block: 8px 0;
+		max-inline-size: 65ch;
+	}
 }
 
 .bbai-settings-list {
@@ -415,24 +449,6 @@ hr + * {
 
 		&__nav:not(.is-open) .bbai-settings__tabs {
 			display: none;
-		}
-	}
-
-	.bbai-plan-table {
-
-		thead {
-			display: none;
-		}
-
-		tr {
-			display: block;
-			margin-block-end: 8px;
-			border: 1px solid #c3c4c7;
-		}
-
-		td,
-		th {
-			display: block;
 		}
 	}
 }

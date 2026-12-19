@@ -193,14 +193,21 @@ describe( 'settings sections', () => {
 		).toBe( 'bbai-tab-conn' );
 	} );
 
-	it( 'Plan shows limits and "Not in this plan" as text', async () => {
-		routes();
+	it( 'Plan shows the resolver label and the status line (WP-20c)', async () => {
+		routes( {
+			'GET /entitlements': {
+				plan: 'free',
+				label: 'BuddyBot Free',
+				limits: {},
+				usage: {},
+				plans: [],
+			},
+		} );
 		await mount( 'plan' );
-		expect( screen.getByText( 'Your plan: Free.' ) ).toBeTruthy();
-		expect(
-			screen.getAllByText( 'Not in this plan' ).length
-		).toBeGreaterThan( 0 );
-		expect( screen.getByText( 'Free plan' ) ).toBeTruthy();
+		expect( screen.getAllByText( 'BuddyBot Free' ).length ).toBeGreaterThan(
+			0
+		);
+		expect( screen.getByText( 'BuddyBot Free plan' ) ).toBeTruthy();
 	} );
 } );
 
