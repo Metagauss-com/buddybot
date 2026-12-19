@@ -17,6 +17,9 @@ class ModuleGrepTest extends TestCase {
 			if ( false !== strpos( $f->getPathname(), '/node_modules/' ) ) {
 				continue; // Dev-only npm packages (WP-18a); not shipped.
 			}
+			if ( false !== strpos( $f->getPathname(), '/Licensing/freemius/' ) ) {
+				continue; // Vendored Freemius SDK (WP-20a): third-party, not our code.
+			}
 			if ( 'php' === $f->getExtension() ) {
 				$out[ substr( $f->getPathname(), strlen( $root ) + 1 ) ] = file_get_contents( $f->getPathname() );
 			}

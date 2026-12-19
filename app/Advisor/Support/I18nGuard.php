@@ -54,7 +54,8 @@ final class I18nGuard {
 		$it    = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ) );
 		$files = array();
 		foreach ( $it as $file ) {
-			if ( 'php' === $file->getExtension() ) {
+			// The vendored Freemius SDK uses its own text domain helpers (WP-20a): not scanned.
+			if ( 'php' === $file->getExtension() && false === strpos( $file->getPathname(), '/Licensing/freemius/' ) ) {
 				$files[] = $file->getPathname();
 			}
 		}

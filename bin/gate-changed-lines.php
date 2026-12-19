@@ -65,6 +65,18 @@ foreach ( $findings as $f ) {
 	}
 }
 
+// Vendored third-party code (Freemius SDK, WP-20a): findings are listed for the owner, never gated.
+$vendored = array();
+$own      = array();
+foreach ( $unique as $f ) {
+	if ( false !== strpos( (string) $f['file'], 'Licensing/freemius/' ) ) {
+		$vendored[] = $f;
+	} else {
+		$own[] = $f;
+	}
+}
+$unique = $own;
+
 $new      = ChangedLinesGate::intersect( $unique, $changed );
 $security = 0;
 foreach ( $new as $f ) {
@@ -79,6 +91,7 @@ $result = array(
 	'new'          => $new,
 	'total'        => count( $unique ),
 	'security_new' => $security,
+	'vendored'     => $vendored,
 );
 if ( ! empty( $opts['out'] ) ) {
 	file_put_contents( $opts['out'], json_encode( $result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n" );
@@ -88,5 +101,5 @@ if ( $new ) {
 	echo 'GATE FAIL: ' . count( $new ) . " new findings on changed lines ($security security-relevant)\n";
 	exit( 1 );
 }
-printf( "GATE PASS: 0 new findings on changed lines (%d findings total, %d on untouched lines)\n", count( $unique ), count( $unique ) );
+printf( "GATE PASS: 0 new findings on changed lines (%d findings total, %d on untouched lines; %d in vendored code, not gated)\n", count( $unique ), count( $unique ), count( $vendored ) );
 exit( 0 );

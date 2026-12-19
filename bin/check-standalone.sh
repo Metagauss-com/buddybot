@@ -8,7 +8,8 @@ BRIDGE="app/Advisor/Support/CoreBridge.php"
 fail=0
 report() { echo "FAIL: $1"; fail=1; }
 
-php_files() { find buddybot.php uninstall.php app -name '*.php' -not -path '*/node_modules/*' 2>/dev/null | sort; }
+# The vendored Freemius SDK (app/Advisor/Licensing/freemius, WP-20a) is third-party code and skipped.
+php_files() { find buddybot.php uninstall.php app -name '*.php' -not -path '*/node_modules/*' -not -path '*/Licensing/freemius/*' 2>/dev/null | sort; }
 
 # 1. Download Plugin symbols only inside CoreBridge.
 while IFS= read -r f; do
@@ -37,7 +38,7 @@ done < <(php_files)
 
 # 5. uninstall.php is the only uninstall path.
 [ -f uninstall.php ] || report "uninstall.php missing"
-if grep -rlnE --include='*.php' 'register_uninstall_hook *\(' buddybot.php uninstall.php app 2>/dev/null | grep -q .; then
+if grep -rlnE --include='*.php' --exclude-dir=freemius 'register_uninstall_hook *\(' buddybot.php uninstall.php app 2>/dev/null | grep -q .; then
 	report "register_uninstall_hook found (uninstall.php is the only uninstall path)"
 fi
 

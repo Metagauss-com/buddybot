@@ -108,7 +108,7 @@ if [ -f app/Advisor/Loader.php ]; then
 	PHPCS_FILES="$PHPCS_FILES,$TMP/phpcs-b.json"; B_JSON="$(phpcs_totals "$TMP/phpcs-b.json")"
 fi
 if [ -d app/Advisor ]; then
-	"$PHPCS" --standard=PHPCompatibilityWP --runtime-set testVersion 7.4- --report=json --basepath=. -q --extensions=php '--ignore=*/Loader.php,*/Uninstaller.php,*/assets/*' app/Advisor > "$TMP/phpcs-c.json" 2>/dev/null
+	"$PHPCS" --standard=PHPCompatibilityWP --runtime-set testVersion 7.4- --report=json --basepath=. -q --extensions=php '--ignore=*/Loader.php,*/Uninstaller.php,*/assets/*,*/Licensing/freemius/*' app/Advisor > "$TMP/phpcs-c.json" 2>/dev/null
 	PHPCS_FILES="$PHPCS_FILES,$TMP/phpcs-c.json"; C_JSON="$(phpcs_totals "$TMP/phpcs-c.json")"
 fi
 record phpcs pass "informational; gate decides" "{\"ruleset\":$A,\"loader_5_6\":$B_JSON,\"module_7_4\":$C_JSON}"
@@ -118,7 +118,7 @@ chk_fail=0; chk_detail=""
 run_check() { if "$@" > "$TMP/chk.out" 2>&1; then chk_detail="$chk_detail $1:pass"; else chk_fail=1; chk_detail="$chk_detail $1:FAIL"; cat "$TMP/chk.out"; fi; }
 run_check bin/check-ignores.sh
 run_check bin/check-standalone.sh
-if [ -f uninstall.php ] && ! grep -rlqE --include='*.php' 'register_uninstall_hook *\(' buddybot.php uninstall.php app; then chk_detail="$chk_detail uninstall.php-present:pass"; else chk_fail=1; chk_detail="$chk_detail uninstall.php-present:FAIL"; fi
+if [ -f uninstall.php ] && ! grep -rlqE --include='*.php' --exclude-dir=freemius 'register_uninstall_hook *\(' buddybot.php uninstall.php app; then chk_detail="$chk_detail uninstall.php-present:pass"; else chk_fail=1; chk_detail="$chk_detail uninstall.php-present:FAIL"; fi
 if [ $chk_fail -eq 0 ]; then record checks pass "${chk_detail# }"; else record checks fail "${chk_detail# }"; fi
 
 # 9 plugin check

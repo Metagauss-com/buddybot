@@ -96,7 +96,7 @@ class ErrorCatalogueTest extends TestCase {
 		$found = array();
 		$it    = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $it as $f ) {
-			if ( 'php' !== $f->getExtension() || 'ErrorCatalogue.php' === $f->getFilename() ) {
+			if ( 'php' !== $f->getExtension() || 'ErrorCatalogue.php' === $f->getFilename() || false !== strpos( $f->getPathname(), '/Licensing/freemius/' ) ) { // Vendored SDK skipped (WP-20a).
 				continue;
 			}
 			$src = file_get_contents( $f->getPathname() );

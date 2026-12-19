@@ -16,6 +16,9 @@ class GrepRulesTest extends TestCase {
 		$it  = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $this->root() . '/app/Advisor', \FilesystemIterator::SKIP_DOTS ) );
 		$out = array();
 		foreach ( $it as $f ) {
+			if ( false !== strpos( $f->getPathname(), '/Licensing/freemius/' ) ) {
+				continue; // Vendored Freemius SDK (WP-20a): third-party, not our code.
+			}
 			if ( 'php' === $f->getExtension() ) {
 				$out[] = substr( $f->getPathname(), strlen( $this->root() ) + 1 );
 			}

@@ -106,8 +106,8 @@ class MainFileTest extends TestCase {
 	public function test_module_registers_no_activation_hook() {
 		$it = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::root() . '/app/Advisor', \FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $it as $f ) {
-			if ( 'php' !== $f->getExtension() ) {
-				continue;
+			if ( 'php' !== $f->getExtension() || false !== strpos( $f->getPathname(), '/Licensing/freemius/' ) ) {
+				continue; // The vendored Freemius SDK registers its own hooks (WP-20a, recorded).
 			}
 			$src = file_get_contents( $f->getPathname() );
 			$this->assertSame( 0, preg_match( '/register_(activation|deactivation|uninstall)_hook|uninstall_\{?\$?plugin/', $src ), $f->getPathname() );

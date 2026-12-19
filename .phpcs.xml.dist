@@ -10,6 +10,8 @@
 	<exclude-pattern>*/tests/*</exclude-pattern>
 	<exclude-pattern>*/bin/*</exclude-pattern>
 	<exclude-pattern>*/assets/build/*</exclude-pattern>
+	<!-- Vendored Freemius SDK (third-party, unmodified; WP-20a, NFR-063 register). -->
+	<exclude-pattern>*/app/Advisor/Licensing/freemius/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
