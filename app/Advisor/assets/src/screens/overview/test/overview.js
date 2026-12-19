@@ -219,15 +219,19 @@ describe( 'overview', () => {
 		fireEvent.click(
 			screen.getByRole( 'tab', { name: 'Losing traffic' } )
 		);
-		await screen.findByText(
-			'Checks for pages losing traffic are part of the Plus plan.'
-		);
+		expect(
+			await screen.findByText(
+				'Checks for pages losing traffic are part of the Plus plan.'
+			)
+		).toBeTruthy();
 	} );
 
 	it( 'gated sections show the sentence and no rows', async () => {
 		routes();
 		renderWith( Overview, BOOT );
-		await screen.findByText( 'Competing-page checks are part of the Pro plan.' );
+		await screen.findByText(
+			'Competing-page checks are part of the Pro plan.'
+		);
 		expect( screen.queryByText( /secret phrase/ ) ).toBeNull();
 		fireEvent.click(
 			screen.getByRole( 'tab', { name: 'Losing traffic' } )
@@ -286,7 +290,9 @@ describe( 'overview', () => {
 				'detector.cannibalisation': false,
 			},
 		} );
-		await screen.findByText( 'Competing-page checks are part of the Pro plan.' );
+		await screen.findByText(
+			'Competing-page checks are part of the Pro plan.'
+		);
 		fireEvent.click(
 			screen.getByRole( 'tab', { name: 'Losing traffic' } )
 		);
@@ -294,7 +300,9 @@ describe( 'overview', () => {
 			await screen.findByText( '1 clicks, down from 9' )
 		).toBeTruthy();
 		expect(
-			screen.queryByText( 'Checks for pages losing traffic are part of the Plus plan.' )
+			screen.queryByText(
+				'Checks for pages losing traffic are part of the Plus plan.'
+			)
 		).toBeNull();
 	} );
 
