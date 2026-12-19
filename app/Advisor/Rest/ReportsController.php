@@ -164,7 +164,7 @@ final class ReportsController {
 		$rows = array();
 		$all  = $c->get( 'repo.suggestions' )->measured_outcomes( 5000 );
 		// Only outcomes of posts the user can read (WP-21d, F-11).
-		$pids  = array();
+		$pids = array();
 		foreach ( $all as $r ) {
 			$pids[] = (int) $r['post_id'] > 0 ? (int) $r['post_id'] : (int) ( $r['created_post_id'] ?? 0 );
 		}
