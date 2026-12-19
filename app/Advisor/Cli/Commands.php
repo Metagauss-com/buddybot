@@ -1055,12 +1055,7 @@ final class Commands {
 	 * @return string
 	 */
 	public static function plan_refresh_data(): string {
-		$c = Bootstrap::container();
-		if ( null === $c->get( 'license.client' ) ) {
-			return 'license client unavailable';
-		}
-		$c->get( 'entitlements' )->refresh();
-		return 'plan: ' . $c->get( 'entitlements' )->plan_key();
+		return \BuddyBot\Advisor\Licensing\Refresh::run(); // WP-20a: same path as the SDK events and the daily task.
 	}
 
 	/**

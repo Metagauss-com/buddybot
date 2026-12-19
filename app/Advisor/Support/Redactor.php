@@ -169,6 +169,8 @@ final class Redactor {
 		$s = (string) preg_replace( array( '/sk-ant-[A-Za-z0-9_-]{20,}/', '/sk-proj-[A-Za-z0-9_-]{20,}/', '/sk-[A-Za-z0-9_-]{20,}/', '/AIza[0-9A-Za-z_-]{30,}/' ), '[redacted:key]', $s );
 		$s = (string) preg_replace( array( '/ya29\.[0-9A-Za-z_-]{20,}/', '/1\/\/[0-9A-Za-z_-]{20,}/' ), '[redacted:token]', $s );
 		$s = (string) preg_replace( '/Bearer\s+[A-Za-z0-9._~+\/-]+=*/', 'Bearer [redacted]', $s );
+		// Freemius licence keys (NFR-036; WP-20a).
+		$s = (string) preg_replace( '/\bsk_[^\s"\'<>]{20,}/', '[redacted:license-key]', $s );
 		$s = (string) preg_replace( '/"private_key"\s*:\s*"[^"]+"/', '"private_key":"[redacted]"', $s );
 		if ( 'debug' === $level && 'gsc_query' === $context ) {
 			$s = (string) preg_replace( '/([A-Za-z0-9._%+-]{1,64})@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/', '[redacted:email]', $s );

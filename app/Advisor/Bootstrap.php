@@ -274,7 +274,9 @@ final class Bootstrap {
 		Logging\EventListener::register();
 		Notifications\Center::register(); // WP-17e: notice listeners, daily watch/prune tasks, /status unread seam.
 		Notifications\Email\Scheduler::register(); // WP-17f: hourly bbai_digest tick, critical email listener.
-		// WP-20a: the SDK (after the gate, module enabled, every request type; no request to Freemius before opt-in).
+		// WP-20a: plan refresh listeners (SDK events, daily `license` task, toast source), then the SDK itself
+		// (after the gate, module enabled, every request type; no request to Freemius before opt-in).
+		Licensing\Refresh::register();
 		Licensing\FreemiusSdk::init();
 		add_filter( 'bbai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );

@@ -201,13 +201,16 @@ final class StatusController {
 		$ent = self::service( 'entitlements' );
 		$s   = null === $ent ? array() : $ent->snapshot();
 		return array(
-			'plan'           => (string) ( $s['plan'] ?? '' ),
-			'label'          => (string) ( $s['label'] ?? '' ),
-			'is_trial'       => (bool) ( $s['is_trial'] ?? false ),
-			'trial_ends_gmt' => $s['trial_ends_gmt'] ?? null,
-			'limits'         => $s['limits'] ?? array(),
-			'usage'          => $s['usage'] ?? array(),
-			'upgrade_url'    => esc_url_raw( (string) apply_filters( 'bbai_upgrade_url', '' ) ),
+			'plan'            => (string) ( $s['plan'] ?? '' ),
+			'label'           => (string) ( $s['label'] ?? '' ),
+			'is_trial'        => (bool) ( $s['is_trial'] ?? false ),
+			'trial_ends_gmt'  => $s['trial_ends_gmt'] ?? null,
+			'limits'          => $s['limits'] ?? array(),
+			'usage'           => $s['usage'] ?? array(),
+			'upgrade_url'     => esc_url_raw( (string) apply_filters( 'bbai_upgrade_url', '' ) ),
+			// WP-20a: paid licence without the premium code (free zip), and the plan-change toast source (LIC-070).
+			'premium_missing' => \BuddyBot\Advisor\Licensing\Refresh::premium_missing(),
+			'plan_toast'      => \BuddyBot\Advisor\Licensing\Refresh::toast( (string) ( $s['label'] ?? '' ) ),
 		);
 	}
 

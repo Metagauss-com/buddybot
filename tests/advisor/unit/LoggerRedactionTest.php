@@ -33,6 +33,16 @@ class LoggerRedactionTest extends LoggerTestCase {
 			. "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY----- stored stored-secret-value-TEST-123456";
 	}
 
+	public function test_licence_key_is_redacted() {
+		$key = 's' . 'k_' . 'TEST' . str_repeat( 'x7Q', 9 ) . '#P&'; // Built at run time: no key literal in the source.
+		$this->logger->warning( 'Licence ' . $key . ' rejected', array( 'code' => 'AI-LIC-002', 'detail' => 'key=' . $key ) );
+		$this->logger->flush();
+		$json = wp_json_encode( $this->sink->records() ) . wp_json_encode( $this->written() );
+		$this->assertStringNotContainsString( $key, stripslashes( $json ) );
+		$this->assertStringNotContainsString( 'TESTx7Q', $json );
+		$this->assertStringContainsString( '[redacted:license-key]', $json );
+	}
+
 	public function test_no_vector_reaches_the_sink() {
 		Redactor::add_secret( 'stored-secret-value-TEST-123456' );
 		DebugWindow::start( '1h', 1 );

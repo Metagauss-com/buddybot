@@ -86,7 +86,7 @@ class DailyDispatcherTest extends RunnerTestCase {
 	public function test_task_order_prune_calls_and_last_daily_read_by_cron_check() {
 		$d   = $this->dispatcher();
 		$out = $d->run();
-		$this->assertSame( array( 'reap', 'resume', 'dirty', 'google_refresh', 'scheduled', 'prune', 'host_profile', 'suggestions_expire', 'suggestions_unstick', 'suggestions_reasoning', 'measure_outcomes', 'notices_watch', 'notices_prune' ), array_column( $out, 'id' ) ); // WP-15a tasks + WP-16c measure_outcomes + WP-17e notices via bbai_daily_tasks.
+		$this->assertSame( array( 'reap', 'resume', 'dirty', 'google_refresh', 'scheduled', 'prune', 'host_profile', 'suggestions_expire', 'suggestions_unstick', 'suggestions_reasoning', 'measure_outcomes', 'license', 'notices_watch', 'notices_prune' ), array_column( $out, 'id' ) ); // WP-15a tasks + WP-16c measure_outcomes + WP-17e notices via bbai_daily_tasks.
 		$this->assertSame( array( 'prune', 'prune', 'void_stale', 'rollup' ), $this->spy->calls );
 		$this->assertSame( gmdate( 'Y-m-d H:i:s', $this->kit->clock->now() ), Runner_State::get()['last_daily_gmt'] );
 		$check = new CronCheck(
@@ -109,7 +109,7 @@ class DailyDispatcherTest extends RunnerTestCase {
 		);
 		$out = $this->dispatcher()->run();
 		$ids = array_column( $out, 'id' );
-		$this->assertSame( array( 'outcomes', 'notices_watch', 'notices_prune' ), array_slice( $ids, -3 ) ); // WP-17e tasks run at priority 20.
+		$this->assertSame( array( 'outcomes', 'license', 'notices_watch', 'notices_prune' ), array_slice( $ids, -4 ) ); // WP-20a license at 15, WP-17e tasks at 20.
 		$this->assertSame( 'x', $out[ array_search( 'outcomes', $ids, true ) ]['result'] );
 	}
 
