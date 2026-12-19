@@ -14,6 +14,7 @@ namespace BuddyBot\Advisor\Cli;
 
 use BuddyBot\Advisor\Pipeline\Block_Index;
 use BuddyBot\Advisor\Pipeline\Discard_Matcher;
+use BuddyBot\Advisor\Pipeline\Evidence;
 use BuddyBot\Advisor\Pipeline\Generation_Inputs;
 use BuddyBot\Advisor\Pipeline\Stages\Finalize_Stage;
 use BuddyBot\Advisor\Pipeline\Voice_Profile;
@@ -935,7 +936,7 @@ final class DemoCommand {
 			$ops[] = self::op( $o[0], $leaf, "<!-- wp:paragraph -->\n<p>" . esc_html( $o[2] ) . "</p>\n<!-- /wp:paragraph -->" );
 		}
 		$c     = array(
-			'item'     => array(
+			'item'      => array(
 				'candidate_id'    => self::TAG . '-' . $key,
 				'action'          => 'edit',
 				'target_post_id'  => (int) $s['post'],
@@ -944,13 +945,20 @@ final class DemoCommand {
 				'change_kind'     => 'rewrite_intro',
 				'expected_impact' => 'medium',
 			),
-			'evidence' => array(
+			'evidence'  => array(
 				array(
 					'key'  => 'E1',
 					'text' => 'Average position 12.4 with 2,310 impressions and 41 clicks in the last 28 days (demo data).',
 				),
 			),
-			'stats'    => array(),
+			'candidate' => array(
+				'metrics' => array(
+					'impr_w90' => 6930,
+					'position' => 12.4,
+					'ctr'      => 0.0177,
+				),
+			),
+			'stats'     => array(),
 		);
 		$draft = array(
 			'output_json' => array(
@@ -1083,7 +1091,16 @@ final class DemoCommand {
 			'priority'    => 50,
 			'title'       => $s['title'],
 			'reasoning'   => (string) wp_json_encode( $note ),
-			'evidence'    => $note['evidence'],
+			'evidence'    => Evidence::with_extras(
+				$note['evidence'],
+				array(
+					'metrics' => array(
+						'impr_w90' => 940,
+						'ctr'      => 0,
+					),
+				),
+				array( 'primary_query' => 'store garden tools winter' )
+			),
 			'payload'     => $payload,
 			'ops_total'   => 'media_alt' === $s['kind'] ? 1 : 0,
 			'fp_exact'    => sha1( self::TAG . $key ),

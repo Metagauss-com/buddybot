@@ -557,15 +557,16 @@ final class SuggestionRepository extends BaseRepository {
 	 * @param string $order   ASC|DESC.
 	 * @param int    $limit   Page size.
 	 * @param int    $offset  Offset.
+	 * @param bool   $with_evidence Also select the evidence column (WP-QA-d7b: list rows show the primary query and impressions; no extra query).
 	 * @return array[]
 	 */
-	public function search( array $filters, string $orderby, string $order, int $limit, int $offset ): array {
+	public function search( array $filters, string $orderby, string $order, int $limit, int $offset, bool $with_evidence = false ): array {
 		$where = $this->search_where( $filters );
 		if ( null === $where ) {
 			return array();
 		}
 		$table  = $this->table();
-		$cols   = implode( ', ', self::SUMMARY_COLUMNS );
+		$cols   = implode( ', ', $with_evidence ? array_merge( self::SUMMARY_COLUMNS, array( 'evidence' ) ) : self::SUMMARY_COLUMNS );
 		$col    = self::orderby( $orderby, self::ORDERBY, 'priority' );
 		$dir    = self::order( $order );
 		$args   = $where[1];

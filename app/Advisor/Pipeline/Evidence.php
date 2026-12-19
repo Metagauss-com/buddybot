@@ -96,6 +96,90 @@ final class Evidence {
 	}
 
 	/**
+	 * Structured numbers of a candidate for the review screens (WP-QA-d7b): impressions, position and
+	 * CTR over the last 90 days as stored on the candidate; clicks = impressions x CTR, rounded.
+	 * A value the candidate does not hold stays null; null when it holds none of them.
+	 *
+	 * @param array $candidate Candidate array (`metrics`).
+	 * @return array{impressions:?int,clicks:?int,position:?float,ctr:?float}|null
+	 */
+	public static function metrics_of( array $candidate ): ?array {
+		$m   = is_array( $candidate['metrics'] ?? null ) ? $candidate['metrics'] : array();
+		$imp = isset( $m['impr_w90'] ) && is_numeric( $m['impr_w90'] ) ? (int) $m['impr_w90'] : null;
+		$pos = isset( $m['position'] ) && is_numeric( $m['position'] ) ? round( (float) $m['position'], 1 ) : null;
+		$ctr = isset( $m['ctr'] ) && is_numeric( $m['ctr'] ) ? round( (float) $m['ctr'], 6 ) : null;
+		if ( null === $imp && null === $pos && null === $ctr ) {
+			return null;
+		}
+		return array(
+			'impressions' => $imp,
+			'clicks'      => null !== $imp && null !== $ctr ? (int) round( $imp * $ctr ) : null,
+			'position'    => $pos,
+			'ctr'         => $ctr,
+		);
+	}
+
+	/**
+	 * Adds the optional structured extras to the FIRST stored evidence record: `metrics` (see
+	 * metrics_of) and `primary_query`. Records keep key and text, so ReasoningSchema, the model
+	 * inputs (Generation_Inputs::evidence_text) and old readers see no difference; old rows have none.
+	 *
+	 * @param array[] $records   Evidence records ({key, text}).
+	 * @param array   $candidate Candidate array.
+	 * @param array   $item      Plan item (primary_query).
+	 * @return array[]
+	 */
+	public static function with_extras( array $records, array $candidate, array $item ): array {
+		$records = array_values( $records );
+		if ( array() === $records || ! is_array( $records[0] ) ) {
+			return $records;
+		}
+		$q = trim( (string) ( $item['primary_query'] ?? ( $candidate['primary_query'] ?? '' ) ) );
+		if ( '' !== $q ) {
+			$records[0]['primary_query'] = mb_substr( $q, 0, 190 );
+		}
+		$metrics = self::metrics_of( $candidate );
+		if ( null !== $metrics ) {
+			$records[0]['metrics'] = $metrics;
+		}
+		return $records;
+	}
+
+	/**
+	 * Reads the extras written by with_extras() from stored evidence; tolerates any older shape.
+	 *
+	 * @param mixed $evidence Stored evidence (list of records) or anything else.
+	 * @return array{primary_query:?string,metrics:?array,trend:?array}
+	 */
+	public static function extras_of( $evidence ): array {
+		$out = array(
+			'primary_query' => null,
+			'metrics'       => null,
+			'trend'         => null,
+		);
+		if ( ! is_array( $evidence ) ) {
+			return $out;
+		}
+		foreach ( $evidence as $rec ) {
+			if ( ! is_array( $rec ) ) {
+				continue;
+			}
+			if ( null === $out['primary_query'] && is_string( $rec['primary_query'] ?? null ) && '' !== $rec['primary_query'] ) {
+				$out['primary_query'] = $rec['primary_query'];
+			}
+			if ( null === $out['metrics'] && is_array( $rec['metrics'] ?? null ) ) {
+				$out['metrics'] = array(
+					'impressions' => isset( $rec['metrics']['impressions'] ) && is_numeric( $rec['metrics']['impressions'] ) ? (int) $rec['metrics']['impressions'] : null,
+					'clicks'      => isset( $rec['metrics']['clicks'] ) && is_numeric( $rec['metrics']['clicks'] ) ? (int) $rec['metrics']['clicks'] : null,
+					'position'    => isset( $rec['metrics']['position'] ) && is_numeric( $rec['metrics']['position'] ) ? (float) $rec['metrics']['position'] : null,
+					'ctr'         => isset( $rec['metrics']['ctr'] ) && is_numeric( $rec['metrics']['ctr'] ) ? (float) $rec['metrics']['ctr'] : null,
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Number whitelist for a candidate (PIP-066).
 	 *
 	 * @param Candidate $c        Candidate (unused beyond the evidence passed in the digest arg).

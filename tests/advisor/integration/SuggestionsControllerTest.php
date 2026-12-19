@@ -44,6 +44,109 @@ class SuggestionsControllerTest extends RestTestCase {
 		$this->assertContains( $b, array_column( $found, 'id' ) );
 	}
 
+	/**
+	 * Rewrites a row's evidence as rows made before WP-QA-d7b stored it: key and text only.
+	 */
+	private function plain_evidence( int $id ): void {
+		$rows = array();
+		foreach ( $this->repo->find( $id )['evidence'] as $rec ) {
+			$rows[] = array( 'key' => $rec['key'], 'text' => $rec['text'] );
+		}
+		$this->repo->set_fields( $id, array( 'evidence' => $rows ) );
+	}
+
+	private function with_extras( int $id, array $extra ): void {
+		$rows = $this->repo->find( $id )['evidence'];
+		$rows[0] = $extra + $rows[0];
+		$this->repo->set_fields( $id, array( 'evidence' => $rows ) );
+	}
+
+	public function test_list_rows_primary_query_and_impressions_null_for_old_rows() {
+		list( , $old ) = $this->simple();
+		list( , $new ) = $this->simple();
+		$this->plain_evidence( $old );
+		$this->with_extras(
+			$new,
+			array(
+				'primary_query' => 'widget care',
+				'metrics'       => array( 'impressions' => 900, 'clicks' => 9, 'position' => 12.4, 'ctr' => 0.01 ),
+			)
+		);
+		$items = array_column( $this->req( 'GET', '/suggestions', null, false )->get_data(), null, 'id' );
+		$this->assertNull( $items[ $old ]['primary_query'] );
+		$this->assertNull( $items[ $old ]['impressions'] );
+		$this->assertSame( 'widget care', $items[ $new ]['primary_query'] );
+		$this->assertSame( 900, $items[ $new ]['impressions'] );
+		$this->assertArrayNotHasKey( 'evidence', $items[ $new ], 'the evidence column is only read, never listed' );
+		$this->assertTrue( rest_validate_value_from_schema( $items[ $new ], Schema::get( 'SuggestionSummary' ), 'row' ) );
+	}
+
+	public function test_detail_permalink_and_evidence_shape() {
+		list( $pid, $old ) = $this->simple();
+		list( , $new )     = $this->simple();
+		$this->plain_evidence( $old );
+		$this->with_extras(
+			$new,
+			array(
+				'primary_query' => 'widget care',
+				'metrics'       => array( 'impressions' => 900, 'clicks' => 9, 'position' => 12.4, 'ctr' => 0.01 ),
+			)
+		);
+		$d = $this->req( 'GET', '/suggestions/' . $old, null, false )->get_data();
+		$this->assertSame( get_permalink( $pid ), $d['post_permalink'] );
+		$this->assertNull( $d['evidence']['metrics'], 'old rows have no metrics' );
+		$this->assertNull( $d['evidence']['trend'], 'no daily series is stored' );
+		$this->assertSame( array( 'key', 'text' ), array_keys( $d['evidence']['lines'][0] ) );
+		$n = $this->req( 'GET', '/suggestions/' . $new, null, false )->get_data();
+		$this->assertSame( array( 'impressions' => 900, 'clicks' => 9, 'position' => 12.4, 'ctr' => 0.01 ), $n['evidence']['metrics'] );
+		$this->assertTrue( rest_validate_value_from_schema( $n, Schema::get( 'Suggestion' ), 'suggestion' ) );
+		$task = ApplyKit::plain( 'new_post' );
+		$t    = $this->req( 'GET', '/suggestions/' . $task, null, false )->get_data();
+		$this->assertNull( $t['post_permalink'], 'new posts have no permalink yet' );
+		$this->repo->set_fields( $old, array( 'evidence' => null ) );
+		$this->assertNull( $this->req( 'GET', '/suggestions/' . $old, null, false )->get_data()['evidence'] );
+	}
+
+	public function test_new_fields_per_role_and_anonymous() {
+		list( , $id ) = $this->simple();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 403, $this->req( 'GET', '/suggestions', null, false )->get_status() );
+		$this->assertSame( 403, $this->req( 'GET', '/suggestions/' . $id, null, false )->get_status() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( 403, $this->req( 'GET', '/suggestions/' . $id, null, false )->get_status(), 'review cap defaults to manage' );
+		add_filter(
+			'bbai_capability',
+			static function ( $cap, $context ) {
+				return 'review' === $context ? 'edit_others_posts' : $cap;
+			},
+			10,
+			2
+		);
+		$detail = $this->req( 'GET', '/suggestions/' . $id, null, false );
+		$this->assertSame( 200, $detail->get_status() );
+		$this->assertArrayHasKey( 'post_permalink', $detail->get_data() );
+		$this->assertArrayHasKey( 'primary_query', $this->req( 'GET', '/suggestions', null, false )->get_data()[0] );
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, $this->req( 'GET', '/suggestions', null, false )->get_status() );
+		$this->assertSame( 401, $this->req( 'GET', '/suggestions/' . $id, null, false )->get_status() );
+	}
+
+	public function test_list_reads_evidence_in_the_same_query() {
+		list( , $id ) = $this->simple();
+		$this->req( 'GET', '/suggestions', null, false );
+		$sql = array();
+		$cb  = static function ( $q ) use ( &$sql ) {
+			$sql[] = $q;
+			return $q;
+		};
+		add_filter( 'query', $cb );
+		$this->req( 'GET', '/suggestions', null, false );
+		remove_filter( 'query', $cb );
+		$pages = array_filter( $sql, static fn( $q ) => false !== strpos( $q, 'ORDER BY' ) && false !== strpos( $q, 'bbai_suggestions' ) );
+		$this->assertCount( 1, $pages, 'one page query, evidence is a column of it' );
+		$this->assertSame( $id, (int) $this->req( 'GET', '/suggestions', null, false )->get_data()[0]['id'] );
+	}
+
 	public function test_every_route_has_a_known_schema() {
 		foreach ( \BuddyBot\Advisor\Rest\SuggestionsController::ROUTES as $key => $r ) {
 			$this->assertContains( $r[7], Schema::names(), $key );

@@ -14,6 +14,7 @@ use BuddyBot\Advisor\Jobs\Throttle_Gate;
 use BuddyBot\Advisor\Ops\PostTypeRules;
 use BuddyBot\Advisor\Pipeline\Builder_Task_Converter;
 use BuddyBot\Advisor\Pipeline\Discard_Matcher;
+use BuddyBot\Advisor\Pipeline\Evidence;
 use BuddyBot\Advisor\Pipeline\Fingerprinter;
 use BuddyBot\Advisor\Pipeline\Generation_Inputs;
 use BuddyBot\Advisor\Pipeline\Reasoning_Composer;
@@ -290,7 +291,7 @@ final class Finalize_Stage implements StepHandler {
 			'priority'          => self::priority( $item ),
 			'title'             => mb_substr( '' !== $title ? $title : (string) ( $item['primary_query'] ?? '' ), 0, 190 ),
 			'reasoning'         => (string) wp_json_encode( $note ),
-			'evidence'          => $note['evidence'],
+			'evidence'          => Evidence::with_extras( (array) $note['evidence'], (array) ( $c['candidate'] ?? array() ), (array) $item ),
 			'payload'           => $payload,
 			'needs_input'       => $inputs,
 			'verify_json'       => array(

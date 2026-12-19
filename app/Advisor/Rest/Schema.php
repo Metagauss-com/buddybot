@@ -100,11 +100,31 @@ final class Schema {
 			'updated_gmt'     => $strnull,
 			'expires_gmt'     => $strnull,
 		);
+		$list    = $summary + array(
+			'primary_query' => $strnull,
+			'impressions'   => array( 'type' => array( 'integer', 'null' ) ),
+		);
 		return array(
-			'SuggestionSummary' => $summary,
+			'SuggestionSummary' => $list,
 			'Suggestion'        => $summary + array(
 				'reasoning'           => $obj,
-				'evidence'            => $obj,
+				'evidence'            => array(
+					'type'       => array( 'object', 'null' ),
+					'properties' => array(
+						'lines'   => array( 'type' => 'array' ),
+						'metrics' => array(
+							'type'       => array( 'object', 'null' ),
+							'properties' => array(
+								'impressions' => array( 'type' => array( 'integer', 'null' ) ),
+								'clicks'      => array( 'type' => array( 'integer', 'null' ) ),
+								'position'    => array( 'type' => array( 'number', 'null' ) ),
+								'ctr'         => array( 'type' => array( 'number', 'null' ) ),
+							),
+						),
+						'trend'   => array( 'type' => array( 'array', 'null' ) ),
+					),
+				),
+				'post_permalink'      => $strnull,
 				'payload'             => $obj,
 				'needs_input'         => $obj,
 				'input_values'        => $obj,

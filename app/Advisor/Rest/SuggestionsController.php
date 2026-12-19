@@ -10,6 +10,7 @@ namespace BuddyBot\Advisor\Rest;
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Discards\DiscardService;
 use BuddyBot\Advisor\Ops\OpSchema;
+use BuddyBot\Advisor\Pipeline\Evidence;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Support\Capabilities;
 
@@ -242,9 +243,9 @@ final class SuggestionsController {
 		}
 		$repo  = self::repo();
 		$items = array();
-		foreach ( $repo->search( $filters, $p['orderby'], $p['order'], $p['per_page'], $p['offset'] ) as $row ) {
+		foreach ( $repo->search( $filters, $p['orderby'], $p['order'], $p['per_page'], $p['offset'], true ) as $row ) {
 			if ( Permissions::read_post( $row ) ) {
-				$items[] = self::summary( $row );
+				$items[] = self::list_row( $row );
 			}
 		}
 		return BaseController::paged( $items, $repo->search_count( $filters ), $p['per_page'] );
@@ -606,6 +607,66 @@ final class SuggestionsController {
 	}
 
 	/**
+	 * Evidence for the detail screen (WP-QA-d7b): `{ lines, metrics, trend }`, or null when the row
+	 * has no evidence. `lines` are the stored {key, text} records; `metrics` {impressions, clicks,
+	 * position, ctr} only when finalize stored them (older rows: null); `trend` stays null because the
+	 * module keeps weekly snapshots only (no daily series).
+	 *
+	 * @param mixed $evidence Stored evidence.
+	 * @return array|null
+	 */
+	public static function evidence_shape( $evidence ): ?array {
+		if ( ! is_array( $evidence ) ) {
+			return null;
+		}
+		$lines = array();
+		foreach ( $evidence as $rec ) {
+			if ( is_array( $rec ) ) {
+				$lines[] = array(
+					'key'  => (string) ( $rec['key'] ?? '' ),
+					'text' => (string) ( $rec['text'] ?? '' ),
+				);
+			}
+		}
+		$x = Evidence::extras_of( $evidence );
+		return array(
+			'lines'   => $lines,
+			'metrics' => $x['metrics'],
+			'trend'   => $x['trend'],
+		);
+	}
+
+	/**
+	 * Public URL of the target post; null for new posts and for posts that are gone.
+	 *
+	 * @param array $row Row.
+	 * @return string|null
+	 */
+	private static function permalink( array $row ): ?string {
+		$id = (int) ( $row['post_id'] ?? 0 );
+		if ( $id <= 0 ) {
+			return null;
+		}
+		$url = get_permalink( $id );
+		return is_string( $url ) && '' !== $url ? $url : null;
+	}
+
+	/**
+	 * List row: the summary plus `primary_query` and `impressions` from the stored evidence extras
+	 * (null when the row has none, e.g. rows made before WP-QA-d7b).
+	 *
+	 * @param array $row Row with the evidence column.
+	 * @return array
+	 */
+	public static function list_row( array $row ): array {
+		$x = Evidence::extras_of( $row['evidence'] ?? null );
+		return self::summary( $row ) + array(
+			'primary_query' => $x['primary_query'],
+			'impressions'   => null === $x['metrics'] ? null : $x['metrics']['impressions'],
+		);
+	}
+
+	/**
 	 * Summary (list) shape: SUMMARY_COLUMNS only.
 	 *
 	 * @param array $row Row.
@@ -654,7 +715,8 @@ final class SuggestionsController {
 		$decisions = get_transient( self::REVIEW_PREFIX . (int) $row['id'] . '_' . get_current_user_id() );
 		return self::summary( $row ) + array(
 			'reasoning'           => $row['reasoning'] ?? null,
-			'evidence'            => $row['evidence'] ?? null,
+			'evidence'            => self::evidence_shape( $row['evidence'] ?? null ),
+			'post_permalink'      => self::permalink( $row ),
 			'payload'             => $payload,
 			'needs_input'         => $row['needs_input'] ?? null,
 			'input_values'        => $edit ? ( $row['input_values'] ?? null ) : null,

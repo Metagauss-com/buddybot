@@ -106,6 +106,12 @@ class VerifyFinalizeTest extends EditStageTest {
 		$this->assertNotEmpty( $r['payload']['ops'][0]['hash'] );
 		$note = json_decode( $r['reasoning'], true );
 		$this->assertSame( 'E1', $note['evidence'][0]['key'] );
+		// WP-QA-d7b: structured extras ride on the first stored record only; the note and the model never see them.
+		$this->assertSame( array( 'key', 'text' ), array_keys( $note['evidence'][0] ) );
+		$this->assertSame( array( 'key', 'text', 'primary_query', 'metrics' ), array_keys( $r['evidence'][0] ) );
+		$this->assertSame( array( 'impressions', 'clicks', 'position', 'ctr' ), array_keys( $r['evidence'][0]['metrics'] ) );
+		$this->assertNotSame( '', $r['evidence'][0]['primary_query'] );
+		$this->assertTrue( \BuddyBot\Advisor\Suggestions\ReasoningSchema::valid( $r['reasoning'], $r['evidence'] ) );
 		$this->assertCount( 1, $ready );
 		$this->assertSame( 1, (int) $done['stats_json']['generation']['created'] );
 		$this->assertTrue( (bool) $done['stats_json']['throttle']['released'] );
