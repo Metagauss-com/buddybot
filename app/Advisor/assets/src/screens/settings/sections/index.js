@@ -1,7 +1,7 @@
 /**
  * Section registry (record ids, SRS 09 UIX-060 with D-123): conn, budget, trig, auth, voice,
  * rules, notifications, plan, tours. Each entry: id, title, intro, labels (filter), status(ctx),
- * Component, admin (needs manage_options too, UIX-062).
+ * Component, admin (needs manage_options too, UIX-062), group (GROUPS key) and icon (../icons).
  */
 import { __ } from '@wordpress/i18n';
 import Connections, { connectionsStatus } from './Connections';
@@ -14,9 +14,21 @@ import Notifications, { notificationsStatus } from './Notifications';
 import Plan, { planStatus } from './Plan';
 import Tours, { toursStatus } from './Tours';
 
+export const GROUPS = {
+	data: __( 'Data and AI', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+	automation: __(
+		'Automation',
+		'buddybot-ai-custom-ai-assistant-and-chat-agent'
+	),
+	content: __( 'Content', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+	account: __( 'Account', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+};
+
 const SECTIONS = [
 	{
 		id: 'conn',
+		group: 'data',
+		icon: 'link',
 		title: __(
 			'Connections',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -50,6 +62,8 @@ const SECTIONS = [
 	},
 	{
 		id: 'budget',
+		group: 'data',
+		icon: 'coin',
 		title: __(
 			'Token budget',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -81,6 +95,8 @@ const SECTIONS = [
 	},
 	{
 		id: 'trig',
+		group: 'automation',
+		icon: 'clock',
 		title: __(
 			'Triggers',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -104,6 +120,8 @@ const SECTIONS = [
 	},
 	{
 		id: 'auth',
+		group: 'automation',
+		icon: 'person',
 		title: __(
 			'Authorship',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -131,6 +149,8 @@ const SECTIONS = [
 	},
 	{
 		id: 'voice',
+		group: 'content',
+		icon: 'lines',
 		title: __(
 			'Voice and tone',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -152,6 +172,8 @@ const SECTIONS = [
 	},
 	{
 		id: 'rules',
+		group: 'content',
+		icon: 'checkbox',
 		title: __(
 			'Content rules',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -183,6 +205,8 @@ const SECTIONS = [
 	},
 	{
 		id: 'notifications',
+		group: 'account',
+		icon: 'mail',
 		title: __(
 			'Email notifications',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -214,6 +238,8 @@ const SECTIONS = [
 	},
 	{
 		id: 'plan',
+		group: 'account',
+		icon: 'lock',
 		title: __(
 			'Plan and licence',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -231,6 +257,8 @@ const SECTIONS = [
 	},
 	{
 		id: 'tours',
+		group: 'account',
+		icon: 'flag',
 		title: __(
 			'Onboarding tours',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'

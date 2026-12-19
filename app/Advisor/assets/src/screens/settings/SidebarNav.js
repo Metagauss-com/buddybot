@@ -2,10 +2,14 @@
  * Vertical tablist of sections (SRS 09 4.4): roving tabindex, Up/Down/Home/End move focus,
  * Enter or Space selects; each tab has a live status line linked by aria-describedby. Below
  * 782px the list sits behind a disclosure button that shows the current section.
+ * WP-QA-d4 (DQ-02): a group label before the first tab of each group (hidden from assistive
+ * tech and never focusable, so the tablist holds tabs only) and a line icon per tab.
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
+import SectionIcon from './icons';
+import { GROUPS } from './sections';
 
 /**
  * Title with the filter match wrapped in <mark>.
@@ -110,7 +114,18 @@ export default function SidebarNav( {
 				tabIndex={ -1 }
 				className="bbai-settings__tabs"
 			>
-				{ sections.map( ( s ) => (
+				{ sections.map( ( s, i ) => [
+					s.group &&
+						GROUPS[ s.group ] &&
+						( i === 0 || sections[ i - 1 ].group !== s.group ) && (
+							<div
+								key={ `group-${ s.group }` }
+								className="bbai-settings__group"
+								aria-hidden="true"
+							>
+								{ GROUPS[ s.group ] }
+							</div>
+						),
 					<button
 						key={ s.id }
 						type="button"
@@ -130,14 +145,17 @@ export default function SidebarNav( {
 							onSelect( s.id );
 						} }
 					>
-						<span className="bbai-settings__tab-title">
-							<Highlight text={ s.title } query={ query } />
+						<SectionIcon name={ s.icon } />
+						<span className="bbai-settings__tab-text">
+							<span className="bbai-settings__tab-title">
+								<Highlight text={ s.title } query={ query } />
+							</span>
+							<small id={ `bbai-tab-${ s.id }-status` }>
+								{ statuses[ s.id ] || '' }
+							</small>
 						</span>
-						<small id={ `bbai-tab-${ s.id }-status` }>
-							{ statuses[ s.id ] || '' }
-						</small>
-					</button>
-				) ) }
+					</button>,
+				] ) }
 			</div>
 		</div>
 	);
