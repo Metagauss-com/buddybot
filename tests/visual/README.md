@@ -88,6 +88,19 @@ shots site are aborted.
 | `settings-jump` | a Settings section whose content left, content width or shell width differs from Connections |
 | `tour-*` | popover under 280px wide, text clipped or overflowing, or outside the viewport |
 
+## Mockups (WP-QA-c)
+
+`--mockups` shoots the chosen design-lab options (D-028..D-032: settings, onboarding,
+dashboard, dashboard-drawer from option 5, logs, review) at 1440, 960 and 782 into
+`$PLAN/build/screenshots/qa/mockups/<name>-<width>.png`. The files are opened over `file://`
+with every http(s) request aborted; no login and no site are involved. `--only <name>` and
+`--width <n>` work as for screens.
+
+```bash
+bash tests/visual/run.sh --mockups
+bash tests/visual/run.sh --mockups --only review --width 1440
+```
+
 ## Lint
 
 `tests/visual/*.mjs` is outside `app/Advisor/assets` and so outside `npm run lint:js`

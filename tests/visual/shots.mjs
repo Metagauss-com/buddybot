@@ -10,6 +10,7 @@
  *   bash tests/visual/run.sh --state start --tours
  *   (without --tours, --no-tours is the default: every tour is marked done first, WP-QA-d2)
  *   bash tests/visual/run.sh --state filled --only overview   # seeds demo data first (WP-QA-b)
+ *   bash tests/visual/run.sh --mockups [--only settings]        # chosen design-lab mockups (WP-QA-c)
  */
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -33,7 +34,7 @@ const SHELL_PAD = 40; // Allowed gap (px) between shell width and #wpbody-conten
 
 // ---- arguments -------------------------------------------------------------
 function parseArgs( argv ) {
-	const a = { state: 'start', only: null, width: null, resume: false, tours: false, reset: true };
+	const a = { state: 'start', only: null, width: null, resume: false, tours: false, reset: true, mockups: false };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const k = argv[ i ];
 		if ( '--state' === k ) {
@@ -50,6 +51,8 @@ function parseArgs( argv ) {
 			a.tours = false;
 		} else if ( '--no-reset' === k ) {
 			a.reset = false;
+		} else if ( '--mockups' === k ) {
+			a.mockups = true;
 		}
 	}
 	if ( ! STATES.includes( a.state ) ) {
@@ -398,9 +401,57 @@ function headlessShell() {
 	return undefined;
 }
 
+// ---- mockups (WP-QA-c) -------------------------------------------------------
+/**
+ * Chosen design-lab options (DECISIONS D-028..D-032). Static local HTML files: opened over
+ * file:// in a fresh context with every http(s) request aborted (no login, no network).
+ */
+const MOCKUPS = [
+	{ name: 'settings', file: 'settings-budget/option-3.html' },
+	{ name: 'onboarding', file: 'onboarding/option-3.html' },
+	{ name: 'dashboard', file: 'dashboard/option-1.html' },
+	{ name: 'dashboard-drawer', file: 'dashboard/option-5.html' },
+	{ name: 'logs', file: 'log-viewer/option-1.html' },
+	{ name: 'review', file: 'review-workspace/option-3.html' },
+];
+
+async function shootMockups( args ) {
+	const dir = path.join( PLAN, 'build/screenshots/qa/mockups' );
+	fs.mkdirSync( dir, { recursive: true } );
+	const items = args.only ? MOCKUPS.filter( ( m ) => m.name === args.only ) : MOCKUPS;
+	if ( ! items.length ) {
+		throw new Error( `--only ${ args.only } matches no mockup (${ MOCKUPS.map( ( m ) => m.name ).join( ', ' ) })` );
+	}
+	const browser = await chromium.launch( { headless: true, executablePath: headlessShell() } );
+	try {
+		for ( const width of args.width ? [ args.width ] : WIDTHS ) {
+			const ctx = await browser.newContext( { viewport: { width, height: 900 }, reducedMotion: 'reduce' } );
+			await ctx.route( '**/*', ( route ) => ( /^(file|data|blob):/.test( route.request().url() ) ? route.continue() : route.abort() ) );
+			const page = await ctx.newPage();
+			for ( const m of items ) {
+				const out = path.join( dir, `${ m.name }-${ width }.png` );
+				await page.goto( 'file://' + path.join( PLAN, 'design-lab', m.file ), { waitUntil: 'load' } );
+				await page.addStyleTag( { content: NO_ANIM } ).catch( () => {} );
+				await page.waitForTimeout( 500 );
+				await page.screenshot( { path: out, fullPage: true } );
+				log( 'mockup', path.basename( out ) );
+			}
+			await ctx.close();
+		}
+	} finally {
+		await browser.close();
+	}
+	const pngs = fs.readdirSync( dir ).filter( ( x ) => x.endsWith( '.png' ) ).sort();
+	fs.writeFileSync( path.join( dir, 'INDEX.md' ), [ '# Mockup screenshots (chosen designs, D-028..D-032)', '', ...MOCKUPS.map( ( m ) => `- ${ m.name }: design-lab/${ m.file }` ), '', ...pngs.map( ( p ) => `- [${ p }](${ p })` ), '' ].join( '\n' ) );
+}
+
 // ---- main ------------------------------------------------------------------
 async function main() {
 	const args = parseArgs( process.argv.slice( 2 ) );
+	if ( args.mockups ) {
+		await shootMockups( args );
+		return;
+	}
 	const list = JSON.parse( fs.readFileSync( path.join( HERE, 'screens.json' ), 'utf8' ) );
 	const dir = path.join( PLAN, 'build/screenshots/qa', args.state );
 	fs.mkdirSync( dir, { recursive: true } );
