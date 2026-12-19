@@ -267,8 +267,10 @@ final class BundleBuilder {
 		$consent = get_option( Options::CONSENT, array() );
 		$consent = is_array( $consent ) ? $consent : array();
 		$module  = get_option( Options::SETTINGS, array() );
+		$module  = is_array( $module ) ? $module : array();
+		unset( $module['notify.webhook_url'] ); // H-51: an address from an earlier build may still sit here as plain text.
 		return array(
-			'module'       => is_array( $module ) ? $module : array(),
+			'module'       => $module,
 			'keys_present' => $present,
 			'consent'      => array(
 				'version'       => (int) ( $consent['version'] ?? 0 ),

@@ -70,6 +70,21 @@ class BundleBuilderTest extends LoggerIntegrationTestCase {
 		}
 	}
 
+	public function test_h51_bundle_never_carries_a_webhook_address() {
+		$url = 'https://hooks.example.test/services/TESTTOKEN123/ABCD';
+		$this->assertTrue( ( new Secret_Store() )->set( 'notify:webhook', $url )->ok );
+		update_option( Options::SETTINGS, array( 'notify.webhook_url' => $url, 'bbai_max_candidates' => 9 ) ); // An address left by an earlier build.
+		$b      = $this->builder();
+		$bundle = $b->build();
+		$this->assertSame( array( 'present' => true ), $bundle['settings']['keys_present']['notify:webhook'] );
+		$this->assertSame( 9, $bundle['settings']['module']['bbai_max_candidates'] );
+		$json = $b->to_json( $bundle );
+		$this->assertStringNotContainsString( 'TESTTOKEN123', $json );
+		$this->assertStringNotContainsString( 'ABCD', $json );
+		delete_option( Options::SETTINGS );
+		delete_option( Options::WEBHOOK_URL );
+	}
+
 	public function test_without_install_and_without_plugins() {
 		\BuddyBot\Advisor\Storage\Schema::drop_all();
 		delete_option( Options::DB_VERSION );
