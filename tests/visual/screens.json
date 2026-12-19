@@ -160,6 +160,46 @@
 			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_undone}"
+		},
+		{
+			"name": "setup-task-1",
+			"group": "forms",
+			"path": "admin.php?page=bbai&view=setup#task-1"
+		},
+		{
+			"name": "setup-task-2",
+			"group": "forms",
+			"path": "admin.php?page=bbai&view=setup#task-2"
+		},
+		{
+			"name": "setup-task-3",
+			"group": "forms",
+			"path": "admin.php?page=bbai&view=setup#task-3"
+		},
+		{
+			"name": "setup-task-4",
+			"group": "forms",
+			"path": "admin.php?page=bbai&view=setup#task-4"
+		},
+		{
+			"name": "setup-task-5",
+			"group": "forms",
+			"path": "admin.php?page=bbai&view=setup#task-5"
+		},
+		{
+			"name": "setup-task-6",
+			"group": "forms",
+			"path": "admin.php?page=bbai&view=setup#task-6"
+		},
+		{
+			"name": "setup-task-7",
+			"group": "forms",
+			"path": "admin.php?page=bbai&view=setup#task-7"
+		},
+		{
+			"name": "overview-notifications",
+			"group": "forms",
+			"path": "admin.php?page=bbai&tab=notifications"
 		}
 	],
 	"tours": [

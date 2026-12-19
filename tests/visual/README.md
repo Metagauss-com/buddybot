@@ -51,7 +51,7 @@ Run one screen group at a time.
 
 ```bash
 bash tests/visual/run.sh --state start --only overview          # 3 PNGs (1440, 960, 782)
-bash tests/visual/run.sh --state start --only settings          # groups: overview, review, settings, logs
+bash tests/visual/run.sh --state start --only settings          # groups: overview, review, settings, logs, forms (setup task bodies via #task-n, overview notifications)
 bash tests/visual/run.sh --state start --only settings-plan --width 960
 bash tests/visual/run.sh --state start --only logs --resume      # skip PNGs newer than the build
 bash tests/visual/run.sh --state start --tours                   # first popover of every tour
@@ -125,3 +125,5 @@ refuses without `BBAI_DEMO`), and run `wpshots bbai install` once.
 bash tests/visual/run.sh --state filled --only overview
 bash tests/visual/run.sh --state filled --only detail --no-reset
 ```
+
+Form rhythm checks (WP-QA-d5, D-154): `form-label-tight` flags a visible label or legend whose top edge is less than 4 px below the element above it; `checkbox-tight` flags two stacked checkboxes less than 6 px apart. Both are warnings in the layout report like the other flags.

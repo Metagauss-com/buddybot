@@ -258,6 +258,46 @@ function measure( shellPad ) {
 			flags.push( { check: 'content-narrow', detail: `main content ${ metrics.contentWidth }px of shell ${ Math.round( sw ) }px` } );
 		}
 	}
+	// Form rhythm (WP-QA-d5, D-154): a visible label closer than 4 px to the element above it,
+	// and stacked checkboxes closer than 6 px.
+	if ( root ) {
+		const vis = ( el ) => {
+			const r = el.getBoundingClientRect();
+			return r.width > 0 && r.height > 0 && ! el.closest( '.screen-reader-text' );
+		};
+		root.querySelectorAll( 'label, legend, .components-input-control__label' ).forEach( ( el ) => {
+			if ( ! vis( el ) || el.closest( '.components-checkbox-control, .components-radio-control__option, .components-toggle-control, .bbai-cards, .bbai-settings__tab, .bbai-review, .bbai-logs__strip' ) ) {
+				return;
+			}
+			let box = el;
+			while ( box && ! box.previousElementSibling && box.parentElement && box.parentElement !== root ) {
+				box = box.parentElement;
+			}
+			let prev = box && box.previousElementSibling;
+			while ( prev && ! vis( prev ) ) {
+				prev = prev.previousElementSibling;
+			}
+			if ( ! prev ) {
+				return;
+			}
+			const pr = prev.getBoundingClientRect();
+			const er = el.getBoundingClientRect();
+			const overlapX = Math.min( pr.right, er.right ) > Math.max( pr.left, er.left );
+			const gap = Math.round( er.top - pr.bottom );
+			if ( overlapX && gap >= -1 && gap < 4 ) {
+				flags.push( { check: 'form-label-tight', detail: `${ desc( el ) } "${ el.textContent.trim().slice( 0, 30 ) }" ${ gap }px below ${ desc( prev ) }` } );
+			}
+		} );
+		const boxes = [ ...root.querySelectorAll( '.components-checkbox-control' ) ].filter( vis );
+		for ( let i = 1; i < boxes.length; i++ ) {
+			const a = boxes[ i - 1 ].getBoundingClientRect();
+			const b = boxes[ i ].getBoundingClientRect();
+			const gap = Math.round( b.top - a.bottom );
+			if ( Math.abs( a.left - b.left ) < 2 && gap >= -1 && gap < 6 ) {
+				flags.push( { check: 'checkbox-tight', detail: `${ desc( boxes[ i ] ) } ${ gap }px below the checkbox above` } );
+			}
+		}
+	}
 	if ( metrics.cls > 0.05 ) {
 		const src = ( window.__bbaiClsSrc || [] ).join( '; ' );
 		flags.push( { check: 'layout-shift', detail: `CLS ${ metrics.cls } > 0.05${ src ? ': ' + src : '' }` } );
