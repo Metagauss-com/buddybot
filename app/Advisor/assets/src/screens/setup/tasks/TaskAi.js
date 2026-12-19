@@ -53,12 +53,12 @@ function qualityName( q ) {
 	switch ( q ) {
 		case 'economy':
 			return __(
-				'Fast',
+				'Lowest cost',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'premium':
 			return __(
-				'Most capable',
+				'Best quality',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		default:
@@ -73,17 +73,17 @@ function qualityDesc( q ) {
 	switch ( q ) {
 		case 'economy':
 			return __(
-				'Smallest AI bill. Good for titles and short text.',
+				'Lowest AI bill. Good for titles and short text.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'premium':
 			return __(
-				'Deepest thinking. Slowest, and the biggest AI bill.',
+				'Best quality. Slowest, with the highest AI bill.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		default:
 			return __(
-				'Best value for edits and new drafts.',
+				'Good for edits and new drafts.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 	}
@@ -269,7 +269,7 @@ export default function TaskAi( { onSaved, inSettings = false } ) {
 			{ chosen === 'compat' && ! current.configured && (
 				<p>
 					{ __(
-						'Set the address of an OpenAI-compatible service in Settings first.',
+						'Add the address of your OpenAI-compatible service in Settings first.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -286,7 +286,7 @@ export default function TaskAi( { onSaved, inSettings = false } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'An API key is a password your AI provider gives you. It is stored encrypted on your server and never shown again after you save.',
+						'An API key is a password from your AI provider. BuddyBot stores it encrypted and never shows it again after you save.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					value={ key }
@@ -322,7 +322,7 @@ export default function TaskAi( { onSaved, inSettings = false } ) {
 					) }
 				{ test === 'fail' &&
 					__(
-						'The AI service did not accept this key.',
+						"The AI service didn't accept this key.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 			</p>
@@ -337,7 +337,7 @@ export default function TaskAi( { onSaved, inSettings = false } ) {
 							isBusy={ busy }
 						>
 							{ __(
-								'Save this step',
+								'Save and continue',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</Button>
@@ -398,7 +398,7 @@ export default function TaskAi( { onSaved, inSettings = false } ) {
 					</fieldset>
 					<p className="description">
 						{ __(
-							'A quality level picks the AI engine for you. You can change it later.',
+							'The quality level picks the AI model for you. You can change it later.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>

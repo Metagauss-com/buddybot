@@ -17,7 +17,7 @@ export function setupTour() {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				text: __(
-					'Work through these steps in any order. Step 1 comes first because it explains how your data is used.',
+					'Do the steps in any order, but start with step 1. It explains how your data is used.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			},

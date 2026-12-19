@@ -17,12 +17,12 @@ function levelName( q ) {
 	switch ( q ) {
 		case 'economy':
 			return __(
-				'Fast',
+				'Lowest cost',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'premium':
 			return __(
-				'Most capable',
+				'Best quality',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		default:
@@ -49,7 +49,7 @@ export function most( level ) {
 	return sprintf(
 		/* translators: %s: amount of money. */
 		__(
-			'The most your AI provider could charge for it is %s.',
+			'The most your AI provider could charge is %s.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		money( Math.round( ( Number( level.expected_micros ) || 0 ) * 1.5 ) )
@@ -83,7 +83,7 @@ export default function TaskEstimate( { onSaved } ) {
 		<div className="bbai-task-body">
 			<p>
 				{ __(
-					'A dry run counts what would be analysed and estimates your AI bill. It makes no AI calls and changes nothing on your site.',
+					'The estimate counts the posts BuddyBot would analyse and works out your AI bill. It makes no AI calls and changes nothing on your site.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -107,7 +107,7 @@ export default function TaskEstimate( { onSaved } ) {
 						{ sprintf(
 							/* translators: %d: number of posts. */
 							__(
-								'Posts scanned: %d',
+								'Posts counted: %d',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							),
 							Number( data.posts ) || 0
@@ -116,7 +116,7 @@ export default function TaskEstimate( { onSaved } ) {
 					<table className="widefat striped bbai-estimate-table">
 						<caption className="screen-reader-text">
 							{ __(
-								'Estimated AI bill for the first run (paid to your provider)',
+								'Estimated AI bill for the first run, paid to your provider',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</caption>
@@ -130,13 +130,13 @@ export default function TaskEstimate( { onSaved } ) {
 								</th>
 								<th scope="col">
 									{ __(
-										'Estimated AI bill for the first run (paid to your provider)',
+										'Estimated AI bill for the first run, paid to your provider',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									) }
 								</th>
 								<th scope="col">
 									{ __(
-										'Most it could be',
+										'Highest it could be',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									) }
 								</th>

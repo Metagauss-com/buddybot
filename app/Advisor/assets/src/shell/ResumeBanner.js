@@ -50,8 +50,8 @@ export default function ResumeBanner( { now = () => Date.now() } ) {
 				{ sprintf(
 					/* translators: %d: number of setup steps left. */
 					_n(
-						'Your setup is not finished yet. %d step left.',
-						'Your setup is not finished yet. %d steps left.',
+						"Setup isn't finished. %d step left.",
+						"Setup isn't finished. %d steps left.",
 						left,
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					),

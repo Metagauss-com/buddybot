@@ -73,7 +73,7 @@ describe( 'task 4: voice', () => {
 		expect( screen.getByText( /19 of 500 characters/ ) ).toBeTruthy();
 		await act( async () => {
 			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Save this step' } )
+				screen.getByRole( 'button', { name: 'Save and continue' } )
 			);
 		} );
 		await screen.findByText( 'Step 4 saved' );
@@ -100,14 +100,14 @@ describe( 'task 5: budget', () => {
 			'POST /runs': LEVELS,
 		} );
 		const { container } = renderWith( Setup );
-		const field = await screen.findByLabelText( /Monthly cap/ );
+		const field = await screen.findByLabelText( /Monthly limit/ );
 		expect( field.value ).toBe( '5' );
 		expect( screen.getByText( /about \$0\.80/ ) ).toBeTruthy();
 		expect( await axe( container ) ).toHaveNoViolations();
 		fireEvent.change( field, { target: { value: '12' } } );
 		await act( async () => {
 			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Save this step' } )
+				screen.getByRole( 'button', { name: 'Save and continue' } )
 			);
 		} );
 		await screen.findByText( 'Step 5 saved' );
@@ -124,7 +124,7 @@ describe( 'task 6: estimate', () => {
 			'POST /estimate': LEVELS,
 		} );
 		const { container } = renderWith( Setup );
-		expect( await screen.findByText( /A dry run counts/ ) ).toBeTruthy();
+		expect( await screen.findByText( /The estimate counts/ ) ).toBeTruthy();
 		await act( async () => {
 			fireEvent.click(
 				screen.getByRole( 'button', { name: 'Run estimate' } )
@@ -134,9 +134,9 @@ describe( 'task 6: estimate', () => {
 			( await screen.findAllByText( /about \$0\.40 to \$0\.80/ ) ).length
 		).toBeGreaterThan( 0 );
 		expect(
-			screen.getAllByText( /could charge for it is \$1\.20/ ).length
+			screen.getAllByText( /could charge is \$1\.20/ ).length
 		).toBeGreaterThan( 0 );
-		expect( screen.getByText( 'Posts scanned: 40' ) ).toBeTruthy();
+		expect( screen.getByText( 'Posts counted: 40' ) ).toBeTruthy();
 		expect( await axe( container ) ).toHaveNoViolations();
 	} );
 } );
@@ -165,17 +165,17 @@ describe( 'task 7: finish', () => {
 		} );
 		const { container } = renderWith( Setup );
 		const tours = await screen.findByRole( 'checkbox', {
-			name: /guided tours/,
+			name: /short tour/,
 		} );
 		expect( tours.checked ).toBe( true );
 		expect( await axe( container ) ).toHaveNoViolations();
 		await act( async () => {
 			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Run first analysis' } )
+				screen.getByRole( 'button', { name: 'Run BuddyBot now' } )
 			);
 		} );
 		expect(
-			await screen.findByText( /Analysis #9 is running: 1 of 4/ )
+			await screen.findByText( /Run #9 is running: 1 of 4/ )
 		).toBeTruthy();
 		const writes = calls
 			.filter( ( c ) => c.method === 'POST' )
@@ -199,13 +199,13 @@ describe( 'task 7: finish', () => {
 		renderWith( Setup );
 		fireEvent.click(
 			await screen.findByRole( 'button', {
-				name: 'Change: Set a budget',
+				name: 'Change: Set a spending limit',
 			} )
 		);
 		expect( window.location.hash ).toBe( '#task-5' );
 		fireEvent.click( screen.getByRole( 'button', { name: /Finish/ } ) );
 		const skip = await screen.findByRole( 'button', {
-			name: 'Open BuddyBot without running',
+			name: 'Skip the run for now',
 		} );
 		await act( async () => {
 			fireEvent.click( skip );
@@ -240,7 +240,7 @@ describe( 'task 7: finish', () => {
 		} );
 		renderWith( Setup );
 		const btn = await screen.findByRole( 'button', {
-			name: 'Run first analysis',
+			name: 'Run BuddyBot now',
 		} );
 		await act( async () => {
 			fireEvent.click( btn );

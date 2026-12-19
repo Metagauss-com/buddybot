@@ -21,7 +21,7 @@ export default function Screen() {
 			>
 				<p>
 					{ __(
-						'Ask an administrator to finish the BuddyBot setup.',
+						'Ask an administrator to finish setting up BuddyBot.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

@@ -68,7 +68,7 @@ export default function TaskBudget( { onSaved } ) {
 		<div className="bbai-task-body">
 			<p>
 				{ __(
-					'BuddyBot never lets your AI bill go past the limits you set here.',
+					'BuddyBot stops before your AI bill goes past the limits you set here.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -79,13 +79,13 @@ export default function TaskBudget( { onSaved } ) {
 				min={ 0 }
 				step={ 1 }
 				label={ __(
-					'Monthly cap for your AI bill (US dollars)',
+					'Monthly limit for your AI bill (US dollars)',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				help={ sprintf(
 					/* translators: %s: amount of money. */
 					__(
-						'Your first run is estimated at about %s on your AI bill. The suggested cap leaves some room above that.',
+						'The first run should cost about %s. The suggested limit leaves some room above that.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					),
 					money( expected )
@@ -102,7 +102,7 @@ export default function TaskBudget( { onSaved } ) {
 					isBusy={ busy }
 				>
 					{ __(
-						'Save this step',
+						'Save and continue',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Button>

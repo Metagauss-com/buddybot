@@ -1,8 +1,8 @@
 /**
  * Task 7: Finish (UIX-037). Summary with "Change" links that reopen tasks, tours checkbox
- * (default on; POST /onboarding/finish `tours` writes the per-user tour state), "Run first
- * analysis" = finish with run_first:true, then POST /runs mode=analysis (finish never starts a
- * run server-side, D-119), then the run-progress line. "Open BuddyBot without running" = finish
+ * (default on; POST /onboarding/finish `tours` writes the per-user tour state), "Run BuddyBot
+ * now" = finish with run_first:true, then POST /runs mode=analysis (finish never starts a
+ * run server-side, D-119), then the run-progress line. "Skip the run for now" = finish
  * only. 409/412/429 show the server's catalogue text.
  */
 import { useEffect, useState } from '@wordpress/element';
@@ -76,7 +76,7 @@ export default function TaskFinish( { onboarding, openTask, onSaved } ) {
 		<div className="bbai-task-body">
 			<p>
 				{ __(
-					'Check your choices, then open BuddyBot. The first analysis starts when you press the button.',
+					'Check your choices, then open BuddyBot. The first run starts when you press the button.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -108,7 +108,7 @@ export default function TaskFinish( { onboarding, openTask, onSaved } ) {
 			<CheckboxControl
 				__nextHasNoMarginBottom
 				label={ __(
-					'Show short guided tours on each BuddyBot page',
+					'Show a short tour on each BuddyBot page',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				checked={ tours }
@@ -119,7 +119,7 @@ export default function TaskFinish( { onboarding, openTask, onSaved } ) {
 				<p>
 					<strong>
 						{ __(
-							'You are all set',
+							"You're all set",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</strong>{ ' ' }
@@ -135,7 +135,7 @@ export default function TaskFinish( { onboarding, openTask, onSaved } ) {
 				<>
 					<h4>
 						{ __(
-							'You are all set',
+							"You're all set",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</h4>
@@ -151,7 +151,7 @@ export default function TaskFinish( { onboarding, openTask, onSaved } ) {
 						isBusy={ busy }
 					>
 						{ __(
-							'Run first analysis',
+							'Run BuddyBot now',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</Button>
@@ -161,7 +161,7 @@ export default function TaskFinish( { onboarding, openTask, onSaved } ) {
 						disabled={ busy }
 					>
 						{ __(
-							'Open BuddyBot without running',
+							'Skip the run for now',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</Button>

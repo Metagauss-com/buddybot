@@ -266,7 +266,7 @@ export default function Checklist() {
 						</h2>
 						<p>
 							{ __(
-								'Do the steps in any order. The estimate and the final step open once Google and an AI service are connected.',
+								'Do the steps in any order. The estimate and the last step unlock once Google and an AI service are connected.',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</p>
@@ -280,7 +280,7 @@ export default function Checklist() {
 							{ sprintf(
 								/* translators: %s: setup step title. */
 								__(
-									'Next: %s',
+									'Next step: %s',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								),
 								taskTitle( next )
@@ -407,7 +407,7 @@ export default function Checklist() {
 				</ol>
 				<p className="bbai-setup__after">
 					{ __(
-						'What happens next: connect Google and an AI service, check the estimate (it makes no AI calls), then review every suggestion before anything changes.',
+						'Nothing changes on your site until you approve it. You review every suggestion first.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

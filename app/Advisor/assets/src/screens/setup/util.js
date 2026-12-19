@@ -40,7 +40,7 @@ export function taskTitle( id ) {
 			);
 		case 'budget':
 			return __(
-				'Set a budget',
+				'Set a spending limit',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'estimate':
@@ -66,37 +66,37 @@ export function taskSummary( id ) {
 	switch ( id ) {
 		case 'consent':
 			return __(
-				'Review what data is used and shared',
+				'See what data is shared',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'google':
 			return __(
-				'Site Kit, sign in, service account or CSV',
+				'Choose how BuddyBot reads your data',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'ai':
 			return __(
-				'Service, key and model',
+				'Add your AI service and key',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'voice':
 			return __(
-				'How suggestions should sound',
+				'Set how suggestions sound',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'budget':
 			return __(
-				'Spending cap and what happens when it is reached',
+				'Set a monthly spending limit',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'estimate':
 			return __(
-				'What the first run is likely to cost',
+				'See what the first run should cost',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		default:
 			return __(
-				'Check your choices and open BuddyBot',
+				'Check your choices and start',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 	}
@@ -111,12 +111,12 @@ export function taskSummary( id ) {
 export function lockShort( reason ) {
 	if ( reason === 'locked_connect' ) {
 		return __(
-			'Locked: connect Google (step 2) and an AI service (step 3) first',
+			'Locked. Connect Google (step 2) and an AI service (step 3) first.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
 	return __(
-		'Locked: finish step 1 first',
+		'Locked. Finish step 1 first.',
 		'buddybot-ai-custom-ai-assistant-and-chat-agent'
 	);
 }
@@ -129,7 +129,7 @@ export function lockReason( reason ) {
 		);
 	}
 	return __(
-		'Finish step 1 first. It explains what data is used and unlocks the other steps.',
+		'Finish step 1 first. It shows what data is used.',
 		'buddybot-ai-custom-ai-assistant-and-chat-agent'
 	);
 }

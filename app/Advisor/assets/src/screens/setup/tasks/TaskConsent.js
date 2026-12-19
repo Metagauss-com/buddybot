@@ -36,7 +36,7 @@ function rows() {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				'Read from Google and stored on your site',
+				'Read from Google, stored on your site',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
@@ -50,7 +50,7 @@ function rows() {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				'Read from Google and stored on your site',
+				'Read from Google, stored on your site',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
@@ -68,7 +68,7 @@ function rows() {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				'Needed to write each suggestion',
+				'Needed to write suggestions',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		],
@@ -78,7 +78,7 @@ function rows() {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				'Never sent anywhere',
+				'Never sent',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
@@ -108,7 +108,7 @@ function Preview( { onClose } ) {
 		body = (
 			<p>
 				{ __(
-					'There is no published post yet, so there is nothing to show.',
+					"No published posts yet, so there's no sample to show.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -131,7 +131,7 @@ function Preview( { onClose } ) {
 		>
 			<p>
 				{ __(
-					'This is a sample built from one of your posts. Nothing has been sent. Personal details are removed before anything leaves your site.',
+					'This sample uses one of your posts. Nothing has been sent. Personal details are removed before anything leaves your site.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -162,7 +162,7 @@ export default function TaskConsent( { task, onSaved } ) {
 		<div className="bbai-task-body">
 			<p>
 				{ __(
-					'BuddyBot reads your Google search and analytics data, compares it with your posts, and suggests edits and new posts. You approve or reject every suggestion. Nothing is published or changed without your approval.',
+					'BuddyBot reads your Google search data, compares it with your posts and suggests edits and new posts. Nothing is published or changed until you approve it.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -202,7 +202,7 @@ export default function TaskConsent( { task, onSaved } ) {
 			<p>
 				<strong>
 					{ __(
-						'Only published, public posts are analysed. Drafts, private and password-protected posts are never sent.',
+						'Only published, public posts are analysed. Drafts, private posts and password-protected posts are never sent.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</strong>
@@ -213,7 +213,7 @@ export default function TaskConsent( { task, onSaved } ) {
 					onClick={ () => setPreview( true ) }
 				>
 					{ __(
-						'Show exactly what is sent',
+						'See exactly what is sent',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Button>
@@ -222,7 +222,7 @@ export default function TaskConsent( { task, onSaved } ) {
 			<CheckboxControl
 				__nextHasNoMarginBottom
 				label={ __(
-					'I understand and agree. Post text is sent to the AI service I choose. I can disconnect and delete all stored data at any time in Settings.',
+					'I agree that post text is sent to the AI service I choose. I can disconnect and delete my stored data in Settings at any time.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				checked={ agreed }
@@ -237,7 +237,7 @@ export default function TaskConsent( { task, onSaved } ) {
 					isBusy={ saving }
 				>
 					{ __(
-						'Save this step',
+						'Save and continue',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Button>

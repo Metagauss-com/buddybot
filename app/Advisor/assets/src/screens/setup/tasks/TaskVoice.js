@@ -157,7 +157,7 @@ export default function TaskVoice( { onboarding, onSaved } ) {
 		<div className="bbai-task-body">
 			<p>
 				{ __(
-					'Tell BuddyBot how you write, or let it learn from your best posts. Every suggestion follows this profile.',
+					'Tell BuddyBot how you write, or let it learn from your best posts. Every suggestion follows this.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -207,7 +207,7 @@ export default function TaskVoice( { onboarding, onSaved } ) {
 			<CheckboxControl
 				__nextHasNoMarginBottom
 				label={ __(
-					'Speak to the reader as "you"',
+					'Address the reader as "you"',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				checked={ form.you }
@@ -222,7 +222,7 @@ export default function TaskVoice( { onboarding, onSaved } ) {
 					isBusy={ busy }
 				>
 					{ __(
-						'Save this step',
+						'Save and continue',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Button>
@@ -243,7 +243,7 @@ export default function TaskVoice( { onboarding, onSaved } ) {
 			{ ! aiDone && (
 				<p id="bbai-learn-locked" className="description">
 					{ __(
-						'Connect an AI service (step 3) to use this button. You can also type your own guidelines.',
+						'Connect an AI service (step 3) to use this button, or type your own guidelines.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -251,7 +251,7 @@ export default function TaskVoice( { onboarding, onSaved } ) {
 			{ learning && (
 				<p role="status">
 					{ __(
-						'BuddyBot is reading your posts. The guidelines update when it is done.',
+						'BuddyBot is reading your posts. The guidelines update when it finishes.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

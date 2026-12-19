@@ -88,7 +88,7 @@ describe( 'setup checklist frame', () => {
 			container.querySelector( '.bbai-ring__text' ).textContent
 		).toBe( '1/7' );
 		const next = screen.getByRole( 'button', {
-			name: 'Next: Connect Google',
+			name: 'Next step: Connect Google',
 		} );
 		await act( async () => {
 			fireEvent.click( next );
@@ -112,7 +112,7 @@ describe( 'setup checklist frame', () => {
 		await screen.findAllByText( '1 of 7 steps done' );
 		const rows = container.querySelectorAll( '.bbai-task' );
 		expect( rows[ 1 ].querySelector( '.bbai-task__sub' ).textContent ).toBe(
-			'Site Kit, sign in, service account or CSV'
+			'Choose how BuddyBot reads your data'
 		);
 		expect( rows[ 0 ].querySelector( '.is-done' ) ).toBeTruthy();
 		expect(
@@ -121,7 +121,7 @@ describe( 'setup checklist frame', () => {
 		expect( rows[ 5 ].classList.contains( 'is-locked' ) ).toBe( true );
 		expect(
 			rows[ 5 ].querySelector( '.bbai-task__sub' ).textContent
-		).toMatch( /^Locked:/ );
+		).toMatch( /^Locked\./ );
 		expect( rows[ 1 ].classList.contains( 'is-locked' ) ).toBe( false );
 		expect(
 			container.querySelectorAll( '.bbai-task__reason' )
@@ -133,7 +133,7 @@ describe( 'setup checklist frame', () => {
 		expect( container.querySelector( 'aside' ) ).toBeNull();
 		expect(
 			container.querySelector( '.bbai-setup__after' ).textContent
-		).toMatch( /^What happens next:/ );
+		).toMatch( /^Nothing changes on your site until you approve it\./ );
 		expect( await axe( container ) ).toHaveNoViolations();
 	} );
 

@@ -39,14 +39,14 @@ export default function RunProgress( { runId = 0 } ) {
 	}, [ fetchStatus ] );
 
 	let text = __(
-		'Starting the first analysis…',
+		'Starting the first run…',
 		'buddybot-ai-custom-ai-assistant-and-chat-agent'
 	);
 	if ( run && runIsActive( run ) ) {
 		text = sprintf(
 			/* translators: 1: run number, 2: jobs done, 3: jobs in total. */
 			__(
-				'Analysis #%1$d is running: %2$d of %3$d jobs done.',
+				'Run #%1$d is running: %2$d of %3$d jobs done.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			Number( run.id ),
@@ -57,7 +57,7 @@ export default function RunProgress( { runId = 0 } ) {
 		text = sprintf(
 			/* translators: %d: run number. */
 			__(
-				'Analysis #%d has finished. Open Review to see the suggestions.',
+				'Run #%d has finished. Open Review to see the suggestions.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			Number( runId ) || 0

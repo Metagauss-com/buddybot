@@ -6,7 +6,7 @@
 import { useEffect, useState } from '@wordpress/element';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { Button, SelectControl, TextareaControl } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../../store';
 import { post, request } from '../../../api/client';
 import TaskError from '../TaskError';
@@ -23,7 +23,7 @@ function methods( google ) {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			desc: __(
-				'Use the connection you already made. Recommended.',
+				'Uses the connection you already have. Recommended.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		},
@@ -36,7 +36,7 @@ function methods( google ) {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			desc: __(
-				'One click, read-only. Works without Site Kit.',
+				'One click and read-only. Works without Site Kit.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		} );
@@ -49,7 +49,7 @@ function methods( google ) {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			desc: __(
-				'For agencies and locked-down Google accounts. A service account is a robot login you create in Google Cloud.',
+				'For agencies and locked-down Google accounts. A service account is a separate login you create in Google Cloud.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		},
@@ -60,7 +60,7 @@ function methods( google ) {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			desc: __(
-				'No live link. You refresh by uploading again.',
+				'No live link. To refresh, upload the files again.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		}
@@ -74,7 +74,7 @@ function failMessage( result ) {
 		message:
 			check.message ||
 			__(
-				'Google did not accept this connection. Check the steps above and try again.',
+				"Google didn't accept this connection. Check the steps above, then try again.",
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 	};
@@ -146,7 +146,7 @@ function Properties( { method, properties, onDone } ) {
 					isBusy={ saving }
 				>
 					{ __(
-						'Save this step',
+						'Save and continue',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Button>
@@ -222,7 +222,7 @@ function SiteKit( { adminUrl, onTested } ) {
 						) }
 					</a>{ ' ' }
 					{ __(
-						'If you cannot install plugins, ask an administrator to install Site Kit by Google.',
+						"If you can't install plugins, ask an administrator to install Site Kit by Google.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -298,7 +298,7 @@ function ServiceAccount( { onTested } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				help={ __(
-					'Stored encrypted on your server and never shown again.',
+					'Stored encrypted on your server. Never shown again.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				value={ json }
@@ -362,7 +362,7 @@ function Csv( { onDone } ) {
 		<div>
 			<p>
 				{ __(
-					'With CSV files, suggestions do not update on their own.',
+					"With CSV files, suggestions don't update on their own.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -383,17 +383,20 @@ function Csv( { onDone } ) {
 			/>
 			<p id="bbai-csv-help" className="description">
 				{ __(
-					'Use Performance, then Export in Search Console. Up to 10 MB per file.',
+					'In Search Console, open Performance, then Export. Files can be up to 10 MB.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
 			{ preview && (
 				<p>
-					{ __(
-						'File read. Rows found:',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }{ ' ' }
-					{ Number( preview.rows ) || 0 }
+					{ sprintf(
+						/* translators: %d: number of rows found in the uploaded file. */
+						__(
+							'File read. Rows found: %d',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						),
+						Number( preview.rows ) || 0
+					) }
 				</p>
 			) }
 			<TaskError error={ error } />
@@ -418,7 +421,7 @@ function Csv( { onDone } ) {
 						isBusy={ busy }
 					>
 						{ __(
-							'Save this step',
+							'Save and continue',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</Button>
@@ -455,7 +458,7 @@ export default function TaskGoogle( { onSaved } ) {
 		<div className="bbai-task-body">
 			<p>
 				{ __(
-					'Choose how BuddyBot reads your Search Console and Google Analytics 4 data. Read-only access is enough.',
+					'Choose how BuddyBot reads your Search Console and Google Analytics 4 data. It only needs read-only access.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

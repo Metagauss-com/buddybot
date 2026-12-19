@@ -86,7 +86,9 @@ describe( 'task 1: consent', () => {
 			screen.getByText( /Only published, public posts are analysed/ )
 		).toBeTruthy();
 		expect( await axe( container ) ).toHaveNoViolations();
-		const save = screen.getByRole( 'button', { name: 'Save this step' } );
+		const save = screen.getByRole( 'button', {
+			name: 'Save and continue',
+		} );
 		expect( save.disabled ).toBe( true );
 		fireEvent.click( box );
 		await act( async () => {
@@ -129,7 +131,7 @@ describe( 'task 1: consent', () => {
 		} );
 		const { baseElement } = renderWith( Setup );
 		const btn = await screen.findByRole( 'button', {
-			name: 'Show exactly what is sent',
+			name: 'See exactly what is sent',
 		} );
 		btn.focus();
 		fireEvent.click( btn );
@@ -159,7 +161,7 @@ describe( 'task 1: consent', () => {
 		fireEvent.click( await screen.findByRole( 'checkbox' ) );
 		await act( async () => {
 			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Save this step' } )
+				screen.getByRole( 'button', { name: 'Save and continue' } )
 			);
 		} );
 		expect(
@@ -214,7 +216,7 @@ describe( 'task 2: Google', () => {
 		expect( await axe( container ) ).toHaveNoViolations();
 		await act( async () => {
 			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Save this step' } )
+				screen.getByRole( 'button', { name: 'Save and continue' } )
 			);
 		} );
 		await screen.findByText( 'Step 2 saved' );
@@ -317,7 +319,7 @@ describe( 'task 3: AI', () => {
 		fireEvent.change( key, { target: { value: 'sk-ant-SECRET123' } } );
 		await act( async () => {
 			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Save this step' } )
+				screen.getByRole( 'button', { name: 'Save and continue' } )
 			);
 		} );
 		await screen.findByText( 'Step 3 saved' );
