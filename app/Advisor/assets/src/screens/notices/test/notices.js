@@ -122,6 +122,47 @@ describe( 'bell and drawer', () => {
 		expect( bell.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
 	} );
 
+	it( 'keeps the count badge from the admin bar in step and removes it at zero', async () => {
+		// Built node by node, as AdminBar.php renders it (count badge plus screen-reader sentence).
+		const label = bell.querySelector( '.ab-label' );
+		label.textContent = 'BuddyBot';
+		const badge = document.createElement( 'span' );
+		badge.className = 'bbai-bell__count';
+		badge.textContent = '2';
+		const sr = document.createElement( 'span' );
+		sr.className = 'screen-reader-text';
+		sr.textContent = 'BuddyBot: 2 new';
+		bell.append( badge, sr );
+		setup( [ n( 1 ), n( 2 ) ] );
+		renderWith( () => null, BOOT );
+		await waitFor(
+			() =>
+				expect( bell.getAttribute( 'aria-label' ) ).toBe(
+					'Notifications, 2 unread'
+				),
+			{ timeout: 10000 }
+		);
+		expect( label.textContent ).toBe( 'BuddyBot' );
+		expect( badge.textContent ).toBe( '2' );
+		fireEvent.click( bell );
+		const dialog = await screen.findByRole(
+			'dialog',
+			{},
+			{ timeout: 10000 }
+		);
+		await within( dialog ).findByText( 'Notice 1', {}, { timeout: 10000 } );
+		fireEvent.click(
+			within( dialog ).getByRole( 'button', { name: 'Mark all as read' } )
+		);
+		await waitFor(
+			() =>
+				expect( bell.querySelector( '.bbai-bell__count' ) ).toBeNull(),
+			{ timeout: 10000 }
+		);
+		expect( bell.querySelector( '.screen-reader-text' ) ).toBeNull();
+		expect( label.textContent ).toBe( 'BuddyBot' );
+	}, 30000 );
+
 	it( 'mark all as read updates the count and offers Undo', async () => {
 		const calls = setup( [ n( 1 ), n( 2 ) ] );
 		const { registry } = renderWith( () => null, BOOT );

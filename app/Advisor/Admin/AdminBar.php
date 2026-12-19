@@ -43,16 +43,18 @@ final class AdminBar {
 			return;
 		}
 		$count = self::unread_count( get_current_user_id() );
+		$badge = '';
 		if ( $count > 0 ) {
 			/* translators: %1$d: number of unread BuddyBot notifications. */
 			$label = sprintf( __( 'BuddyBot: %1$d new', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), $count );
+			$badge = self::badge( $count, $label );
 		} else {
 			$label = __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 		}
 		$bar->add_node(
 			array(
 				'id'    => self::NODE,
-				'title' => '<span class="ab-icon dashicons dashicons-bell" aria-hidden="true"></span><span class="ab-label">' . esc_html( $label ) . '</span>',
+				'title' => '<span class="ab-icon dashicons dashicons-bell" aria-hidden="true"></span><span class="ab-label">' . esc_html( $badge ? __( 'BuddyBot', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) : $label ) . '</span>' . $badge,
 				'href'  => add_query_arg(
 					array(
 						'page' => Menu::SLUG,
@@ -63,6 +65,20 @@ final class AdminBar {
 				'meta'  => array( 'title' => $label ),
 			)
 		);
+	}
+
+	/**
+	 * Count badge (WP-QA-d7b): number capped at 99+, hidden from assistive tech in favour of the
+	 * screen-reader sentence. Inline style: the bar loads no stylesheet of ours.
+	 *
+	 * @param int    $count Unread notices (> 0).
+	 * @param string $label Sentence for screen readers.
+	 * @return string
+	 */
+	private static function badge( int $count, string $label ): string {
+		$text  = $count > 99 ? '99+' : (string) $count;
+		$style = 'display:inline-block;box-sizing:border-box;min-width:18px;height:18px;margin-inline-start:6px;padding:0 5px;border-radius:9px;background:#d63638;color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center;vertical-align:middle;';
+		return '<span class="bbai-bell__count" style="' . esc_attr( $style ) . '" aria-hidden="true">' . esc_html( $text ) . '</span><span class="screen-reader-text">' . esc_html( $label ) . '</span>';
 	}
 
 	/**

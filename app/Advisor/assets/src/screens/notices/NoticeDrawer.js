@@ -224,6 +224,22 @@ export default function NoticeBell( { doc = document } ) {
 		}
 		bell.setAttribute( 'aria-label', bellLabel( unread ) );
 		bell.setAttribute( 'title', adminBarText( unread ) );
+		// PHP renders a count badge (AdminBar); keep it in step and the label plain.
+		const badge = bell.querySelector( '.bbai-bell__count' );
+		const sr = bell.querySelector( '.screen-reader-text' );
+		if ( badge && unread > 0 ) {
+			badge.textContent = unread > 99 ? '99+' : String( unread );
+			if ( sr ) {
+				sr.textContent = adminBarText( unread );
+			}
+			return;
+		}
+		if ( badge ) {
+			badge.remove();
+			if ( sr ) {
+				sr.remove();
+			}
+		}
 		const label = bell.querySelector( '.ab-label' );
 		if ( label ) {
 			label.textContent = adminBarText( unread );
