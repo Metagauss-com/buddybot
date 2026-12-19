@@ -26,6 +26,16 @@ final class Search_Logger {
 	public const MAX_LEN = 80;
 
 	/**
+	 * Distinct new terms stored per site per day and per ISO week; later ones count into one `_other` row
+	 * per kind and week, so random 404 paths or search strings cannot grow `bbai_snapshots` without bound
+	 * (WP-21d, F-05). Filters: `bbai_search_log_max_terms_per_day`, `bbai_search_log_max_terms_per_week`
+	 * (integers, minimum 1) and `bbai_search_log_max_length` (clamped 20 to 191 characters).
+	 */
+	public const MAX_TERMS_PER_DAY  = 500;
+	public const MAX_TERMS_PER_WEEK = 2000;
+	public const OTHER_TERM         = '_other';
+
+	/**
 	 * Terms counted in this request.
 	 *
 	 * @var array<string,bool>
@@ -99,8 +109,7 @@ final class Search_Logger {
 		if ( $s['search'] && is_search() ) {
 			self::record( 'search', (string) get_search_query( false ) );
 		} elseif ( $s['not_found'] && is_404() ) {
-			$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', PHP_URL_PATH );
-			self::record( '404', $path );
+			self::record( '404', self::path_key( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '' ) );
 		}
 	}
 
@@ -116,12 +125,16 @@ final class Search_Logger {
 		if ( ! Loader::is_enabled() ) { // Kill switch re-check at run time (WP-21d, F-04).
 			return false;
 		}
+		if ( '404' === $type ) {
+			$term = (string) preg_replace( '/[?#].*$/s', '', $term ); // A 404 key is a path: never a query string or fragment.
+		}
 		$term = trim( (string) preg_replace( '/\s+/u', ' ', function_exists( 'mb_strtolower' ) ? mb_strtolower( $term, 'UTF-8' ) : strtolower( $term ) ) );
 		$len  = function_exists( 'mb_strlen' ) ? mb_strlen( $term, 'UTF-8' ) : strlen( $term );
-		if ( '' === $term || $len > self::MAX_LEN || '' !== PiiFilter::reason( $term ) ) {
+		if ( '' === $term || $len > self::max_length() || '' !== PiiFilter::reason( $term ) ) {
 			return false;
 		}
-		$query = ( '404' === $type ? '_404:' : '_search:' ) . $term;
+		$prefix = '404' === $type ? '_404:' : '_search:';
+		$query  = $prefix . $term;
 		if ( isset( self::$seen[ $query ] ) ) {
 			return false;
 		}
@@ -131,6 +144,10 @@ final class Search_Logger {
 		$sunday               = gmdate( 'Y-m-d', strtotime( $monday . ' +6 days UTC' ) );
 		$repo                 = null === $repo ? new SnapshotRepository() : $repo;
 		try {
+			// A term that already has its row this week only adds 1 (no growth). A new distinct term takes a slot of the day and week caps.
+			if ( ! $repo->wp_term_exists( $monday, Hasher::sha1( $query ) ) && ! self::take_slot( gmdate( 'Y-m-d', $now ), $monday ) ) {
+				$query = $prefix . self::OTHER_TERM;
+			}
 			$repo->increment_impressions(
 				array(
 					'source'       => 'wp',
@@ -147,6 +164,67 @@ final class Search_Logger {
 		} catch ( \Throwable $e ) {
 			return false;
 		}
+		return true;
+	}
+
+	/**
+	 * Path key of a request URI for 404 logging: the path only (never a query string or fragment),
+	 * lower case, one leading slash, repeated slashes collapsed, no trailing slash (root stays `/`).
+	 *
+	 * @param string $uri Request URI.
+	 * @return string Empty when there is no path.
+	 */
+	public static function path_key( string $uri ): string {
+		$uri  = (string) preg_replace( '#^/{2,}#', '/', $uri ); // `//x/y` is a path here, not a network-path reference.
+		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
+		$path = (string) preg_replace( '#/{2,}#', '/', $path );
+		if ( '' === $path ) {
+			return '';
+		}
+		$path = '/' . ltrim( $path, '/' );
+		if ( strlen( $path ) > 1 ) {
+			$path = rtrim( $path, '/' );
+		}
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $path, 'UTF-8' ) : strtolower( $path );
+	}
+
+	/**
+	 * Length limit of a term (filter `bbai_search_log_max_length`, 20 to 191; the column holds 255 and the type prefix is added).
+	 *
+	 * @return int
+	 */
+	public static function max_length(): int {
+		return max( 20, min( 191, (int) apply_filters( 'bbai_search_log_max_length', self::MAX_LEN ) ) );
+	}
+
+	/**
+	 * Reserves one new distinct term in the day and week budgets. Soft cap (two simultaneous requests
+	 * may both pass), which is enough to bound growth.
+	 *
+	 * @param string $day    Today (Y-m-d, UTC).
+	 * @param string $monday Monday of this week (Y-m-d).
+	 * @return bool False when a cap is reached.
+	 */
+	private static function take_slot( string $day, string $monday ): bool {
+		$max_day  = max( 1, (int) apply_filters( 'bbai_search_log_max_terms_per_day', self::MAX_TERMS_PER_DAY ) );
+		$max_week = max( 1, (int) apply_filters( 'bbai_search_log_max_terms_per_week', self::MAX_TERMS_PER_WEEK ) );
+		$caps     = get_option( Options::LOGGER_CAPS, array() );
+		$caps     = is_array( $caps ) ? $caps : array();
+		$day_n    = ( isset( $caps['day'] ) && $day === $caps['day'] ) ? (int) ( $caps['day_n'] ?? 0 ) : 0;
+		$week_n   = ( isset( $caps['week'] ) && $monday === $caps['week'] ) ? (int) ( $caps['week_n'] ?? 0 ) : 0;
+		if ( $day_n >= $max_day || $week_n >= $max_week ) {
+			return false;
+		}
+		update_option(
+			Options::LOGGER_CAPS,
+			array(
+				'day'    => $day,
+				'day_n'  => $day_n + 1,
+				'week'   => $monday,
+				'week_n' => $week_n + 1,
+			),
+			false
+		);
 		return true;
 	}
 

@@ -128,6 +128,18 @@ final class SnapshotRepository extends BaseRepository {
 	}
 
 	/**
+	 * Whether a site-logged term (source wp, page 0) already has its row for a week (WP-21d, F-05).
+	 *
+	 * @param string $period_start Monday of the week (Y-m-d).
+	 * @param string $query_hash   Hash of the stored query.
+	 * @return bool
+	 */
+	public function wp_term_exists( string $period_start, string $query_hash ): bool {
+		$table = $this->table();
+		return null !== $this->value( "SELECT id FROM {$table} WHERE source = 'wp' AND period_type = 'week' AND period_start = %s AND page_id = 0 AND query_hash = %s LIMIT 1", array( $period_start, $query_hash ) );
+	}
+
+	/**
 	 * Whether any row of a source exists (WP-09; additive).
 	 *
 	 * @param string $source Source.
@@ -365,7 +377,7 @@ final class SnapshotRepository extends BaseRepository {
 	 */
 	public function window_search_terms( string $from, string $to, int $min_count = 1, int $limit = 5000 ): array {
 		$table = $this->table();
-		$sql   = "SELECT query, SUM(impressions) AS impressions FROM {$table} WHERE source = 'wp' AND row_kind = 'query' AND query LIKE %s AND period_end >= %s AND period_start <= %s GROUP BY query_hash, query HAVING SUM(impressions) >= %d ORDER BY impressions DESC, query ASC LIMIT %d";
+		$sql   = "SELECT query, SUM(impressions) AS impressions FROM {$table} WHERE source = 'wp' AND row_kind = 'query' AND query LIKE %s AND query <> '_search:_other' AND period_end >= %s AND period_start <= %s GROUP BY query_hash, query HAVING SUM(impressions) >= %d ORDER BY impressions DESC, query ASC LIMIT %d";
 		return $this->rows( $sql, array( $this->db->esc_like( '_search:' ) . '%', $from, $to, max( 1, $min_count ), max( 1, $limit ) ) );
 	}
 

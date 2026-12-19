@@ -47,6 +47,7 @@ final class Options {
 	public const LOG_RETENTION      = 'bbai_log_retention'; // Level => days override (LOG-040).
 	public const LOG_DIR_KEY        = 'bbai_log_dir_key'; // 16 hex, file sink folder (LOG-022).
 	public const GOOGLE_FALLBACK    = 'bbai_google_fallback'; // csv|internal, GOO-016 (WP-09).
+	public const LOGGER_CAPS        = 'bbai_logger_caps'; // { day, day_n, week, week_n } new distinct search/404 terms counted (WP-21d, F-05), autoload no.
 	public const LOG_SEARCHES       = 'bbai_log_searches'; // { search: bool, not_found: bool }, default off (04 7.2, WP-09).
 	public const BUDGET_WARNED      = 'bbai_budget_warned'; // { "<cap>_<period>": true } warn dedupe (AIP-111 rule 4), WP-06.
 	public const FETCH_STATE        = 'bbai_fetch_state'; // { weeks, last_fetch_gmt, cursor, attempts, requeues, wait_until, ga4_paused_until } (A-10-4), WP-10.
