@@ -845,6 +845,70 @@ class ModuleGrepTest extends TestCase {
 	 * a tour definition exists in some screen file.
 	 */
 	/**
+	 * WP-20b: the premium split. Premium files exist only under the suffix and register only through the
+	 * capability registry; shared code never names a premium class; the single guarded call lives in
+	 * Licensing\Premium_Gate; the premium files hold no network call of their own and no upsell text.
+	 *
+	 * @covers-req LIC-036
+	 * @covers-req LIC-038
+	 * @covers-req PIP-223
+	 */
+	public function test_wp20b_premium_rules() {
+		$root  = dirname( __DIR__, 3 );
+		$files = $this->files();
+		foreach ( self::PREMIUM_FILES as $rel ) {
+			$this->assertArrayHasKey( $rel, $files, $rel . ' exists' );
+		}
+		$suffixed = array_keys( array_filter( $files, static fn( $rel ) => false !== strpos( $rel, '__premium_only' ), ARRAY_FILTER_USE_KEY ) );
+		sort( $suffixed );
+		$expected = self::PREMIUM_FILES;
+		sort( $expected );
+		$this->assertSame( $expected, $suffixed, 'the premium file list is closed' );
+
+		$names = '/\b(Multi_Provider_Router|Content_Decay|Cannibalisation|Yoy|Webhook_Notifier|Client_Digest)\b/';
+		foreach ( $files as $rel => $src ) {
+			if ( in_array( $rel, self::PREMIUM_FILES, true ) ) {
+				continue;
+			}
+			$this->assertDoesNotMatchRegularExpression( $names, $src, $rel . ' names a premium class' );
+			if ( 'app/Advisor/Licensing/Premium_Gate.php' !== $rel ) {
+				$this->assertStringNotContainsString( '__premium_only', $src, $rel );
+				$this->assertStringNotContainsString( 'Premium_Loader', $src, $rel );
+			}
+		}
+		// The gate: one guarded block, nothing else names a premium path.
+		$gate = $files['app/Advisor/Licensing/Premium_Gate.php'];
+		$this->assertSame( 1, preg_match_all( '/if \( bbai_fs\(\)->can_use_premium_code__premium_only\(\) \) \{/', $gate ) );
+		$this->assertSame( 1, substr_count( $files['app/Advisor/Bootstrap.php'], 'Licensing\\Premium_Gate::load();' ) );
+
+		// Every feature the loader registers is a plans.php feature key; each registers through the registry.
+		$plans  = require $root . '/app/Advisor/Licensing/plans.php';
+		$loader = $files['app/Advisor/Premium/Loader__premium_only.php'];
+		$this->assertSame( 4, substr_count( $loader, '$registry->register(' ), 'router, webhook, digest and the detector loop' );
+		foreach ( array( 'multi_provider', 'webhook_notifications', 'client_reports', 'detector.content_decay', 'detector.cannibalisation', 'detector.yoy' ) as $id ) {
+			$this->assertArrayHasKey( $id, $plans['plans']['agency']['features'], $id );
+			$this->assertStringContainsString( "'" . $id . "'", $loader, $id );
+			$this->assertFalse( $plans['plans']['free']['features'][ $id ], $id . ' is off on free' );
+		}
+		foreach ( self::PREMIUM_FILES as $rel ) {
+			$src = $files[ $rel ];
+			$this->assertDoesNotMatchRegularExpression( '/\b(wp_remote_\w+|curl_\w+|wp_mail)\s*\(/', $src, $rel . ' has no network or mail call of its own' );
+			$this->assertDoesNotMatchRegularExpression( '/upgrade to unlock|upgrade now|go pro|unlock/i', $src, $rel . ' has no upsell text' );
+			$this->assertDoesNotMatchRegularExpression( '/sk_[A-Za-z0-9_]{8,}|api_token|secret_key|8634[2-9]|86351/', $src, $rel );
+			if ( 'app/Advisor/Premium/Loader__premium_only.php' !== $rel ) {
+				$this->assertDoesNotMatchRegularExpression( '/\badd_(action|filter)\s*\(/', $src, $rel . ' registers through the loader and the registry only' );
+			}
+		}
+		$this->assertStringContainsString( "'service' => 'webhook'", $files['app/Advisor/Notifications/Webhook_Notifier__premium_only.php'] );
+		$this->assertStringContainsString( '->request(', $files['app/Advisor/Notifications/Webhook_Notifier__premium_only.php'] );
+		// The scripts exist and the harness runs the free step.
+		foreach ( array( 'bin/check-free-build.sh', 'bin/scan-free-zip.sh', 'bin/lib/strip-premium.php', 'bin/lib/scan-free.php' ) as $script ) {
+			$this->assertFileExists( $root . '/' . $script );
+		}
+		$this->assertStringContainsString( 'record free ', (string) file_get_contents( $root . '/bin/harness.sh' ) );
+	}
+
+	/**
 	 * WP-20a: the SDK accessor only in the Licensing SDK files, no plan IDs, no secret, no paying/plan
 	 * checks outside FreemiusClient, SDK version pinned, no email from Licensing.
 	 *

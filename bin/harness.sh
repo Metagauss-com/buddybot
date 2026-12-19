@@ -96,6 +96,14 @@ else
 	record js skipped "no JS yet"
 fi
 
+# 6b free tree (WP-20b): strip the premium code, lint it, run the unit suite on it, scan it (LIC-038)
+FREE_ROOT="$TMP/free"; FREE_SLUG="buddybot-ai-custom-ai-assistant-and-chat-agent"; mkdir -p "$FREE_ROOT"
+if BBAI_FREE_OUT="$FREE_ROOT" BBAI_TOOLS="$TOOLS" PHP_BIN="$PHP_BIN" bin/check-free-build.sh > "$TMP/free-build.txt" 2>&1 && PHP_BIN="$PHP_BIN" bin/scan-free-zip.sh "$FREE_ROOT/$FREE_SLUG" > "$TMP/free-scan.txt" 2>&1; then
+	record free pass "$(grep -E '^check-free-build: advisor suite' "$TMP/free-build.txt" | tail -1 | sed 's/^check-free-build: //'); $(tail -1 "$TMP/free-scan.txt")"
+else
+	record free fail "free tree build or scan failed"; tail -30 "$TMP/free-build.txt"; tail -30 "$TMP/free-scan.txt" 2>/dev/null
+fi
+
 # 7 phpcs (informational counts; the gate decides)
 phpcs_totals() { "$PHP_BIN" -r '$j=json_decode(file_get_contents($argv[1]),true); $t=isset($j["totals"])?$j["totals"]:array("errors"=>0,"warnings"=>0); echo json_encode(array("errors"=>$t["errors"],"warnings"=>$t["warnings"]));' "$1" 2>/dev/null || echo '{}'; }
 PHPCS_FILES="$TMP/phpcs-a.json"
@@ -137,6 +145,19 @@ if [ "${BBAI_PLUGIN_CHECK:-0}" = 1 ]; then
 		record plugin_check fail "wp-cli failed: $(head -c 200 "$TMP/plugin-check.err" | tr '\n\t' '  ')"
 	fi
 	rm -rf "$SITE/wp-content/plugins/$PCDIR"
+	# Same check on the stripped free tree (TST-105); the gate reads both outputs.
+	if [ -d "$FREE_ROOT/$FREE_SLUG" ]; then
+		PCFREE="bb-pc-free"; rm -rf "$SITE/wp-content/plugins/$PCFREE"; mkdir "$SITE/wp-content/plugins/$PCFREE"
+		rsync -a "$FREE_ROOT/$FREE_SLUG/" "$SITE/wp-content/plugins/$PCFREE/"
+		if "$PHP_BIN" -d memory_limit=512M "$SITE/wp-cli.phar" plugin check "$PCFREE" --format=json --path="$SITE" > "$TMP/plugin-check-free.txt" 2> "$TMP/plugin-check-free.err" || [ -s "$TMP/plugin-check-free.txt" ]; then
+			record plugin_check_free pass "ran on the free tree"; PC_ARG=(--plugin-check="${PC_ARG[0]:+${PC_ARG[0]#--plugin-check=},}$TMP/plugin-check-free.txt")
+		else
+			record plugin_check_free fail "wp-cli failed on the free tree: $(head -c 200 "$TMP/plugin-check-free.err" | tr '\n\t' '  ')"
+		fi
+		rm -rf "$SITE/wp-content/plugins/$PCFREE"
+	else
+		record plugin_check_free fail "no free tree to check"
+	fi
 else
 	record plugin_check skipped "set BBAI_PLUGIN_CHECK=1 (needs MySQL)"
 fi

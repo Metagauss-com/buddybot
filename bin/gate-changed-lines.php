@@ -2,7 +2,7 @@
 /**
  * Changed-lines gate CLI (dev only, not shipped).
  *
- * php bin/gate-changed-lines.php --base=<sha> --phpcs=<json>[,<json>...] [--plugin-check=<raw>] [--out=<json>]
+ * php bin/gate-changed-lines.php --base=<sha> --phpcs=<json>[,<json>...] [--plugin-check=<raw>[,<raw>...]] [--out=<json>]
  */
 
 require __DIR__ . '/lib/ChangedLinesGate.php';
@@ -11,7 +11,7 @@ use BuddyBot\DevTools\ChangedLinesGate;
 
 $opts = getopt( '', array( 'base:', 'phpcs:', 'plugin-check:', 'out:' ) );
 if ( empty( $opts['base'] ) ) {
-	fwrite( STDERR, "Usage: gate-changed-lines.php --base=<sha> --phpcs=a.json[,b.json] [--plugin-check=raw] [--out=json]\n" );
+	fwrite( STDERR, "Usage: gate-changed-lines.php --base=<sha> --phpcs=a.json[,b.json] [--plugin-check=raw[,raw]] [--out=json]\n" );
 	exit( 2 );
 }
 
@@ -50,8 +50,11 @@ foreach ( array_filter( explode( ',', isset( $opts['phpcs'] ) ? $opts['phpcs'] :
 	}
 	$findings = array_merge( $findings, ChangedLinesGate::normalise_phpcs( $json ) );
 }
-if ( ! empty( $opts['plugin-check'] ) && is_readable( $opts['plugin-check'] ) ) {
-	$findings = array_merge( $findings, ChangedLinesGate::normalise_plugin_check( (string) file_get_contents( $opts['plugin-check'] ) ) );
+// WP-20b: one raw file per tree (full tree, free tree); identical findings are de-duplicated below.
+foreach ( array_filter( explode( ',', isset( $opts['plugin-check'] ) ? (string) $opts['plugin-check'] : '' ) ) as $file ) {
+	if ( is_readable( $file ) ) {
+		$findings = array_merge( $findings, ChangedLinesGate::normalise_plugin_check( (string) file_get_contents( $file ) ) );
+	}
 }
 
 // De-duplicate identical findings reported by overlapping PHPCS runs.

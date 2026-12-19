@@ -139,13 +139,15 @@ final class Client_Digest {
 		list( $subject, $body ) = $this->build();
 		$sent                   = 0;
 		foreach ( $to as $address ) {
-			$user             = new \WP_User();
-			$user->data       = (object) array(
+			$user       = new \WP_User();
+			$user->data = (object) array(
 				'ID'           => 0,
 				'user_email'   => $address,
 				'display_name' => '',
 			);
-			$sent            += $this->mailer->send( $user, 'client_digest', $subject, $body ) ? 1 : 0;
+			if ( $this->mailer->send( $user, 'client_digest', $subject, $body ) ) {
+				++$sent;
+			}
 		}
 		return $sent;
 	}
