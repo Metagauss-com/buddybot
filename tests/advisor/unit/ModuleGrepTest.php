@@ -796,4 +796,21 @@ class ModuleGrepTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/useState\( null \);/', $bar );
 		$this->assertStringContainsString( 'token: String( d.undo_token )', $bar );
 	}
+
+	public function test_wp19d_rules() {
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor/';
+		foreach ( array( 'ReviewNav', 'Results', 'History', 'ExportButton' ) as $name ) {
+			$this->assertFileExists( $root . 'assets/src/screens/review/' . $name . '.js', $name );
+		}
+		foreach ( glob( $root . 'assets/src/screens/review/*.js' ) as $f ) {
+			$this->assertDoesNotMatchRegularExpression( '/caused|thanks to|because of/i', (string) file_get_contents( $f ), $f );
+		}
+		$exp = (string) file_get_contents( $root . 'assets/src/screens/review/ExportButton.js' );
+		$this->assertDoesNotMatchRegularExpression( '/dispatch|setSlice|SLICE_DONE|STORE_NAME/', $exp, 'export body never enters the store' );
+		$this->assertStringContainsString( 'saveBlob( blob, filename )', $exp );
+		$status = (string) file_get_contents( $root . 'Rest/StatusController.php' );
+		preg_match( '/function insights_data\(\).*?\n\t}\n/s', $status, $m );
+		$this->assertNotEmpty( $m );
+		$this->assertStringNotContainsString( 'PostRef', $m[0], 'titles never go into the shared insights cache' );
+	}
 }
