@@ -257,7 +257,7 @@ export default function Sidebar( { id } ) {
 			{ item.type === 'new_post' && (
 				<p className="bbai-side__author">
 					{ __(
-						'Author: chosen by your BuddyBot authorship settings when the draft is created.',
+						'Author: set by your authorship settings when the draft is created.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -275,7 +275,7 @@ export default function Sidebar( { id } ) {
 					</h3>
 					<p className="bbai-side__help">
 						{ __(
-							'Every link points to a real page on your site.',
+							'Every link points to a page on your site.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>

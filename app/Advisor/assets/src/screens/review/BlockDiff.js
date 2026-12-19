@@ -88,7 +88,7 @@ export default function BlockDiff( {
 		) : (
 			<p className="bbai-diff__empty">
 				{ __(
-					'This block is removed.',
+					'This block will be removed.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

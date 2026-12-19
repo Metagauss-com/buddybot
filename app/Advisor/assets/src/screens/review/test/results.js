@@ -33,7 +33,7 @@ beforeAll( () => {
 
 const BOOT = { caps: { manage: true, review: true }, adminUrl: '/wp-admin/' };
 const CAUTION =
-	'Search results change for many reasons. This compares before and after; it does not prove the change made the difference.';
+	"Search results change for many reasons. This compares before and after. It doesn't prove the change made the difference.";
 
 function resp( body, headers = {} ) {
 	return {
@@ -176,7 +176,7 @@ describe( 'results and history helpers', () => {
 		ACTIONS.forEach( ( a ) => {
 			expect( actionLabel( a ) ).not.toBe( 'Other decision' );
 		} );
-		expect( actionLabel( 'discarded', 'idea:x' ) ).toBe( 'Discarded idea' );
+		expect( actionLabel( 'discarded', 'idea:x' ) ).toBe( 'Discarded' );
 		expect( actionLabel( 'discarded', 'permanent:x' ) ).toBe(
 			'Discarded permanently'
 		);
@@ -314,7 +314,7 @@ describe( 'results view', () => {
 		} );
 		expect(
 			screen.getByText(
-				'No measured changes yet. BuddyBot measures each applied change about 31 days later.'
+				'No results yet. BuddyBot measures each applied change about 31 days later.'
 			)
 		).toBeTruthy();
 		expect( screen.getByText( CAUTION ) ).toBeTruthy();
@@ -399,6 +399,19 @@ describe( 'results view', () => {
 		);
 	} );
 
+	it( 'the export privacy statement is visible text, not a tooltip (R-60)', async () => {
+		setUrl( '?page=bbai-review&view=results' );
+		routes();
+		await mount();
+		const note = screen.getByText(
+			'Downloads a spreadsheet of this list. It has no passwords, keys or article text.'
+		);
+		expect( note.tagName ).toBe( 'P' );
+		const button = screen.getByRole( 'button', { name: 'Export CSV' } );
+		expect( button.getAttribute( 'title' ) ).toBeNull();
+		expect( button.getAttribute( 'aria-describedby' ) ).toBe( note.id );
+	} );
+
 	it( 'export is hidden without manage', async () => {
 		setUrl( '?page=bbai-review&view=results' );
 		routes();
@@ -424,7 +437,7 @@ describe( 'history view', () => {
 			'Applied',
 			'Partly applied',
 			'Task done',
-			'Discarded idea',
+			'Discarded',
 			'Discarded permanently',
 			'Asked for a new version',
 			'Undone',
@@ -478,7 +491,9 @@ describe( 'history view', () => {
 		expect( last.path ).toMatch( /to=2026-12-15/ );
 		expect( last.path ).toMatch( /per_page=50/ );
 		expect( window.location.search ).toMatch( /haction=applied/ );
-		expect( screen.getByText( 'Filtered within each page.' ) ).toBeTruthy();
+		expect(
+			screen.getByText( 'Filters apply to this page only.' )
+		).toBeTruthy();
 	} );
 
 	it( 'empty and export kind', async () => {
@@ -494,7 +509,7 @@ describe( 'history view', () => {
 		const { container } = await mount();
 		expect(
 			screen.getByText(
-				'No decisions yet. Everything you apply or discard is listed here.'
+				'No decisions yet. Everything you apply or discard appears here.'
 			)
 		).toBeTruthy();
 		expect( await a11y( container ) ).toHaveNoViolations();

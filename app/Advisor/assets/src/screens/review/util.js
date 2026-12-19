@@ -202,7 +202,7 @@ export function statusInfo( status ) {
 		case 'failed':
 			return {
 				label: __(
-					'Could not be written',
+					"Couldn't be written",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				icon: 'no',
@@ -284,7 +284,7 @@ export function reasonLabel( code ) {
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		off_brand: __(
-			'Does not fit my brand',
+			"Doesn't fit my brand",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		already_covered: __(
@@ -343,17 +343,17 @@ export function failText( code ) {
 			);
 		case 'bbai_forbidden_post':
 			return __(
-				'You cannot edit the post this suggestion is for.',
+				"You can't edit the post this suggestion is for.",
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 		case 'bbai_invalid_transition':
 			return __(
-				'This suggestion can no longer be discarded.',
+				"This suggestion can't be discarded any more.",
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
 	}
 	return __(
-		'This suggestion could not be discarded.',
+		"This suggestion couldn't be discarded.",
 		'buddybot-ai-custom-ai-assistant-and-chat-agent'
 	);
 }

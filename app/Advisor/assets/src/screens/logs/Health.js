@@ -1,7 +1,7 @@
 /**
  * Health (WP-18e): checklist from GET /diagnostics/health (status word + icon, one-line
  * explanation, "Fix this" deep link to the matching Settings section, "Check again" =
- * force=1), repair buttons with confirm, "Could not check" rows with Retry.
+ * force=1), repair buttons with confirm, "Couldn't check" rows with Retry.
  */
 import { Button } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
@@ -42,7 +42,7 @@ export default function Health( { adminUrl } ) {
 			} );
 			toast(
 				__(
-					'Done. The check was run again.',
+					'Checked again.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				{
@@ -85,7 +85,7 @@ export default function Health( { adminUrl } ) {
 						<StatusBadge
 							status="warn"
 							label={ __(
-								'Could not check',
+								"Couldn't check",
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						/>
@@ -95,7 +95,7 @@ export default function Health( { adminUrl } ) {
 							onClick={ () => fetchHealthForced() }
 						>
 							{ __(
-								'Retry',
+								'Try again',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</Button>
@@ -134,7 +134,7 @@ export default function Health( { adminUrl } ) {
 											}
 										>
 											{ __(
-												'Retry',
+												'Try again',
 												'buddybot-ai-custom-ai-assistant-and-chat-agent'
 											) }
 										</Button>

@@ -214,6 +214,12 @@ export function BundleControl() {
 				aria-expanded={ info }
 				onClick={ () => setInfo( ! info ) }
 			/>
+			<p className="bbai-strip__bundle-note">
+				{ __(
+					'It never includes API keys, tokens, post text or visitor data.',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</p>
 			{ info && (
 				<Popover
 					placement="bottom-start"
@@ -230,12 +236,6 @@ export function BundleControl() {
 						<p>
 							{ __(
 								'Recent log entries, plugin and WordPress versions, the status of each connection, settings with secrets removed, and table sizes.',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</p>
-						<p>
-							{ __(
-								'It never includes API keys, tokens, post text or visitor data.',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</p>

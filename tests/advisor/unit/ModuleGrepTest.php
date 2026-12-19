@@ -1002,4 +1002,22 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( dirname( $file ) ) . '/' . basename( $file ) );
 		}
 	}
+
+	/**
+	 * WP-QA-copy part c1: Review, Results, History and Logs keep the agreed wording (D-163, D-168).
+	 */
+	public function test_wpqacopy_c1_review_results_history_logs_wording() {
+		$src   = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src';
+		$files = array_merge(
+			glob( $src . '/screens/review/*.js' ),
+			glob( $src . '/screens/logs/*.js' ),
+			array( $src . '/store/detail.js' )
+		);
+		$this->assertNotEmpty( $files );
+		$banned = '/Discarded idea|Discard this idea|different ideas|new ideas|first ideas|Idea discarded|Discarded ideas|a different idea|the automator|We could not|We have no|We never|We do not|in queue|Finished with problems|\'Finished\'|\'Stopped\'|measured change|Change kind|Newest measured|Oldest measured|real numbers|no monthly cap|Check again|at most %2|Show me where/i';
+		foreach ( $files as $file ) {
+			$code = (string) preg_replace( array( '#/\*.*?\*/#s', '#^\s*//.*$#m' ), '', (string) file_get_contents( $file ) ); // Strings only: comments may name the old wording.
+			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( dirname( $file ) ) . '/' . basename( $file ) );
+		}
+	}
 }

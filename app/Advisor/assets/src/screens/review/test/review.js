@@ -199,9 +199,7 @@ describe( 'review screen', () => {
 		await screen.findByRole( 'listbox' );
 		const bar = container.querySelector( '.bbai-review-bar' );
 		expect(
-			within( bar ).getByText(
-				'Run #14: Planning changes (4 of 11 jobs)'
-			)
+			within( bar ).getByText( 'Run #14: Planning changes, 4 of 11 jobs' )
 		).toBeTruthy();
 		expect( within( bar ).queryByRole( 'button' ) ).toBeNull();
 	} );
@@ -222,10 +220,10 @@ describe( 'review screen', () => {
 		expect(
 			chip.closest( '.bbai-chip' ).querySelector( '.dashicon, svg' )
 		).toBeTruthy();
-		expect( within( box ).getByText( 'Check again' ) ).toBeTruthy();
+		expect( within( box ).getByText( 'Try again' ) ).toBeTruthy();
 		expect( within( box ).getByText( 'Post changed' ) ).toBeTruthy();
 		// DQ-28: position counts the whole queue; the status bar splits ready from refresh.
-		expect( screen.getByText( '1 of 3 in queue' ) ).toBeTruthy();
+		expect( screen.getByText( '1 of 3 suggestions' ) ).toBeTruthy();
 		const bar = container.querySelector( '.bbai-review__statusbar-item' );
 		expect( bar.textContent ).toBe(
 			'2 waiting for review, 1 needs a refresh'
@@ -370,7 +368,7 @@ describe( 'review screen', () => {
 				screen.getByLabelText( 'Select all on this page' )
 			);
 		} );
-		expect( screen.getByText( '50 selected (at most 50)' ) ).toBeTruthy();
+		expect( screen.getByText( '50 selected, up to 50' ) ).toBeTruthy();
 		expect( screen.getByLabelText( 'Select Suggestion 55' ).disabled ).toBe(
 			true
 		);
@@ -399,7 +397,9 @@ describe( 'review screen', () => {
 		expect(
 			within( dialog ).getByText( 'Discard 2 suggestions?' )
 		).toBeTruthy();
-		expect( within( dialog ).getByText( /no undo/ ) ).toBeTruthy();
+		expect(
+			within( dialog ).getByText( /can't be undone here/ )
+		).toBeTruthy();
 		await act( async () => {
 			fireEvent.click(
 				within( dialog ).getByLabelText( 'Discard permanently' )
@@ -438,7 +438,7 @@ describe( 'review screen', () => {
 		} );
 		expect( speak ).toHaveBeenCalledWith( '1 suggestion discarded.' );
 		await screen.findByText(
-			'You cannot edit the post this suggestion is for.'
+			"You can't edit the post this suggestion is for."
 		);
 		expect( screen.getByLabelText( 'Select Suggestion 2' ).checked ).toBe(
 			true
@@ -526,7 +526,7 @@ describe( 'review screen', () => {
 		expect( container.querySelector( '.bbai-review__list' ) ).toBeNull();
 		expect( container.querySelector( '.bbai-review__sidebar' ) ).toBeNull();
 		expect(
-			screen.getByText( 'Run BuddyBot to get your first ideas.' )
+			screen.getByText( 'Run BuddyBot to get your first suggestions.' )
 		).toBeTruthy();
 		expect( screen.queryByText( /is running/ ) ).toBeNull();
 	}, 30000 );
@@ -555,7 +555,7 @@ describe( 'review screen', () => {
 			)
 		).toBeTruthy();
 		expect(
-			screen.queryByText( 'Run BuddyBot to get your first ideas.' )
+			screen.queryByText( 'Run BuddyBot to get your first suggestions.' )
 		).toBeNull();
 		expect(
 			screen.queryByRole( 'button', { name: 'Run BuddyBot now' } )
@@ -619,9 +619,9 @@ describe( 'review screen', () => {
 			},
 		} );
 		const { container } = await mount();
-		await screen.findByText( 'You are all caught up' );
+		await screen.findByText( "You're all caught up" );
 		expect(
-			screen.getByText( /looks for new ideas again on/ )
+			screen.getByText( /looks for new suggestions again on/ )
 		).toBeTruthy();
 		expect( await a11y( container ) ).toHaveNoViolations();
 	} );

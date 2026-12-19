@@ -82,7 +82,7 @@ export function runChipText( run ) {
 	return sprintf(
 		/* translators: 1: run number, 2: stage name, 3: jobs done, 4: jobs in total. */
 		__(
-			'Run #%1$d: %2$s (%3$d of %4$d jobs)',
+			'Run #%1$d: %2$s, %3$d of %4$d jobs',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		Number( run.id ) || 0,

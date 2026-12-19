@@ -82,7 +82,7 @@ export default function Logs() {
 			<div className="bbai-logs__head">
 				<p className="bbai-logs__intro">
 					{ __(
-						'See what BuddyBot did, what it cost and why something failed. Select any entry for a plain explanation.',
+						'See what BuddyBot did, what it cost and why something failed. Select an entry for a plain explanation.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

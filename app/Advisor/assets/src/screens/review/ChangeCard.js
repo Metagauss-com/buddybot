@@ -170,7 +170,7 @@ export default function ChangeCard( {
 			{ op.status === 'conflict' && (
 				<p className="bbai-change__note is-warning">
 					{ __(
-						'This part of the post changed. This change cannot be applied.',
+						"This part of the post changed, so this change can't be applied.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -178,7 +178,7 @@ export default function ChangeCard( {
 			{ op.status === 'unsupported' && (
 				<p className="bbai-change__note is-warning">
 					{ __(
-						'This change is not supported on this post.',
+						"This change isn't supported on this post.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

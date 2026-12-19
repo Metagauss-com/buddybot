@@ -1,6 +1,6 @@
 /**
  * Bulk discard dialog (WP-19a, D-032, SUG-152): 09b d.bulk_discard with the count, mode
- * "Discard these ideas" (idea, default) / "Discard permanently" (permanent), optional reason,
+ * 'Discard these suggestions' (idea, default) / "Discard permanently" (permanent), optional reason,
  * and for permanent a typed, case-sensitive DISCARD before the confirm button is enabled.
  * `confirm:true` and `confirmation:"DISCARD"` are sent only for permanent. No undo for bulk.
  */
@@ -71,7 +71,7 @@ export default function BulkDiscardDialog( {
 		>
 			<p>
 				{ __(
-					'They disappear from your queue. They may come back if your data changes.',
+					'They leave your queue. They can come back if your data changes.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -85,7 +85,7 @@ export default function BulkDiscardDialog( {
 					{
 						value: 'idea',
 						label: __(
-							'Discard these ideas',
+							'Discard these suggestions',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						),
 					},
@@ -105,7 +105,7 @@ export default function BulkDiscardDialog( {
 			{ mode === 'permanent' && (
 				<p>
 					{ __(
-						'BuddyBot will never suggest these again for the same posts.',
+						"BuddyBot won't suggest these again for the same posts.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -118,7 +118,7 @@ export default function BulkDiscardDialog( {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				help={ __(
-					'Reasons teach BuddyBot what to avoid next time.',
+					'Your reason helps BuddyBot avoid this next time.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				value={ reason }
@@ -155,7 +155,7 @@ export default function BulkDiscardDialog( {
 				<p id="bbai-bulk-why" className="description">
 					{ blocked
 						? __(
-								'The Discard button turns on when you type DISCARD in capital letters.',
+								'The Discard button turns on when you type DISCARD in capitals.',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							)
 						: __(
@@ -166,7 +166,7 @@ export default function BulkDiscardDialog( {
 			) }
 			<p className="description">
 				{ __(
-					'There is no undo for a bulk discard. Discarded ideas stay in Settings, Discarded ideas, where you can restore them.',
+					"A bulk discard can't be undone here. Discarded suggestions stay in Settings, Content rules, where you can restore them.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

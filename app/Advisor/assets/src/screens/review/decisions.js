@@ -27,7 +27,7 @@ export const PERM_REASONS = () => [
 	{
 		code: 'off_brand',
 		label: __(
-			'Does not fit my brand',
+			"Doesn't fit my brand",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 	},

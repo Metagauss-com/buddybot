@@ -18,7 +18,7 @@ export function StatusChip( { status, recheck = false, pill = false } ) {
 			{ recheck && (
 				<span className="bbai-chip__recheck">
 					{ __(
-						'Check again',
+						'Try again',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</span>

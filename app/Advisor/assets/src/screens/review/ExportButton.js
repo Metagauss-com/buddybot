@@ -46,9 +46,43 @@ export function exportError( error ) {
 	return error && error.message
 		? error.message
 		: __(
-				'The file could not be made. Try again.',
+				"The file couldn't be made. Try again.",
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			);
+}
+
+/**
+ * Id of the visible privacy note that describes an export button.
+ *
+ * @param {string} kind Export kind.
+ * @return {string} Element id.
+ */
+export const exportNoteId = ( kind ) => `bbai-export-note-${ kind }`;
+
+/**
+ * Visible, muted privacy statement for an export (it must not live in a tooltip).
+ *
+ * @param {Object}  props           Props.
+ * @param {string}  props.kind      Export kind.
+ * @param {boolean} props.canManage Whether the user may export.
+ * @param {string}  props.className Extra class.
+ * @return {Element|null} The note.
+ */
+export function ExportNote( { kind, canManage, className = '' } ) {
+	if ( ! canManage || ! EXPORT_KINDS.includes( kind ) ) {
+		return null;
+	}
+	return (
+		<p
+			id={ exportNoteId( kind ) }
+			className={ `bbai-filters__note bbai-export-note ${ className }` }
+		>
+			{ __(
+				'Downloads a spreadsheet of this list. It has no passwords, keys or article text.',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			) }
+		</p>
+	);
 }
 
 export default function ExportButton( {
@@ -62,10 +96,6 @@ export default function ExportButton( {
 	if ( ! canManage || ! EXPORT_KINDS.includes( kind ) ) {
 		return null;
 	}
-	const help = __(
-		'Downloads a spreadsheet file of this list. It contains no passwords, keys or article text.',
-		'buddybot-ai-custom-ai-assistant-and-chat-agent'
-	);
 	const run = async () => {
 		setBusy( true );
 		try {
@@ -87,8 +117,7 @@ export default function ExportButton( {
 			isBusy={ busy }
 			disabled={ busy }
 			accessibleWhenDisabled
-			describedBy={ help }
-			title={ help }
+			aria-describedby={ exportNoteId( kind ) }
 			onClick={ run }
 		>
 			{ __(

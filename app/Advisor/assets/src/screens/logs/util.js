@@ -222,7 +222,7 @@ export function runStatus( status ) {
 		case 'completed':
 			return {
 				label: __(
-					'Finished',
+					'Completed',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				badge: 'pass',
@@ -230,19 +230,26 @@ export function runStatus( status ) {
 		case 'completed_with_errors':
 			return {
 				label: __(
-					'Finished with problems',
+					'Some errors',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				badge: 'warn',
 			};
 		case 'failed':
-		case 'cancelled':
 			return {
 				label: __(
-					'Stopped',
+					'Failed',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				badge: 'fail',
+			};
+		case 'cancelled':
+			return {
+				label: __(
+					'Cancelled',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				),
+				badge: 'off',
 			};
 		case 'paused':
 			return {
@@ -430,7 +437,7 @@ export function repairText( action ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				body: __(
-					'BuddyBot adds its daily scheduled event again. Nothing else changes.',
+					'BuddyBot schedules its daily run again. Nothing else changes.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 			};
@@ -513,7 +520,7 @@ export function healthStatus( row ) {
 		return {
 			badge: 'warn',
 			label: __(
-				'Could not check',
+				"Couldn't check",
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			unknown: true,

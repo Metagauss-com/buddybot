@@ -1,6 +1,6 @@
 /**
  * Manual task canvas (WP-19c, 07 SUG-040/173, 09 UIX-123): numbered steps as text, "Why this is
- * manual", the builder note with copy-ready text per section, and "Show me where" only for
+ * manual", the builder note with copy-ready text per section, and 'Go to the post' only for
  * same-site admin links. Marking it done is the primary button (DecisionBar), with no undo.
  */
 import { speak } from '@wordpress/a11y';
@@ -65,7 +65,7 @@ export default function ManualTask( { item, adminUrl } ) {
 					{ sprintf(
 						/* translators: %1$s: page builder name. */
 						__(
-							'This page is built with %1$s. We do not change builder layouts. Copy the text below into the builder.',
+							"This page is built with %1$s. BuddyBot doesn't change builder layouts, so copy the text below into the builder.",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						),
 						builderName
@@ -137,7 +137,7 @@ export default function ManualTask( { item, adminUrl } ) {
 							{ link && (
 								<a href={ link }>
 									{ __(
-										'Show me where',
+										'Go to the post',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									) }
 								</a>

@@ -16,7 +16,7 @@ import ReviewNav from './ReviewNav';
 import { ReviewBar } from './ReviewMeta';
 import Results from './Results';
 import History from './History';
-import ExportButton from './ExportButton';
+import ExportButton, { ExportNote } from './ExportButton';
 import ShortcutDialog from './ShortcutDialog';
 import useShortcuts, { useShortcut } from './useShortcuts';
 import { SORTS, VIEWS, readArgs, setArgs } from './util';
@@ -114,6 +114,10 @@ export default function Screen() {
 			{ view === 'list' && (
 				<>
 					<div className="bbai-report__export">
+						<ExportNote
+							kind="suggestions"
+							canManage={ canManage }
+						/>
 						<ExportButton
 							kind="suggestions"
 							canManage={ canManage }

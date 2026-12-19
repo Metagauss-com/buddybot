@@ -25,7 +25,7 @@ export default function ApplyDialog( {
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 		body = __(
-			'You cannot undo this here.',
+			"You can't undo this here.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 		label = __(

@@ -226,7 +226,7 @@ export default function Workspace( {
 		queue = (
 			<p className="bbai-review__list-empty">
 				{ __(
-					'Nothing is waiting for review.',
+					'Nothing waiting for review.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -263,7 +263,7 @@ export default function Workspace( {
 				<EmptyState
 					icon="yes-alt"
 					title={ __(
-						'You are all caught up',
+						"You're all caught up",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				>
@@ -272,7 +272,7 @@ export default function Workspace( {
 							? sprintf(
 									/* translators: %s: date and time. */
 									__(
-										'BuddyBot looks for new ideas again on %s.',
+										'BuddyBot looks for new suggestions again on %s.',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									),
 									timeText( run.next_scheduled_gmt )
@@ -302,7 +302,7 @@ export default function Workspace( {
 					) : (
 						<p>
 							{ __(
-								'Run BuddyBot to get your first ideas.',
+								'Run BuddyBot to get your first suggestions.',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 						</p>
@@ -464,30 +464,28 @@ export default function Workspace( {
 			) }
 			<div className="bbai-review__statusbar">
 				<span className="bbai-review__statusbar-item">
-					{ sprintf(
-						/* translators: %d: suggestions ready to act on (proposed + needs input). */
-						_n(
-							'%d waiting for review',
-							'%d waiting for review',
-							pending,
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						pending
-					) }
-					{ refresh > 0 && (
-						<span className="bbai-review__statusbar-muted">
-							{ sprintf(
-								/* translators: %d: queue rows that must be refreshed before they can be accepted. */
+					{ refresh > 0
+						? sprintf(
+								/* translators: 1: suggestions ready to act on, 2: suggestions that must be refreshed before they can be accepted. */
 								_n(
-									', %d needs a refresh',
-									', %d need a refresh',
+									'%1$d waiting for review, %2$d needs a refresh',
+									'%1$d waiting for review, %2$d need a refresh',
 									refresh,
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								),
+								pending,
 								refresh
+							)
+						: sprintf(
+								/* translators: %d: suggestions ready to act on (proposed + needs input). */
+								_n(
+									'%d waiting for review',
+									'%d waiting for review',
+									pending,
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								pending
 							) }
-						</span>
-					) }
 				</span>
 				<StatusFacts canManage={ !! caps.manage } />
 				{ shortcutsOn && ! narrow && <ShortcutHints /> }

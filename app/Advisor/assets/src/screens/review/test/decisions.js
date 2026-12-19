@@ -224,10 +224,10 @@ describe( 'review decisions', () => {
 			btn.getAttribute( 'aria-describedby' )
 		);
 		expect( reason.textContent ).toContain(
-			'Part of this post changed, so some changes cannot be applied.'
+			"Part of the post changed, so some changes can't be applied."
 		);
 		expect( reason.textContent ).toContain(
-			'Someone else is editing this post right now.'
+			'Someone else is editing this post.'
 		);
 		await press( 'a' );
 		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
@@ -379,7 +379,7 @@ describe( 'review decisions', () => {
 		} );
 		await flush();
 		expect( toasts() ).toContain(
-			'This post was edited after the suggestion was made, so the change was not applied.'
+			"The post was edited after this suggestion was made, so BuddyBot didn't apply it."
 		);
 		const slot = document.querySelector( '.bbai-review__stale-slot' );
 		const regen = within( slot ).getByRole( 'button', {
@@ -416,7 +416,7 @@ describe( 'review decisions', () => {
 		} );
 		await flush();
 		expect( toasts() ).toContain(
-			'Someone is editing this post. Try again when they are done.'
+			"Someone is editing this post. Try again when they're done."
 		);
 	} );
 
@@ -440,22 +440,22 @@ describe( 'review decisions', () => {
 		expect( await a11y( screen.getByRole( 'menu' ) ) ).toHaveNoViolations();
 		await act( async () => {
 			fireEvent.click(
-				screen.getByRole( 'menuitem', { name: /Discard this idea/ } )
+				screen.getByRole( 'menuitem', {
+					name: /Discard this suggestion/,
+				} )
 			);
 		} );
 		await flush();
 		const sent = posts( calls, '/suggestions/1/discard' );
 		expect( sent ).toHaveLength( 1 );
 		expect( sent[ 0 ].data.mode ).toBe( 'idea' );
-		expect( toasts() ).toContain(
-			'Idea discarded. It may be suggested again if the data changes.'
-		);
+		expect( toasts() ).toContain( 'Suggestion discarded.' );
 		expect(
 			JSON.stringify( reg.stores.bbai.store.getState() )
 		).not.toContain( 'tok-secret-123' );
 		expect( window.location.search ).not.toContain( 'tok-secret' );
 		expect(
-			screen.getByText( /Undo is possible for \d+ more seconds/ )
+			screen.getByText( /Undo is available for \d+ more seconds/ )
 		).toBeTruthy();
 		await act( async () => {
 			fireEvent.click( screen.getByRole( 'button', { name: 'Undo' } ) );
@@ -481,12 +481,14 @@ describe( 'review decisions', () => {
 		await openMenu();
 		await act( async () => {
 			fireEvent.click(
-				screen.getByRole( 'menuitem', { name: /Discard this idea/ } )
+				screen.getByRole( 'menuitem', {
+					name: /Discard this suggestion/,
+				} )
 			);
 		} );
 		await flush();
 		expect( screen.getByText( /Too late to undo here\./ ) ).toBeTruthy();
-		expect( screen.getByText( /status Discarded idea/ ) ).toBeTruthy();
+		expect( screen.getByText( /with the status Discarded/ ) ).toBeTruthy();
 		expect( posts( calls, '/suggestions/1/undo-discard' ) ).toHaveLength(
 			0
 		);
@@ -515,7 +517,7 @@ describe( 'review decisions', () => {
 		} );
 		expect(
 			within( dialog ).getByText(
-				/"Suggestion 1" will never be suggested again/
+				/BuddyBot won't suggest "Suggestion 1" again/
 			)
 		).toBeTruthy();
 		expect( await a11y( dialog ) ).toHaveNoViolations();
@@ -538,7 +540,7 @@ describe( 'review decisions', () => {
 			confirm: true,
 		} );
 		expect( toasts() ).toContain(
-			'Discarded permanently. It will not be suggested again.'
+			"Discarded permanently. BuddyBot won't suggest it again."
 		);
 	} );
 
@@ -602,7 +604,7 @@ describe( 'review decisions', () => {
 		await act( async () => {
 			fireEvent.click(
 				screen.getByRole( 'menuitem', {
-					name: /Regenerate with different ideas/,
+					name: /Regenerate with new angles/,
 				} )
 			);
 		} );
@@ -674,7 +676,7 @@ describe( 'review decisions', () => {
 		await act( async () => {
 			fireEvent.click(
 				screen.getByRole( 'menuitem', {
-					name: /Regenerate with different ideas/,
+					name: /Regenerate with new angles/,
 				} )
 			);
 		} );
@@ -685,7 +687,7 @@ describe( 'review decisions', () => {
 		} );
 		await flush();
 		expect( toasts() ).toContain(
-			'Try a different idea instead: discard this one.'
+			'Want a different suggestion? Discard this one.'
 		);
 	} );
 
@@ -731,7 +733,7 @@ describe( 'review decisions', () => {
 		).toBeTruthy();
 		expect( screen.getByText( 'Why this is manual' ) ).toBeTruthy();
 		expect(
-			screen.getAllByRole( 'link', { name: 'Show me where' } )
+			screen.getAllByRole( 'link', { name: 'Go to the post' } )
 		).toHaveLength( 1 );
 		await act( async () => {
 			fireEvent.click(
@@ -748,7 +750,7 @@ describe( 'review decisions', () => {
 			name: 'Mark this task as done?',
 		} );
 		expect(
-			within( dialog ).getByText( 'You cannot undo this here.' )
+			within( dialog ).getByText( "You can't undo this here." )
 		).toBeTruthy();
 		expect( posts( calls, '/suggestions/1/task-done' ) ).toHaveLength( 0 );
 		await act( async () => {
@@ -778,7 +780,7 @@ describe( 'review decisions', () => {
 			},
 		} );
 		const { container } = await mount();
-		const btn = screen.getByRole( 'button', { name: 'Undo this change' } );
+		const btn = screen.getByRole( 'button', { name: 'Undo change' } );
 		expect( container.querySelectorAll( '.is-primary' ) ).toHaveLength( 1 );
 		fireEvent.click( btn );
 		const dialog = screen.getByRole( 'dialog', {
@@ -789,7 +791,7 @@ describe( 'review decisions', () => {
 		await act( async () => {
 			fireEvent.click(
 				within( dialog ).getByRole( 'button', {
-					name: 'Undo this change',
+					name: 'Undo change',
 				} )
 			);
 		} );
@@ -803,7 +805,7 @@ describe( 'review decisions', () => {
 		[ 'undo_expired', 'The 30-day undo window has passed.' ],
 		[
 			'post_changed_since_apply',
-			"The post was edited after the change, so it cannot be undone automatically. Use the post's revisions instead.",
+			"The post was edited after the change, so it can't be undone automatically. Use the post's revisions instead.",
 		],
 	] )( 'can_undo %s shows its reason', async ( c, text ) => {
 		routes( {
@@ -815,7 +817,7 @@ describe( 'review decisions', () => {
 		await mount();
 		expect( screen.getByText( text ) ).toBeTruthy();
 		expect(
-			screen.queryByRole( 'button', { name: 'Undo this change' } )
+			screen.queryByRole( 'button', { name: 'Undo change' } )
 		).toBeNull();
 	} );
 

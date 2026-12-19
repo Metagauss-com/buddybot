@@ -12,7 +12,7 @@ import { STORE_NAME } from '../../store';
 import { Skeleton } from '../../shell';
 import PostLink from '../../shell/PostLink';
 import { timeText } from '../logs/util';
-import ExportButton from './ExportButton';
+import ExportButton, { ExportNote } from './ExportButton';
 import { DateRange, Pager, NoData, setArgs } from './reportParts';
 
 export const RESULTS_PER_PAGE = 25;
@@ -201,7 +201,10 @@ export function pairText( row, key ) {
 		return base;
 	}
 	// Lower is better: a smaller number means the page moved up.
-	let dir = __( 'same', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+	let dir = __(
+		'no change',
+		'buddybot-ai-custom-ai-assistant-and-chat-agent'
+	);
 	if ( a < b ) {
 		dir = __( 'up', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 	} else if ( a > b ) {
@@ -435,7 +438,7 @@ export default function Results( { canManage } ) {
 		body = (
 			<p className="bbai-report__empty">
 				{ __(
-					'No measured changes yet. BuddyBot measures each applied change about 31 days later.',
+					'No results yet. BuddyBot measures each applied change about 31 days later.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -445,7 +448,7 @@ export default function Results( { canManage } ) {
 			<table className="widefat striped bbai-report__table bbai-results__table">
 				<caption>
 					{ __(
-						'Applied changes with their numbers before and after (about 28 days each)',
+						'Applied changes with numbers from before and after (about 28 days each)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</caption>
@@ -528,7 +531,7 @@ export default function Results( { canManage } ) {
 			<p className="bbai-results__caution">
 				<Icon icon="info-outline" size={ 16 } />
 				{ __(
-					'Search results change for many reasons. This compares before and after; it does not prove the change made the difference.',
+					"Search results change for many reasons. This compares before and after. It doesn't prove the change made the difference.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -567,7 +570,7 @@ export default function Results( { canManage } ) {
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
 							label={ __(
-								'Change kind',
+								'Change type',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 							value={ f.kind }
@@ -603,14 +606,14 @@ export default function Results( { canManage } ) {
 								{
 									value: 'newest',
 									label: __(
-										'Newest measured',
+										'Newest first',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									),
 								},
 								{
 									value: 'oldest',
 									label: __(
-										'Oldest measured',
+										'Oldest first',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									),
 								},
@@ -633,10 +636,11 @@ export default function Results( { canManage } ) {
 					</div>
 					<p className="bbai-filters__note">
 						{ __(
-							'Change kind and the verdict sort apply to the results on this page only.',
+							'The change type filter and verdict sort only affect this page.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
+					<ExportNote kind="outcomes" canManage={ canManage } />
 				</>
 			) }
 			{ ! first && body }
@@ -648,10 +652,10 @@ export default function Results( { canManage } ) {
 					onPage={ setPage }
 					label={ ( n ) =>
 						sprintf(
-							/* translators: %d: number of measured changes. */
+							/* translators: %d: number of results. */
 							_n(
-								'%d measured change',
-								'%d measured changes',
+								'%d result',
+								'%d results',
 								n,
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							),

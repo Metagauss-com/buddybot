@@ -29,7 +29,7 @@ export default function RegeneratePopover( { isBusy, onConfirm, onCancel } ) {
 		>
 			<p>
 				{ __(
-					'The automator tries again using the same topic. This uses a small amount of your AI budget. Your current version is kept in the history.',
+					'BuddyBot tries again on the same topic. This uses a little of your AI budget. Your current version stays in the history.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

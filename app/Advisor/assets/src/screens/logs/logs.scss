@@ -42,6 +42,13 @@
 		flex-wrap: wrap;
 	}
 
+	&__bundle-note {
+		flex-basis: 100%;
+		margin: 0;
+		color: #50575e;
+		font-size: 12px;
+	}
+
 	&__debug .components-toggle-control .components-base-control__help {
 		margin: 0;
 	}

@@ -133,7 +133,7 @@ describe( 'logs screen', () => {
 	it( 'empty state when nothing is logged', async () => {
 		routes( { 'GET /logs': resp( [], { 'X-WP-Total': '0' } ) } );
 		const { container } = await mount();
-		await screen.findByText( 'Nothing has been logged yet.' );
+		await screen.findByText( 'No log entries yet.' );
 		expect( await a11y( container ) ).toHaveNoViolations();
 	} );
 
@@ -319,7 +319,7 @@ describe( 'logs screen', () => {
 			},
 		} );
 		const { container, registry } = await mount();
-		await screen.findByText( 'Stopped' );
+		await screen.findByText( 'Failed' );
 		expect( screen.getByText( 'Summarise' ) ).toBeTruthy();
 		expect( screen.getAllByText( /stopped here/ ).length ).toBe( 1 );
 		fireEvent.click( screen.getByText( 'Run #4' ) );
@@ -414,7 +414,7 @@ describe( 'logs screen', () => {
 		const { container } = await mount();
 		await screen.findByText( 'A table is missing.' );
 		expect( screen.getByText( 'Failed' ) ).toBeTruthy();
-		expect( screen.getByText( 'Could not check' ) ).toBeTruthy();
+		expect( screen.getByText( "Couldn't check" ) ).toBeTruthy();
 		const fix = screen.getAllByText( 'Fix this' );
 		expect( fix.map( ( a ) => a.getAttribute( 'href' ) ) ).toContain(
 			'/wp-admin/admin.php?page=bbai-settings&section=trig'
@@ -432,14 +432,14 @@ describe( 'logs screen', () => {
 		} );
 		expect( calls.some( ( c ) => /force=1/.test( c.path ) ) ).toBe( true );
 		const forced = calls.filter( ( c ) => /force=1/.test( c.path ) ).length;
-		fireEvent.click( screen.getByText( 'Retry' ) );
+		fireEvent.click( screen.getByText( 'Try again' ) );
 		await act( async () => {} );
 		expect( calls.filter( ( c ) => /force=1/.test( c.path ) ).length ).toBe(
 			forced + 1
 		);
 	} );
 
-	it( 'health: whole request failing shows a Could not check row', async () => {
+	it( "health: whole request failing shows a Couldn't check row", async () => {
 		setUrl( '?page=bbai-logs&tab=health' );
 		routes( {
 			'GET /diagnostics/health': {
@@ -447,8 +447,8 @@ describe( 'logs screen', () => {
 			},
 		} );
 		const { container } = await mount();
-		await screen.findByText( 'Could not check' );
-		expect( screen.getByText( 'Retry' ) ).toBeTruthy();
+		await screen.findByText( "Couldn't check" );
+		expect( screen.getByText( 'Try again' ) ).toBeTruthy();
 		expect( await a11y( container ) ).toHaveNoViolations();
 	} );
 } );

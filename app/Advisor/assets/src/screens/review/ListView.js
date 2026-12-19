@@ -134,8 +134,8 @@ export default function ListView( { args, sort, onSort, onOpen } ) {
 							sprintf(
 								/* translators: %d: number of suggestions. */
 								_n(
-									'%d could not be discarded.',
-									'%d could not be discarded.',
+									"%d couldn't be discarded.",
+									"%d couldn't be discarded.",
 									fails.length,
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								),
@@ -207,7 +207,7 @@ export default function ListView( { args, sort, onSort, onOpen } ) {
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						)
 					: __(
-							'No suggestions yet.',
+							'No suggestions yet. Run BuddyBot to create some.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 			</p>
@@ -218,7 +218,7 @@ export default function ListView( { args, sort, onSort, onOpen } ) {
 				{ [].concat( status || [] ).includes( 'discarded_idea' ) && (
 					<p className="bbai-list__note">
 						{ __(
-							'Discarded ideas can come back if your data changes.',
+							'Discarded suggestions can come back if your data changes.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -497,7 +497,7 @@ export default function ListView( { args, sort, onSort, onOpen } ) {
 						sprintf(
 							/* translators: 1: selected, 2: maximum. */
 							__(
-								'%1$d selected (at most %2$d)',
+								'%1$d selected, up to %2$d',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							),
 							selected.length,

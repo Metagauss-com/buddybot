@@ -236,7 +236,7 @@ export function canEdit( entry ) {
 export const BLOCKED = {
 	inputs: () =>
 		__(
-			'Fill in the required answers on the right first.',
+			'Fill in the required answers first.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 	none: () =>
@@ -246,7 +246,7 @@ export const BLOCKED = {
 		),
 	stale: () =>
 		__(
-			'This post changed after the suggestion was made. Regenerate it to continue.',
+			'The post changed after this suggestion was made. Regenerate it to continue.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 	run: () =>
@@ -256,17 +256,17 @@ export const BLOCKED = {
 		),
 	conflict: () =>
 		__(
-			'Part of this post changed, so some changes cannot be applied.',
+			"Part of the post changed, so some changes can't be applied.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 	locked: () =>
 		__(
-			'Someone else is editing this post right now.',
+			'Someone else is editing this post.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 	no_edit: () =>
 		__(
-			'Only someone who can edit this post can accept it.',
+			'Only someone who can edit the post can accept it.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 	closed: () =>

@@ -1,6 +1,6 @@
 /**
  * Discard menu (WP-19c, UIX-053): three modes with one-line help (09b r.discard.*_desc).
- * "Discard this idea" acts on its own click (undo window after); "Discard permanently" opens a
+ * 'Discard this suggestion' acts on its own click (undo window after); "Discard permanently" opens a
  * confirm with reason chips; "Regenerate" opens the regenerate dialog. `d` only opens the menu.
  */
 import { DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
@@ -41,7 +41,7 @@ export function PermanentDialog( { title, isBusy, onConfirm, onCancel } ) {
 				{ sprintf(
 					/* translators: %1$s: suggestion title. */
 					__(
-						'"%1$s" will never be suggested again. You can still restore it later in Settings, Content rules.',
+						'BuddyBot won\'t suggest "%1$s" again. You can restore it later in Settings, Content rules.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					),
 					title
@@ -57,7 +57,7 @@ export function PermanentDialog( { title, isBusy, onConfirm, onCancel } ) {
 				value={ reason }
 				onChange={ setReason }
 				help={ __(
-					'Reasons teach the automator what to avoid next time.',
+					'Your reason helps BuddyBot avoid this next time.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			/>
@@ -109,13 +109,13 @@ export default function DiscardMenu( {
 						} }
 					>
 						{ __(
-							'Regenerate with different ideas',
+							'Regenerate with new angles',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</MenuItem>
 					<MenuItem
 						info={ __(
-							'Removes it. It may come back if your data changes.',
+							'Removes it. It can come back if your data changes.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 						onClick={ () => {
@@ -124,14 +124,14 @@ export default function DiscardMenu( {
 						} }
 					>
 						{ __(
-							'Discard this idea',
+							'Discard this suggestion',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</MenuItem>
 					<MenuItem
 						isDestructive
 						info={ __(
-							'Removes it. The automator will never suggest it again.',
+							"Removes it. BuddyBot won't suggest it again.",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 						onClick={ () => {

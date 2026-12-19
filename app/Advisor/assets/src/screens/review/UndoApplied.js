@@ -1,5 +1,5 @@
 /**
- * Undo an applied change (WP-19c, 07 SUG-054): secondary "Undo this change" with a confirm,
+ * Undo an applied change (WP-19c, 07 SUG-054): secondary 'Undo change' with a confirm,
  * POST /undo {confirm:true}; reasons from `can_undo.code` when it is not possible. New-post
  * drafts are not undoable (D-111); manual tasks have no undo (H-22).
  */
@@ -27,13 +27,13 @@ export function undoReason( c, fallback ) {
 	}
 	if ( c === 'post_changed_since_apply' ) {
 		return __(
-			"The post was edited after the change, so it cannot be undone automatically. Use the post's revisions instead.",
+			"The post was edited after the change, so it can't be undone automatically. Use the post's revisions instead.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
 	if ( c === 'post_locked' ) {
 		return __(
-			'Someone is editing this post. Try again when they are done.',
+			"Someone is editing this post. Try again when they're done.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
@@ -66,7 +66,7 @@ export default function UndoApplied( { id, item, onDone } ) {
 				{ undoReason(
 					String( can.code || '' ),
 					__(
-						'This change cannot be undone here.',
+						"This change can't be undone here.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					)
 				) }
@@ -90,7 +90,7 @@ export default function UndoApplied( { id, item, onDone } ) {
 		if ( res.ok ) {
 			toast(
 				__(
-					'Change undone. The post is back as it was before.',
+					'Change undone. The post is back as it was.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				{ status: 'success' }
@@ -105,7 +105,7 @@ export default function UndoApplied( { id, item, onDone } ) {
 					errorText(
 						res.error,
 						__(
-							'The change could not be undone. Nothing on your site was changed.',
+							"The change couldn't be undone. Nothing on your site changed.",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						)
 					)
@@ -126,7 +126,7 @@ export default function UndoApplied( { id, item, onDone } ) {
 				onClick={ () => setOpen( true ) }
 			>
 				{ __(
-					'Undo this change',
+					'Undo change',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</Button>
@@ -137,7 +137,7 @@ export default function UndoApplied( { id, item, onDone } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					confirmLabel={ __(
-						'Undo this change',
+						'Undo change',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					isBusy={ busy }

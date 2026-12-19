@@ -148,7 +148,7 @@ export default function NeedsInput( { id, item, editable } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					)
 				: __(
-						'Your answers could not be saved. Try again.',
+						"Your answers couldn't be saved. Try again.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					),
 			{ status: res.ok ? 'success' : 'error' }
@@ -168,7 +168,7 @@ export default function NeedsInput( { id, item, editable } ) {
 			</h3>
 			<p className="bbai-side__help">
 				{ __(
-					'Only you know these. We never make them up.',
+					'Only you know these. BuddyBot never makes them up.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

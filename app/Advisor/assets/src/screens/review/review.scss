@@ -820,7 +820,14 @@
 
 .bbai-report__export {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
 	justify-content: flex-end;
+	gap: 4px 12px;
+
+	.bbai-export-note {
+		margin: 0;
+	}
 }
 
 .bbai-report .bbai-filters,

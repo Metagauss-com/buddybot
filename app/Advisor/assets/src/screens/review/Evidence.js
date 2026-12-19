@@ -107,7 +107,7 @@ export default function Evidence( { evidence } ) {
 			</h3>
 			<p className="bbai-side__help">
 				{ __(
-					'These are the real numbers that triggered this idea.',
+					'These are the numbers behind this suggestion.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

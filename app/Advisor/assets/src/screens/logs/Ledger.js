@@ -101,7 +101,7 @@ export function MonthMeter( { budget } ) {
 			: sprintf(
 					/* translators: %s: money spent. */
 					__(
-						'This month: about %s (no monthly cap set)',
+						'This month: about %s (no monthly limit set)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					),
 					money( spent )

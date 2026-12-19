@@ -136,7 +136,7 @@ export default function Toolbar( {
 					{ sprintf(
 						/* translators: 1: position, 2: number of rows in the queue. */
 						__(
-							'%1$d of %2$d in queue',
+							'%1$d of %2$d suggestions',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						),
 						position,

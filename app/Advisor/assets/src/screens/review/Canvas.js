@@ -78,7 +78,7 @@ function useDecisionSave( id ) {
 		if ( ! res.ok ) {
 			toast(
 				__(
-					'Your choice could not be saved. It is kept on this page.',
+					"Your choice couldn't be saved. It's kept on this page for now.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				{ status: 'error' }
@@ -164,7 +164,7 @@ export default function Canvas( {
 			<Notice status="error" isDismissible={ false }>
 				<p>
 					{ __(
-						'We could not load this suggestion.',
+						"This suggestion couldn't be loaded.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
@@ -292,7 +292,7 @@ export default function Canvas( {
 		body = (
 			<Notice status="error" isDismissible={ false }>
 				{ __(
-					'This suggestion could not be written. The AI answer was incomplete.',
+					"This suggestion couldn't be written because the AI answer was incomplete.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</Notice>
@@ -457,7 +457,7 @@ export default function Canvas( {
 				<Notice status="warning" isDismissible={ false }>
 					<p>
 						{ __(
-							'This post was edited after the suggestion was made, so the change was not applied.',
+							"The post was edited after this suggestion was made, so BuddyBot didn't apply it.",
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
@@ -479,7 +479,7 @@ export default function Canvas( {
 			{ forbidden && ! stale && (
 				<Notice status="info" isDismissible={ false }>
 					{ __(
-						'You can read this suggestion but cannot edit this post.',
+						"You can read this suggestion but can't edit the post.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Notice>
@@ -495,7 +495,7 @@ export default function Canvas( {
 			{ partial && ! generating && (
 				<Notice status="warning" isDismissible={ false }>
 					{ __(
-						'Some changes could not be checked and were left out. The rest are ready.',
+						"Some changes couldn't be checked, so they were left out. The rest are ready.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</Notice>

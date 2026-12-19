@@ -12,7 +12,7 @@ import { STORE_NAME } from '../../store';
 import { Skeleton } from '../../shell';
 import PostLink from '../../shell/PostLink';
 import { timeText } from '../logs/util';
-import ExportButton from './ExportButton';
+import ExportButton, { ExportNote } from './ExportButton';
 import { Verdict } from './Results';
 import { DateRange, NoData, Pager, setArgs } from './reportParts';
 import { reasonLabel, typeInfo } from './util';
@@ -61,7 +61,7 @@ export function actionLabel( action, scope = '' ) {
 			}
 			if ( String( scope ).startsWith( 'idea' ) ) {
 				return __(
-					'Discarded idea',
+					'Discarded',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				);
 			}
@@ -238,7 +238,7 @@ export default function History( { canManage } ) {
 		body = (
 			<p className="bbai-report__empty">
 				{ __(
-					'No decisions yet. Everything you apply or discard is listed here.',
+					'No decisions yet. Everything you apply or discard appears here.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
@@ -248,7 +248,7 @@ export default function History( { canManage } ) {
 			<table className="widefat striped bbai-report__table bbai-history__table">
 				<caption>
 					{ __(
-						'Decisions on suggestions, newest first',
+						'Decisions, newest first',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</caption>
@@ -373,11 +373,12 @@ export default function History( { canManage } ) {
 					canManage={ canManage }
 				/>
 			</div>
+			<ExportNote kind="history" canManage={ canManage } />
 			{ body }
 			{ filteredShort && (
 				<p className="description bbai-history__note">
 					{ __(
-						'Filtered within each page.',
+						'Filters apply to this page only.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

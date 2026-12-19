@@ -205,7 +205,7 @@ describe( 'suggestion detail', () => {
 		).toBeTruthy();
 		expect(
 			within( c3 ).getByText(
-				'This part of the post changed. This change cannot be applied.'
+				"This part of the post changed, so this change can't be applied."
 			)
 		).toBeTruthy();
 		within( c3 )
@@ -350,7 +350,7 @@ describe( 'suggestion detail', () => {
 		const { container } = await mount();
 		expect(
 			screen.getByText(
-				'You can read this suggestion but cannot edit this post.'
+				"You can read this suggestion but can't edit the post."
 			)
 		).toBeTruthy();
 		expect(
@@ -395,7 +395,7 @@ describe( 'suggestion detail', () => {
 		} );
 		await mount();
 		expect( select( 'bbai' ).getAcceptState( 1 ).reasons[ 0 ].text ).toBe(
-			'Fill in the required answers on the right first.'
+			'Fill in the required answers first.'
 		);
 		await act( async () => {
 			fireEvent.click(
@@ -442,7 +442,7 @@ describe( 'suggestion detail', () => {
 		const { container } = await mount();
 		expect(
 			screen.getByText(
-				'This post was edited after the suggestion was made, so the change was not applied.'
+				"The post was edited after this suggestion was made, so BuddyBot didn't apply it."
 			)
 		).toBeTruthy();
 		expect(
@@ -461,11 +461,11 @@ describe( 'suggestion detail', () => {
 		await mount();
 		expect(
 			screen.getByText(
-				'Some changes could not be checked and were left out. The rest are ready.'
+				"Some changes couldn't be checked, so they were left out. The rest are ready."
 			)
 		).toBeTruthy();
 		expect(
-			screen.getByText( 'This change is not supported on this post.' )
+			screen.getByText( "This change isn't supported on this post." )
 		).toBeTruthy();
 	} );
 
@@ -494,7 +494,7 @@ describe( 'suggestion detail', () => {
 		} );
 		const { container } = await mount();
 		expect(
-			screen.getByText( 'We could not load this suggestion.' )
+			screen.getByText( "This suggestion couldn't be loaded." )
 		).toBeTruthy();
 		await act( async () => {
 			fireEvent.click( screen.getByRole( 'button', { name: 'Retry' } ) );

@@ -52,7 +52,7 @@ export default function ShortcutDialog( { onClose } ) {
 			</table>
 			<p>
 				{ __(
-					'Shortcuts do not work while you type in a field. You can turn them off in Settings.',
+					"Shortcuts don't work while you type in a field. You can turn them off in Settings.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

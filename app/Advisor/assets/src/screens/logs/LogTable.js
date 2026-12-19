@@ -245,7 +245,7 @@ export default function LogTable( { reloadKey = 0 } ) {
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							)
 						: __(
-								'Nothing has been logged yet.',
+								'No log entries yet.',
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 				</p>

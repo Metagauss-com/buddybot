@@ -70,7 +70,7 @@ export default function EntryDrawer( {
 		} catch {
 			toast(
 				__(
-					'Could not copy. Select the text and copy it.',
+					"Couldn't copy. Select the text and copy it yourself.",
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				{
@@ -123,7 +123,7 @@ export default function EntryDrawer( {
 						<p>
 							{ entry.admin_message ||
 								__(
-									'We have no plain explanation for this entry yet. Technical details are below.',
+									"There's no plain explanation for this entry yet. Technical details are below.",
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 						</p>

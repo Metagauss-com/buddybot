@@ -86,7 +86,7 @@ function RunDetail( { run, canManage, onChanged } ) {
 			await post( `/runs/${ Number( run.id ) }/retry-failed`, {} );
 			toast(
 				__(
-					'The run will try the failed steps again.',
+					'BuddyBot will try the failed steps again.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				),
 				{
@@ -202,7 +202,7 @@ export default function RunHistory( { canManage } ) {
 		<>
 			<p className="description">
 				{ __(
-					'Per-stage tokens and cost appear when you open a run.',
+					'Open a run to see tokens and cost for each stage.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

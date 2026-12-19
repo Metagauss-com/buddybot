@@ -46,20 +46,20 @@ export function applyErrorText( e ) {
 	const c = code( e );
 	if ( c === 'post_locked' ) {
 		return __(
-			'Someone is editing this post. Try again when they are done.',
+			"Someone is editing this post. Try again when they're done.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
 	if ( c === 'stale_suggestion' ) {
 		return __(
-			'This post was edited after the suggestion was made, so the change was not applied.',
+			"The post was edited after this suggestion was made, so BuddyBot didn't apply it.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
 	return errorText(
 		e,
 		__(
-			'The change could not be applied. Nothing on your site was changed.',
+			"The change couldn't be applied. Nothing on your site changed.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		)
 	);
@@ -79,14 +79,14 @@ export function regenErrorText( e ) {
 		( e && e.data && e.data.status === 429 )
 	) {
 		return __(
-			'Try a different idea instead: discard this one.',
+			'Want a different suggestion? Discard this one.',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		);
 	}
 	return errorText(
 		e,
 		__(
-			'The suggestion could not be regenerated. Try again later.',
+			"The suggestion couldn't be regenerated. Try again later.",
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		)
 	);
@@ -255,7 +255,7 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 	useShortcut(
 		'a',
 		__(
-			'Apply selected changes (opens the confirm)',
+			'Apply selected changes (opens a confirmation)',
 			'buddybot-ai-custom-ai-assistant-and-chat-agent'
 		),
 		openApply,
@@ -432,7 +432,7 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 				errorText(
 					res.error,
 					__(
-						'It could not be discarded.',
+						"The suggestion couldn't be discarded.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					)
 				),
@@ -445,14 +445,14 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 		startUndoWindow( res, 'idea' );
 		toast(
 			__(
-				'Idea discarded. It may be suggested again if the data changes.',
+				'Suggestion discarded.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			{ status: 'success' }
 		);
 		afterDone(
 			__(
-				'Idea discarded.',
+				'Suggestion discarded.',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			)
 		);
@@ -473,7 +473,7 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 				errorText(
 					res.error,
 					__(
-						'It could not be discarded.',
+						"The suggestion couldn't be discarded.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					)
 				),
@@ -486,7 +486,7 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 		startUndoWindow( res, 'permanent' );
 		toast(
 			__(
-				'Discarded permanently. It will not be suggested again.',
+				"Discarded permanently. BuddyBot won't suggest it again.",
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			{ status: 'success' }
@@ -602,7 +602,7 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									)
 								: __(
-										'Discarded ideas can come back if your data changes. Find them in All suggestions, status Discarded idea.',
+										'Discarded suggestions can come back if your data changes. Find them in All suggestions with the status Discarded.',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									) }
 						</span>
@@ -612,7 +612,7 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 								{ sprintf(
 									/* translators: %d: seconds left. */
 									__(
-										'Undo is possible for %d more seconds.',
+										'Undo is available for %d more seconds.',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									),
 									left
@@ -684,7 +684,7 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							)
 						: __(
-								'This suggestion cannot be discarded now.',
+								"This suggestion can't be discarded now.",
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 				</span>
