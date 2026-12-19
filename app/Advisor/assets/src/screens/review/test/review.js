@@ -1,5 +1,6 @@
 import {
 	act,
+	configure,
 	fireEvent,
 	screen,
 	waitFor,
@@ -11,6 +12,26 @@ import Screen from '../Screen';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
 import { readArgs, listQuery, QUEUE_STATUSES } from '../util';
 import { ignoreEvent } from '../useShortcuts';
+
+// D-158: generous async limits so axe and findBy* do not flake under full-suite load.
+configure( { asyncUtilTimeout: 10000 } );
+jest.setTimeout( 30000 );
+
+/*
+ * Focusing a core Button with a label starts the 700 ms tooltip timer (TOOLTIP_DELAY); under
+ * load the test outlives it and the tooltip update lands outside act (D-158 flake). Focus inside
+ * act, then let the timer fire inside act.
+ */
+async function focusAndSettle( el ) {
+	await act( async () => {
+		el.focus();
+	} );
+}
+async function settleTooltips() {
+	await act( async () => {
+		await new Promise( ( r ) => setTimeout( r, 800 ) );
+	} );
+}
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 jest.mock( '@wordpress/a11y', () => ( { speak: jest.fn() } ) );
@@ -475,7 +496,7 @@ describe( 'review screen', () => {
 		const { container } = await mount();
 		const btn = screen.getByRole( 'button', { name: 'Suggestion list' } );
 		expect( screen.queryByRole( 'listbox' ) ).toBeNull();
-		btn.focus();
+		await focusAndSettle( btn );
 		await act( async () => {
 			fireEvent.click( btn );
 		} );
@@ -491,6 +512,7 @@ describe( 'review screen', () => {
 		} );
 		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
 		expect( document.activeElement ).toBe( btn );
+		await settleTooltips();
 	} );
 
 	it( 'toolbar uses roving tabindex', async () => {
@@ -503,11 +525,12 @@ describe( 'review screen', () => {
 			( b ) => b.getAttribute( 'tabindex' ) === '0'
 		);
 		expect( stops ).toHaveLength( 1 );
-		stops[ 0 ].focus();
+		await focusAndSettle( stops[ 0 ] );
 		await act( async () => {
 			fireEvent.keyDown( stops[ 0 ], { key: 'ArrowRight' } );
 		} );
 		expect( document.activeElement ).not.toBe( stops[ 0 ] );
 		expect( document.activeElement.getAttribute( 'tabindex' ) ).toBe( '0' );
+		await settleTooltips();
 	} );
 } );

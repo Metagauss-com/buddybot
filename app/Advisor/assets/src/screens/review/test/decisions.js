@@ -2,13 +2,23 @@
  * WP-19c decisions: apply, discard (idea, permanent), regenerate, manual tasks, undo, run guard,
  * shortcuts, D-132 can_edit. apiFetch mocked; jest-axe on states and dialogs.
  */
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import {
+	act,
+	configure,
+	fireEvent,
+	screen,
+	within,
+} from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { speak } from '@wordpress/a11y';
 import { store as noticesStore } from '@wordpress/notices';
 import Screen from '../Screen';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
 import { cleanNote } from '../decisions';
+
+// D-158: generous async limits so axe and findBy* do not flake under full-suite load.
+configure( { asyncUtilTimeout: 10000 } );
+jest.setTimeout( 30000 );
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 jest.mock( '@wordpress/a11y', () => ( { speak: jest.fn() } ) );
@@ -129,6 +139,22 @@ function routes( {
 }
 
 let reg;
+
+/*
+ * Focusing a core Button with a label starts the 700 ms tooltip timer (TOOLTIP_DELAY); under
+ * load the test outlives it and the tooltip update lands outside act (D-158 flake). Focus inside
+ * act, then let the timer fire inside act.
+ */
+async function focusAndSettle( el ) {
+	await act( async () => {
+		el.focus();
+	} );
+}
+async function settleTooltips() {
+	await act( async () => {
+		await new Promise( ( r ) => setTimeout( r, 800 ) );
+	} );
+}
 
 async function flush( n = 4 ) {
 	for ( let i = 0; i < n; i++ ) {
@@ -519,7 +545,7 @@ describe( 'review decisions', () => {
 	it( 'Cancel closes the apply dialog and Esc closes the Discard menu; focus returns to the trigger', async () => {
 		routes();
 		await mount();
-		primary().focus();
+		await focusAndSettle( primary() );
 		await press( 'a', primary() );
 		const dialog = screen.getByRole( 'dialog' );
 		await act( async () => {
@@ -530,7 +556,7 @@ describe( 'review decisions', () => {
 		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
 		expect( document.activeElement ).toBe( primary() );
 		const toggle = screen.getByRole( 'button', { name: 'Discard' } );
-		toggle.focus();
+		await focusAndSettle( toggle );
 		await press( 'd', toggle );
 		await flush();
 		const menu = screen.getByRole( 'menu' );
@@ -540,6 +566,7 @@ describe( 'review decisions', () => {
 		await flush();
 		expect( screen.queryByRole( 'menu' ) ).toBeNull();
 		expect( document.activeElement ).toBe( toggle );
+		await settleTooltips();
 	} );
 
 	it( 'regenerate sends reasons and a note of at most 300, polls, selects the new version and stops', async () => {

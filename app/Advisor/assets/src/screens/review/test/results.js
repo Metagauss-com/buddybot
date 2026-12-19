@@ -1,5 +1,6 @@
 import {
 	act,
+	configure,
 	fireEvent,
 	screen,
 	waitFor,
@@ -12,6 +13,10 @@ import { ACTIONS, actionLabel, scopeText } from '../History';
 import { kindLabel, pairText, trendText, viewRows } from '../Results';
 import { exportError } from '../ExportButton';
 import { postText } from '../../../shell/PostLink';
+
+// D-158: generous async limits so axe and findBy* do not flake under full-suite load.
+configure( { asyncUtilTimeout: 10000 } );
+jest.setTimeout( 30000 );
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 jest.mock( '@wordpress/a11y', () => ( { speak: jest.fn() } ) );

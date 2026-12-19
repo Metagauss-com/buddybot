@@ -75,9 +75,12 @@ describe( 'tour component', () => {
 		const dialog = await opened( 'First' );
 		expect( dialog.textContent ).toContain( 'Step 1 of 2' );
 		expect( document.activeElement ).toBe( dialog );
-		expect(
-			await axe( container.ownerDocument.body )
-		).toHaveNoViolations();
+		// axe inside act: the popover positions itself asynchronously (D-158 flake under load).
+		let res;
+		await act( async () => {
+			res = await axe( container.ownerDocument.body );
+		} );
+		expect( res ).toHaveNoViolations();
 		// Beacons sit right after their targets.
 		const a = container.querySelector( '[data-bbai-tour="a"]' );
 		expect( a.nextSibling.className ).toBe( 'bbai-beacon-host' );
