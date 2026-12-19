@@ -10,6 +10,8 @@
  *   b) any premium class name (taken from the premium files of the repo, plus the fixed list below);
  *   c) the upsell words outside the allow-list;
  *   d) a secret key prefix, `api_token`, a Freemius secret key marker or a plan id;
+ *   f) quota wording and plan-cap keys (owner decision F-01, WordPress.org Guideline 5): a numeric cap per month or
+ *      week, a minimum run interval, the old plan-limit keys, or the words "quota" and "plan allowance";
  *   e) the plugin update API (WP-20d): `pre_set_site_transient_update_plugins`, `pre_set_transient_update_plugins`,
  *      `site_transient_update_plugins`, `plugins_api`, `class-fs-plugin-updater` and a class named `*_Plugin_Updater` (Plugin Check pattern), anywhere in the tree INCLUDING the
  *      vendored SDK, outside an explicit allow-list. WordPress.org forbids plugin updaters.
@@ -49,6 +51,9 @@ $allow_dirs = array( 'app/Advisor/assets/src/screens/setup/test/' );
 
 // d) secrets and plan ids.
 $secrets = '/\bsk_[A-Za-z0-9_]{8,}|api_token|\bsecret_key\b|\b(?:86342|86347|86349|86351)\b/';
+
+// f) quota wording. No plan limits how much or how often BuddyBot works (F-01).
+$quota_re = '/\b(?:suggestions|new_posts|runs)_(?:per_month|per_week\w*|min_interval\w*)|\bscheduled_min_interval|\bproviders_connected\b|\bgoogle_properties\b|\bemail_digest_min_interval|\bregenerate_per_suggestion\b|\bweek_pace\b|\bquota\b|\bplan\W?s (?:limit|allowance)|\bplan (?:limits?|allowances?)\b|\b(?:suggestions|posts|runs) (?:a|per) (?:month|week)\b/i';
 
 // e) update API. Allow-list: file => line regex. Every entry is a read of data or a file load, never a hook on update checks.
 $update_re    = '/\b(?:pre_set_site_transient_update_plugins|pre_set_transient_update_plugins|site_transient_update_plugins|plugins_api|class-fs-plugin-updater)\b|\bclass\s+[A-Za-z_]+_Plugin_Updater\b/';
@@ -99,6 +104,9 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $tree, 
 		}
 		if ( $in_sdk ) {
 			continue;
+		}
+		if ( preg_match( $quota_re, $line, $qm ) ) {
+			$report( $rel, $ln, 'quota wording "' . $qm[0] . '" (no plan caps, F-01)' );
 		}
 		if ( false !== strpos( $line, '__premium_only' ) || false !== strpos( $line, '@fs_premium_only' ) ) {
 			$report( $rel, $ln, 'premium marker' );
