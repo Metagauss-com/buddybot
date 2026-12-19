@@ -49,6 +49,51 @@ export function placeHost( el, span ) {
 	el.after( span );
 }
 
+/** Below this width the open step is a bottom card instead of an anchored popover (WP-QA-d2). */
+export const SHEET_QUERY = '(max-width: 599px)';
+
+function matches( query ) {
+	return !! ( window.matchMedia && window.matchMedia( query ).matches );
+}
+
+/**
+ * Popover props for the open step (WP-QA-d2). Core Popover's `resize` writes the space left
+ * below the target as an inline max-height (popovers were clipped to about 200 px), so it is
+ * off and the dialog caps its own height. `shift` keeps the box inside the viewport, `flip`
+ * moves it above the target when there is no room below, so it never covers the target.
+ *
+ * @param {boolean} sheet Narrow viewport: bottom card.
+ * @return {Object} Props.
+ */
+export function popoverProps( sheet ) {
+	return {
+		placement: 'bottom-start',
+		offset: sheet ? 0 : 8,
+		flip: ! sheet,
+		shift: ! sheet,
+		resize: false,
+		noArrow: sheet,
+		className: sheet ? 'bbai-tour bbai-tour--sheet' : 'bbai-tour',
+	};
+}
+
+function useSheet() {
+	const [ sheet, setSheet ] = useState( () => matches( SHEET_QUERY ) );
+	useEffect( () => {
+		if ( ! window.matchMedia ) {
+			return undefined;
+		}
+		const mql = window.matchMedia( SHEET_QUERY );
+		const on = () => setSheet( mql.matches );
+		if ( mql.addEventListener ) {
+			mql.addEventListener( 'change', on );
+			return () => mql.removeEventListener( 'change', on );
+		}
+		return undefined;
+	}, [] );
+	return sheet;
+}
+
 function reducedMotion() {
 	return !! (
 		window.matchMedia &&
@@ -96,6 +141,7 @@ export default function Tour( { def, ready } ) {
 	const [ dontShow, setDontShow ] = useState( false );
 	const beacons = useRef( [] );
 	const dialog = useRef( null );
+	const sheet = useSheet();
 
 	// One host span right after each present target.
 	useLayoutEffect( () => {
@@ -181,9 +227,8 @@ export default function Tour( { def, ready } ) {
 			{ open && (
 				<Popover
 					anchor={ findTarget( open.target ) }
-					placement="bottom-start"
+					{ ...popoverProps( sheet ) }
 					focusOnMount={ false }
-					className="bbai-tour"
 					onFocusOutside={ () => {} }
 				>
 					{ /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- dialog: Esc closes, Tab stays inside. */ }

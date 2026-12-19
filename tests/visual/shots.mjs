@@ -8,6 +8,7 @@
  *   bash tests/visual/run.sh --state start --only overview
  *   bash tests/visual/run.sh --state start --only settings --width 960 --resume
  *   bash tests/visual/run.sh --state start --tours
+ *   (without --tours, --no-tours is the default: every tour is marked done first, WP-QA-d2)
  *   bash tests/visual/run.sh --state filled --only overview   # seeds demo data first (WP-QA-b)
  */
 import { createRequire } from 'node:module';
@@ -45,6 +46,8 @@ function parseArgs( argv ) {
 			a.resume = true;
 		} else if ( '--tours' === k ) {
 			a.tours = true;
+		} else if ( '--no-tours' === k ) {
+			a.tours = false;
 		} else if ( '--no-reset' === k ) {
 			a.reset = false;
 		}
@@ -95,6 +98,25 @@ async function context( browser, width ) {
 		fs.chmodSync( statePath, 0o600 );
 	}
 	return { ctx, page };
+}
+
+// ---- tour state (WP-QA-d2) ---------------------------------------------------
+const TOUR_IDS = [ 'overview', 'review', 'settings', 'logs', 'setup', 'connect', 'budget' ];
+
+/**
+ * Writes the screenshot user's tour map through PUT /bbai/v1/ui-state from a logged-in
+ * BuddyBot page: `done` for every tour on screen runs (--no-tours, the default), so
+ * auto-started popovers never distort the layout checks; `null` (not seen) for --tours runs.
+ *
+ * @param {Object}  page  Logged-in page.
+ * @param {boolean} tours Tour run.
+ */
+async function setTours( page, tours ) {
+	await page.goto( `${ BASE }/wp-admin/admin.php?page=bbai`, { waitUntil: 'domcontentloaded' } );
+	await page.waitForFunction( () => window.wp && window.wp.apiFetch, null, { timeout: 15000 } );
+	const map = Object.fromEntries( TOUR_IDS.map( ( id ) => [ id, tours ? null : 'done' ] ) );
+	await page.evaluate( ( data ) => window.wp.apiFetch( { path: '/bbai/v1/ui-state', method: 'PUT', data: { tours: data } } ), map );
+	log( 'tours', tours ? 'reset (not seen)' : 'marked done' );
 }
 
 // ---- demo data (filled state, WP-QA-b) ---------------------------------------
@@ -389,6 +411,9 @@ async function main() {
 	try {
 		for ( const width of widths ) {
 			const { ctx, page } = await context( browser, width );
+			if ( width === widths[ 0 ] ) {
+				await setTours( page, args.tours );
+			}
 			// Filled state: the seeded long-title edit is the default detail screen.
 			let sid = demo.suggestion_long;
 			for ( const s of items ) {

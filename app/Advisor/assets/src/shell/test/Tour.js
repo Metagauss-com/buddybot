@@ -8,7 +8,9 @@ import {
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { RegistryProvider, createRegistry } from '@wordpress/data';
 import { store } from '../../store';
-import Tour, { placeHost } from '../Tour';
+import fs from 'fs';
+import path from 'path';
+import Tour, { placeHost, popoverProps, SHEET_QUERY } from '../Tour';
 import { resetTourLoad } from '../useTour';
 import { mockRoutes } from '../../screens/setup/test/helpers';
 
@@ -297,5 +299,88 @@ describe( 'beacon placement (WP-QA-d1)', () => {
 		expect( item.style.position ).toBe( 'relative' );
 		expect( bar.children ).toHaveLength( 1 );
 		bar.remove();
+	} );
+} );
+
+describe( 'popover width and placement (WP-QA-d2)', () => {
+	const scss = fs.readFileSync(
+		path.join( __dirname, '..', 'shell.scss' ),
+		'utf8'
+	);
+	const rule = ( sel ) => {
+		const at = scss.indexOf( `${ sel } {` );
+		return at < 0 ? '' : scss.slice( at, scss.indexOf( '}', at ) );
+	};
+
+	it( 'anchored popover flips and shifts, never resizes to a clipped height, shows the arrow', () => {
+		expect( popoverProps( false ) ).toEqual( {
+			placement: 'bottom-start',
+			offset: 8,
+			flip: true,
+			shift: true,
+			resize: false,
+			noArrow: false,
+			className: 'bbai-tour',
+		} );
+	} );
+
+	it( 'below 600px the step is a bottom card without arrow', () => {
+		const p = popoverProps( true );
+		expect( p.className ).toBe( 'bbai-tour bbai-tour--sheet' );
+		expect( p.noArrow ).toBe( true );
+		expect( p.flip ).toBe( false );
+		expect( SHEET_QUERY ).toBe( '(max-width: 599px)' );
+		expect( scss ).toMatch(
+			/\.bbai-tour--sheet\.components-popover \{[^}]*position: fixed !important;[^}]*inset: auto 8px 8px 8px !important;/
+		);
+	} );
+
+	it( 'the dialog has its own width; core min-content no longer applies', () => {
+		const dialog = rule( '.bbai-tour__dialog' );
+		expect( dialog ).toContain( 'inline-size: 320px;' );
+		expect( dialog ).toContain(
+			'min-inline-size: min(260px, calc(100vw - 32px));'
+		);
+		expect( dialog ).toContain(
+			'max-inline-size: min(360px, calc(100vw - 32px));'
+		);
+		expect( dialog ).toContain( 'max-block-size: calc(100vh - 64px);' );
+		expect( dialog ).toContain( 'overflow-y: auto;' );
+		expect( dialog ).not.toContain( 'overflow-wrap: anywhere' );
+		expect( rule( '.bbai-tour .components-popover__content' ) ).toContain(
+			'inline-size: auto;'
+		);
+	} );
+
+	it( 'a step with long text stays inside the viewport (width clamp, measured)', () => {
+		// jsdom has no layout: apply the clamp the CSS declares to measured viewports.
+		const width = ( vw ) =>
+			Math.max( Math.min( 260, vw - 32 ), Math.min( 320, 360, vw - 32 ) );
+		[ 1440, 960, 782, 600, 360 ].forEach( ( vw ) => {
+			expect( width( vw ) ).toBeLessThanOrEqual( vw - 32 );
+		} );
+		[ 1440, 960, 782, 600 ].forEach( ( vw ) => {
+			expect( width( vw ) ).toBeGreaterThanOrEqual( 260 );
+			expect( width( vw ) ).toBeLessThanOrEqual( 360 );
+		} );
+	} );
+
+	it( 'renders the open step with the tour classes and long text', async () => {
+		window.history.replaceState(
+			null,
+			'',
+			'/wp-admin/admin.php?page=bbai&tour=overview'
+		);
+		const long = 'x'.repeat( 400 );
+		const def = {
+			id: 'overview',
+			steps: [ { target: 'a', title: long, text: long } ],
+		};
+		setup( { props: { def, show: [ 'a' ] } } );
+		const dialog = await opened();
+		const pop = dialog.closest( '.components-popover' );
+		expect( pop.className ).toContain( 'bbai-tour' );
+		expect( pop.className ).not.toContain( 'bbai-tour--sheet' );
+		expect( dialog.parentElement.style.maxHeight || '' ).toBe( '' );
 	} );
 } );

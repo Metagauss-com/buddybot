@@ -57,6 +57,14 @@ bash tests/visual/run.sh --state start --only logs --resume      # skip PNGs new
 bash tests/visual/run.sh --state start --tours                   # first popover of every tour
 ```
 
+Tour state (WP-QA-d2): screen runs default to `--no-tours`, which marks every tour `done` for the
+screenshot user (PUT `/bbai/v1/ui-state`) before capturing, so auto-started popovers do not
+distort the screen reports. `--tours` resets every tour to not seen first and captures the
+popovers.
+
+```bash
+```
+
 `--only` takes a screen name from `screens.json` (exact match wins) or a group name.
 Output: `$PLAN/build/screenshots/qa/<state>/<screen>-<width>.png`, `INDEX.md`,
 `layout-report-screens.{json,md}` and `layout-report-tours.{json,md}` (reports merge across runs).
