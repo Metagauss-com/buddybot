@@ -113,12 +113,11 @@
 	font-size: 12px;
 }
 
-// Opportunities (WP-QA-d8, DQ-18): table flush with the card, numbers
-// right-aligned, tabs as a segmented control in the card header.
+// Opportunities (WP-QA-d8, DQ-18): table flush with the card (the card has no
+// inline padding, so nothing leaves its box), numbers right-aligned, tabs as a
+// segmented control in the card header.
 .bbai-card .widefat {
 	border: 0;
-	margin-inline: -16px;
-	inline-size: calc(100% + 32px);
 	box-shadow: none;
 }
 
@@ -134,43 +133,46 @@
 }
 
 .bbai-opportunities {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	column-gap: 16px;
-	padding-block-end: 0;
+	gap: 8px 16px;
+	padding: 16px 0 0;
 
 	> .bbai-card__title {
-		margin-block-end: 0;
+		flex: 1 0 auto;
+		margin-block: 0;
+		padding-inline-start: 16px;
 	}
 
-	> .components-tab-panel {
+	> .bbai-opps-tabs {
 		display: contents;
 	}
 
 	.components-tab-panel__tabs {
 		display: inline-flex;
 		gap: 4px;
+		padding-inline-end: 16px;
 	}
 
-	.components-tab-panel__tabs-item {
-		block-size: 28px;
+	// Core sets the tab height with !important; only !important overrides it.
+	.components-tab-panel__tabs .components-tab-panel__tabs-item {
+		/* stylelint-disable-next-line declaration-no-important */
+		height: 28px !important;
+		padding-block: 0;
 		padding-inline: 12px;
 		border: 1px solid #c3c4c7;
 		border-radius: 14px;
 		background: #fff;
-		color: #1d2327;
 		font-size: 12px;
 		box-shadow: none;
 
-		&::after {
-			display: none;
+		&::before {
+			border-radius: inherit;
 		}
 
-		&.is-active {
-			border-color: var(--bbai-accent);
-			background: var(--bbai-accent);
-			color: #fff;
+		&::after {
+			display: none;
 		}
 
 		&:focus-visible {
@@ -179,12 +181,20 @@
 		}
 	}
 
+	.components-tab-panel__tabs .components-tab-panel__tabs-item.is-active:not(:disabled) {
+		border-color: var(--bbai-accent);
+		background: var(--bbai-accent);
+		color: #fff;
+	}
+
 	.components-tab-panel__tab-content {
-		grid-column: 1 / -1;
-		margin-block-start: 16px;
+		flex: 1 1 100%;
+		min-inline-size: 0;
+		margin-block-start: 8px;
 
 		> p {
-			margin-block-end: 16px;
+			margin-block: 0 16px;
+			padding-inline: 16px;
 		}
 	}
 }

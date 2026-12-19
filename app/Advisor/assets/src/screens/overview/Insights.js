@@ -297,6 +297,7 @@ export function Opportunities( { lists, boot } ) {
 				) }
 			</h2>
 			<TabPanel
+				className="bbai-opps-tabs"
 				tabs={ [
 					{
 						name: 'strike',
