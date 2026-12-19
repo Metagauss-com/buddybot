@@ -578,6 +578,12 @@ describe( 'suggestion detail', () => {
 		const calls = routes();
 		const { container } = await mount();
 		expect( container.querySelector( '.bbai-diff.is-side' ) ).toBeTruthy();
+		// DQ-36: the switch lives in the canvas header, not the toolbar.
+		expect(
+			within(
+				container.querySelector( '.bbai-canvas__meta' )
+			).getByRole( 'button', { name: 'Switch to stacked' } )
+		).toBeTruthy();
 		await act( async () => {
 			fireEvent.click(
 				screen.getByRole( 'button', { name: 'Switch to stacked' } )

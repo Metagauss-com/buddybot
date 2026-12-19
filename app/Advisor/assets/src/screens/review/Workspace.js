@@ -52,7 +52,6 @@ export default function Workspace( {
 	listOpen,
 	onToggleList,
 	initialId,
-	onOpenList,
 	onShortcuts,
 } ) {
 	const { fetchSuggestions, setReview, fetchStatus, saveUiState } =
@@ -253,6 +252,7 @@ export default function Workspace( {
 				index >= 0 && items[ index + 1 ] ? items[ index + 1 ].id : 0
 			}
 			mode={ diffMode }
+			onSwitchMode={ narrow ? null : switchMode }
 		/>
 	);
 	if ( loaded && ! items.length && anyTotal !== null ) {
@@ -369,23 +369,9 @@ export default function Workspace( {
 				total={ items.length }
 				status={ index >= 0 ? items[ index ].status : '' }
 				isNarrow={ narrow }
-				onOpenList={ onOpenList }
 				onShortcuts={ onShortcuts }
 				listButtonRef={ listButton }
 			>
-				{ actions && ! narrow && (
-					<Button variant="tertiary" onClick={ switchMode }>
-						{ diffMode === 'side'
-							? __(
-									'Switch to stacked',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								)
-							: __(
-									'Switch to side by side',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								) }
-					</Button>
-				) }
 				{ actions && medium && (
 					<Button
 						variant="secondary"

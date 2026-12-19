@@ -303,6 +303,14 @@
 	}
 }
 
+.bbai-canvas__top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+}
+
 .bbai-canvas__hint {
 	color: #646970;
 	font-size: 12px;

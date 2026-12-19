@@ -1,12 +1,12 @@
 /**
- * Review toolbar (WP-19a): list toggle, Previous/Next, position, status chip, a ToolbarSlot
- * for 19b/19c actions, and secondary items (All suggestions, Keyboard shortcuts) that move to
- * an overflow DropdownMenu at 782px and below. Roving tabindex: one tab stop, Arrow
+ * Review toolbar (WP-19a): list toggle, Previous/Next (chevrons, mirrored in RTL), position,
+ * status chip, a ToolbarSlot for 19b/19c actions, and Keyboard shortcuts (an overflow
+ * DropdownMenu at 782px and below). The "All suggestions" link is gone (the tab exists, DQ-36). Roving tabindex: one tab stop, Arrow
  * Left/Right/Home/End move between buttons.
  */
 import { Button, DropdownMenu } from '@wordpress/components';
 import { useEffect, useRef, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, isRTL, sprintf } from '@wordpress/i18n';
 import { StatusChip } from './Chips';
 
 /**
@@ -33,7 +33,6 @@ export default function Toolbar( {
 	total,
 	status,
 	isNarrow,
-	onOpenList,
 	onShortcuts,
 	listButtonRef,
 	children,
@@ -80,15 +79,8 @@ export default function Toolbar( {
 		list[ next ].focus();
 	};
 
+	const rtl = isRTL();
 	const secondary = [
-		{
-			label: __(
-				'All suggestions',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-			icon: 'list-view',
-			onClick: onOpenList,
-		},
 		{
 			label: __(
 				'Keyboard shortcuts',
@@ -122,7 +114,7 @@ export default function Toolbar( {
 				onClick={ onToggleList }
 			/>
 			<Button
-				icon="arrow-up-alt2"
+				icon={ rtl ? 'arrow-right-alt2' : 'arrow-left-alt2' }
 				label={ __(
 					'Previous suggestion',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -131,7 +123,7 @@ export default function Toolbar( {
 				onClick={ onPrev }
 			/>
 			<Button
-				icon="arrow-down-alt2"
+				icon={ rtl ? 'arrow-left-alt2' : 'arrow-right-alt2' }
 				label={ __(
 					'Next suggestion',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'

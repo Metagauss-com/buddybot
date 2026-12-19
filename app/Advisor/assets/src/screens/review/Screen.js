@@ -121,7 +121,6 @@ export default function Screen() {
 					listOpen={ listOpen }
 					onToggleList={ () => setListOpen( ! listOpen ) }
 					initialId={ args.suggestion }
-					onOpenList={ () => setView( 'list' ) }
 					onShortcuts={ () => setHelp( true ) }
 				/>
 			) }

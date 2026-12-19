@@ -646,6 +646,25 @@ export default function DecisionBar( { id, nextId, onAdvance, onChanged } ) {
 					) }
 				</span>
 			) }
+			<Button
+				variant="secondary"
+				icon="update"
+				disabled={ discardBlocked }
+				accessibleWhenDisabled
+				aria-describedby={ discardBlocked ? discardReasonId : undefined }
+				label={ __(
+					'Regenerate this suggestion',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+				showTooltip={ false }
+				className="bbai-decision__regenerate"
+				onClick={ () => setDialog( 'regen' ) }
+			>
+				{ __(
+					'Regenerate',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</Button>
 			<DiscardMenu
 				open={ menu }
 				onToggle={ setMenu }

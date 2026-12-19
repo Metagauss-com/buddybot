@@ -829,6 +829,28 @@ describe( 'review decisions', () => {
 		).toBeTruthy();
 	} );
 
+	it( 'DQ-36: Regenerate sits beside Discard and opens its dialog; no All suggestions link in the toolbar', async () => {
+		routes();
+		await mount();
+		const bar = screen.getByRole( 'toolbar', { name: 'Review toolbar' } );
+		expect(
+			within( bar ).queryByRole( 'button', { name: 'All suggestions' } )
+		).toBeNull();
+		expect(
+			within( bar ).getByRole( 'button', { name: 'Previous suggestion' } )
+		).toBeTruthy();
+		await act( async () => {
+			fireEvent.click(
+				within( bar ).getByRole( 'button', {
+					name: 'Regenerate this suggestion',
+				} )
+			);
+		} );
+		expect(
+			screen.getByRole( 'dialog', { name: 'Regenerate this suggestion?' } )
+		).toBeTruthy();
+	} );
+
 	it( 'run guard disables Apply and Discard', async () => {
 		routes( {
 			status: {
@@ -845,6 +867,11 @@ describe( 'review decisions', () => {
 		).toContain( 'A run is changing this suggestion.' );
 		const discard = screen.getByRole( 'button', { name: 'Discard' } );
 		expect( discard.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+		expect(
+			screen
+				.getByRole( 'button', { name: 'Regenerate this suggestion' } )
+				.getAttribute( 'aria-disabled' )
+		).toBe( 'true' );
 		await press( 'd' );
 		expect( screen.queryByRole( 'menu' ) ).toBeNull();
 		expect( await a11y( container ) ).toHaveNoViolations();

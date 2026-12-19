@@ -76,7 +76,13 @@ function useDecisionSave( id ) {
 	};
 }
 
-export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
+export default function Canvas( {
+	id,
+	prevId,
+	nextId,
+	mode = 'side',
+	onSwitchMode = null,
+} ) {
 	const { fetchDetail, keepDetail, setDecisions, setReview } =
 		useDispatch( STORE_NAME );
 	const { entry, adminUrl } = useSelect(
@@ -345,12 +351,27 @@ export default function Canvas( { id, prevId, nextId, mode = 'side' } ) {
 			</h2>
 			{ isEdit && (
 				<div className="bbai-canvas__meta">
-					<p className="bbai-canvas__hint">
-						{ __(
-							'Showing only the blocks BuddyBot wants to change',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					<div className="bbai-canvas__top">
+						<p className="bbai-canvas__hint">
+							{ __(
+								'Showing only the blocks BuddyBot wants to change',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</p>
+						{ onSwitchMode && (
+							<Button variant="link" onClick={ onSwitchMode }>
+								{ mode === 'side'
+									? __(
+											'Switch to stacked',
+											'buddybot-ai-custom-ai-assistant-and-chat-agent'
+										)
+									: __(
+											'Switch to side by side',
+											'buddybot-ai-custom-ai-assistant-and-chat-agent'
+										) }
+							</Button>
 						) }
-					</p>
+					</div>
 					<p className="bbai-canvas__counts">
 						<span>
 							{ sprintf(
