@@ -4,6 +4,7 @@
  * resolver's, so no plan name lives in JS (LIC-004). The price column appears only when the
  * payload carries prices (owner approval pending). Below 783 px each row is a card.
  */
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { cadenceText } from './util';
 import './plans.scss';
@@ -44,6 +45,35 @@ function checks( d ) {
 }
 
 /**
+ * Whether the wrapper scrolls sideways (WP-21c): drives the visible scroll hint.
+ *
+ * @param {Object} ref Wrapper ref.
+ * @return {boolean} True when the table is wider than its wrapper.
+ */
+export function useOverflowX( ref ) {
+	const [ over, setOver ] = useState( false );
+	useEffect( () => {
+		const el = ref.current;
+		if ( ! el ) {
+			return undefined;
+		}
+		const check = () => setOver( el.scrollWidth > el.clientWidth + 1 );
+		check();
+		if ( typeof window.ResizeObserver !== 'function' ) {
+			window.addEventListener( 'resize', check );
+			return () => window.removeEventListener( 'resize', check );
+		}
+		const ro = new window.ResizeObserver( check );
+		ro.observe( el );
+		if ( el.firstElementChild ) {
+			ro.observe( el.firstElementChild );
+		}
+		return () => ro.disconnect();
+	}, [ ref ] );
+	return over;
+}
+
+/**
  * @param {Object}   props         Props.
  * @param {Object[]} props.plans   `plans[]` from /entitlements.
  * @param {boolean}  props.compact Fewer columns (popover).
@@ -51,6 +81,8 @@ function checks( d ) {
  * @return {Element|null} Table.
  */
 export default function PlansTable( { plans, compact = false, tour } ) {
+	const wrap = useRef( null );
+	const over = useOverflowX( wrap );
 	if ( ! Array.isArray( plans ) || plans.length === 0 ) {
 		return null;
 	}
@@ -214,56 +246,79 @@ export default function PlansTable( { plans, compact = false, tour } ) {
 	}
 	const shown = cols.filter( ( c ) => ! ( compact && c.skipCompact ) );
 	return (
-		<table
-			className={ `bbai-plans-table${ compact ? ' is-compact' : '' }` }
-			data-bbai-tour={ tour }
-		>
-			<caption className="screen-reader-text">
-				{ __(
+		<>
+			<div
+				className="bbai-plans-table-wrap"
+				ref={ wrap }
+				role="region"
+				tabIndex={ 0 }
+				aria-label={ __(
 					'What each plan includes',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-			</caption>
-			<thead>
-				<tr>
-					<th scope="col">
+			>
+				<table
+					className={ `bbai-plans-table${ compact ? ' is-compact' : '' }` }
+					data-bbai-tour={ tour }
+				>
+					<caption className="screen-reader-text">
 						{ __(
-							'Plan',
+							'What each plan includes',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
-					</th>
-					{ shown.map( ( c ) => (
-						<th key={ c.id } scope="col">
-							{ c.head }
-						</th>
-					) ) }
-				</tr>
-			</thead>
-			<tbody>
-				{ plans.map( ( p ) => (
-					<tr
-						key={ p.plan }
-						className={ p.current ? 'is-current' : undefined }
-					>
-						<th scope="row">
-							{ p.label }
-							{ p.current && (
-								<span className="bbai-plans-table__you">
-									{ __(
-										'Your plan',
-										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col">
+								{ __(
+									'Plan',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</th>
+							{ shown.map( ( c ) => (
+								<th key={ c.id } scope="col">
+									{ c.head }
+								</th>
+							) ) }
+						</tr>
+					</thead>
+					<tbody>
+						{ plans.map( ( p ) => (
+							<tr
+								key={ p.plan }
+								className={
+									p.current ? 'is-current' : undefined
+								}
+							>
+								<th scope="row">
+									{ p.label }
+									{ p.current && (
+										<span className="bbai-plans-table__you">
+											{ __(
+												'Your plan',
+												'buddybot-ai-custom-ai-assistant-and-chat-agent'
+											) }
+										</span>
 									) }
-								</span>
-							) }
-						</th>
-						{ shown.map( ( c ) => (
-							<td key={ c.id } data-label={ c.head }>
-								{ c.cell( p ) }
-							</td>
+								</th>
+								{ shown.map( ( c ) => (
+									<td key={ c.id } data-label={ c.head }>
+										{ c.cell( p ) }
+									</td>
+								) ) }
+							</tr>
 						) ) }
-					</tr>
-				) ) }
-			</tbody>
-		</table>
+					</tbody>
+				</table>
+			</div>
+			{ over && (
+				<p className="bbai-plans-table__hint">
+					{ __(
+						'Scroll sideways to see every column.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			) }
+		</>
 	);
 }

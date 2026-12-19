@@ -1,13 +1,24 @@
 // Plans UI (WP-20c): comparison table, allowance meters, plan meter popover.
 // Theme accent tokens and the spacing scale only (no hard-coded blues).
 
+// Own scroll area (WP-21c): the table keeps a readable width per column and
+// scrolls sideways in here; below 783 px each row is a card.
+.bbai-plans-table-wrap {
+	overflow-x: auto;
+	max-inline-size: 100%;
+}
+
 .bbai-plans-table {
 	inline-size: 100%;
+	min-inline-size: 760px;
 	border-collapse: collapse;
 	font-size: 13px;
 
 	th,
 	td {
+		overflow-wrap: normal;
+		word-break: keep-all;
+		hyphens: manual;
 		padding-block: var(--bbai-row-pad-y, 16px);
 		padding-inline: 12px;
 		border-block-end: 1px solid #f0f0f1;
@@ -24,7 +35,12 @@
 		font-weight: 600;
 	}
 
+	tbody th {
+		min-inline-size: 11ch;
+	}
+
 	&.is-compact {
+		min-inline-size: 480px;
 
 		th,
 		td {
@@ -44,6 +60,12 @@
 		font-weight: 400;
 	}
 
+	&__hint {
+		margin-block: 4px 0;
+		color: #50575e;
+		font-size: 12px;
+	}
+
 	&__list {
 		margin: 0;
 		padding: 0;
@@ -53,7 +75,9 @@
 
 @media (max-width: 782px) {
 
-	.bbai-plans-table {
+	.bbai-plans-table,
+	.bbai-plans-table.is-compact {
+		min-inline-size: 0;
 
 		thead {
 			display: none;

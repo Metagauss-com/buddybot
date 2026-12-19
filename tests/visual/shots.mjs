@@ -643,6 +643,39 @@ function measure( shellPad ) {
 				}
 			}
 		}
+		// word-broken (WP-21c): a word whose letters sit on more than one line, i.e. the line
+		// break fell inside the word because its box is narrower than the word. Breaks after a
+		// hyphen or slash are allowed, so words are cut into segments there first.
+		let broken = 0;
+		const w3 = document.createTreeWalker( root, NodeFilter.SHOW_TEXT );
+		while ( w3.nextNode() && broken < 12 ) {
+			const t = w3.currentNode;
+			const host = t.parentElement;
+			if ( ! t.nodeValue.trim() || ! host || ! shown( host ) || host.closest( 'script, style, svg, option, textarea, .screen-reader-text, .components-visually-hidden, .bbai-beacon-host' ) ) {
+				continue;
+			}
+			const whole = document.createRange();
+			whole.selectNodeContents( t );
+			if ( new Set( [ ...whole.getClientRects() ].map( ( r ) => Math.round( r.top ) ) ).size < 2 ) {
+				continue; // Single line: nothing can be broken.
+			}
+			for ( const m of t.nodeValue.matchAll( /\S+/g ) ) {
+				const parts = m[ 0 ].split( /(?<=[-\u2010\u2013\/])/ );
+				let at = m.index;
+				for ( const part of parts ) {
+					const rg = document.createRange();
+					rg.setStart( t, at );
+					rg.setEnd( t, at + part.length );
+					at += part.length;
+					const rows = new Set( [ ...rg.getClientRects() ].filter( ( r ) => r.width > 0 ).map( ( r ) => Math.round( r.top ) ) );
+					if ( part.length > 2 && rows.size > 1 ) {
+						flags.push( { check: 'word-broken', detail: `"${ m[ 0 ].slice( 0, 30 ) }" breaks inside the word over ${ rows.size } lines in ${ desc( host ) } (width ${ Math.round( host.getBoundingClientRect().width ) }px)` } );
+						broken++;
+						break;
+					}
+				}
+			}
+		}
 		// tab-row-wrapped: tabs of one tab strip must share one top.
 		root.querySelectorAll( '.nav-tab-wrapper' ).forEach( ( nav ) => {
 			const tabs = [ ...nav.querySelectorAll( ':scope > .nav-tab' ) ].filter( shown );

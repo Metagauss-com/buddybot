@@ -86,6 +86,7 @@ shots site are aborted.
 | `content-narrow` | main content column under half the shell width at >= 960px |
 | `layout-shift` | CLS over 0.05 within 2 s after load (measured before the capture); the detail lists up to 8 moving nodes as `tag.class y old->new h old->new (entry value)` |
 | `settings-jump` | a Settings section whose content left, content width or shell width differs from Connections |
+| `word-broken` | a word whose letters sit on more than one line (the break fell inside the word because its box is narrower than the word); breaks after a hyphen or slash are allowed (WP-21c) |
 | `tour-*` | popover under 280px wide, text clipped or overflowing, or outside the viewport |
 
 ## Mockups (WP-QA-c)
