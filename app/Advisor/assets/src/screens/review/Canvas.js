@@ -28,6 +28,25 @@ import UndoApplied from './UndoApplied';
 import { blockCount, renderSafe } from './safeMarkup';
 import { displayTitle } from './util';
 
+let keyboardUsed = false;
+if ( typeof document !== 'undefined' ) {
+	document.addEventListener( 'keydown', () => ( keyboardUsed = true ), true );
+	document.addEventListener(
+		'pointerdown',
+		() => ( keyboardUsed = false ),
+		true
+	);
+}
+
+/**
+ * True when the last input was a key press (reset by the next pointer press).
+ *
+ * @return {boolean} Keyboard in use.
+ */
+function keyboardWasUsed() {
+	return keyboardUsed;
+}
+
 /**
  * Debounced whole-list PATCH of decisions; one request in flight, the latest list wins.
  *
@@ -115,11 +134,19 @@ export default function Canvas( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- once per load.
 	}, [ loaded, nextId ] );
 
-	// Focus the heading on selection change once it exists.
+	// Focus the heading on selection change once it exists. The ring stays hidden when the
+	// last input was not the keyboard (page load, a click in the queue); keyboard users keep
+	// it (WP-QA-d11, DQ-30).
 	useEffect( () => {
-		if ( loaded && heading.current ) {
-			heading.current.focus();
+		const el = heading.current;
+		if ( loaded && el ) {
+			el.classList.toggle( 'is-quiet', ! keyboardWasUsed() );
+			el.focus();
+			const clear = () => el.classList.remove( 'is-quiet' );
+			el.addEventListener( 'blur', clear, { once: true } );
+			return () => el.removeEventListener( 'blur', clear );
 		}
+		return undefined;
 	}, [ loaded, id ] );
 
 	if ( ! id ) {

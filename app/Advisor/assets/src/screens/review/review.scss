@@ -307,7 +307,8 @@
 		outline-offset: 2px;
 	}
 
-	&:focus:not(:focus-visible) {
+	&:focus:not(:focus-visible),
+	&.is-quiet:focus {
 		outline: none;
 	}
 }
@@ -403,10 +404,11 @@
 	}
 
 	// Pressed = the current decision (accent fill; text says Accept/Reject too).
-	&__btn[aria-pressed="true"] {
+	&__controls .components-button.bbai-change__btn[aria-pressed="true"] {
 		background: var(--bbai-accent);
 		border-color: var(--bbai-accent);
 		color: #fff;
+		box-shadow: none;
 	}
 
 	&__note {
@@ -689,11 +691,29 @@
 	}
 }
 
+// The bar sits beside the tabs only where both always fit; below that it
+// takes its own row. Its height is reserved so the chip, meter and button
+// arriving with their data never move the screen (WP-QA-d11).
+@media (min-width: 1300px) {
+
+	.bbai-review-head {
+		flex-wrap: nowrap;
+	}
+}
+
+@media (max-width: 1299px) {
+
+	.bbai-review-head .bbai-review-nav {
+		flex-basis: 100%;
+	}
+}
+
 .bbai-review-bar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px 16px;
+	min-block-size: 40px;
 	padding-block-end: 4px;
 
 	.bbai-meter {

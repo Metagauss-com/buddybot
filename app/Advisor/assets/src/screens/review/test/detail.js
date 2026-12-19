@@ -233,6 +233,10 @@ describe( 'suggestion detail', () => {
 		).toHaveLength( 0 );
 		expect( within( side ).queryByText( /Estimated gain/ ) ).toBeNull();
 		expect( document.activeElement.id ).toBe( 'bbai-canvas-title' );
+		// DQ-30: focus on load shows no ring (no key pressed yet); the heading stays focusable.
+		expect( document.activeElement.classList.contains( 'is-quiet' ) ).toBe(
+			true
+		);
 		expect( await a11y( container ) ).toHaveNoViolations();
 	} );
 
