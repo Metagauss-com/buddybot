@@ -59,6 +59,7 @@ export default function NoticeItem( {
 	notice,
 	headingLevel = 3,
 	compact = false,
+	variant = '',
 } ) {
 	const adminUrl = useSelect(
 		( select ) => select( STORE_NAME ).getBoot().adminUrl || '',
@@ -68,6 +69,9 @@ export default function NoticeItem( {
 	const toast = useToast();
 	const H = `h${ headingLevel }`;
 	const isTask = notice.type === 'manual_task';
+	// Task card (DQ-19): the Needs you card already names the type, so the meta line
+	// drops it.
+	const asTask = variant === 'task';
 	const link = isTask ? '' : safeAdminLink( notice.link, adminUrl );
 
 	const run = async ( op ) => {
@@ -95,13 +99,17 @@ export default function NoticeItem( {
 
 	return (
 		<li
-			className={ `bbai-notice${ notice.read ? '' : ' is-unread' }` }
+			className={ `bbai-notice${ asTask ? ' bbai-notice--task' : '' }${
+				notice.read ? '' : ' is-unread'
+			}` }
 			data-id={ notice.id }
 		>
 			<p className="bbai-notice__meta">
-				<span className="bbai-notice__type">
-					{ typeLabel( notice.type ) }
-				</span>
+				{ ! asTask && (
+					<span className="bbai-notice__type">
+						{ typeLabel( notice.type ) }
+					</span>
+				) }
 				{ ! notice.read && (
 					<span className="bbai-notice__tag">
 						{ __(

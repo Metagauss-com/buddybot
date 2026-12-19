@@ -432,8 +432,27 @@ export function NeedsYou() {
 					'Needs you',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
+				{ items.length > 0 && (
+					<>
+						<span className="bbai-count" aria-hidden="true">
+							{ items.length }
+						</span>
+						<span className="screen-reader-text">
+							{ sprintf(
+								/* translators: %d: number of open tasks. */
+								_n(
+									'%d task',
+									'%d tasks',
+									items.length,
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								items.length
+							) }
+						</span>
+					</>
+				) }
 			</h2>
-			<p>
+			<p className="bbai-card__muted bbai-card__note">
 				{ __(
 					'Steps only you can do. BuddyBot cannot do these for you.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -456,9 +475,9 @@ export function NeedsYou() {
 				</p>
 			) }
 			{ items.length > 0 && (
-				<ul className="bbai-notices">
+				<ul className="bbai-notices bbai-notices--tasks">
 					{ items.map( ( n ) => (
-						<NoticeItem key={ n.id } notice={ n } />
+						<NoticeItem key={ n.id } notice={ n } variant="task" />
 					) ) }
 				</ul>
 			) }

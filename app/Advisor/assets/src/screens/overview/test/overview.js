@@ -499,6 +499,40 @@ describe( 'opportunities numbers (DQ-18)', () => {
 	} );
 } );
 
+describe( 'needs you task cards (DQ-19)', () => {
+	it( 'renders task cards with a count and no type tag', async () => {
+		const task = {
+			id: 7,
+			type: 'manual_task',
+			group: 'needs_you',
+			title: 'Replace the hero image',
+			body: 'BuddyBot cannot replace images.',
+			read: false,
+			done: false,
+			steps: [],
+			created_gmt: '2026-12-15 10:00:00',
+		};
+		routes( {
+			'GET /notices': {
+				json: () => Promise.resolve( [ task ] ),
+				headers: { get: () => '1' },
+			},
+		} );
+		const { container } = renderWith( Overview, BOOT );
+		const title = await screen.findByText( 'Replace the hero image' );
+		const card = title.closest( 'li' );
+		expect( card.className ).toContain( 'bbai-notice--task' );
+		expect( card.querySelector( '.bbai-notice__type' ) ).toBeNull();
+		expect(
+			container.querySelector( '.bbai-needs .bbai-count' ).textContent
+		).toBe( '1' );
+		expect( screen.getByText( '1 task' ) ).toBeTruthy();
+		expect(
+			await axe( container.querySelector( '.bbai-needs' ) )
+		).toHaveNoViolations();
+	} );
+} );
+
 describe( 'store isRunActive (D-126)', () => {
 	it( 'is false for the id-0 placeholder and true for a running run', () => {
 		const s = ( run ) => ( { status: { data: { active_run: run } } } );

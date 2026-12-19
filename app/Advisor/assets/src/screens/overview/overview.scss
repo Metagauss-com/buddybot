@@ -284,3 +284,58 @@
 	text-align: center;
 	vertical-align: 1px;
 }
+
+// Needs you (WP-QA-d8, DQ-19): each item a task card in core warning colours,
+// count badge beside the heading.
+.bbai-count {
+	display: inline-block;
+	box-sizing: border-box;
+	min-inline-size: 18px;
+	block-size: 18px;
+	margin-inline-start: 6px;
+	padding-inline: 5px;
+	border-radius: 9px;
+	background: #996800;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	text-align: center;
+	vertical-align: 2px;
+}
+
+.bbai-card__note {
+	margin-block: 0 12px;
+	font-size: 12px;
+}
+
+.bbai-notice--task {
+	margin-block-end: 8px;
+	padding: 12px;
+	border: 1px solid #dba617;
+	background: #fcf9e8;
+
+	&:last-child {
+		margin-block-end: 0;
+	}
+
+	.bbai-notice__meta {
+		font-size: 12px;
+	}
+
+	.bbai-notice__title {
+		margin-block: 4px;
+		font-weight: 600;
+	}
+
+	.bbai-notice__body,
+	.bbai-notice__ask,
+	.bbai-notice__task p {
+		margin-block: 4px 8px;
+	}
+
+	.bbai-notice__actions {
+		align-items: center;
+		margin-block-start: 8px;
+	}
+}
