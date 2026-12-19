@@ -151,8 +151,12 @@ class DemoCommandTest extends RestTestCase {
 		$this->assertSame( 200, $dash->get_status() );
 		$d = $dash->get_data();
 		$this->assertGreaterThan( 0, $d['kpis']['clicks_w0'] );
-		$this->assertGreaterThan( 0, $d['opportunities']['losing_traffic']['count'] );
-		$this->assertGreaterThan( 0, $d['opportunities']['competing_pages']['count'] );
+		// Free plan (H-03): the premium lists are empty and flagged locked; the demo rows stay in the database.
+		$this->assertSame( 0, $d['opportunities']['losing_traffic']['count'] );
+		$this->assertTrue( $d['opportunities']['losing_traffic']['locked'] );
+		$this->assertSame( 0, $d['opportunities']['competing_pages']['count'] );
+		$this->assertTrue( $d['opportunities']['competing_pages']['locked'] );
+		$this->assertGreaterThan( 0, $d['opportunities']['close_to_page_one']['count'] );
 		$this->assertSame( $m['keys']['run_failed'], $d['status']['last_run']['id'] );
 
 		$out      = $this->req( 'GET', '/outcomes' )->get_data();

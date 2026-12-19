@@ -375,8 +375,11 @@ function OppTable( { name, rows } ) {
 	);
 }
 
-export function Opportunities( { lists, boot } ) {
-	const decay = hasFeature( boot, 'detector.content_decay' );
+export function Opportunities( { lists, locked, boot } ) {
+	// The server also answers `locked` per list (H-03); either signal shows the S10 sentence.
+	const decay =
+		hasFeature( boot, 'detector.content_decay' ) &&
+		! ( locked && locked.losing_traffic );
 	const l = lists || {};
 	return (
 		<section className="bbai-card bbai-opportunities" data-bbai-tour="opps">
@@ -410,7 +413,7 @@ export function Opportunities( { lists, boot } ) {
 						return (
 							<p className="bbai-gated">
 								{ __(
-									'Pages losing traffic is a Plus plan feature.',
+									'Checks for pages losing traffic are part of the Plus plan.',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 							</p>
@@ -432,8 +435,10 @@ export function Opportunities( { lists, boot } ) {
 	);
 }
 
-export function Competing( { rows, boot } ) {
-	const on = hasFeature( boot, 'detector.cannibalisation' );
+export function Competing( { rows, locked, boot } ) {
+	const on =
+		hasFeature( boot, 'detector.cannibalisation' ) &&
+		! ( locked && locked.competing_pages );
 	const list = on && Array.isArray( rows ) ? rows : [];
 	return (
 		<section className="bbai-card bbai-competing">
@@ -446,7 +451,7 @@ export function Competing( { rows, boot } ) {
 			{ ! on && (
 				<p className="bbai-gated">
 					{ __(
-						'Competing pages is a Pro plan feature.',
+						'Competing-page checks are part of the Pro plan.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>

@@ -199,16 +199,41 @@ describe( 'overview', () => {
 		).toBe( 'est_abc' );
 	} );
 
+	it( 'a locked flag from the server shows the sentence even when the boot says the feature is on', async () => {
+		routes( {
+			'GET /insights': {
+				...INSIGHTS,
+				locked: { losing_traffic: true, competing_pages: true },
+			},
+		} );
+		renderWith( Overview, {
+			...BOOT,
+			features: {
+				'detector.content_decay': true,
+				'detector.cannibalisation': true,
+			},
+		} );
+		await screen.findByText(
+			'Competing-page checks are part of the Pro plan.'
+		);
+		fireEvent.click(
+			screen.getByRole( 'tab', { name: 'Losing traffic' } )
+		);
+		await screen.findByText(
+			'Checks for pages losing traffic are part of the Plus plan.'
+		);
+	} );
+
 	it( 'gated sections show the sentence and no rows', async () => {
 		routes();
 		renderWith( Overview, BOOT );
-		await screen.findByText( 'Competing pages is a Pro plan feature.' );
+		await screen.findByText( 'Competing-page checks are part of the Pro plan.' );
 		expect( screen.queryByText( /secret phrase/ ) ).toBeNull();
 		fireEvent.click(
 			screen.getByRole( 'tab', { name: 'Losing traffic' } )
 		);
 		await screen.findByText(
-			'Pages losing traffic is a Plus plan feature.'
+			'Checks for pages losing traffic are part of the Plus plan.'
 		);
 		expect( screen.queryByText( /down from/ ) ).toBeNull();
 	} );
@@ -261,7 +286,7 @@ describe( 'overview', () => {
 				'detector.cannibalisation': false,
 			},
 		} );
-		await screen.findByText( 'Competing pages is a Pro plan feature.' );
+		await screen.findByText( 'Competing-page checks are part of the Pro plan.' );
 		fireEvent.click(
 			screen.getByRole( 'tab', { name: 'Losing traffic' } )
 		);
@@ -269,7 +294,7 @@ describe( 'overview', () => {
 			await screen.findByText( '1 clicks, down from 9' )
 		).toBeTruthy();
 		expect(
-			screen.queryByText( 'Pages losing traffic is a Plus plan feature.' )
+			screen.queryByText( 'Checks for pages losing traffic are part of the Plus plan.' )
 		).toBeNull();
 	} );
 

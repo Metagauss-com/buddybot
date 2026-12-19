@@ -38,7 +38,15 @@ class PostRefRoutesTest extends RestTestCase {
 		add_filter( 'bbai_capability', array( self::class, 'review_read' ), 10, 2 );
 	}
 
+	/** @var mixed Entitlements service to put back after a test that swapped it. */
+	private $restore_ent = null;
+
 	public function tear_down() {
+		if ( null !== $this->restore_ent ) {
+			$orig = $this->restore_ent;
+			\BuddyBot\Advisor\Bootstrap::container()->set( 'entitlements', fn() => $orig );
+			$this->restore_ent = null;
+		}
 		delete_transient( StatusController::INSIGHTS_KEY );
 		wp_set_current_user( $this->admin );
 		parent::tear_down();
@@ -114,6 +122,10 @@ class PostRefRoutesTest extends RestTestCase {
 	}
 
 	public function test_insights_rows_per_capability_and_cache_holds_no_titles() {
+		// The competing list is plan gated (H-03): this test is about post titles, so give it a plan that has the feature.
+		$orig = \BuddyBot\Advisor\Bootstrap::container()->get( 'entitlements' );
+		\BuddyBot\Advisor\Bootstrap::container()->set( 'entitlements', fn() => new \BuddyBot\Advisor\Tests\Doubles\FakeEntitlement() );
+		$this->restore_ent = $orig;
 		$cached = array(
 			'lists'         => array(
 				'close_to_page_one'         => array(

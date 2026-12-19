@@ -39,6 +39,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class StatusController {
 
 	public const QUALITIES      = array( 'economy', 'balanced', 'premium' );
+	public const GATED_LISTS    = array(
+		'losing_traffic'  => 'detector.content_decay',
+		'competing_pages' => 'detector.cannibalisation',
+	);
 	public const TASKS          = array( 'consent', 'google', 'ai', 'voice', 'budget', 'estimate', 'finish' );
 	public const STORED_TASKS   = array( 'voice', 'budget', 'finish' );
 	public const UI_MAX_BYTES   = 4096;
@@ -427,9 +431,34 @@ final class StatusController {
 	 * @return array
 	 */
 	public static function insights() {
-		$i          = self::insights_data();
-		$i['lists'] = self::with_posts( $i['lists'] );
+		$i           = self::insights_data();
+		$gated       = self::gate_lists( $i['lists'] );
+		$i['lists']  = self::with_posts( $gated['lists'] );
+		$i['locked'] = $gated['locked'];
 		return $i;
+	}
+
+	/**
+	 * Plan gating of the two premium lists (UIX-043, H-03): a plan without the detector feature gets an
+	 * empty list and a `locked` flag. Decided per request through Entitlements::can() (never by a
+	 * premium class), after the shared cache, so a plan change shows at once.
+	 *
+	 * @param array $lists Lists from the cache.
+	 * @return array{lists:array,locked:array}
+	 */
+	private static function gate_lists( array $lists ): array {
+		$ent    = self::service( 'entitlements' );
+		$locked = array();
+		foreach ( self::GATED_LISTS as $list => $feature ) {
+			$locked[ $list ] = null === $ent || ! $ent->can( $feature );
+			if ( $locked[ $list ] ) {
+				$lists[ $list ] = array();
+			}
+		}
+		return array(
+			'lists'  => $lists,
+			'locked' => $locked,
+		);
 	}
 
 	/**
@@ -455,13 +484,17 @@ final class StatusController {
 	 * @return array
 	 */
 	public static function dashboard() {
-		$i    = self::insights_data();
-		$opps = array();
-		foreach ( $i['lists'] as $name => $rows ) {
+		$i     = self::insights_data();
+		$gated = self::gate_lists( $i['lists'] );
+		$opps  = array();
+		foreach ( $gated['lists'] as $name => $rows ) {
 			$opps[ $name ] = array(
 				'count' => count( $rows ),
 				'top'   => self::with_posts( array( $name => array_slice( $rows, 0, 3 ) ) )[ $name ],
 			);
+			if ( isset( $gated['locked'][ $name ] ) ) {
+				$opps[ $name ]['locked'] = $gated['locked'][ $name ];
+			}
 		}
 		$last = self::runs()->search( array( 'status' => RunRepository::FINAL_STATUSES ), 'id', 'DESC', 1, 0 );
 		return array(

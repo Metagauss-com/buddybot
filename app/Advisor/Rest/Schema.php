@@ -353,6 +353,7 @@ final class Schema {
 			),
 			'Insights'       => array(
 				'lists'         => $obj,
+				'locked'        => $obj,
 				'kpis'          => $obj,
 				'generated_gmt' => $str,
 			),

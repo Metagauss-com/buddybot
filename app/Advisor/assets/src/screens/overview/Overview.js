@@ -291,13 +291,18 @@ export default function Overview() {
 					</div>
 					<Kpis kpis={ ins.kpis } adminUrl={ boot.adminUrl } />
 					<div className="bbai-row bbai-row--main">
-						<Opportunities lists={ ins.lists } boot={ boot } />
+						<Opportunities
+							lists={ ins.lists }
+							locked={ ins.locked }
+							boot={ boot }
+						/>
 						<div className="bbai-side">
 							<NeedsYou />
 							<Competing
 								rows={
 									ins.lists ? ins.lists.competing_pages : []
 								}
+								locked={ ins.locked }
 								boot={ boot }
 							/>
 						</div>
