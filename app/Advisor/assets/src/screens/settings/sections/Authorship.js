@@ -13,6 +13,7 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { FieldError, Select, Text, Toggle, useDraft } from '../fields';
+import Card from '../Card';
 import { fieldId } from '../util';
 
 function useCore( path ) {
@@ -80,161 +81,171 @@ export default function Authorship() {
 	];
 	return (
 		<>
-			<div className="bbai-field">
-				<RadioControl
-					id={ fieldId( 'authorship' ) }
-					label={ __(
-						'Assignment',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-					help={ __(
-						'Applies to new posts only. Edits keep the original author.',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-					selected={ a.mode }
-					options={ [
-						'approver',
-						'single',
-						'round_robin',
-						'per_category',
-					].map( ( m ) => ( { value: m, label: modeName( m ) } ) ) }
-					onChange={ ( m ) => update( { mode: m } ) }
-				/>
-				<FieldError k="authorship" />
-			</div>
-			{ needsUsers && (
-				<fieldset className="bbai-fieldset">
-					<legend>
-						{ __(
-							'Credited authors',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</legend>
-					<p className="description">
-						{ __(
-							'Pick one or more existing users. BuddyBot never creates fake people.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</p>
-					{ users.map( ( u ) => (
-						<CheckboxControl
-							__nextHasNoMarginBottom
-							key={ u.id }
-							label={ u.name }
-							checked={ ids.includes( u.id ) }
-							onChange={ ( on ) =>
-								update( {
-									user_ids: on
-										? [ ...ids, u.id ]
-										: ids.filter( ( x ) => x !== u.id ),
-								} )
-							}
-						/>
-					) ) }
-				</fieldset>
-			) }
-			{ a.mode === 'per_category' && (
-				<fieldset className="bbai-fieldset">
-					<legend>
-						{ __(
-							'Author per category',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</legend>
-					{ cats.map( ( c ) => (
-						<SelectControl
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-							key={ c.id }
-							label={ c.name }
-							value={ map[ c.id ] ? String( map[ c.id ] ) : '' }
-							options={ userOptions }
-							onChange={ ( v ) => {
-								const next = { ...map };
-								if ( v ) {
-									next[ c.id ] = Number( v );
-								} else {
-									delete next[ c.id ];
-								}
-								update( { category_map: next } );
-							} }
-						/>
-					) ) }
-				</fieldset>
-			) }
-			{ a.mode !== 'approver' && (
-				<SelectControl
-					__nextHasNoMarginBottom
-					__next40pxDefaultSize
-					label={ __(
-						'If no author fits',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-					value={
-						a.fallback_user_id ? String( a.fallback_user_id ) : ''
-					}
-					options={ userOptions }
-					onChange={ ( v ) =>
-						update( { fallback_user_id: v ? Number( v ) : 0 } )
-					}
-				/>
-			) }
-			<h3>
-				{ __(
-					'AI-assisted note',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</h3>
-			<Toggle
-				k="disclosure_enabled"
-				label={ __(
-					'Show an AI-assisted note',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'Adds a short note at the end of posts that used AI drafting. Google does not require this. Some laws may require it for your readers, so check your local rules.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			/>
-			{ !! value( 'disclosure_enabled' ) && (
-				<>
-					<Text
-						k="disclosure_text"
-						maxLength={ 200 }
+			<Card>
+				<div className="bbai-field">
+					<RadioControl
+						id={ fieldId( 'authorship' ) }
 						label={ __(
-							'Note text',
+							'Assignment',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 						help={ __(
-							'Up to 200 characters. Leave empty for the default note.',
+							'Applies to new posts only. Edits keep the original author.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
-					/>
-					<Select
-						k="disclosure_scope"
-						label={ __(
-							'Add the note to',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
+						selected={ a.mode }
 						options={ [
-							{
-								value: 'new_only',
-								label: __(
-									'New posts only',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								),
-							},
-							{
-								value: 'new_and_edited',
-								label: __(
-									'New posts and edited posts',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								),
-							},
-						] }
+							'approver',
+							'single',
+							'round_robin',
+							'per_category',
+						].map( ( m ) => ( {
+							value: m,
+							label: modeName( m ),
+						} ) ) }
+						onChange={ ( m ) => update( { mode: m } ) }
 					/>
-				</>
-			) }
+					<FieldError k="authorship" />
+				</div>
+				{ needsUsers && (
+					<fieldset className="bbai-fieldset">
+						<legend>
+							{ __(
+								'Credited authors',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</legend>
+						<p className="description">
+							{ __(
+								'Pick one or more existing users. BuddyBot never creates fake people.',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</p>
+						{ users.map( ( u ) => (
+							<CheckboxControl
+								__nextHasNoMarginBottom
+								key={ u.id }
+								label={ u.name }
+								checked={ ids.includes( u.id ) }
+								onChange={ ( on ) =>
+									update( {
+										user_ids: on
+											? [ ...ids, u.id ]
+											: ids.filter( ( x ) => x !== u.id ),
+									} )
+								}
+							/>
+						) ) }
+					</fieldset>
+				) }
+				{ a.mode === 'per_category' && (
+					<fieldset className="bbai-fieldset">
+						<legend>
+							{ __(
+								'Author per category',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</legend>
+						{ cats.map( ( c ) => (
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								key={ c.id }
+								label={ c.name }
+								value={
+									map[ c.id ] ? String( map[ c.id ] ) : ''
+								}
+								options={ userOptions }
+								onChange={ ( v ) => {
+									const next = { ...map };
+									if ( v ) {
+										next[ c.id ] = Number( v );
+									} else {
+										delete next[ c.id ];
+									}
+									update( { category_map: next } );
+								} }
+							/>
+						) ) }
+					</fieldset>
+				) }
+				{ a.mode !== 'approver' && (
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __(
+							'If no author fits',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+						value={
+							a.fallback_user_id
+								? String( a.fallback_user_id )
+								: ''
+						}
+						options={ userOptions }
+						onChange={ ( v ) =>
+							update( { fallback_user_id: v ? Number( v ) : 0 } )
+						}
+					/>
+				) }
+			</Card>
+			<Card
+				title={ __(
+					'AI-assisted note',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			>
+				<Toggle
+					k="disclosure_enabled"
+					label={ __(
+						'Show an AI-assisted note',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'Adds a short note at the end of posts that used AI drafting. Google does not require this. Some laws may require it for your readers, so check your local rules.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				/>
+				{ !! value( 'disclosure_enabled' ) && (
+					<>
+						<Text
+							k="disclosure_text"
+							maxLength={ 200 }
+							label={ __(
+								'Note text',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+							help={ __(
+								'Up to 200 characters. Leave empty for the default note.',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						/>
+						<Select
+							k="disclosure_scope"
+							label={ __(
+								'Add the note to',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+							options={ [
+								{
+									value: 'new_only',
+									label: __(
+										'New posts only',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+								{
+									value: 'new_and_edited',
+									label: __(
+										'New posts and edited posts',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+							] }
+						/>
+					</>
+				) }
+			</Card>
 		</>
 	);
 }

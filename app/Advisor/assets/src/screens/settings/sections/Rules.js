@@ -14,6 +14,7 @@ import { request } from '../../../api/client';
 import ConfirmDialog from '../../../shell/ConfirmDialog';
 import TaskError from '../../setup/TaskError';
 import { FieldError, Text, Toggle, useDraft } from '../fields';
+import Card from '../Card';
 
 const SKIP_TYPES = [ 'attachment', 'nav_menu_item', 'wp_block', 'wp_template' ];
 
@@ -66,8 +67,8 @@ function Discards( { rows } ) {
 	};
 	return (
 		<>
-			<h3>
-				{ sprintf(
+			<Card
+				title={ sprintf(
 					/* translators: %d: number of blocked ideas. */
 					__(
 						'Never regenerate (%d)',
@@ -75,88 +76,92 @@ function Discards( { rows } ) {
 					),
 					rows.length
 				) }
-			</h3>
-			<p className="description">
-				{ __(
-					'Ideas you discarded permanently. Restore one to let BuddyBot suggest it again.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
-			{ ! rows.length && (
-				<p>
+			>
+				<p className="description">
 					{ __(
-						'Nothing blocked. Ideas you discard permanently will appear here.',
+						'Ideas you discarded permanently. Restore one to let BuddyBot suggest it again.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
-			) }
-			<ul className="bbai-settings-list">
-				{ rows.map( ( d ) => (
-					<li key={ d.id }>
-						<span>
-							<strong>
-								{ d.edit_link ? (
-									<a href={ d.edit_link }>
-										{ d.title || `#${ d.id }` }
-									</a>
-								) : (
-									d.title || `#${ d.id }`
-								) }
-							</strong>{ ' ' }
-							<span>
-								{ sprintf(
-									/* translators: %s: date. */
-									__(
-										'Discarded %s',
-										'buddybot-ai-custom-ai-assistant-and-chat-agent'
-									),
-									String( d.created_gmt || '' ).slice( 0, 10 )
-								) }
-							</span>
-						</span>
-						<Button
-							variant="secondary"
-							onClick={ () => setTarget( d ) }
-							aria-label={ sprintf(
-								/* translators: %s: idea title. */
-								__(
-									'Restore %s',
-									'buddybot-ai-custom-ai-assistant-and-chat-agent'
-								),
-								d.title || `#${ d.id }`
-							) }
-						>
-							{ __(
-								'Restore',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							) }
-						</Button>
-					</li>
-				) ) }
-			</ul>
-			{ target && (
-				<ConfirmDialog
-					title={ __(
-						'Restore this idea?',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-					confirmLabel={ __(
-						'Restore',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-					isBusy={ busy }
-					onCancel={ () => setTarget( null ) }
-					onConfirm={ restore }
-				>
+				{ ! rows.length && (
 					<p>
 						{ __(
-							'BuddyBot may suggest it again in a future run.',
+							'Nothing blocked. Ideas you discard permanently will appear here.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>
-					<TaskError error={ error } />
-				</ConfirmDialog>
-			) }
+				) }
+				<ul className="bbai-settings-list">
+					{ rows.map( ( d ) => (
+						<li key={ d.id }>
+							<span>
+								<strong>
+									{ d.edit_link ? (
+										<a href={ d.edit_link }>
+											{ d.title || `#${ d.id }` }
+										</a>
+									) : (
+										d.title || `#${ d.id }`
+									) }
+								</strong>{ ' ' }
+								<span>
+									{ sprintf(
+										/* translators: %s: date. */
+										__(
+											'Discarded %s',
+											'buddybot-ai-custom-ai-assistant-and-chat-agent'
+										),
+										String( d.created_gmt || '' ).slice(
+											0,
+											10
+										)
+									) }
+								</span>
+							</span>
+							<Button
+								variant="secondary"
+								onClick={ () => setTarget( d ) }
+								aria-label={ sprintf(
+									/* translators: %s: idea title. */
+									__(
+										'Restore %s',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+									d.title || `#${ d.id }`
+								) }
+							>
+								{ __(
+									'Restore',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								) }
+							</Button>
+						</li>
+					) ) }
+				</ul>
+				{ target && (
+					<ConfirmDialog
+						title={ __(
+							'Restore this idea?',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+						confirmLabel={ __(
+							'Restore',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+						isBusy={ busy }
+						onCancel={ () => setTarget( null ) }
+						onConfirm={ restore }
+					>
+						<p>
+							{ __(
+								'BuddyBot may suggest it again in a future run.',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</p>
+						<TaskError error={ error } />
+					</ConfirmDialog>
+				) }
+			</Card>
 		</>
 	);
 }
@@ -170,121 +175,123 @@ export default function Rules( { ctx } ) {
 	const rows = Array.isArray( ctx.discards ) ? ctx.discards : [];
 	return (
 		<>
-			<fieldset className="bbai-fieldset">
-				<legend>
-					<strong>
+			<Card>
+				<fieldset className="bbai-fieldset">
+					<legend>
+						<strong>
+							{ __(
+								'Content types to analyse',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</strong>
+					</legend>
+					<p className="description">
 						{ __(
-							'Content types to analyse',
+							'None ticked means posts and pages.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
-					</strong>
-				</legend>
-				<p className="description">
+					</p>
+					{ null === types && (
+						<div
+							className="bbai-settings__types-loading"
+							aria-hidden="true"
+						/>
+					) }
+					{ ( types || [] ).map( ( t ) => (
+						<CheckboxControl
+							__nextHasNoMarginBottom
+							key={ t.slug }
+							label={ t.name || t.slug }
+							checked={ chosen.includes( t.slug ) }
+							onChange={ ( on ) =>
+								set(
+									'post_types',
+									on
+										? [ ...chosen, t.slug ]
+										: chosen.filter( ( x ) => x !== t.slug )
+								)
+							}
+						/>
+					) ) }
+					<FieldError k="post_types" />
+				</fieldset>
+				<p>
 					{ __(
-						'None ticked means posts and pages.',
+						'Only published, public posts are analysed.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
-				{ null === types && (
-					<div
-						className="bbai-settings__types-loading"
-						aria-hidden="true"
-					/>
-				) }
-				{ ( types || [] ).map( ( t ) => (
-					<CheckboxControl
-						__nextHasNoMarginBottom
-						key={ t.slug }
-						label={ t.name || t.slug }
-						checked={ chosen.includes( t.slug ) }
-						onChange={ ( on ) =>
-							set(
-								'post_types',
-								on
-									? [ ...chosen, t.slug ]
-									: chosen.filter( ( x ) => x !== t.slug )
-							)
-						}
-					/>
-				) ) }
-				<FieldError k="post_types" />
-			</fieldset>
-			<p>
-				{ __(
-					'Only published, public posts are analysed.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
-			<Text
-				k="max_new_posts_per_run"
-				type="number"
-				size="narrow"
-				min={ 0 }
-				max={ 10 }
-				label={ __(
-					'New posts per run',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'A small number keeps quality high. Google warns against publishing many pages with little value.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				toValue={ int }
-			/>
-			<Text
-				k="bbai_max_candidates"
-				type="number"
-				size="narrow"
-				min={ 1 }
-				max={ 30 }
-				label={ __(
-					'Ideas looked at per run',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'From 1 to 30. More ideas use more of your AI budget.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				toValue={ int }
-			/>
-			<Text
-				k="bbai_min_days_since_edit"
-				type="number"
-				size="narrow"
-				min={ 0 }
-				max={ 365 }
-				label={ __(
-					'Leave recently edited posts alone for (days)',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'Posts you changed recently are not edited again until this many days have passed.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				toValue={ int }
-			/>
-			<Toggle
-				k="allow_new_tags"
-				label={ __(
-					'Allow new tags',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'When off, suggestions only use tags you already have.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			/>
-			<Toggle
-				k="allow_sensitive_new_posts"
-				label={ __(
-					'Allow new articles on health, money, legal or safety topics',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'These topics need expert review. When off, BuddyBot only suggests careful edits to existing posts on them.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			/>
+				<Text
+					k="max_new_posts_per_run"
+					type="number"
+					size="narrow"
+					min={ 0 }
+					max={ 10 }
+					label={ __(
+						'New posts per run',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'A small number keeps quality high. Google warns against publishing many pages with little value.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					toValue={ int }
+				/>
+				<Text
+					k="bbai_max_candidates"
+					type="number"
+					size="narrow"
+					min={ 1 }
+					max={ 30 }
+					label={ __(
+						'Ideas looked at per run',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'From 1 to 30. More ideas use more of your AI budget.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					toValue={ int }
+				/>
+				<Text
+					k="bbai_min_days_since_edit"
+					type="number"
+					size="narrow"
+					min={ 0 }
+					max={ 365 }
+					label={ __(
+						'Leave recently edited posts alone for (days)',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'Posts you changed recently are not edited again until this many days have passed.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					toValue={ int }
+				/>
+				<Toggle
+					k="allow_new_tags"
+					label={ __(
+						'Allow new tags',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'When off, suggestions only use tags you already have.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				/>
+				<Toggle
+					k="allow_sensitive_new_posts"
+					label={ __(
+						'Allow new articles on health, money, legal or safety topics',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'These topics need expert review. When off, BuddyBot only suggests careful edits to existing posts on them.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				/>
+			</Card>
 			<Discards rows={ rows } />
 		</>
 	);

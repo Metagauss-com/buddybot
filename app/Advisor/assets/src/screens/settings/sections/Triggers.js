@@ -5,6 +5,7 @@
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { Select, hourOptions, useDraft } from '../fields';
+import Card from '../Card';
 
 export const CADENCE_HOURS = {
 	off: 0,
@@ -91,86 +92,92 @@ export default function Triggers( { ctx } ) {
 	const free = ( ctx.entitlements.plan || ctx.boot.plan?.key ) === 'free';
 	return (
 		<>
-			<Select
-				k="schedule"
-				label={ __(
-					'Scheduled run',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			<Card>
+				<Select
+					k="schedule"
+					label={ __(
+						'Scheduled run',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'Runs in the background. Nothing changes on your site without your approval.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					value={ schedule.cadence }
+					options={ allowedCadences( ctx, saved.cadence ).map(
+						( c ) => ( {
+							value: c,
+							label: cadenceName( c ),
+						} )
+					) }
+					onChange={ ( c ) => update( { cadence: c } ) }
+				/>
+				{ free && (
+					<p className="bbai-note">
+						{ __(
+							'Your plan can run BuddyBot once a week. Plus runs it every 3 days; Pro and Agency daily.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</p>
 				) }
-				help={ __(
-					'Runs in the background. Nothing changes on your site without your approval.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				{ schedule.cadence !== 'off' &&
+					schedule.cadence !== 'daily' && (
+						<Select
+							k="schedule.weekday"
+							label={ __(
+								'Day',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+							value={ String( schedule.weekday ) }
+							options={ days.map( ( d, i ) => ( {
+								value: String( i + 1 ),
+								label: d,
+							} ) ) }
+							onChange={ ( v ) =>
+								update( { weekday: Number( v ) } )
+							}
+						/>
+					) }
+				{ schedule.cadence !== 'off' && (
+					<Select
+						k="schedule.hour"
+						label={ __(
+							'Earliest time',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+						help={ sprintf(
+							/* translators: %s: site timezone. */
+							__(
+								"Times use your site's timezone: %s.",
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+							ctx.boot.siteTz || 'UTC'
+						) }
+						value={ String( schedule.hour ) }
+						options={ hourOptions() }
+						onChange={ ( v ) => update( { hour: Number( v ) } ) }
+					/>
 				) }
-				value={ schedule.cadence }
-				options={ allowedCadences( ctx, saved.cadence ).map(
-					( c ) => ( {
-						value: c,
-						label: cadenceName( c ),
-					} )
-				) }
-				onChange={ ( c ) => update( { cadence: c } ) }
-			/>
-			{ free && (
-				<p className="bbai-note">
+				<p className="description">
 					{ __(
-						'Your plan can run BuddyBot once a week. Plus runs it every 3 days; Pro and Agency daily.',
+						"Scheduled runs depend on WordPress's built-in scheduler, which only fires when someone visits your site. A real server cron job makes runs start on time.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				</p>
-			) }
-			{ schedule.cadence !== 'off' && schedule.cadence !== 'daily' && (
-				<Select
-					k="schedule.weekday"
-					label={ __(
-						'Day',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-					value={ String( schedule.weekday ) }
-					options={ days.map( ( d, i ) => ( {
-						value: String( i + 1 ),
-						label: d,
-					} ) ) }
-					onChange={ ( v ) => update( { weekday: Number( v ) } ) }
-				/>
-			) }
-			{ schedule.cadence !== 'off' && (
-				<Select
-					k="schedule.hour"
-					label={ __(
-						'Earliest time',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-					help={ sprintf(
-						/* translators: %s: site timezone. */
-						__(
-							"Times use your site's timezone: %s.",
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						ctx.boot.siteTz || 'UTC'
-					) }
-					value={ String( schedule.hour ) }
-					options={ hourOptions() }
-					onChange={ ( v ) => update( { hour: Number( v ) } ) }
-				/>
-			) }
-			<p className="description">
-				{ __(
-					"Scheduled runs depend on WordPress's built-in scheduler, which only fires when someone visits your site. A real server cron job makes runs start on time.",
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
-			<h3>
-				{ __(
+			</Card>
+			<Card
+				title={ __(
 					'After you publish or update',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-			</h3>
-			<p>
-				{ __(
-					'Publishing or updating a post does not start a run. BuddyBot marks the post and looks at it again in the next run, once Google has new data.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
+			>
+				<p>
+					{ __(
+						'Publishing or updating a post does not start a run. BuddyBot marks the post and looks at it again in the next run, once Google has new data.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+			</Card>
 		</>
 	);
 }

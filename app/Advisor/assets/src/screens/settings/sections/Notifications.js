@@ -9,6 +9,7 @@ import { Button } from '@wordpress/components';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { post } from '../../../api/client';
 import { Select, Toggle, hourOptions, useDraft } from '../fields';
+import Card from '../Card';
 
 export function digestName( v ) {
 	switch ( v ) {
@@ -89,15 +90,12 @@ function TestEmail() {
  */
 export function YourEmails( { prefs, manage } ) {
 	return (
-		<fieldset className="bbai-fieldset">
-			<legend>
-				<h3>
-					{ __(
-						'Your emails',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-				</h3>
-			</legend>
+		<Card
+			title={ __(
+				'Your emails',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			) }
+		>
 			{ prefs.enabled === false && (
 				<p className="bbai-field-warning">
 					{ __(
@@ -183,7 +181,7 @@ export function YourEmails( { prefs, manage } ) {
 				</p>
 			) }
 			{ manage && <TestEmail /> }
-		</fieldset>
+		</Card>
 	);
 }
 
@@ -192,15 +190,12 @@ function SiteEmails( { settings } ) {
 		? settings.email_recipients.length
 		: 0;
 	return (
-		<fieldset className="bbai-fieldset">
-			<legend>
-				<h3>
-					{ __(
-						'Site settings',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-				</h3>
-			</legend>
+		<Card
+			title={ __(
+				'Site settings',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			) }
+		>
 			<p>
 				{ count > 0
 					? sprintf(
@@ -242,7 +237,7 @@ function SiteEmails( { settings } ) {
 				options={ hourOptions() }
 				toValue={ Number }
 			/>
-		</fieldset>
+		</Card>
 	);
 }
 
