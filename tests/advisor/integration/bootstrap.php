@@ -28,6 +28,9 @@ define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', dirname( $bbai_polyfills ) );
 
 require_once $bbai_tests_dir . '/includes/functions.php';
 
+// WP-20a: the real Freemius SDK is never required in tests (no SDK options, no requests); tests inject a fake SDK.
+define( 'BBAI_FREEMIUS_DISABLE', true );
+
 tests_add_filter(
 	'muplugins_loaded',
 	function () {

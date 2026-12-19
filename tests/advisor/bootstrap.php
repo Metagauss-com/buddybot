@@ -23,6 +23,8 @@ require_once $bbai_polyfills;
 
 define( 'ABSPATH', sys_get_temp_dir() . '/bbai-abspath/' );
 defined( 'DAY_IN_SECONDS' ) || define( 'DAY_IN_SECONDS', 86400 );
+// WP-20a: the real Freemius SDK is never required in tests; FreemiusBootstrapTest injects a fake SDK.
+define( 'BBAI_FREEMIUS_DISABLE', true );
 
 class BbaiDie extends Exception {
 	public $response = 0;

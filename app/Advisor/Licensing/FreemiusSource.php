@@ -32,7 +32,7 @@ final class FreemiusSource implements Source {
 	private SnapshotStore $store;
 
 	/**
-	 * Licence client (null until WP-20).
+	 * Licence client (FreemiusClient when the SDK loaded, else null).
 	 *
 	 * @var LicenseClient|null
 	 */
@@ -162,6 +162,10 @@ final class FreemiusSource implements Source {
 				$snap['trial_ends_gmt'] = $snap['is_trial'] ? $trial_ends : null;
 				$snap['license_hash']   = null === $license_id ? '' : Hasher::sha1( (string) $license_id );
 				$snap['sites_allowed']  = $this->client->sites_allowed();
+			}
+			if ( is_callable( array( $this->client, 'failed' ) ) && call_user_func( array( $this->client, 'failed' ) ) ) {
+				// WP-20a: the SDK adapter swallowed an error (and logged AI-LIC-002): keep the last snapshot.
+				return new \WP_Error( 'bbai_license_unavailable', 'Licence refresh failed.' );
 			}
 		} catch ( \Throwable $e ) {
 			$this->warn( 'Licence refresh failed; last known plan kept.', array( 'error' => get_class( $e ) ) );

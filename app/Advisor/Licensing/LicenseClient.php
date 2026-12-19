@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * What FreemiusSource needs from the Freemius SDK. The SDK adapter implementing it is WP-20; tests use
- * a fake. Only FreemiusSource::refresh() calls it.
+ * What FreemiusSource needs from the Freemius SDK. The SDK adapter implementing it is FreemiusClient
+ * (WP-20a); tests use a fake. Only FreemiusSource::refresh() calls it.
  */
 interface LicenseClient {
 
