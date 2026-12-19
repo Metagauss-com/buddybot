@@ -22,7 +22,7 @@ export const WEBHOOK_KEY = 'notify.webhook_url';
  */
 export function notHttps( text ) {
 	const t = String( text || '' ).trim();
-	return t !== '' && ! /^https:\/\/\S+$/i.test( t );
+	return t !== '' && ! /^https:\/{2}\S+$/i.test( t );
 }
 
 export default function WebhookField() {
@@ -75,7 +75,6 @@ export default function WebhookField() {
 					autoComplete="off"
 					spellCheck={ false }
 					value={ typed }
-					placeholder="https://"
 					onChange={ type }
 					aria-describedby={ describedBy }
 					aria-invalid={
@@ -85,7 +84,7 @@ export default function WebhookField() {
 				{ invalid && (
 					<p className="bbai-field-error" id={ id + '-https' }>
 						{ __(
-							'Use an address that starts with https://.',
+							'Use a secure address that starts with https.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						) }
 					</p>

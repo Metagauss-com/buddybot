@@ -181,7 +181,7 @@ describe( 'webhook address field (WP-21c)', () => {
 			target: { value: 'http://hooks.example.invalid/x' },
 		} );
 		expect(
-			screen.getByText( 'Use an address that starts with https://.' )
+			screen.getByText( 'Use a secure address that starts with https.' )
 		).toBeTruthy();
 		expect(
 			screen

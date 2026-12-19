@@ -1237,4 +1237,32 @@ class ModuleGrepTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/Settings::get\(|get_option\(\s*Options::SETTINGS/', $premium, 'the webhook address is read through the Secret_Store only' );
 		$this->assertStringContainsString( "get( 'notify:webhook' )", $premium );
 	}
+
+	/**
+	 * WP-21c: the plans table scrolls in its own wrapper and keeps words whole; the webhook field names no
+	 * premium class and only the settings payload decides whether it shows; the runner has the word-broken check.
+	 */
+	public function test_wp21c_rules() {
+		$root = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src';
+		$css  = (string) file_get_contents( $root . '/shell/plans/plans.scss' );
+		$this->assertStringContainsString( '.bbai-plans-table-wrap', $css );
+		$this->assertStringContainsString( 'overflow-x: auto', $css );
+		$this->assertStringContainsString( 'word-break: keep-all', $css );
+		$this->assertStringContainsString( 'overflow-wrap: normal', $css );
+		$table = (string) file_get_contents( $root . '/shell/plans/PlansTable.js' );
+		$this->assertStringContainsString( 'bbai-plans-table-wrap', $table );
+
+		$field = (string) file_get_contents( $root . '/screens/settings/sections/WebhookField.js' );
+		$this->assertStringContainsString( 'type="url"', $field );
+		$this->assertStringContainsString( 'autoComplete="off"', $field );
+		$this->assertDoesNotMatchRegularExpression( '/__premium_only|Premium_Loader|Webhook_Notifier|localStorage|sessionStorage|dangerouslySetInnerHTML/', $field );
+		$notifications = (string) file_get_contents( $root . '/screens/settings/sections/Notifications.js' );
+		$this->assertStringContainsString( 'WEBHOOK_KEY in settings', $notifications, 'shown only when the settings schema carries the key' );
+		$this->assertStringContainsString( 'secrets &&', $notifications );
+
+		$schema = (string) file_get_contents( dirname( __DIR__, 3 ) . '/app/Advisor/Rest/Settings_Schema.php' );
+		$this->assertStringContainsString( 'current_user_can( Capabilities::SECRETS ) ? $hint : \'\' !== $hint', $schema );
+		$runner = (string) file_get_contents( dirname( __DIR__, 3 ) . '/tests/visual/shots.mjs' );
+		$this->assertStringContainsString( "check: 'word-broken'", $runner );
+	}
 }
