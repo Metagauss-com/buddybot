@@ -5,6 +5,7 @@ import { mockRoutes, onboarding, renderWith } from '../../setup/test/helpers';
 import { selectors } from '../../../store';
 import Overview from '../Screen';
 import { deltaChip, runBadge, timeUntil } from '../util';
+import { num } from '../Insights';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 expect.extend( toHaveNoViolations );
@@ -479,6 +480,22 @@ describe( 'overview', () => {
 			value: 'visible',
 			configurable: true,
 		} );
+	} );
+} );
+
+describe( 'opportunities numbers (DQ-18)', () => {
+	it( 'formats with separators and right-aligns numeric cells', async () => {
+		expect( num( 23436 ) ).toBe( ( 23436 ).toLocaleString() );
+		expect( num( 'x' ) ).toBe( '0' );
+		routes();
+		renderWith( Overview, BOOT );
+		const cell = await screen.findByText( 'blue widgets' );
+		const tds = cell.closest( 'tr' ).querySelectorAll( 'td.num' );
+		expect( tds ).toHaveLength( 2 );
+		expect(
+			screen.getByRole( 'columnheader', { name: 'Impressions' } )
+				.className
+		).toContain( 'num' );
 	} );
 } );
 

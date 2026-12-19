@@ -177,6 +177,16 @@ function competingText( r, id, n ) {
 	return '#' + Number( id );
 }
 
+/**
+ * Locale number with thousands separators (DQ-18); non-numbers show as 0.
+ *
+ * @param {*} v Value.
+ * @return {string} Text.
+ */
+export function num( v ) {
+	return ( Number( v ) || 0 ).toLocaleString();
+}
+
 function OppTable( { name, rows } ) {
 	if ( ! rows.length ) {
 		return (
@@ -191,7 +201,7 @@ function OppTable( { name, rows } ) {
 	const strike = name === 'strike';
 	return (
 		<table className="widefat striped bbai-opps">
-			<caption>
+			<caption className="bbai-card__muted">
 				{ strike
 					? __(
 							'These pages rank just below page one for phrases people search. A small improvement can move them up.',
@@ -218,13 +228,13 @@ function OppTable( { name, rows } ) {
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 							</th>
-							<th scope="col">
+							<th scope="col" className="num">
 								{ __(
 									'Position',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 							</th>
-							<th scope="col">
+							<th scope="col" className="num">
 								{ __(
 									'Impressions',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -250,19 +260,21 @@ function OppTable( { name, rows } ) {
 						{ strike ? (
 							<>
 								<td>{ String( r.query || '' ) }</td>
-								<td>{ Number( r.position ) || 0 }</td>
-								<td>{ Number( r.impressions ) || 0 }</td>
+								<td className="num">{ num( r.position ) }</td>
+								<td className="num">
+									{ num( r.impressions ) }
+								</td>
 							</>
 						) : (
 							<td>
 								{ sprintf(
 									/* translators: 1: clicks now, 2: clicks before. */
 									__(
-										'%1$d clicks, down from %2$d',
+										'%1$s clicks, down from %2$s',
 										'buddybot-ai-custom-ai-assistant-and-chat-agent'
 									),
-									Number( r.clicks_w0 ) || 0,
-									Number( r.clicks_w1 ) || 0
+									num( r.clicks_w0 ),
+									num( r.clicks_w1 )
 								) }
 							</td>
 						) }
