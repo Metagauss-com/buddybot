@@ -213,7 +213,7 @@
 	}
 
 	&__panel {
-		padding-block: 8px 16px;
+		padding-block: var(--bbai-row-pad-y);
 		padding-inline: 16px;
 		border-block-start: 1px solid #f0f0f1;
 	}

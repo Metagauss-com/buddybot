@@ -321,6 +321,20 @@ describe( 'beacon placement (WP-QA-d1)', () => {
 		nav.remove();
 	} );
 
+	it( 'a scrolling target gets its host in the parent so the dot is never clipped (WP-QA-d12)', () => {
+		const grid = document.createElement( 'div' );
+		const panel = document.createElement( 'section' );
+		panel.style.overflowY = 'auto';
+		grid.append( panel );
+		document.body.append( grid );
+		const host = document.createElement( 'span' );
+		host.className = 'bbai-beacon-host';
+		placeHost( panel, host );
+		expect( host.parentElement ).toBe( grid );
+		expect( host.className ).toContain( 'bbai-beacon-host--tab' );
+		grid.remove();
+	} );
+
 	it( 'puts the host inside a flex item target so a toolbar never wraps', () => {
 		const bar = document.createElement( 'div' );
 		bar.style.display = 'flex';

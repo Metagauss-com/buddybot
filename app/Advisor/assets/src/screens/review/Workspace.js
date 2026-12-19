@@ -349,6 +349,11 @@ export default function Workspace( {
 	const showList = narrow ? false : listOpen;
 	// Nothing to review: one full-width card instead of three empty columns (WP-QA-d12).
 	const solo = loaded && ! items.length && anyTotal !== null;
+	// Until the list and the "any suggestions at all" count answered, the layout (three
+	// columns or one card) is not known: hold it hidden so nothing shifts (WP-QA-d12).
+	const holding =
+		( ! loaded && ! list.error && ! items.length ) ||
+		( loaded && ! items.length && anyTotal === null );
 
 	return (
 		<div
@@ -356,7 +361,7 @@ export default function Workspace( {
 				solo ? ' is-empty' : ''
 			}${
 				current ? ' has-current' : ''
-			}${ current && ! actions ? ' is-loading' : '' }` }
+			}${ ( current && ! actions ) || holding ? ' is-loading' : '' }` }
 		>
 			<Tour
 				def={ tourDef }

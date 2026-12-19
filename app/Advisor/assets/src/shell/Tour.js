@@ -33,11 +33,19 @@ const VOID_TAGS = /^(INPUT|TEXTAREA|SELECT|IMG|BR|HR)$/;
  */
 export function isTabTarget( el ) {
 	const parent = el.parentElement;
+	if ( ! parent ) {
+		return false;
+	}
+	const style = window.getComputedStyle( el );
+	// A scrolling or clipping target (a panel with overflow) would cut the dot in half.
+	const clips =
+		( style.overflowX && 'visible' !== style.overflowX ) ||
+		( style.overflowY && 'visible' !== style.overflowY );
 	return !! (
-		parent &&
-		( el.classList.contains( 'nav-tab' ) ||
-			parent.classList.contains( 'nav-tab-wrapper' ) ||
-			VOID_TAGS.test( el.tagName ) )
+		el.classList.contains( 'nav-tab' ) ||
+		parent.classList.contains( 'nav-tab-wrapper' ) ||
+		VOID_TAGS.test( el.tagName ) ||
+		clips
 	);
 }
 
@@ -56,6 +64,8 @@ export function positionTabHost( el, span ) {
 	}
 	const pr = parent.getBoundingClientRect();
 	const r = el.getBoundingClientRect();
+	// A target that is not shown (sidebar below 1100 px) has no corner to sit on.
+	span.style.display = r.width || r.height ? '' : 'none';
 	const rtl = 'rtl' === document.documentElement.dir;
 	const edge = rtl ? r.left : r.right;
 	span.style.left = `${ edge - pr.left - 12 - parent.clientLeft }px`;
@@ -64,7 +74,7 @@ export function positionTabHost( el, span ) {
 }
 
 /**
- * Moves a beacon that would leave the viewport onto the target's inside corner.
+ * Moves a beacon that would leave the screen onto the top border, 16 px in from the end.
  *
  * @param {Element} span Host.
  * @param {Element} el   Target.
@@ -72,13 +82,25 @@ export function positionTabHost( el, span ) {
 export function flipIfOutside( span, el ) {
 	span.classList.remove( 'bbai-beacon-host--flip' );
 	const b = span.getBoundingClientRect();
-	if ( b.width && ( b.right > window.innerWidth - 2 || b.left < 2 ) ) {
+	// Bound: the screen root (its edge is where the page content ends), else the viewport.
+	const root =
+		document.querySelector( '.bbai-wrap' ) ||
+		document.getElementById( 'bbai-root' );
+	const rr = root ? root.getBoundingClientRect() : null;
+	const max =
+		rr && rr.width
+			? Math.min( rr.right, window.innerWidth )
+			: window.innerWidth;
+	const min = rr && rr.width ? Math.max( rr.left, 0 ) : 0;
+	if ( b.width && ( b.right > max - 2 || b.left < min + 2 ) ) {
 		span.classList.add( 'bbai-beacon-host--flip' );
 		if ( span.classList.contains( 'bbai-beacon-host--tab' ) ) {
 			const pr = span.parentElement.getBoundingClientRect();
 			const r = el.getBoundingClientRect();
-			span.style.left = `${ r.right - pr.left - 24 - 2 }px`;
-			span.style.top = `${ r.top - pr.top + 2 }px`;
+			// On the top border, 16 px in from the end: clear of corner-aligned text.
+			const rtl = 'rtl' === document.documentElement.dir;
+			const edge = rtl ? r.left + 16 : r.right - 16;
+			span.style.left = `${ edge - pr.left - 12 - span.parentElement.clientLeft }px`;
 		}
 	}
 }
@@ -218,11 +240,13 @@ export default function Tour( { def, ready } ) {
 		const again = () =>
 			made.forEach( ( span, i ) => {
 				const el = findTarget( steps[ i ].target );
-				if (
-					el &&
-					span.classList.contains( 'bbai-beacon-host--tab' )
-				) {
+				if ( ! el ) {
+					return;
+				}
+				if ( span.classList.contains( 'bbai-beacon-host--tab' ) ) {
 					positionTabHost( el, span );
+				} else {
+					flipIfOutside( span, el );
 				}
 			} );
 		window.addEventListener( 'resize', again );
@@ -230,10 +254,15 @@ export default function Tour( { def, ready } ) {
 			? new window.ResizeObserver( again )
 			: null;
 		if ( watch ) {
-			made.forEach(
-				( span ) =>
-					span.parentElement && watch.observe( span.parentElement )
-			);
+			made.forEach( ( span, i ) => {
+				const el = findTarget( steps[ i ].target );
+				if ( span.parentElement ) {
+					watch.observe( span.parentElement );
+				}
+				if ( el ) {
+					watch.observe( el );
+				}
+			} );
 		}
 		return () => {
 			window.removeEventListener( 'resize', again );

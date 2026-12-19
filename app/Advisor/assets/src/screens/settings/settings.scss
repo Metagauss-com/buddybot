@@ -165,13 +165,22 @@
 	gap: 8px 24px;
 	align-items: start;
 	margin: 0;
-	padding-block: 14px;
+	padding-block: var(--bbai-row-pad-y);
 	border-block-end: 1px solid #f0f0f1;
 
 	label {
 		display: block;
 		font-weight: 600;
 	}
+}
+
+// Anything that follows a row's bottom divider (a toggle, a note, a warning,
+// a button row) starts one row padding below the line. Root cause of the
+// tight toggles (WP-QA-d12): only `.bbai-field--row` had padding; the toggle
+// wrapper `.bbai-field` had none, so its first line sat 1 px under the line.
+.bbai-field--row + :not(.bbai-field--row),
+hr + * {
+	padding-block-start: var(--bbai-row-pad-y);
 }
 
 .bbai-field__help {
@@ -258,7 +267,7 @@
 
 .bbai-settings__subgroup {
 	margin-block-start: 16px;
-	padding-block-start: 12px;
+	padding-block-start: var(--bbai-row-pad-y);
 	border-block-start: 1px solid #f0f0f1;
 
 	h4 {
@@ -355,7 +364,7 @@
 		gap: 8px;
 		align-items: center;
 		justify-content: space-between;
-		padding-block: 8px;
+		padding-block: var(--bbai-row-pad-y);
 		border-block-end: 1px solid #f0f0f1;
 	}
 }

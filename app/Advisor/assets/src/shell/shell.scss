@@ -1,6 +1,11 @@
 // BuddyBot admin shell. Core look (UIX-002); logical properties only.
 .bbai-app {
 	margin-block-start: 16px;
+
+	// WP-QA-d12: one vertical space for every row that sits against a
+	// divider. A block after a divider has this much above its content, a
+	// block before one has this much below, so both sides match.
+	--bbai-row-pad-y: 16px;
 }
 
 // Keep the admin footer below the fold while screens load
@@ -172,10 +177,10 @@ body {
 		inset-inline-end: -12px;
 	}
 
-	// Target at the viewport edge: onto its inside corner.
+	// Target at the edge of the screen: on its top border, 16 px in from
+	// the end, clear of corner-aligned text.
 	&--flip#{&}--inside {
-		inset-block-start: 2px;
-		inset-inline-end: 2px;
+		inset-inline-end: 4px;
 	}
 }
 
@@ -249,7 +254,7 @@ body {
 	}
 
 	100% {
-		transform: scale(2.6);
+		transform: scale(2.2);
 		opacity: 0;
 	}
 }
