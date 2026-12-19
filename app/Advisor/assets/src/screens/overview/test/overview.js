@@ -306,6 +306,30 @@ describe( 'overview', () => {
 		expect( timeUntil( '2026-12-17 10:00:00', now ) ).toBe( '' );
 	} );
 
+	it( 'holds the body until status, insights, dashboard and connections answer (DQ-21)', async () => {
+		let release;
+		const late = new Promise( ( r ) => {
+			release = r;
+		} );
+		routes( { 'GET /dashboard': () => late } );
+		const { container } = renderWith( Overview, BOOT );
+		await waitFor( () =>
+			expect( container.querySelector( '.bbai-skeleton' ) ).toBeTruthy()
+		);
+		await act( async () => {
+			await new Promise( ( r ) => setTimeout( r, 20 ) );
+		} );
+		expect( container.querySelector( '.bbai-row--status' ) ).toBeNull();
+		expect( container.querySelector( '.bbai-row--kpis' ) ).toBeNull();
+		await act( async () => {
+			release( { status: { last_run: null } } );
+		} );
+		await waitFor( () =>
+			expect( container.querySelector( '.bbai-row--kpis' ) ).toBeTruthy()
+		);
+		expect( container.querySelector( '.bbai-row--status' ) ).toBeTruthy();
+	} );
+
 	it( 'deltaChip: tone, percent and no percent without a base', () => {
 		expect( deltaChip( 90, 100 ) ).toEqual( {
 			pct: 10,

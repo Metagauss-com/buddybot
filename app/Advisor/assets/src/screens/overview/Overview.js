@@ -94,9 +94,6 @@ export default function Overview() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ canManage ] );
 
-	if ( ! status.data && ! status.error ) {
-		return <Skeleton />;
-	}
 	if ( status.error && ! status.data ) {
 		return (
 			<Notice status="error" isDismissible={ false }>
@@ -114,6 +111,17 @@ export default function Overview() {
 				</Button>
 			</Notice>
 		);
+	}
+	// Hold the whole body until every request that draws above the fold has answered
+	// (DQ-21), so banners and rows do not push each other down as they arrive.
+	const settled = ( r ) => r.data !== null || !! r.error;
+	if (
+		! settled( status ) ||
+		! settled( insights ) ||
+		! settled( dashboard ) ||
+		( canManage && ! settled( connections ) )
+	) {
+		return <Skeleton lines={ 8 } />;
 	}
 	const st = status.data;
 	const dash = dashboard.data || {};
@@ -205,7 +213,6 @@ export default function Overview() {
 				/>
 				<UsageCard usage={ st.usage } upgradeUrl={ upgradeUrl } />
 			</div>
-			{ ! ins && ! insights.error && <Skeleton /> }
 			{ insights.error && ! ins && (
 				<Notice status="error" isDismissible={ false }>
 					<p>
