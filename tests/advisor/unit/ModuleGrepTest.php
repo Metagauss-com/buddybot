@@ -240,7 +240,7 @@ class ModuleGrepTest extends TestCase {
 			}
 			++$n;
 			// WP-20a: the SDK bootstrap, the client and the refresh listener are the only files that load or read the SDK.
-			$sdk_files = array( 'app/Advisor/Licensing/Freemius.php', 'app/Advisor/Licensing/FreemiusClient.php', 'app/Advisor/Licensing/Refresh.php' );
+			$sdk_files = array( 'app/Advisor/Licensing/Freemius.php', 'app/Advisor/Licensing/FreemiusSdk.php', 'app/Advisor/Licensing/FreemiusClient.php', 'app/Advisor/Licensing/Refresh.php' );
 			$sdk_rule  = in_array( $rel, $sdk_files, true ) ? '' : 'fs_dynamic_init|freemius\/start\.php|bbai_fs\(|';
 			$this->assertDoesNotMatchRegularExpression( '/wp_remote_|curl_|' . $sdk_rule . 'is_plan\(|dpwap_is_pro_active|dpwap_pro_license|CoreBridge|eventprime|\$wpdb|download.plugin/i', $src, $rel );
 			if ( ! in_array( $rel, array_merge( $sdk_files, array( 'app/Advisor/Licensing/FreemiusSource.php', 'app/Advisor/Licensing/LicenseClient.php', 'app/Advisor/Licensing/plans.php' ) ), true ) ) {

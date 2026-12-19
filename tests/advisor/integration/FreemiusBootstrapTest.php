@@ -2,7 +2,7 @@
 namespace BuddyBot\Advisor\Tests\Integration;
 
 use BuddyBot\Advisor\Bootstrap;
-use BuddyBot\Advisor\Licensing\Freemius;
+use BuddyBot\Advisor\Licensing\FreemiusSdk;
 use BuddyBot\Advisor\Licensing\FreemiusClient;
 use BuddyBot\Advisor\Loader;
 use BuddyBot\Advisor\Tests\Doubles\FakeFreemiusSdk;
@@ -36,8 +36,8 @@ class FreemiusBootstrapTest extends RealTablesTestCase {
 		parent::set_up();
 		$this->sdk  = new FakeFreemiusSdk( 'anonymous' );
 		$this->made = 0;
-		Freemius::reset_for_tests();
-		Freemius::set_factory_for_tests(
+		FreemiusSdk::reset_for_tests();
+		FreemiusSdk::set_factory_for_tests(
 			function ( $cfg ) {
 				++$this->made;
 				$this->cfg = $cfg;
@@ -47,8 +47,8 @@ class FreemiusBootstrapTest extends RealTablesTestCase {
 	}
 
 	public function tear_down() {
-		Freemius::set_factory_for_tests( null );
-		Freemius::reset_for_tests();
+		FreemiusSdk::set_factory_for_tests( null );
+		FreemiusSdk::reset_for_tests();
 		remove_all_filters( 'bbai_enabled' );
 		Loader::reset_for_tests();
 		Bootstrap::reset_for_tests();
@@ -73,7 +73,7 @@ class FreemiusBootstrapTest extends RealTablesTestCase {
 		$this->assertArrayHasKey( 'show_admin_notice', $this->sdk->filters );
 		// Every request type initialises (no early return outside wp-admin).
 		foreach ( array( 'front', 'rest', 'cron', 'cli', 'ajax' ) as $ctx ) {
-			Freemius::reset_for_tests();
+			FreemiusSdk::reset_for_tests();
 			$this->boot( $ctx );
 			$this->assertInstanceOf( FreemiusClient::class, Bootstrap::container()->get( 'license.client' ), $ctx );
 		}
@@ -88,7 +88,7 @@ class FreemiusBootstrapTest extends RealTablesTestCase {
 		$this->assertNull( Bootstrap::container()->get( 'license.client' ) );
 		remove_all_filters( 'bbai_enabled' );
 
-		Freemius::reset_for_tests();
+		FreemiusSdk::reset_for_tests();
 		Loader::reset_for_tests();
 		$this->assertSame( 'php_version', Loader::gate_reason( array( 'php' => '5.6', 'wp' => '6.6', 'json' => true, 'crypto' => true, 'utf8mb4' => true, 'dup' => false ) ) );
 		Bootstrap::reset_for_tests();
@@ -98,7 +98,7 @@ class FreemiusBootstrapTest extends RealTablesTestCase {
 	}
 
 	public function test_disable_constant_and_no_sdk_keep_free_path() {
-		Freemius::set_factory_for_tests( null );
+		FreemiusSdk::set_factory_for_tests( null );
 		$this->boot( 'admin' );
 		$this->assertTrue( defined( 'BBAI_FREEMIUS_DISABLE' ) );
 		$this->assertFalse( class_exists( 'Freemius', false ), 'real SDK never required in tests' );

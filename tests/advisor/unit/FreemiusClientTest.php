@@ -3,7 +3,7 @@ namespace BuddyBot\Advisor\Tests\Unit;
 
 use BuddyBot\Advisor\Licensing\Capability_Registry;
 use BuddyBot\Advisor\Licensing\Entitlements;
-use BuddyBot\Advisor\Licensing\Freemius;
+use BuddyBot\Advisor\Licensing\FreemiusSdk;
 use BuddyBot\Advisor\Licensing\FreemiusClient;
 use BuddyBot\Advisor\Licensing\FreemiusSource;
 use BuddyBot\Advisor\Licensing\LimitConfig;
@@ -44,9 +44,9 @@ class FreemiusClientTest extends TestCase {
 	}
 
 	public function test_public_key_and_config() {
-		$this->assertTrue( Freemius::has_public_key(), 'owner public key in place' );
-		$this->assertSame( 1, preg_match( '/^pk_[A-Za-z0-9]{20,}$/', Freemius::PUBLIC_KEY ) );
-		$cfg = Freemius::config();
+		$this->assertTrue( FreemiusSdk::has_public_key(), 'owner public key in place' );
+		$this->assertSame( 1, preg_match( '/^pk_[A-Za-z0-9]{20,}$/', FreemiusSdk::PUBLIC_KEY ) );
+		$cfg = FreemiusSdk::config();
 		$this->assertSame( '48886', $cfg['id'] );
 		$this->assertSame( 'buddybot-ai-custom-ai-assistant-and-chat-agent', $cfg['slug'] );
 		$this->assertSame( 'plugin', $cfg['type'] );
@@ -61,7 +61,7 @@ class FreemiusClientTest extends TestCase {
 		$this->assertFalse( $cfg['menu']['support'] );
 		$this->assertFalse( $cfg['menu']['contact'] );
 		$this->assertArrayNotHasKey( 'secret_key', $cfg );
-		$this->assertFileExists( Freemius::sdk_file() );
+		$this->assertFileExists( FreemiusSdk::sdk_file() );
 	}
 
 	public function test_states_map_to_answers() {

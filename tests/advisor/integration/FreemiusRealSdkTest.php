@@ -2,12 +2,12 @@
 namespace BuddyBot\Advisor\Tests\Integration;
 
 use BuddyBot\Advisor\Bootstrap;
-use BuddyBot\Advisor\Licensing\Freemius;
+use BuddyBot\Advisor\Licensing\FreemiusSdk;
 use BuddyBot\Advisor\Tests\NetworkGuard;
 
 /**
  * The vendored SDK itself (WP-20a), in a separate process so its singletons never leak into other
- * tests: it initialises from Licensing\Freemius::config(), sends no HTTP request before opt-in on
+ * tests: it initialises from Licensing\FreemiusSdk::config(), sends no HTTP request before opt-in on
  * activation, on wp-admin screens or on the admin bar, and shows no notice outside BuddyBot screens.
  *
  * @covers-req LIC-032
@@ -35,10 +35,10 @@ class FreemiusRealSdkTest extends RealTablesTestCase {
 		);
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		set_current_screen( 'dashboard' );
-		Freemius::reset_for_tests();
-		Freemius::set_factory_for_tests(
+		FreemiusSdk::reset_for_tests();
+		FreemiusSdk::set_factory_for_tests(
 			static function ( $cfg ) {
-				require_once Freemius::sdk_file();
+				require_once FreemiusSdk::sdk_file();
 				return fs_dynamic_init( $cfg );
 			}
 		);

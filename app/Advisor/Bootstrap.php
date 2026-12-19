@@ -124,8 +124,8 @@ final class Bootstrap {
 		self::$container->set( 'plan.snapshot', fn() => new Licensing\SnapshotStore() );
 		self::$container->set( 'usage', fn( $c ) => new Licensing\UsageRepository( $c->get( 'repo.suggestions' ), $c->get( 'repo.runs' ) ) );
 		self::$container->set( 'capabilities.registry', fn() => new Licensing\Capability_Registry() );
-		// WP-20a: the Freemius client only when the SDK loaded (Licensing\Freemius::init() below), else null (free path).
-		self::$container->set( 'license.client', fn( $c ) => Licensing\Freemius::loaded() ? new Licensing\FreemiusClient( $c->get( 'logger' ) ) : null );
+		// WP-20a: the Freemius client only when the SDK loaded (Licensing\FreemiusSdk::init() below), else null (free path).
+		self::$container->set( 'license.client', fn( $c ) => Licensing\FreemiusSdk::loaded() ? new Licensing\FreemiusClient( $c->get( 'logger' ) ) : null );
 		self::$container->set( 'entitlements', fn( $c ) => new Licensing\Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'usage' ), $c->get( 'capabilities.registry' ), array( new Licensing\FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
 
 		// Runner, cron and triggers (WP-12): lazy; a front-end request constructs none of these.
@@ -275,7 +275,7 @@ final class Bootstrap {
 		Notifications\Center::register(); // WP-17e: notice listeners, daily watch/prune tasks, /status unread seam.
 		Notifications\Email\Scheduler::register(); // WP-17f: hourly bbai_digest tick, critical email listener.
 		// WP-20a: the SDK (after the gate, module enabled, every request type; no request to Freemius before opt-in).
-		Licensing\Freemius::init();
+		Licensing\FreemiusSdk::init();
 		add_filter( 'bbai_health_checks', array( self::class, 'provider_health_checks' ) );
 		add_action( 'rest_api_init', array( Rest\ConsentController::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\AiConnectionsController::class, 'register_routes' ) );

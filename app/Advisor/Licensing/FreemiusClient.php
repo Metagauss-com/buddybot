@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The only class besides Freemius.php and Refresh.php that reads the SDK instance. Each answer is
+ * The only class besides the accessor (Freemius.php) and Refresh.php that calls the accessor. Each answer is
  * guarded: no SDK -> safe default; any Throwable -> safe default, `failed()` true and one
  * AI-LIC-002 warning per request (FreemiusSource then keeps the last snapshot). Plans are matched by
  * slug in FreemiusSource; plan_id() is only reported (D-088).
@@ -68,7 +68,7 @@ final class FreemiusClient implements LicenseClient {
 	public function is_available(): bool {
 		return (bool) $this->call(
 			static function () {
-				return Freemius::has_public_key();
+				return FreemiusSdk::has_public_key();
 			},
 			false,
 			true
@@ -250,18 +250,18 @@ final class FreemiusClient implements LicenseClient {
 	/**
 	 * Runs one SDK read with the guards.
 	 *
-	 * @param callable $fn       Receives the SDK object.
+	 * @param callable $read     Receives the SDK object.
 	 * @param mixed    $fallback Safe default.
 	 * @param bool     $probe    Availability probe (needs only the instance).
 	 * @return mixed
 	 */
-	private function call( callable $fn, $fallback, bool $probe = false ) {
+	private function call( callable $read, $fallback, bool $probe = false ) {
 		try {
 			$fs = $this->sdk_instance();
 			if ( ! is_object( $fs ) ) {
 				return $fallback;
 			}
-			return $probe ? (bool) $fn( $fs ) : $fn( $fs );
+			return $probe ? (bool) $read( $fs ) : $read( $fs );
 		} catch ( \Throwable $e ) {
 			$this->failed = true;
 			$this->warn( $e );
