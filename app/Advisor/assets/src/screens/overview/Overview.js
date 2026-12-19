@@ -15,6 +15,7 @@ import RunLine, { FailureBanner } from './RunLine';
 import { adminPage } from './util';
 import Tour from '../../shell/Tour';
 import { overviewTour } from './tour';
+import usePlanToast from '../../shell/plans/usePlanToast';
 
 const BROKEN = [ 'needs_reauth', 'permission_denied', 'error' ];
 
@@ -82,6 +83,7 @@ export default function Overview() {
 			};
 		}, [] );
 	const d = useDispatch( STORE_NAME );
+	usePlanToast( entitlements.data );
 	const tour = useMemo( overviewTour, [] );
 	useEffect( () => {
 		d.fetchStatus();
@@ -128,10 +130,15 @@ export default function Overview() {
 	const lastRun = dash.status ? dash.status.last_run : null;
 	const ins = insights.data;
 	const g = googleState( connections.data );
-	const upgradeUrl =
-		entitlements.data && typeof entitlements.data.upgrade_url === 'string'
-			? entitlements.data.upgrade_url
-			: '';
+	const plans =
+		entitlements.data && Array.isArray( entitlements.data.plans )
+			? entitlements.data.plans
+			: [];
+	const planLabel =
+		( entitlements.data && entitlements.data.label ) ||
+		( st.plan && st.plan.label ) ||
+		( boot.plan && boot.plan.label ) ||
+		'';
 	const k = ( ins && ins.kpis ) || {};
 	const noData =
 		! lastRun &&
@@ -211,7 +218,19 @@ export default function Overview() {
 					adminUrl={ boot.adminUrl }
 					canManage={ canManage }
 				/>
-				<UsageCard usage={ st.usage } upgradeUrl={ upgradeUrl } />
+				<UsageCard
+					plan={ planLabel }
+					usage={ st.usage }
+					plans={ canManage ? plans : [] }
+					settingsUrl={
+						canManage
+							? adminPage( boot.adminUrl, {
+									page: 'bbai-settings',
+									section: 'plan',
+								} )
+							: ''
+					}
+				/>
 			</div>
 			{ insights.error && ! ins && (
 				<Notice status="error" isDismissible={ false }>

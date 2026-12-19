@@ -21,6 +21,7 @@ import { readArg } from '../../shell/useUrlState';
 import ConfirmDialog from '../../shell/ConfirmDialog';
 import Skeleton from '../../shell/Skeleton';
 import { useToast } from '../../shell/Toasts';
+import usePlanToast from '../../shell/plans/usePlanToast';
 import SidebarNav from './SidebarNav';
 import FilterBox from './FilterBox';
 import SaveBar from './SaveBar';
@@ -93,6 +94,7 @@ export default function Settings( { sections: all } ) {
 	}, [] );
 	const store = useDispatch( STORE_NAME );
 	const toast = useToast();
+	usePlanToast( data.entitlements.data );
 	const sections = useMemo(
 		() => visibleSections( all, data.boot ),
 		[ all, data.boot ]

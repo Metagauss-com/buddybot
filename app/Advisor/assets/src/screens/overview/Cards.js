@@ -1,10 +1,10 @@
 /**
  * Row 1 status cards: pending review (the ONE primary button, UIX-040), last run, next run,
- * plan usage (Compare plans only when `upgrade_url` is set, 09b S10).
+ * plan usage (the plan meter and its Compare plans popover, 09b S10; WP-20c).
  */
 import { Button } from '@wordpress/components';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import Meter from '../../shell/Meter';
+import PlanMeter from '../../shell/plans/PlanMeter';
 import StatusBadge from '../../shell/StatusBadge';
 import { timeAgo } from '../notices/util';
 import RunNow from './RunNow';
@@ -158,41 +158,19 @@ export function NextRunCard( { next, adminUrl, canManage } ) {
 	);
 }
 
-export function UsageCard( { usage, upgradeUrl } ) {
+export function UsageCard( { plan, usage, plans, settingsUrl } ) {
 	const u = usage && usage.suggestions ? usage.suggestions : null;
-	let text = __(
-		'Not available',
-		'buddybot-ai-custom-ai-assistant-and-chat-agent'
-	);
-	let meter = null;
-	if ( u && Number( u.limit ) < 0 ) {
-		text = sprintf(
-			/* translators: %1$d: suggestions used. */
-			__(
-				'%1$d suggestions used. Your plan has no monthly limit.',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-			Number( u.used ) || 0
-		);
-	} else if ( u ) {
-		text = sprintf(
-			/* translators: 1: used, 2: limit, 3: reset date. */
-			__(
-				'%1$d of %2$d suggestions used. Resets %3$s.',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-			Number( u.used ) || 0,
-			Number( u.limit ) || 0,
-			when( u.window_end_gmt ) || '-'
-		);
-		meter = (
-			<Meter
-				value={ Number( u.used ) || 0 }
-				max={ Number( u.limit ) || 0 }
-				label={ text }
-			/>
-		);
-	}
+	const reset =
+		u && Number( u.limit ) >= 0 && when( u.window_end_gmt )
+			? sprintf(
+					/* translators: %s: reset date. */
+					__(
+						'Resets %s',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					),
+					when( u.window_end_gmt )
+				)
+			: '';
 	return (
 		<div className="bbai-card">
 			<h2 className="bbai-card__title">
@@ -201,15 +179,13 @@ export function UsageCard( { usage, upgradeUrl } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</h2>
-			{ meter || <p>{ text }</p> }
-			{ upgradeUrl ? (
-				<a className="bbai-quiet" href={ upgradeUrl }>
-					{ __(
-						'Compare plans',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-				</a>
-			) : null }
+			<PlanMeter
+				label={ plan }
+				usage={ u }
+				plans={ plans }
+				settingsUrl={ settingsUrl }
+				windowText={ reset }
+			/>
 		</div>
 	);
 }
