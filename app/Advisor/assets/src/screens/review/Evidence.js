@@ -56,7 +56,7 @@ export default function Evidence( { evidence } ) {
 				</p>
 			) }
 			{ lines.length > 0 && (
-				<ul className="bbai-side__list">
+				<ul className="bbai-side__list bbai-side__evidence">
 					{ lines.map( ( l, i ) => (
 						<li key={ i }>
 							{ typeof l === 'string'
@@ -67,24 +67,18 @@ export default function Evidence( { evidence } ) {
 				</ul>
 			) }
 			{ metrics.length > 0 && (
-				<table className="widefat striped bbai-side__table">
-					<caption>
-						{ __(
-							'Search numbers for this post',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</caption>
-					<tbody>
-						{ metrics.map( ( m, i ) => (
-							<tr key={ i }>
-								<th scope="row">
-									{ String( m.label || m.key || '' ) }
-								</th>
-								<td>{ String( m.value ?? '' ) }</td>
-							</tr>
-						) ) }
-					</tbody>
-				</table>
+				<dl className="bbai-tiles">
+					{ metrics.map( ( m, i ) => (
+						<div key={ i } className="bbai-tiles__tile">
+							<dt className="bbai-tiles__label">
+								{ String( m.label || m.key || '' ) }
+							</dt>
+							<dd className="bbai-tiles__num">
+								{ String( m.value ?? '' ) }
+							</dd>
+						</div>
+					) ) }
+				</dl>
 			) }
 			{ prev && (
 				<p>

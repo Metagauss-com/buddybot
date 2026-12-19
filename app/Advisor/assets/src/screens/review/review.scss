@@ -426,12 +426,65 @@
 		margin-block: 2px 6px;
 	}
 
+	&__pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0 0 12px;
+	}
+
+	// DQ-34: reasoning set off as a quote box in the theme accent.
+	&__why {
+		padding: 8px 12px;
+		border-inline-start: 4px solid var(--bbai-accent);
+		background: var(--bbai-accent-tint);
+	}
+
+	&__evidence {
+		color: #50575e;
+		font-size: 12px;
+	}
+
+	// DQ-34: needs input as a highlighted card (same core warning tint as DQ-19).
+	&__needs {
+		padding: 12px;
+		border: 1px solid #dba617;
+		background: #fcf9e8;
+	}
+
 	&__dl dt {
 		font-weight: 600;
 	}
 
 	&__dl dd {
 		margin: 0 0 6px;
+	}
+}
+
+.bbai-tiles {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin: 8px 0;
+
+	&__tile {
+		display: flex;
+		flex-direction: column-reverse;
+		padding: 8px;
+		border: 1px solid #dcdcde;
+		background: #fff;
+	}
+
+	&__num {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	&__label {
+		color: #50575e;
+		font-size: 12px;
 	}
 }
 

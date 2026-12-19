@@ -570,6 +570,59 @@ describe( 'suggestion detail', () => {
 		const put = calls.find( ( c ) => c.method === 'PUT' );
 		expect( put.data ).toEqual( { review: { diff_mode: 'stacked' } } );
 	} );
+	it( 'sidebar: pills, reasoning box, metric tiles and a highlighted input card (DQ-34)', async () => {
+		routes( {
+			detail: item( {
+				status: 'needs_input',
+				priority: 90,
+				evidence: {
+					lines: [ 'Clicks down 30% in 28 days.' ],
+					metrics: [
+						{
+							key: 'impressions',
+							label: 'Impressions',
+							value: '4,820',
+						},
+						{ key: 'clicks', label: 'Clicks', value: '62' },
+					],
+				},
+				needs_input: [
+					{
+						id: 'zone',
+						key: 'zone',
+						kind: 'text',
+						label: 'Your hardiness zone',
+						required: true,
+					},
+				],
+				input_values: {},
+				can_edit: true,
+			} ),
+		} );
+		const { container } = await mount();
+		const side = container.querySelector( '.bbai-side' );
+		const pills = side.querySelector( '.bbai-side__pills' );
+		expect( within( pills ).getByText( 'High impact' ) ).toBeTruthy();
+		expect( within( pills ).getByText( 'Needs your input' ) ).toBeTruthy();
+		expect( side.querySelector( '.bbai-side__why' ) ).toBeTruthy();
+		const tiles = side.querySelectorAll( '.bbai-tiles__tile' );
+		expect( tiles ).toHaveLength( 2 );
+		expect( tiles[ 0 ].querySelector( 'dt' ).textContent ).toBe(
+			'Impressions'
+		);
+		expect( tiles[ 0 ].querySelector( 'dd' ).textContent ).toBe( '4,820' );
+		expect( side.querySelector( '.bbai-side__needs' ) ).toBeTruthy();
+		expect( await a11y( side ) ).toHaveNoViolations();
+	} );
+
+	it( 'sidebar without metrics shows no tiles and no impact pill without priority', async () => {
+		routes( { detail: item( { priority: 0 } ) } );
+		const { container } = await mount();
+		const side = container.querySelector( '.bbai-side' );
+		expect( side.querySelector( '.bbai-tiles' ) ).toBeNull();
+		expect( side.querySelector( '.bbai-impact' ) ).toBeNull();
+		expect( side.querySelector( '.bbai-side__needs' ) ).toBeNull();
+	} );
 } );
 
 describe( 'review tour (WP-19e)', () => {

@@ -9,6 +9,7 @@ import { useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import { canEdit, effectiveDecisions, viewOps } from '../../store/detail';
+import { ImpactPill, StatusChip } from './Chips';
 import Evidence from './Evidence';
 import NeedsInput from './NeedsInput';
 import { markupText, safeLinks } from './safeMarkup';
@@ -78,7 +79,10 @@ function Why( { note } ) {
 		return null;
 	}
 	return (
-		<section className="bbai-side__section" aria-labelledby="bbai-side-why">
+		<section
+			className="bbai-side__section bbai-side__why"
+			aria-labelledby="bbai-side-why"
+		>
 			<h3 id="bbai-side-why">
 				{ __(
 					'Why this suggestion',
@@ -156,6 +160,14 @@ export default function Sidebar( { id } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</h2>
+			<p className="bbai-side__pills">
+				<ImpactPill priority={ item.priority } />
+				<StatusChip
+					status={ item.status }
+					recheck={ !! Number( item.needs_recheck ) }
+					pill
+				/>
+			</p>
 			<Why note={ note } />
 			<Evidence evidence={ item.evidence } />
 			{ estimate &&

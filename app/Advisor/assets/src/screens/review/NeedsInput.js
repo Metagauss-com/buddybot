@@ -157,7 +157,7 @@ export default function NeedsInput( { id, item, editable } ) {
 
 	return (
 		<section
-			className="bbai-side__section"
+			className="bbai-side__section bbai-side__needs"
 			aria-labelledby="bbai-side-needs"
 		>
 			<h3 id="bbai-side-needs">
