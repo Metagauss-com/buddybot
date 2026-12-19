@@ -19,12 +19,16 @@ const PLANS = [ 'free', 'pro' ].map( ( plan, i ) => ( {
 } ) );
 
 function sizes( scroll, client ) {
-	jest.spyOn( HTMLElement.prototype, 'scrollWidth', 'get' ).mockReturnValue(
-		scroll
-	);
-	jest.spyOn( HTMLElement.prototype, 'clientWidth', 'get' ).mockReturnValue(
-		client
-	);
+	jest.spyOn(
+		window.HTMLElement.prototype,
+		'scrollWidth',
+		'get'
+	).mockReturnValue( scroll );
+	jest.spyOn(
+		window.HTMLElement.prototype,
+		'clientWidth',
+		'get'
+	).mockReturnValue( client );
 }
 
 describe( 'PlansTable scroll wrapper (WP-21c)', () => {
