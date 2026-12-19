@@ -507,3 +507,89 @@ describe( 'log time (DQ-23)', () => {
 		).toMatch( /2025/ );
 	} );
 } );
+
+describe( 'level chips and repeats (DQ-25, DQ-26, DQ-27)', () => {
+	beforeEach( () => {
+		setUrl( '?page=bbai-logs' );
+		window.scrollTo = jest.fn();
+	} );
+
+	it( 'chips toggle levels with counts; the entries count follows', async () => {
+		routes();
+		const { container } = await mount();
+		await screen.findByText(
+			'Provider refused the key',
+			{},
+			{ timeout: 10000 }
+		);
+		const group = screen.getByRole( 'group', { name: 'Level' } );
+		const error = within( group ).getByRole( 'button', {
+			name: /Error/,
+		} );
+		expect( error.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+		expect( error.textContent ).toMatch( /Error\s*1/ );
+		expect( screen.getByText( '2 entries' ) ).toBeTruthy();
+		fireEvent.click( error );
+		expect( error.getAttribute( 'aria-pressed' ) ).toBe( 'false' );
+		expect( screen.queryByText( 'Provider refused the key' ) ).toBeNull();
+		expect( screen.getByText( '1 of 2 on this page' ) ).toBeTruthy();
+		expect( container.querySelector( '.bbai-level--info' ) ).toBeTruthy();
+		expect( await a11y( container ) ).toHaveNoViolations();
+	}, 30000 );
+
+	it( 'folds consecutive identical rows into one with a count', async () => {
+		const same = ( id ) => ( {
+			id,
+			time: '2026-12-18 10:00:00',
+			level: 'warning',
+			channel: 'security',
+			message: 'Security event: consent_blocked',
+			context: {},
+			run_id: 0,
+		} );
+		routes( {
+			'GET /logs': resp( [ same( 3 ), same( 2 ), same( 1 ), ROWS[ 0 ] ], {
+				'X-WP-Total': '4',
+			} ),
+		} );
+		await mount();
+		const rows = await screen.findAllByText(
+			'Security event: consent_blocked',
+			{},
+			{ timeout: 10000 }
+		);
+		expect( rows ).toHaveLength( 1 );
+		expect( screen.getByText( 'Repeated 3 times in a row' ) ).toBeTruthy();
+		expect( screen.getByText( '4 entries' ) ).toBeTruthy();
+	}, 30000 );
+
+	it( 'groupRepeats keeps different runs and messages apart', () => {
+		const { groupRepeats, levelCounts } = require( '../util' );
+		const r = ( id, message, run = 0, level = 'info' ) => ( {
+			id,
+			level,
+			channel: 'x',
+			message,
+			run_id: run,
+		} );
+		const g = groupRepeats( [
+			r( 5, 'a' ),
+			r( 4, 'a' ),
+			r( 3, 'a', 2 ),
+			r( 2, 'b' ),
+			r( 1, 'a' ),
+		] );
+		expect( g.map( ( x ) => [ x.row.id, x.n ] ) ).toEqual( [
+			[ 5, 2 ],
+			[ 3, 1 ],
+			[ 2, 1 ],
+			[ 1, 1 ],
+		] );
+		expect(
+			levelCounts( [
+				r( 1, 'a', 0, 'critical' ),
+				r( 2, 'b', 0, 'error' ),
+			] )
+		).toEqual( { error: 2 } );
+	} );
+} );

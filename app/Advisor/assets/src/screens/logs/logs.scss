@@ -103,7 +103,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	align-items: flex-end;
+	align-items: center;
 	margin-block-end: 12px;
 }
 
@@ -151,18 +151,95 @@
 	}
 }
 
+// WP-QA-d9 DQ-26: tinted level chip; the word stays (never colour alone).
 .bbai-level {
 	display: inline-flex;
 	gap: 4px;
 	align-items: center;
+	padding: 0 6px;
+	border-radius: 2px;
+	line-height: 20px;
+	background: var(--bbai-accent-tint);
+	color: var(--bbai-accent-dark);
 
 	&--error {
+		background: #fcf0f1;
 		color: #b32d2e;
 	}
 
 	&--warning {
+		background: #fcf9e8;
 		color: #8a6100;
 	}
+
+	&--debug {
+		background: #f6f7f7;
+		color: #50575e;
+	}
+}
+
+// WP-QA-d9 DQ-25: level toggle chips with counts.
+.bbai-levelchips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.bbai-levelchip.components-button {
+	gap: 6px;
+	border: 1px solid #c3c4c7;
+	border-radius: 2px;
+	background: #fff;
+	color: #50575e;
+
+	&.is-on {
+		border-color: currentcolor;
+	}
+
+	&--error.is-on {
+		background: #fcf0f1;
+		color: #b32d2e;
+	}
+
+	&--warning.is-on {
+		background: #fcf9e8;
+		color: #8a6100;
+	}
+
+	&--info.is-on {
+		background: var(--bbai-accent-tint);
+		color: var(--bbai-accent-dark);
+	}
+
+	&--debug.is-on {
+		background: #f6f7f7;
+		color: #1d2327;
+	}
+
+	&:not(.is-on) span:first-child {
+		text-decoration: line-through;
+	}
+}
+
+.bbai-levelchip__n {
+	font-variant-numeric: tabular-nums;
+	opacity: 0.8;
+}
+
+.bbai-filters__count {
+	color: #646970;
+}
+
+// WP-QA-d9 DQ-27: repeat count on a folded row.
+.bbai-repeat {
+	display: inline-block;
+	margin-inline-start: 8px;
+	padding: 0 6px;
+	border-radius: 9px;
+	background: #f0f0f1;
+	color: #50575e;
+	font-size: 12px;
+	line-height: 18px;
 }
 
 .bbai-stages {

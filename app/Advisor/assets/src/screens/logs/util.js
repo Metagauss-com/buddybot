@@ -7,6 +7,50 @@ export const TABS = [ 'logs', 'runs', 'ledger', 'health' ];
 
 export const PER_PAGE = 50;
 
+// Level chip order (WP-QA-d9 DQ-25); critical counts as error.
+export const LEVEL_KEYS = [ 'error', 'warning', 'info', 'debug' ];
+
+/**
+ * Entries per level key on the loaded page (DQ-25).
+ *
+ * @param {Array} rows Log rows.
+ * @return {Object} key -> count.
+ */
+export function levelCounts( rows ) {
+	const out = {};
+	( rows || [] ).forEach( ( r ) => {
+		const k = levelInfo( r.level ).key;
+		out[ k ] = ( out[ k ] || 0 ) + 1;
+	} );
+	return out;
+}
+
+/**
+ * Folds runs of consecutive identical rows (level, stage, run, message) into one
+ * group (DQ-27; display only, export and REST unchanged).
+ *
+ * @param {Array} rows Log rows, newest first.
+ * @return {Array<{row:Object,n:number}>} Groups; row is the newest of the run.
+ */
+export function groupRepeats( rows ) {
+	const out = [];
+	( rows || [] ).forEach( ( r ) => {
+		const last = out[ out.length - 1 ];
+		if (
+			last &&
+			last.row.level === r.level &&
+			last.row.channel === r.channel &&
+			( last.row.run_id || 0 ) === ( r.run_id || 0 ) &&
+			last.row.message === r.message
+		) {
+			last.n += 1;
+		} else {
+			out.push( { row: r, n: 1 } );
+		}
+	} );
+	return out;
+}
+
 /**
  * Level word + dashicon (UIX-072: never colour alone).
  *
@@ -59,46 +103,6 @@ export function levelInfo( level ) {
 				),
 			};
 	}
-}
-
-export function levelOptions() {
-	return [
-		{
-			value: '',
-			label: __(
-				'All levels',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-		},
-		{
-			value: 'error',
-			label: __(
-				'Error',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-		},
-		{
-			value: 'warning',
-			label: __(
-				'Warning',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-		},
-		{
-			value: 'info',
-			label: __(
-				'Info',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-		},
-		{
-			value: 'debug',
-			label: __(
-				'Debug',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-		},
-	];
 }
 
 /**

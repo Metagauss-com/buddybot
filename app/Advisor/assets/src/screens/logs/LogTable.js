@@ -5,13 +5,21 @@
  */
 import { Button, SearchControl, SelectControl } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useEffect, useRef, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import { Skeleton } from '../../shell';
 import EntryDrawer from './EntryDrawer';
 import Level from './Level';
-import { PER_PAGE, levelOptions, shortTime, timeText } from './util';
+import {
+	LEVEL_KEYS,
+	PER_PAGE,
+	groupRepeats,
+	levelCounts,
+	levelInfo,
+	shortTime,
+	timeText,
+} from './util';
 
 /**
  * Reads the entry=<id> deep link.
@@ -43,7 +51,8 @@ export default function LogTable( { reloadKey = 0 } ) {
 		[]
 	);
 	const [ search, setSearch ] = useState( '' );
-	const [ level, setLevel ] = useState( '' );
+	// WP-QA-d9 DQ-25: levels switched off with the chips (filters the loaded page).
+	const [ hidden, setHidden ] = useState( [] );
 	const [ runId, setRunId ] = useState( '' );
 	const [ page, setPage ] = useState( 1 );
 	const [ openId, setOpenId ] = useState( () => entryFromUrl() );
@@ -59,19 +68,35 @@ export default function LogTable( { reloadKey = 0 } ) {
 		if ( search ) {
 			q.search = search;
 		}
-		if ( level ) {
-			q.level = level;
-		}
 		if ( runId ) {
 			q.run_id = Number( runId );
 		}
 		fetchLogs( q );
-	}, [ fetchLogs, search, level, runId, page, reloadKey ] );
+	}, [ fetchLogs, search, runId, page, reloadKey ] );
 
-	const items = ( logs.data && logs.data.items ) || [];
+	const items = useMemo(
+		() => ( logs.data && logs.data.items ) || [],
+		[ logs.data ]
+	);
 	const total = ( logs.data && logs.data.total ) || 0;
 	const pages = Math.max( 1, Math.ceil( total / PER_PAGE ) );
-	const filtered = !! ( search || level || runId );
+	const counts = useMemo( () => levelCounts( items ), [ items ] );
+	const shown = useMemo(
+		() =>
+			items.filter(
+				( r ) => ! hidden.includes( levelInfo( r.level ).key )
+			),
+		[ items, hidden ]
+	);
+	// WP-QA-d9 DQ-27: consecutive identical entries drawn as one row with a count.
+	const groups = useMemo( () => groupRepeats( shown ), [ shown ] );
+	const filtered = !! ( search || runId || hidden.length );
+	const toggleLevel = ( key ) =>
+		setHidden(
+			hidden.includes( key )
+				? hidden.filter( ( k ) => k !== key )
+				: [ ...hidden, key ]
+		);
 
 	const open = ( id, node ) => {
 		setReturnTo( node || null );
@@ -89,9 +114,9 @@ export default function LogTable( { reloadKey = 0 } ) {
 		} else if ( event.key === 'ArrowDown' || event.key === 'ArrowUp' ) {
 			event.preventDefault();
 			const next =
-				items[ index + ( event.key === 'ArrowDown' ? 1 : -1 ) ];
-			if ( next && rows.current[ next.id ] ) {
-				rows.current[ next.id ].focus();
+				groups[ index + ( event.key === 'ArrowDown' ? 1 : -1 ) ];
+			if ( next && rows.current[ next.row.id ] ) {
+				rows.current[ next.row.id ].focus();
 			}
 		}
 	};
@@ -113,20 +138,34 @@ export default function LogTable( { reloadKey = 0 } ) {
 						setPage( 1 );
 					} }
 				/>
-				<SelectControl
-					__nextHasNoMarginBottom
-					__next40pxDefaultSize
-					label={ __(
+				<div
+					className="bbai-levelchips"
+					role="group"
+					aria-label={ __(
 						'Level',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
-					value={ level }
-					options={ levelOptions() }
-					onChange={ ( v ) => {
-						setLevel( v );
-						setPage( 1 );
-					} }
-				/>
+				>
+					{ LEVEL_KEYS.map( ( key ) => {
+						const on = ! hidden.includes( key );
+						return (
+							<Button
+								key={ key }
+								size="compact"
+								className={ `bbai-levelchip bbai-levelchip--${ key }${
+									on ? ' is-on' : ''
+								}` }
+								aria-pressed={ on }
+								onClick={ () => toggleLevel( key ) }
+							>
+								<span>{ levelInfo( key ).label }</span>
+								<span className="bbai-levelchip__n">
+									{ counts[ key ] || 0 }
+								</span>
+							</Button>
+						);
+					} ) }
+				</div>
 				<SelectControl
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
@@ -160,6 +199,30 @@ export default function LogTable( { reloadKey = 0 } ) {
 						setPage( 1 );
 					} }
 				/>
+				{ !! logs.data && (
+					<span className="bbai-filters__count">
+						{ hidden.length
+							? sprintf(
+									/* translators: 1: entries shown, 2: entries on this page. */
+									__(
+										'%1$d of %2$d on this page',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+									shown.length,
+									items.length
+								)
+							: sprintf(
+									/* translators: %d: number of log entries. */
+									_n(
+										'%d entry',
+										'%d entries',
+										total,
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+									total
+								) }
+					</span>
+				) }
 			</div>
 			{ logs.isLoading && ! items.length && <Skeleton lines={ 5 } /> }
 			{ logs.error && (
@@ -167,7 +230,7 @@ export default function LogTable( { reloadKey = 0 } ) {
 					{ logs.error.message }
 				</p>
 			) }
-			{ ! logs.isLoading && ! logs.error && ! items.length && (
+			{ ! logs.isLoading && ! logs.error && ! shown.length && (
 				<p className="bbai-empty">
 					{ filtered
 						? __(
@@ -180,7 +243,7 @@ export default function LogTable( { reloadKey = 0 } ) {
 							) }
 				</p>
 			) }
-			{ items.length > 0 && (
+			{ shown.length > 0 && (
 				<table
 					className="widefat striped bbai-table bbai-table--logs"
 					data-bbai-tour="log-table"
@@ -233,10 +296,12 @@ export default function LogTable( { reloadKey = 0 } ) {
 						</tr>
 					</thead>
 					<tbody>
-						{ items.map( ( row, i ) => (
+						{ groups.map( ( { row, n }, i ) => (
 							<tr
 								key={ row.id }
-								ref={ ( n ) => ( rows.current[ row.id ] = n ) }
+								ref={ ( node ) =>
+									( rows.current[ row.id ] = node )
+								}
 								tabIndex={ 0 }
 								className="bbai-row"
 								onClick={ ( e ) =>
@@ -291,6 +356,33 @@ export default function LogTable( { reloadKey = 0 } ) {
 									) }
 								>
 									{ row.message }
+									{ n > 1 && (
+										<span
+											className="bbai-repeat"
+											title={ sprintf(
+												/* translators: %d: number of identical entries in a row. */
+												__(
+													'Repeated %d times in a row',
+													'buddybot-ai-custom-ai-assistant-and-chat-agent'
+												),
+												n
+											) }
+										>
+											<span aria-hidden="true">
+												{ `\u00d7${ n }` }
+											</span>
+											<span className="screen-reader-text">
+												{ sprintf(
+													/* translators: %d: number of identical entries in a row. */
+													__(
+														'Repeated %d times in a row',
+														'buddybot-ai-custom-ai-assistant-and-chat-agent'
+													),
+													n
+												) }
+											</span>
+										</span>
+									) }
 								</td>
 							</tr>
 						) ) }
