@@ -1161,12 +1161,12 @@ final class DemoCommand {
 		$list = array(
 			array( 'review_ready', 'info', 'Six suggestions are ready for review', 'The daily run finished and found six changes worth a look.', false, 0 ),
 			array( 'run_failed', 'error', 'The daily run stopped: the AI provider did not answer', 'The provider was overloaded after four tries. Nothing was changed on your site. Retry the failed items when you are ready.', false, 1 ),
-			array( 'budget_warning', 'warning', 'You have used 80% of this month\'s AI budget', 'Spending is on track to reach the monthly cap before the month ends.', false, 2 ),
-			array( 'manual_task', 'info', 'A task needs you: replace the hero image on the compost guide', 'BuddyBot cannot replace images by itself.', false, 4 ),
+			array( 'budget_warning', 'warning', 'You have used 80% of this month\'s AI budget', 'Spending is on track to reach the monthly limit before the month ends.', false, 2 ),
+			array( 'manual_task', 'info', 'A task needs you: replace the hero image on the compost guide', 'BuddyBot can\'t replace images by itself.', false, 4 ),
 			array( 'outcomes_ready', 'success', 'Results are in for three applied changes', 'One improved, one stayed flat and one has too little data yet.', true, 5 ),
 			array( 'stale_suggestions', 'warning', 'One suggestion is out of date', 'The post changed after the suggestion was made.', true, 7 ),
-			array( 'run_completed', 'success', 'Run finished: 14 suggestions', 'The manual run finished in 21 minutes.', true, 3 ),
-			array( 'update_notes', 'info', 'What is new in BuddyBot 2.0', 'Guided tours, the review workspace and results.', true, 12 ),
+			array( 'run_completed', 'success', 'Run completed: 14 suggestions', 'The manual run finished in 21 minutes.', true, 3 ),
+			array( 'update_notes', 'info', 'What\'s new in BuddyBot 2.0', 'Guided tours, the review workspace and results.', true, 12 ),
 		);
 		foreach ( $list as $i => $n ) {
 			$id = $repo->insert_or_merge(
