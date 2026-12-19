@@ -18,6 +18,7 @@ use BuddyBot\Advisor\Pipeline\Op_Applier_Preview;
 use BuddyBot\Advisor\Pipeline\Post_Blocks;
 use BuddyBot\Advisor\Pipeline\Verify_Checks;
 use BuddyBot\Advisor\Pipeline\Stages\Digest_Stage;
+use BuddyBot\Advisor\Rest\StatusController;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -77,7 +78,19 @@ final class Pipeline_Commands {
 	 */
 	public static function candidates_instant( array $args, array $assoc_args ): void {
 		unset( $args );
-		\WP_CLI::log( (string) wp_json_encode( Candidate_Builder::instant( (int) ( $assoc_args['limit'] ?? 10 ) ) ) );
+		\WP_CLI::log( (string) wp_json_encode( self::instant_data( (int) ( $assoc_args['limit'] ?? 10 ) ) ) );
+	}
+
+	/**
+	 * The instant lists with the same plan gate as REST: a plan without the detector feature gets an
+	 * empty list and `locked` true (Entitlements::can(), never a premium class).
+	 *
+	 * @param int $limit Rows per list.
+	 * @return array
+	 */
+	public static function instant_data( int $limit ): array {
+		$gated = StatusController::gate_lists( Candidate_Builder::instant( $limit ) );
+		return $gated['lists'] + array( 'locked' => $gated['locked'] );
 	}
 
 	/**

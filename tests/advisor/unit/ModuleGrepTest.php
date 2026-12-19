@@ -1209,4 +1209,32 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( $banned, $code, basename( $file ) );
 		}
 	}
+	/**
+	 * WP-21b: `wp bbai` output says BuddyBot (H-19); the webhook address is read only through the
+	 * Secret_Store (H-51); the CLI opportunity lists use the REST plan gate and name no premium class.
+	 */
+	public function test_wp21b_rules() {
+		$files = $this->files();
+		foreach ( glob( dirname( __DIR__, 3 ) . '/app/Advisor/Cli/*.php' ) as $path ) {
+			$rel = 'app/Advisor/Cli/' . basename( $path );
+			$this->assertArrayHasKey( $rel, $files );
+			$code = '';
+			foreach ( token_get_all( $files[ $rel ] ) as $tok ) {
+				if ( is_array( $tok ) && in_array( $tok[0], array( T_COMMENT, T_DOC_COMMENT, T_USE, T_NAMESPACE ), true ) ) {
+					continue;
+				}
+				$code .= is_array( $tok ) ? $tok[1] : $tok;
+			}
+			$code = (string) preg_replace( '/\\\\?BuddyBot\\\\Advisor\\\\[A-Za-z_\\\\]+/', '', $code );
+			$this->assertDoesNotMatchRegularExpression( '/automator|AI Content|Content Advisor|AI Advisor|\bAdvisor\b/i', $code, $rel . ' uses old product wording' );
+			$this->assertDoesNotMatchRegularExpression( '/__premium_only|Content_Decay|Cannibalisation/', $files[ $rel ], $rel . ' names premium code' );
+		}
+		$this->assertStringContainsString( "'BuddyBot schema installed (version %d).'", $files['app/Advisor/Cli/Commands.php'] );
+		$this->assertStringContainsString( 'StatusController::gate_lists( Candidate_Builder::instant(', $files['app/Advisor/Cli/Pipeline_Commands.php'] );
+		$this->assertDoesNotMatchRegularExpression( '/Candidate_Builder::instant\(/', preg_replace( '/StatusController::gate_lists\( Candidate_Builder::instant\(/', '', $files['app/Advisor/Cli/Pipeline_Commands.php'] ), 'the CLI never prints the ungated lists' );
+
+		$premium = file_get_contents( dirname( __DIR__, 3 ) . '/app/Advisor/Notifications/Webhook_Notifier__premium_only.php' );
+		$this->assertDoesNotMatchRegularExpression( '/Settings::get\(|get_option\(\s*Options::SETTINGS/', $premium, 'the webhook address is read through the Secret_Store only' );
+		$this->assertStringContainsString( "get( 'notify:webhook' )", $premium );
+	}
 }

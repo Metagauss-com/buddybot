@@ -441,12 +441,13 @@ final class StatusController {
 	/**
 	 * Plan gating of the two premium lists (UIX-043, H-03): a plan without the detector feature gets an
 	 * empty list and a `locked` flag. Decided per request through Entitlements::can() (never by a
-	 * premium class), after the shared cache, so a plan change shows at once.
+	 * premium class), after the shared cache, so a plan change shows at once. `wp bbai candidates instant`
+	 * uses the same gate (WP-21b).
 	 *
 	 * @param array $lists Lists from the cache.
 	 * @return array{lists:array,locked:array}
 	 */
-	private static function gate_lists( array $lists ): array {
+	public static function gate_lists( array $lists ): array {
 		$ent    = self::service( 'entitlements' );
 		$locked = array();
 		foreach ( self::GATED_LISTS as $list => $feature ) {

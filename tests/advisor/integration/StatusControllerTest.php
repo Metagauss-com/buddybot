@@ -232,6 +232,38 @@ class StatusControllerTest extends RestTestCase {
 		$this->assertArrayNotHasKey( 'locked', $seen['free'][2]['close_to_page_one'] ?? array() );
 	}
 
+	public function test_wp21b_cli_instant_lists_follow_the_same_plan_gate_as_rest() {
+		require_once dirname( __DIR__ ) . '/Doubles/FakeLicenseClient.php';
+		$this->seed_losing_and_competing();
+		$orig = \BuddyBot\Advisor\Bootstrap::container()->get( 'entitlements' );
+		$seen = array();
+		try {
+			foreach ( array( 'free', 'plus', 'pro' ) as $plan ) {
+				add_action(
+					'bbai_register_capabilities',
+					function ( $reg ) {
+						$reg->register( 'detector.content_decay', fn() => null );
+						$reg->register( 'detector.cannibalisation', fn() => null );
+					}
+				);
+				$this->plan_fixture( $plan );
+				$seen[ $plan ] = \BuddyBot\Advisor\Cli\Pipeline_Commands::instant_data( 10 );
+				remove_all_actions( 'bbai_register_capabilities' );
+			}
+		} finally {
+			\BuddyBot\Advisor\Bootstrap::container()->set( 'entitlements', fn() => $orig );
+		}
+		$this->assertSame( array( 'losing_traffic' => true, 'competing_pages' => true ), $seen['free']['locked'] );
+		$this->assertSame( array(), $seen['free']['losing_traffic'] );
+		$this->assertSame( array(), $seen['free']['competing_pages'] );
+		$this->assertArrayHasKey( 'close_to_page_one', $seen['free'], 'open lists stay' );
+		$this->assertFalse( $seen['plus']['locked']['losing_traffic'] );
+		$this->assertTrue( $seen['plus']['locked']['competing_pages'], 'plus has no cannibalisation' );
+		$this->assertNotEmpty( $seen['plus']['losing_traffic'] );
+		$this->assertSame( array(), $seen['plus']['competing_pages'] );
+		$this->assertNotEmpty( $seen['pro']['competing_pages'] );
+	}
+
 	public function test_h03_roles_still_blocked() {
 		foreach ( array( 'subscriber', 'editor' ) as $role ) {
 			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );

@@ -344,7 +344,7 @@ final class RunsController {
 				$error = BaseController::error( 'budget_exceeded', array( 'scope' => $scope ) );
 				return new \WP_Error(
 					'bbai_budget_exceeded',
-					__( 'This run could cost more than your spending limit allows, so BuddyBot didn\'t start it. Raise the limit or run a smaller set of posts.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					__( 'This run could go over your spending limit, so BuddyBot didn\'t start it. Raise the limit or run a smaller set of posts.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
 					$error->get_error_data()
 				);
 			}

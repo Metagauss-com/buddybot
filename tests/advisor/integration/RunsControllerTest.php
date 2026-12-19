@@ -344,6 +344,7 @@ class RunsControllerTest extends RestTestCase {
 		$this->assertSame( 'bbai_budget_exceeded', $this->code( $res ) );
 		$this->assertSame( 'run', $res->get_data()['data']['scope'] );
 		$this->assertStringContainsString( 'didn\'t start', $res->get_data()['message'] );
+		$this->assertSame( 'This run could go over your spending limit, so BuddyBot didn\'t start it. Raise the limit or run a smaller set of posts.', $res->get_data()['message'], 'WP-21b wording: cost is said only where the bill is attributed' );
 		$this->assertSame( 0, $this->runs->count_rows(), 'no row on refusal' );
 		$this->assertSame( 201, $this->analysis( $id, array( 'budget_cap_micros' => $max ) )->get_status(), 'exactly at the limit is allowed' );
 	}
