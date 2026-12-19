@@ -376,6 +376,11 @@ export default function Canvas( {
 						id
 					) }
 			</h2>
+			{ item.post_permalink && (
+				<p className="bbai-canvas__permalink">
+					{ item.post_permalink }
+				</p>
+			) }
 			{ isEdit && (
 				<div className="bbai-canvas__meta">
 					<div className="bbai-canvas__top">

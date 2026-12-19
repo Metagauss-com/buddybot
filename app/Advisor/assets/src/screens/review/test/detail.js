@@ -607,14 +607,13 @@ describe( 'suggestion detail', () => {
 				priority: 90,
 				evidence: {
 					lines: [ 'Clicks down 30% in 28 days.' ],
-					metrics: [
-						{
-							key: 'impressions',
-							label: 'Impressions',
-							value: '4,820',
-						},
-						{ key: 'clicks', label: 'Clicks', value: '62' },
-					],
+					metrics: {
+						impressions: 4820,
+						clicks: 62,
+						position: 11.46,
+						ctr: 0.0129,
+					},
+					trend: null,
 				},
 				needs_input: [
 					{
@@ -636,13 +635,80 @@ describe( 'suggestion detail', () => {
 		expect( within( pills ).getByText( 'Needs your input' ) ).toBeTruthy();
 		expect( side.querySelector( '.bbai-side__why' ) ).toBeTruthy();
 		const tiles = side.querySelectorAll( '.bbai-tiles__tile' );
-		expect( tiles ).toHaveLength( 2 );
-		expect( tiles[ 0 ].querySelector( 'dt' ).textContent ).toBe(
-			'Impressions'
-		);
-		expect( tiles[ 0 ].querySelector( 'dd' ).textContent ).toBe( '4,820' );
+		expect( tiles ).toHaveLength( 4 );
+		expect( [ ...tiles ].map( ( t ) => t.textContent ) ).toEqual( [
+			'Impressions4,820',
+			'Clicks62',
+			'Position11.5',
+			'CTR1.3%',
+		] );
+		expect( side.querySelector( '.bbai-side__evidence' ) ).toBeTruthy();
 		expect( side.querySelector( '.bbai-side__needs' ) ).toBeTruthy();
 		expect( await a11y( side ) ).toHaveNoViolations();
+	} );
+
+	it( 'evidence: old rows with null extras show lines only; a null evidence shows no section (d7b-2)', async () => {
+		routes( {
+			detail: item( {
+				evidence: {
+					lines: [ { key: 'E1', text: 'Clicks down 30%.' } ],
+					metrics: null,
+					trend: null,
+				},
+			} ),
+		} );
+		const { container } = await mount();
+		const side = container.querySelector( '.bbai-side' );
+		expect(
+			side.querySelectorAll( '.bbai-side__evidence li' )
+		).toHaveLength( 1 );
+		expect( side.querySelector( '.bbai-tiles' ) ).toBeNull();
+		expect( side.querySelector( '.bbai-sparkline' ) ).toBeNull();
+	} );
+
+	it( 'evidence: null evidence and partial metrics (null values skipped)', async () => {
+		routes( { detail: item( { evidence: null } ) } );
+		let view = await mount();
+		expect(
+			view.container.querySelector( '#bbai-side-evidence' )
+		).toBeNull();
+		view.unmount();
+		routes( {
+			detail: item( {
+				evidence: {
+					lines: [],
+					metrics: {
+						impressions: 900,
+						clicks: null,
+						position: 8,
+						ctr: null,
+					},
+					trend: null,
+				},
+			} ),
+		} );
+		view = await mount();
+		const tiles = view.container.querySelectorAll( '.bbai-tiles__tile' );
+		expect( [ ...tiles ].map( ( t ) => t.dataset.metric ) ).toEqual( [
+			'impressions',
+			'position',
+		] );
+	} );
+
+	it( 'permalink line under the title from post_permalink; hidden when null (DQ-30)', async () => {
+		routes( {
+			detail: item( { post_permalink: 'http://localhost/my-post/' } ),
+		} );
+		let view = await mount();
+		const p = view.container.querySelector( '.bbai-canvas__permalink' );
+		expect( p.textContent ).toBe( 'http://localhost/my-post/' );
+		expect( p.previousElementSibling.id ).toBe( 'bbai-canvas-title' );
+		view.unmount();
+		routes( { detail: item( { post_permalink: null } ) } );
+		view = await mount();
+		expect(
+			view.container.querySelector( '.bbai-canvas__permalink' )
+		).toBeNull();
 	} );
 
 	it( 'sidebar without metrics shows no tiles and no impact pill without priority', async () => {

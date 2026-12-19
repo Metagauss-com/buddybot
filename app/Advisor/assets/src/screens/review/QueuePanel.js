@@ -4,7 +4,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { ImpactPill, StatusChip, TypeLabel } from './Chips';
-import { displayTitle } from './util';
+import { displayTitle, queryLine } from './util';
 
 export const optionId = ( id ) => `bbai-sug-${ id }`;
 
@@ -70,6 +70,11 @@ export default function QueuePanel( { items, current, onSelect, labelId } ) {
 								'buddybot-ai-custom-ai-assistant-and-chat-agent'
 							) }
 					</span>
+					{ queryLine( r ) && (
+						<span className="bbai-queue__query">
+							{ queryLine( r ) }
+						</span>
+					) }
 					<span className="bbai-queue__meta">
 						<StatusChip
 							status={ r.status }

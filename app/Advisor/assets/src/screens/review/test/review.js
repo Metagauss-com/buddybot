@@ -739,6 +739,35 @@ describe( 'queue pills (DQ-32)', () => {
 		expect( impactInfo( undefined ) ).toBeNull();
 	} );
 
+	it( 'rows show a muted query and impressions line only when both exist', async () => {
+		setUrl( '?page=bbai-review' );
+		window.scrollTo = jest.fn();
+		window.matchMedia = undefined;
+		routes( {}, [
+			row( 1, { primary_query: 'best soil mix', impressions: 4820 } ),
+			row( 2, { primary_query: 'only a query', impressions: null } ),
+			row( 3, { primary_query: null, impressions: 12 } ),
+			row( 4, { primary_query: 'one view', impressions: 1 } ),
+			row( 5 ),
+		] );
+		const { container } = await mount();
+		const box = await screen.findByRole( 'listbox' );
+		const rows = within( box ).getAllByRole( 'option' );
+		const lines = rows.map( ( r ) =>
+			r.querySelector( '.bbai-queue__query' )
+		);
+		expect( lines[ 0 ].textContent ).toBe(
+			'\u201cbest soil mix\u201d \u00b7 4,820 impressions'
+		);
+		expect( lines[ 1 ] ).toBeNull();
+		expect( lines[ 2 ] ).toBeNull();
+		expect( lines[ 3 ].textContent ).toBe(
+			'\u201cone view\u201d \u00b7 1 impression'
+		);
+		expect( lines[ 4 ] ).toBeNull();
+		expect( await a11y( container ) ).toHaveNoViolations();
+	} );
+
 	it( 'rows show type, impact and status pills with words; axe clean', async () => {
 		setUrl( '?page=bbai-review' );
 		window.scrollTo = jest.fn();

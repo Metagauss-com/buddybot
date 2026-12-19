@@ -2,7 +2,7 @@
  * Review screen helpers (WP-19a): status/type words + icons, queue and list queries, URL args,
  * discard reasons and bulk failure text.
  */
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
 export const PER_PAGE = 50;
 export const MAX_BULK = 50;
@@ -443,4 +443,35 @@ export function listQuery( f ) {
 		q.search = f.s;
 	}
 	return q;
+}
+
+/**
+ * Muted queue-row line: primary query and impressions, only when both exist (DQ-32).
+ *
+ * @param {Object} row Suggestion list row.
+ * @return {string} Text, or '' (nothing is shown, no placeholder).
+ */
+export function queryLine( row ) {
+	const query =
+		row && 'string' === typeof row.primary_query
+			? row.primary_query.trim()
+			: '';
+	const impressions =
+		row && null !== row.impressions && undefined !== row.impressions
+			? Number( row.impressions )
+			: NaN;
+	if ( ! query || ! Number.isFinite( impressions ) ) {
+		return '';
+	}
+	return sprintf(
+		/* translators: 1: search query, 2: number of impressions. */
+		_n(
+			'%1$s \u00b7 %2$s impression',
+			'%1$s \u00b7 %2$s impressions',
+			impressions,
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		),
+		`\u201c${ query }\u201d`,
+		impressions.toLocaleString()
+	);
 }

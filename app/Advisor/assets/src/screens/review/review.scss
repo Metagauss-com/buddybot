@@ -150,6 +150,15 @@
 		-webkit-box-orient: vertical;
 	}
 
+	// Muted query and impressions line (DQ-32), one line with an ellipsis.
+	&__query {
+		overflow: hidden;
+		color: #646970;
+		font-size: 12px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	&__meta,
 	&__pills {
 		display: flex;
@@ -351,6 +360,13 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 4px 12px;
+}
+
+.bbai-canvas__permalink {
+	margin-block: 0 12px;
+	color: #646970;
+	font-size: 12px;
+	overflow-wrap: anywhere;
 }
 
 .bbai-canvas__hint {

@@ -1,33 +1,97 @@
 /**
- * Evidence section (WP-19b). Stored evidence today is a list of { key, text } lines (Finalize
- * stage); a `{ metrics, prev, sources_missing, trend, data_age }` object is also understood.
- * The sparkline is used only with two or more points.
+ * Evidence section (WP-19b, WP-QA-d7b-2). REST `evidence` is `{ lines, metrics, trend }` or null
+ * (older rows: `metrics` and `trend` are null, so only the lines show). `metrics` is
+ * `{ impressions, clicks, position, ctr }` (numbers or null) and maps to the 2x2 tiles of the
+ * review sidebar (DQ-34); `ctr` is a fraction. `trend` is null today (no daily data): the
+ * sparkline is drawn only when a real series with three or more points arrives. A bare list of
+ * lines (the pre-QA shape) is still read as lines.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { Sparkline } from '../../shell';
+
+function num( v ) {
+	return null !== v &&
+		undefined !== v &&
+		'' !== v &&
+		Number.isFinite( Number( v ) )
+		? Number( v )
+		: null;
+}
+
+/**
+ * Metric tiles in a fixed order, skipping null values.
+ *
+ * @param {?Object} metrics { impressions, clicks, position, ctr }.
+ * @return {Array<{key:string,label:string,value:string}>} Tiles.
+ */
+export function metricTiles( metrics ) {
+	if (
+		! metrics ||
+		'object' !== typeof metrics ||
+		Array.isArray( metrics )
+	) {
+		return [];
+	}
+	const tiles = [];
+	const impressions = num( metrics.impressions );
+	const clicks = num( metrics.clicks );
+	const position = num( metrics.position );
+	const ctr = num( metrics.ctr );
+	if ( null !== impressions ) {
+		tiles.push( {
+			key: 'impressions',
+			label: __(
+				'Impressions',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			value: impressions.toLocaleString(),
+		} );
+	}
+	if ( null !== clicks ) {
+		tiles.push( {
+			key: 'clicks',
+			label: __(
+				'Clicks',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			value: clicks.toLocaleString(),
+		} );
+	}
+	if ( null !== position ) {
+		tiles.push( {
+			key: 'position',
+			label: __(
+				'Position',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			value: ( Math.round( position * 10 ) / 10 ).toLocaleString(),
+		} );
+	}
+	if ( null !== ctr ) {
+		tiles.push( {
+			key: 'ctr',
+			label: __(
+				'CTR',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
+			value: `${ ( Math.round( ctr * 1000 ) / 10 ).toLocaleString() }%`,
+		} );
+	}
+	return tiles;
+}
 
 export default function Evidence( { evidence } ) {
 	if ( ! evidence || typeof evidence !== 'object' ) {
 		return null;
 	}
-	let lines = Array.isArray( evidence ) ? evidence : [];
-	if ( ! lines.length && Array.isArray( evidence.lines ) ) {
-		lines = evidence.lines;
-	}
-	const metrics = Array.isArray( evidence.metrics ) ? evidence.metrics : [];
+	const lines = Array.isArray( evidence )
+		? evidence
+		: [].concat( Array.isArray( evidence.lines ) ? evidence.lines : [] );
+	const tiles = metricTiles( evidence.metrics );
 	const trend = Array.isArray( evidence.trend )
 		? evidence.trend.map( Number ).filter( Number.isFinite )
 		: [];
-	const prev =
-		evidence.prev && typeof evidence.prev === 'object'
-			? evidence.prev
-			: null;
-	if (
-		! lines.length &&
-		! metrics.length &&
-		! prev &&
-		! evidence.sources_missing
-	) {
+	if ( ! lines.length && ! tiles.length ) {
 		return null;
 	}
 	return (
@@ -47,13 +111,19 @@ export default function Evidence( { evidence } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>
-			{ evidence.sources_missing && (
-				<p>
-					{ __(
-						'Suggestion made without Analytics data',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-				</p>
+			{ tiles.length > 0 && (
+				<dl className="bbai-tiles">
+					{ tiles.map( ( t ) => (
+						<div
+							key={ t.key }
+							className="bbai-tiles__tile"
+							data-metric={ t.key }
+						>
+							<dt className="bbai-tiles__label">{ t.label }</dt>
+							<dd className="bbai-tiles__num">{ t.value }</dd>
+						</div>
+					) ) }
+				</dl>
 			) }
 			{ lines.length > 0 && (
 				<ul className="bbai-side__list bbai-side__evidence">
@@ -66,54 +136,19 @@ export default function Evidence( { evidence } ) {
 					) ) }
 				</ul>
 			) }
-			{ metrics.length > 0 && (
-				<dl className="bbai-tiles">
-					{ metrics.map( ( m, i ) => (
-						<div key={ i } className="bbai-tiles__tile">
-							<dt className="bbai-tiles__label">
-								{ String( m.label || m.key || '' ) }
-							</dt>
-							<dd className="bbai-tiles__num">
-								{ String( m.value ?? '' ) }
-							</dd>
-						</div>
-					) ) }
-				</dl>
-			) }
-			{ prev && (
-				<p>
-					{ sprintf(
-						/* translators: 1: earlier value, 2: current value. */
-						__(
-							'Before: %1$s. Now: %2$s.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						String( prev.before ?? '' ),
-						String( prev.after ?? '' )
-					) }
-				</p>
-			) }
-			{ trend.length > 1 && (
+			{ trend.length > 2 && (
 				<p>
 					<Sparkline
 						values={ trend }
-						summary={ __(
-							'Trend over the last 8 weeks',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						summary={ sprintf(
+							/* translators: %d: number of days. */
+							__(
+								'Trend over the last %d days',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+							trend.length
 						) }
 					/>
-				</p>
-			) }
-			{ evidence.data_age && (
-				<p className="bbai-side__help">
-					{ sprintf(
-						/* translators: %s: date of the data. */
-						__(
-							'Data from %s',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						String( evidence.data_age )
-					) }
 				</p>
 			) }
 		</section>
