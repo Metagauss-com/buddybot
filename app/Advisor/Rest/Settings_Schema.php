@@ -225,10 +225,17 @@ final class Settings_Schema {
 			'store'    => 'budget',
 			'readonly' => true,
 		);
+		// WP-20b: extra keys (the premium build adds its own; core keys are never replaced).
+		$extra = apply_filters( 'bbai_settings_schema_keys', array() );
+		foreach ( is_array( $extra ) ? $extra : array() as $k => $def ) {
+			if ( is_string( $k ) && is_array( $def ) && ! isset( $keys[ $k ] ) && isset( $def['type'], $def['store'] ) && 'settings' === $def['store'] ) {
+				$keys[ $k ] = $def;
+			}
+		}
 		foreach ( $keys as $k => $def ) {
 			$keys[ $k ]['label']    = 'settings.' . $k;
 			$keys[ $k ]['readonly'] = ! empty( $def['readonly'] );
-			$keys[ $k ]['secret']   = false; // No setting is a secret: keys and credentials live in their own encrypted options.
+			$keys[ $k ]['secret']   = ! empty( $def['secret'] ); // Core settings are never secrets; an extra key may be (masked on read, bbai_secrets to change).
 		}
 		return $keys;
 	}

@@ -88,6 +88,19 @@ final class ConsentGate {
 	}
 
 	/**
+	 * Throws ConsentRequired when the module is switched off (WP-20b: for a call the admin set up
+	 * themselves and that carries no site content, such as a webhook; no consent record applies).
+	 *
+	 * @return void
+	 * @throws ConsentRequired When the module is disabled.
+	 */
+	public static function assert_enabled(): void {
+		if ( ! Loader::is_enabled() ) {
+			throw new ConsentRequired( 'module_disabled' );
+		}
+	}
+
+	/**
 	 * Validates and stores consent (autoload no).
 	 *
 	 * @param int    $user_id       Granting user.

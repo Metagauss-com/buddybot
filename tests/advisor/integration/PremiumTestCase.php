@@ -19,16 +19,16 @@ use BuddyBot\Advisor\Tests\Doubles\FakeFreemiusSdk;
 use BuddyBot\Advisor\Tests\Doubles\FakeLicenseClient;
 
 /**
- * Premium fixtures (WP-20b): the fake SDK says whether the premium code may run, the fake licence
+ * Premium fixture trait (WP-20b): the fake SDK says whether the premium code may run, the fake licence
  * client sets the plan, and the container's entitlements resolve both. Nothing touches the network.
  */
-abstract class PremiumTestCase extends RealTablesTestCase {
+trait PremiumFixtures {
 
 	/** @var mixed */
 	private $saved_fs;
 
-	public function set_up() {
-		parent::set_up();
+	protected function premium_set_up(): void {
+		require_once dirname( __DIR__, 3 ) . '/app/Advisor/Premium/Loader__premium_only.php'; // Class definitions only; hooks are added by Premium_Gate::load().
 		if ( ! function_exists( 'bbai_fs' ) ) {
 			require_once dirname( __DIR__, 3 ) . '/app/Advisor/Licensing/Freemius.php';
 		}
@@ -37,14 +37,13 @@ abstract class PremiumTestCase extends RealTablesTestCase {
 		$this->unload_premium();
 	}
 
-	public function tear_down() {
+	protected function premium_tear_down(): void {
 		global $bbai_fs;
 		$this->unload_premium();
 		$bbai_fs = $this->saved_fs; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test restores the accessor global.
 		delete_option( 'bbai_plan_snapshot' );
 		Bootstrap::container()->set( 'entitlements', fn( $c ) => new Entitlements( $c->get( 'plan.snapshot' ), $c->get( 'plans' ), $c->get( 'usage' ), $c->get( 'capabilities.registry' ), array( new FreemiusSource( $c->get( 'plan.snapshot' ), $c->get( 'license.client' ), $c->get( 'plans' ), $c->get( 'logger' ) ) ), $c->get( 'logger' ) ) );
 		Bootstrap::container()->set( 'capabilities.registry', fn() => new Capability_Registry() );
-		parent::tear_down();
 	}
 
 	/**
@@ -80,6 +79,7 @@ abstract class PremiumTestCase extends RealTablesTestCase {
 	 * @return Entitlements
 	 */
 	protected function entitle( string $plan ): Entitlements {
+		delete_option( 'bbai_plan_snapshot' );
 		$client = new FakeLicenseClient(
 			array(
 				'plan'                 => $plan,
@@ -98,5 +98,23 @@ abstract class PremiumTestCase extends RealTablesTestCase {
 		Bootstrap::container()->set( 'entitlements', fn() => $ent );
 		$this->assertSame( $plan, $ent->plan_key() );
 		return $ent;
+	}
+}
+
+/**
+ * Premium fixtures on the real tables.
+ */
+abstract class PremiumTestCase extends RealTablesTestCase {
+
+	use PremiumFixtures;
+
+	public function set_up() {
+		parent::set_up();
+		$this->premium_set_up();
+	}
+
+	public function tear_down() {
+		$this->premium_tear_down();
+		parent::tear_down();
 	}
 }

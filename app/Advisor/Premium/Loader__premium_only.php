@@ -10,12 +10,15 @@ namespace BuddyBot\Advisor\Premium;
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Contracts\Provider_Router;
 use BuddyBot\Advisor\Licensing\Capability_Registry;
+use BuddyBot\Advisor\Notifications\Client_Digest;
+use BuddyBot\Advisor\Notifications\Webhook_Notifier;
 use BuddyBot\Advisor\Pipeline\Detectors\Cannibalisation;
 use BuddyBot\Advisor\Pipeline\Detectors\Content_Decay;
 use BuddyBot\Advisor\Pipeline\Detectors\Detector;
 use BuddyBot\Advisor\Pipeline\Detectors\Yoy;
 use BuddyBot\Advisor\Providers\Multi_Provider_Router;
 use BuddyBot\Advisor\Providers\Provider_Registry;
+use BuddyBot\Advisor\Storage\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,6 +28,8 @@ require_once dirname( __DIR__ ) . '/Providers/Multi_Provider_Router__premium_onl
 require_once dirname( __DIR__ ) . '/Pipeline/Detectors/Content_Decay__premium_only.php';
 require_once dirname( __DIR__ ) . '/Pipeline/Detectors/Cannibalisation__premium_only.php';
 require_once dirname( __DIR__ ) . '/Pipeline/Detectors/Yoy__premium_only.php';
+require_once dirname( __DIR__ ) . '/Notifications/Webhook_Notifier__premium_only.php';
+require_once dirname( __DIR__ ) . '/Notifications/Client_Digest__premium_only.php';
 
 /**
  * Included by Licensing\Premium_Gate only when the premium code may run. Feature ids are the keys of
@@ -33,7 +38,9 @@ require_once dirname( __DIR__ ) . '/Pipeline/Detectors/Yoy__premium_only.php';
  */
 final class Premium_Loader {
 
-	public const ROUTER = 'multi_provider';
+	public const ROUTER  = 'multi_provider';
+	public const WEBHOOK = 'webhook_notifications';
+	public const DIGEST  = 'client_reports';
 
 	/**
 	 * Detector feature id => class.
@@ -64,6 +71,9 @@ final class Premium_Loader {
 		add_action( 'bbai_register_capabilities', array( self::class, 'register' ) );
 		add_filter( 'bbai_provider_router', array( self::class, 'router' ), 10, 2 );
 		add_filter( 'bbai_detectors', array( self::class, 'detectors' ) );
+		add_filter( 'bbai_settings_schema_keys', array( self::class, 'settings_keys' ) );
+		add_action( 'bbai_notice_created', array( Webhook_Notifier::class, 'on_notice' ) );
+		add_action( Options::CRON_DIGEST, array( Client_Digest::class, 'on_tick' ), 20 );
 	}
 
 	/**
@@ -92,6 +102,8 @@ final class Premium_Loader {
 				return static fn( Provider_Registry $providers ) => new Multi_Provider_Router( $providers );
 			}
 		);
+		$registry->register( self::WEBHOOK, array( Webhook_Notifier::class, 'make' ) );
+		$registry->register( self::DIGEST, array( Client_Digest::class, 'make' ) );
 		foreach ( self::DETECTORS as $feature_id => $class_name ) {
 			$registry->register( $feature_id, static fn() => new $class_name() );
 		}
@@ -114,6 +126,42 @@ final class Premium_Loader {
 			}
 		}
 		return $detectors;
+	}
+
+	/**
+	 * `bbai_settings_schema_keys`: the premium setting keys, only while their feature is allowed
+	 * (a lapsed licence drops the keys from the schema; the stored values stay untouched, LIC-071).
+	 *
+	 * @param mixed $keys Extra keys so far.
+	 * @return mixed
+	 */
+	public static function settings_keys( $keys ) {
+		if ( ! is_array( $keys ) ) {
+			return $keys;
+		}
+		if ( self::allowed( self::WEBHOOK ) ) {
+			$keys[ Webhook_Notifier::SETTING ] = array(
+				'type'       => 'string',
+				'default'    => '',
+				'pattern'    => '#^$|^https://[^\s]{4,590}$#',
+				'max_length' => 600,
+				'store'      => 'settings',
+				'secret'     => true, // Masked on read; changing it needs bbai_secrets.
+			);
+		}
+		if ( self::allowed( self::DIGEST ) ) {
+			$keys[ Client_Digest::SETTING ] = array(
+				'type'    => 'array',
+				'default' => array(),
+				'items'   => array(
+					'type'       => 'string',
+					'pattern'    => '/^[^\s@]+@[^\s@]+\.[^\s@]+$/',
+					'max_length' => 120,
+				),
+				'store'   => 'settings',
+			);
+		}
+		return $keys;
 	}
 
 	/**
@@ -142,15 +190,29 @@ final class Premium_Loader {
 	 * @return mixed
 	 */
 	public static function service( string $feature_id ) {
-		$c = Bootstrap::container();
-		if ( null === $c ) {
+		if ( ! self::allowed( $feature_id ) ) {
 			return null;
 		}
+		$c = Bootstrap::container();
+		return null === $c ? null : $c->get( 'capabilities.registry' )->get( $feature_id );
+	}
+
+	/**
+	 * Whether the plan allows a feature and its code is registered (`Entitlements::can()`).
+	 *
+	 * @param string $feature_id Feature id.
+	 * @return bool
+	 */
+	public static function allowed( string $feature_id ): bool {
+		$c = Bootstrap::container();
+		if ( null === $c ) {
+			return false;
+		}
 		try {
-			return $c->get( 'entitlements' )->can( $feature_id ) ? $c->get( 'capabilities.registry' )->get( $feature_id ) : null;
+			return (bool) $c->get( 'entitlements' )->can( $feature_id );
 		} catch ( \Throwable $e ) {
 			unset( $e );
-			return null;
+			return false;
 		}
 	}
 }

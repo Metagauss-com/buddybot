@@ -58,12 +58,16 @@ final class Client {
 	 * @param string $method  GET, POST, PUT or DELETE.
 	 * @param string $url     URL.
 	 * @param array  $args    wp_remote_request args (headers, body, timeout).
-	 * @param array  $purpose service, scopes, payload_level, kind (ai|google|test), allow_local.
+	 * @param array  $purpose service, scopes, payload_level, kind (ai|google|test|webhook), allow_local.
 	 * @return array{status:int,headers:array,body:string} Also lets ConsentRequired from the gate through.
 	 * @throws Http_Error On a refused request or transport failure.
 	 */
 	public function request( string $method, string $url, array $args, array $purpose ): array {
-		ConsentGate::assert( (string) ( $purpose['service'] ?? '' ), (array) ( $purpose['scopes'] ?? array() ), (string) ( $purpose['payload_level'] ?? '' ) );
+		if ( 'webhook' === ( $purpose['kind'] ?? '' ) ) {
+			ConsentGate::assert_enabled(); // WP-20b: the admin's own webhook address; the payload holds no site content.
+		} else {
+			ConsentGate::assert( (string) ( $purpose['service'] ?? '' ), (array) ( $purpose['scopes'] ?? array() ), (string) ( $purpose['payload_level'] ?? '' ) );
+		}
 
 		if ( ! in_array( $method, self::METHODS, true ) ) {
 			throw new Http_Error( 'bad_method' );

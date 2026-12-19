@@ -132,6 +132,12 @@ final class SettingsController {
 		if ( is_wp_error( $clean ) ) {
 			return $clean;
 		}
+		$keys = Settings_Schema::keys();
+		foreach ( array_keys( $clean ) as $k ) {
+			if ( ! empty( $keys[ $k ]['secret'] ) && ! current_user_can( Capabilities::SECRETS ) ) {
+				return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
+			}
+		}
 		$changed = Settings_Schema::write( $clean );
 		foreach ( array_intersect( $changed, Settings_Schema::WIDENING ) as $k ) {
 			if ( ( 'allow_external_clients' === $k && true === $clean[ $k ] ) || ( 'log_level' === $k && 'info' === $clean[ $k ] ) ) {
