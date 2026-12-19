@@ -198,8 +198,23 @@
 		},
 		{
 			"name": "overview-notifications",
-			"group": "forms",
+			"group": "drawer",
 			"path": "admin.php?page=bbai&tab=notifications"
+		},
+		{
+			"name": "drawer-notifications",
+			"group": "drawer",
+			"path": "admin.php?page=bbai",
+			"click": [
+				{
+					"selector": "#wp-admin-bar-bbai-bell > .ab-item"
+				}
+			],
+			"widths": [
+				1440,
+				960,
+				782
+			]
 		},
 		{
 			"name": "modal-consent",
@@ -239,7 +254,27 @@
 			],
 			"widths": [
 				1440,
-				1920,
+				960,
+				782
+			],
+			"seed": "old-logs"
+		},
+		{
+			"name": "toast-prune-empty",
+			"group": "modals",
+			"seed": "old-logs",
+			"path": "admin.php?page=bbai-logs",
+			"click": [
+				"Delete old entries",
+				{
+					"select": "Keep logs for",
+					"value": "90"
+				},
+				"Delete older entries now"
+			],
+			"widths": [
+				1440,
+				960,
 				782
 			]
 		},

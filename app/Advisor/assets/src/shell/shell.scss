@@ -115,6 +115,28 @@ body {
 	inset-block-end: 24px;
 	inset-inline-start: 180px;
 	z-index: 100000;
+
+	// Core's snackbar list is `width: 100%` of its container, so a
+	// shrink-to-fit fixed box made it one word wide (about 90 px). Give the
+	// box a real width (WP-QA-d7b-2).
+	inline-size: min(480px, calc(100vw - 196px));
+}
+
+// The admin menu folds to icons at 960 px and is hidden at 782 px.
+@media (max-width: 960px) {
+
+	.bbai-toasts {
+		inset-inline-start: 52px;
+		inline-size: min(480px, calc(100vw - 68px));
+	}
+}
+
+@media (max-width: 782px) {
+
+	.bbai-toasts {
+		inset-inline-start: 16px;
+		inline-size: calc(100vw - 32px);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

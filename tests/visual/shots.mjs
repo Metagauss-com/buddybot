@@ -152,6 +152,16 @@ function seedDemo( reset ) {
 }
 
 /**
+ * Old log rows (WP-QA-d7b-2): seeds four 45-day-old entries on the shots site so the
+ * "Delete old entries" dialog has something to delete. The PHP file refuses on any other site.
+ */
+function seedOldLogs() {
+	const cmd = `. "${ TOOLS }/env.sh" && wpshots eval-file "${ path.join( HERE, 'seed-old-logs.php' ) }"`;
+	execFileSync( 'bash', [ '-c', cmd ], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 } );
+	log( 'old log rows seeded (shots site only)' );
+}
+
+/**
  * Empty state (WP-QA-d12): removes the demo rows so the review screens have no suggestions.
  * Runs `wp bbai demo clear` on the shots site only (the command refuses elsewhere).
  */
@@ -939,6 +949,9 @@ async function main() {
 		clearDemo();
 	}
 	const demo = 'filled' === args.state ? seedDemo( args.reset ) : {};
+	if ( items.some( ( s ) => 'old-logs' === s.seed ) ) {
+		seedOldLogs();
+	}
 	const browser = await chromium.launch( { headless: true, executablePath: headlessShell() } );
 	const results = [];
 	try {
@@ -982,9 +995,17 @@ async function main() {
 					p = p.replace( '{suggestion}', encodeURIComponent( sid ) );
 				}
 				await load( page, `${ BASE }/wp-admin/${ p }` );
-				// Modals (WP-QA-d12b): open by clicking the named buttons in turn.
-				for ( const name of s.click || [] ) {
-					await page.getByRole( 'button', { name } ).first().click( { timeout: 10000 } ).catch( () => log( 'no button', name ) );
+				// Modals (WP-QA-d12b): open by clicking the named buttons in turn. A step is a button
+				// name, { selector } (a CSS selector, e.g. the admin bar bell) or { select, value }
+				// (a labelled select, WP-QA-d7b-2).
+				for ( const step of s.click || [] ) {
+					if ( 'string' === typeof step ) {
+						await page.getByRole( 'button', { name: step } ).first().click( { timeout: 10000 } ).catch( () => log( 'no button', step ) );
+					} else if ( step.selector ) {
+						await page.locator( step.selector ).first().click( { timeout: 10000 } ).catch( () => log( 'no element', step.selector ) );
+					} else if ( step.select ) {
+						await page.getByLabel( step.select ).first().selectOption( step.value ).catch( () => log( 'no select', step.select ) );
+					}
 					await page.waitForTimeout( 800 );
 				}
 				if ( args.tours ) {
