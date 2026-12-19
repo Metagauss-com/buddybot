@@ -75,6 +75,25 @@
 	}
 }
 
+// Weekly trend under a KPI number (DQ-15): full tile width, 32 px high.
+.bbai-kpi__trend {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-block-start: 8px;
+	color: var(--bbai-accent);
+
+	.bbai-sparkline {
+		display: block;
+		inline-size: 100%;
+	}
+}
+
+.bbai-kpi__trend-label {
+	color: #646970;
+	font-size: 12px;
+}
+
 // KPI change chip (WP-QA-d7, DQ-16): core notice greens and reds.
 .bbai-delta {
 	display: inline-flex;

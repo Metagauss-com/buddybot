@@ -330,6 +330,31 @@ final class SnapshotRepository extends BaseRepository {
 	}
 
 	/**
+	 * Weekly page totals, newest `$weeks` weeks that have rows, oldest first (WP-QA-d7b-2, Overview
+	 * sparklines). Week rows only, whole weeks (no pro-rating), `gsc` preferred over `csv` per week
+	 * like the window reads. One grouped query.
+	 *
+	 * @param int $weeks Max weeks (1-26).
+	 * @return array[] {period_start, clicks, impressions} oldest first.
+	 */
+	public function weekly_page_totals( int $weeks = 12 ): array {
+		$table = $this->table();
+		$sql   = "SELECT t.period_start AS period_start, SUM(t.clicks) AS clicks, SUM(t.impressions) AS impressions FROM {$table} t"
+			. " WHERE t.row_kind = 'page' AND t.period_type = 'week' AND t.post_id > 0"
+			. " AND ( t.source = 'gsc' OR ( t.source = 'csv' AND NOT EXISTS ( SELECT 1 FROM {$table} g WHERE g.source = 'gsc' AND g.period_type = t.period_type AND g.period_start = t.period_start AND g.row_kind = t.row_kind ) ) )"
+			. ' GROUP BY t.period_start ORDER BY t.period_start DESC LIMIT %d';
+		$out   = array();
+		foreach ( $this->rows( $sql, array( max( 1, min( 26, $weeks ) ) ) ) as $r ) {
+			$out[] = array(
+				'period_start' => (string) $r['period_start'],
+				'clicks'       => (int) $r['clicks'],
+				'impressions'  => (int) $r['impressions'],
+			);
+		}
+		return array_reverse( $out );
+	}
+
+	/**
 	 * Site search terms (`wp` rows, `_search:` prefix) with counts over a window (additive).
 	 *
 	 * @param string $from      Window start.

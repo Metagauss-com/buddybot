@@ -616,15 +616,18 @@ final class StatusController {
 		$w0   = $w->page_totals( 'W0' );
 		$w1   = $w->page_totals( 'W1' );
 		$repo = self::suggestions();
+		$wk   = $w->weekly_series( 12 );
 		$out  = array(
 			'lists'         => Candidate_Builder::instant( 10, $w ),
 			'kpis'          => array(
-				'clicks_w0'      => $sum( $w0, 'clicks' ),
-				'clicks_w1'      => $sum( $w1, 'clicks' ),
-				'impressions_w0' => $sum( $w0, 'impressions' ),
-				'impressions_w1' => $sum( $w1, 'impressions' ),
-				'applied_30d'    => $repo->count_applied_since( SuggestionRepository::TYPES, gmdate( 'Y-m-d H:i:s', Clock::now() - 30 * DAY_IN_SECONDS ) ),
-				'pending_review' => self::pending_review(),
+				'clicks_w0'          => $sum( $w0, 'clicks' ),
+				'clicks_w1'          => $sum( $w1, 'clicks' ),
+				'impressions_w0'     => $sum( $w0, 'impressions' ),
+				'impressions_w1'     => $sum( $w1, 'impressions' ),
+				'clicks_weekly'      => $wk['clicks'],
+				'impressions_weekly' => $wk['impressions'],
+				'applied_30d'        => $repo->count_applied_since( SuggestionRepository::TYPES, gmdate( 'Y-m-d H:i:s', Clock::now() - 30 * DAY_IN_SECONDS ) ),
+				'pending_review'     => self::pending_review(),
 			),
 			'generated_gmt' => Clock::now_gmt(),
 		);

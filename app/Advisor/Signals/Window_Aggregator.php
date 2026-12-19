@@ -114,6 +114,21 @@ final class Window_Aggregator {
 	}
 
 	/**
+	 * Weekly click and impression series for the Overview sparklines: up to `$weeks` integers each,
+	 * oldest first, from the stored week rows (one grouped query; no daily data exists).
+	 *
+	 * @param int $weeks Max weeks.
+	 * @return array{clicks:int[],impressions:int[]}
+	 */
+	public function weekly_series( int $weeks = 12 ): array {
+		$rows = $this->snaps->weekly_page_totals( $weeks );
+		return array(
+			'clicks'      => array_column( $rows, 'clicks' ),
+			'impressions' => array_column( $rows, 'impressions' ),
+		);
+	}
+
+	/**
 	 * Post + query pairs.
 	 *
 	 * @param string $label           Window label.

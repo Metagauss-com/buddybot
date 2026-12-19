@@ -289,6 +289,52 @@ describe( 'overview', () => {
 		expect( chips[ 0 ].getAttribute( 'aria-hidden' ) ).toBe( 'true' );
 	} );
 
+	it( 'KPI weekly sparklines: accessible name with first and last value, "weekly" label, nothing under 3 points (DQ-15)', async () => {
+		routes( {
+			'GET /insights': {
+				...INSIGHTS,
+				kpis: {
+					...INSIGHTS.kpis,
+					clicks_weekly: [ 80, 95, 1000, 120 ],
+					impressions_weekly: [ 4000, 5000 ],
+				},
+			},
+		} );
+		const { container } = renderWith( Overview, BOOT );
+		await screen.findByText( /Clicks: 120 in the last 28 days/ );
+		const imgs = container.querySelectorAll( '.bbai-kpi svg[role="img"]' );
+		expect( imgs ).toHaveLength( 1 );
+		expect( imgs[ 0 ].getAttribute( 'aria-label' ) ).toBe(
+			'Weekly Clicks over the last 4 weeks: from 80 to 120.'
+		);
+		expect(
+			container.querySelectorAll( '.bbai-kpi__trend-label' )
+		).toHaveLength( 1 );
+		expect(
+			container.querySelector( '.bbai-kpi__trend-label' ).textContent
+		).toBe( 'weekly' );
+		expect( imgs[ 0 ].getAttribute( 'width' ) ).toBe( '100%' );
+		expect( await check( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'KPI weekly series is tolerated when missing or malformed', async () => {
+		routes( {
+			'GET /insights': {
+				...INSIGHTS,
+				kpis: {
+					...INSIGHTS.kpis,
+					clicks_weekly: 'x',
+					impressions_weekly: [ 1, null, 'a', 3 ],
+				},
+			},
+		} );
+		const { container } = renderWith( Overview, BOOT );
+		await screen.findByText( /Clicks: 120 in the last 28 days/ );
+		expect(
+			container.querySelector( '.bbai-kpi svg[role="img"]' )
+		).toBeNull();
+	} );
+
 	it( 'status cards: run badges and short relative times (DQ-17)', async () => {
 		const soon = new Date( Date.now() + 3 * 3600 * 1000 + 60000 )
 			.toISOString()

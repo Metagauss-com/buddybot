@@ -93,6 +93,66 @@ class StatusControllerTest extends RestTestCase {
 		$this->assertSame( array( 'kpis', 'opportunities', 'status' ), array_keys( $this->req( 'GET', '/dashboard' )->get_data() ) );
 	}
 
+	private function week_row( $source, $start, $clicks, $impr, $kind = 'page', $post = 5 ) {
+		return array(
+			'source'       => $source,
+			'period_type'  => 'week',
+			'period_start' => $start,
+			'period_end'   => gmdate( 'Y-m-d', strtotime( $start . ' +6 days' ) ),
+			'page_id'      => $post,
+			'post_id'      => $post,
+			'query_hash'   => 'query' === $kind ? sha1( 'q' ) : '',
+			'query'        => 'query' === $kind ? 'q' : '',
+			'row_kind'     => $kind,
+			'clicks'       => $clicks,
+			'impressions'  => $impr,
+			'ctr'          => 0,
+			'position'     => 5,
+		);
+	}
+
+	public function test_kpis_carry_weekly_series_oldest_first_capped_at_12_per_role() {
+		global $wpdb;
+		$repo = new \BuddyBot\Advisor\Storage\Repository\SnapshotRepository();
+		$rows = array();
+		for ( $i = 0; $i < 14; $i++ ) { // 14 weeks, Mondays from 2026-01-05; only the newest 12 are kept.
+			$start  = gmdate( 'Y-m-d', strtotime( '2026-01-05 +' . ( 7 * $i ) . ' days' ) );
+			$rows[] = $this->week_row( 'gsc', $start, 10 + $i, 100 + $i );
+			$rows[] = $this->week_row( 'gsc', $start, 1, 1, 'page', 6 ); // Second post adds up.
+			$rows[] = $this->week_row( 'gsc', $start, 500, 500, 'query' ); // Query rows are not page totals.
+		}
+		$rows[] = $this->week_row( 'csv', '2026-01-19', 999, 999 ); // gsc wins over csv for the same week.
+		$rows[] = $this->week_row( 'ga4', '2026-04-06', 777, 777 ); // Other sources are ignored.
+		$repo->upsert_many( $rows );
+		delete_transient( StatusController::INSIGHTS_KEY );
+		$before = $wpdb->num_queries;
+		$ins    = $this->req( 'GET', '/insights' )->get_data();
+		$cold   = $wpdb->num_queries - $before;
+		$k      = $ins['kpis'];
+		$this->assertCount( 12, $k['clicks_weekly'] );
+		$this->assertSame( 10 + 2 + 1, $k['clicks_weekly'][0], 'oldest of the newest 12 is week index 2 of 14; csv for the same week is ignored' );
+		$this->assertSame( 10 + 13 + 1, $k['clicks_weekly'][11] );
+		$this->assertSame( 100 + 2 + 1, $k['impressions_weekly'][0] );
+		$this->assertSame( $k['clicks_weekly'], $this->req( 'GET', '/dashboard' )->get_data()['kpis']['clicks_weekly'] );
+		$before = $wpdb->num_queries;
+		$this->req( 'GET', '/insights' );
+		$this->assertLessThan( $cold, $wpdb->num_queries - $before, 'the second read is served from the cache' );
+		$this->assertSame( 12, count( $this->req( 'GET', '/insights' )->get_data()['kpis']['impressions_weekly'] ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 403, $this->req( 'GET', '/dashboard' )->get_status() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( 403, $this->req( 'GET', '/dashboard' )->get_status() );
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, $this->req( 'GET', '/dashboard', null, false )->get_status() );
+	}
+
+	public function test_weekly_series_is_empty_without_snapshot_rows() {
+		delete_transient( StatusController::INSIGHTS_KEY );
+		$k = $this->req( 'GET', '/insights' )->get_data()['kpis'];
+		$this->assertSame( array(), $k['clicks_weekly'] );
+		$this->assertSame( array(), $k['impressions_weekly'] );
+	}
+
 	public function test_insights_rows_carry_clicks_and_potential_per_role() {
 		delete_transient( StatusController::INSIGHTS_KEY );
 		set_transient(

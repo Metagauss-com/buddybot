@@ -10,6 +10,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import PostLink, { postText } from '../../shell/PostLink';
 import NoticeItem from '../notices/NoticeItem';
+import { Sparkline } from '../../shell';
 import { adminPage, deltaChip, deltaText } from './util';
 
 /**
@@ -66,7 +67,63 @@ export function DeltaChip( { now, before } ) {
 	);
 }
 
-function Kpi( { title, now, before, unit } ) {
+/**
+ * Weekly series cleaned to finite non-negative integers (up to 12).
+ *
+ * @param {*} series Array from the REST kpis.
+ * @return {number[]} Values, oldest first.
+ */
+export function weeklyValues( series ) {
+	return ( Array.isArray( series ) ? series : [] )
+		.filter( ( v ) => null !== v && '' !== v )
+		.map( Number )
+		.filter( ( v ) => Number.isFinite( v ) && v >= 0 )
+		.slice( -12 );
+}
+
+/**
+ * Small weekly trend under a KPI number (DQ-15). Fewer than three points: nothing is drawn.
+ * The SVG is an image whose name gives the first and the last value.
+ *
+ * @param {Object}   props        Props.
+ * @param {number[]} props.series Weekly values, oldest first.
+ * @param {string}   props.unit   Metric word (Clicks, Impressions).
+ * @return {Element|null} Trend.
+ */
+function WeeklyTrend( { series, unit } ) {
+	const values = weeklyValues( series );
+	if ( values.length < 3 ) {
+		return null;
+	}
+	return (
+		<div className="bbai-kpi__trend">
+			<Sparkline
+				fluid
+				height={ 32 }
+				values={ values }
+				summary={ sprintf(
+					/* translators: 1: metric, 2: number of weeks, 3: first weekly value, 4: last weekly value. */
+					__(
+						'Weekly %1$s over the last %2$d weeks: from %3$s to %4$s.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					),
+					unit,
+					values.length,
+					values[ 0 ].toLocaleString(),
+					values[ values.length - 1 ].toLocaleString()
+				) }
+			/>
+			<span className="bbai-kpi__trend-label" aria-hidden="true">
+				{ __(
+					'weekly',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</span>
+		</div>
+	);
+}
+
+function Kpi( { title, now, before, unit, series } ) {
 	const summary = sprintf(
 		/* translators: 1: metric, 2: value now, 3: value before. */
 		__(
@@ -84,6 +141,7 @@ function Kpi( { title, now, before, unit } ) {
 				{ ( Number( now ) || 0 ).toLocaleString() }
 				<DeltaChip now={ now } before={ before } />
 			</p>
+			<WeeklyTrend series={ series } unit={ unit } />
 			<p className="screen-reader-text">
 				{ summary } { deltaText( now, before ) }
 			</p>
@@ -106,6 +164,7 @@ export function Kpis( { kpis, adminUrl } ) {
 				) }
 				now={ k.clicks_w0 }
 				before={ k.clicks_w1 }
+				series={ k.clicks_weekly }
 			/>
 			<Kpi
 				title={ __(
@@ -118,6 +177,7 @@ export function Kpis( { kpis, adminUrl } ) {
 				) }
 				now={ k.impressions_w0 }
 				before={ k.impressions_w1 }
+				series={ k.impressions_weekly }
 			/>
 			<div className="bbai-card bbai-kpi">
 				<h3 className="bbai-card__title">
