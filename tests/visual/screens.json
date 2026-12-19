@@ -103,61 +103,61 @@
 		},
 		{
 			"name": "review-detail-long",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_long}"
 		},
 		{
 			"name": "review-detail-meta",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_meta}"
 		},
 		{
 			"name": "review-detail-input",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_input}"
 		},
 		{
 			"name": "review-detail-sensitive",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_sensitive}"
 		},
 		{
 			"name": "review-detail-task",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_task}"
 		},
 		{
 			"name": "review-detail-alt",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_alt}"
 		},
 		{
 			"name": "review-detail-stale",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_stale}"
 		},
 		{
 			"name": "review-detail-new-post",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_new_post}"
 		},
 		{
 			"name": "review-detail-applied",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_applied}"
 		},
 		{
 			"name": "review-detail-undone",
-			"group": "review-detail",
+			"group": "detail",
 			"state": "filled",
 			"path": "admin.php?page=bbai-review&suggestion={demo:suggestion_undone}"
 		}

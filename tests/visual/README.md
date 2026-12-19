@@ -92,7 +92,7 @@ Node and in the page, and never ships.
 - `filled` (WP-QA-b): before the shots the runner calls `wp bbai demo seed --reset --format=json`
   on the shots site through `.tools/env.sh` (`wpshots`), and reads the seeded ids from its JSON.
   `--no-reset` reuses the current seed. PNGs go to `$PLAN/build/screenshots/qa/filled/`.
-  Screens with `"state": "filled"` in `screens.json` (group `review-detail`: long title, meta
+  Screens with `"state": "filled"` in `screens.json` (group `detail`: long title, meta
   excerpt, needs input, sensitive topic, manual task, alt text, stale, new post, applied, undone)
   run only in this state; `review-detail` and the review tour use the seeded long-title edit.
 
@@ -102,5 +102,5 @@ refuses without `BBAI_DEMO`), and run `wpshots bbai install` once.
 
 ```bash
 bash tests/visual/run.sh --state filled --only overview
-bash tests/visual/run.sh --state filled --only review-detail --no-reset
+bash tests/visual/run.sh --state filled --only detail --no-reset
 ```
