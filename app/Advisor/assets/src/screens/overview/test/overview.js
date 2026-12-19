@@ -369,7 +369,14 @@ describe( 'overview', () => {
 			},
 		} );
 		r = renderWith( Overview, BOOT );
-		await screen.findAllByText( /Google Analytics 4 is not connected/ );
+		const ga4 = await screen.findAllByText(
+			/Google Analytics 4 is not connected/
+		);
+		// DQ-20: a muted line in the KPI head with the data age, not a notice box.
+		const head = ga4[ 0 ].closest( '.bbai-kpis-head' );
+		expect( head ).not.toBeNull();
+		expect( head.querySelector( '.bbai-age' ) ).not.toBeNull();
+		expect( ga4[ 0 ].closest( '.components-notice' ) ).toBeNull();
 		expect( await axe( r.container ) ).toHaveNoViolations();
 		r.unmount();
 

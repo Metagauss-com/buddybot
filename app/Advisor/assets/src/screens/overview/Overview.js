@@ -250,26 +250,26 @@ export default function Overview() {
 			) }
 			{ ins && ! noData && (
 				<>
-					{ g.noGa4 && (
-						<Notice status="info" isDismissible={ false }>
-							<p>
+					<div className="bbai-kpis-head">
+						{ g.noGa4 && (
+							<p className="bbai-kpis-head__note">
 								{ __(
 									'Google Analytics 4 is not connected, so visit and engagement numbers are hidden. Search data still works.',
 									'buddybot-ai-custom-ai-assistant-and-chat-agent'
 								) }
 							</p>
-						</Notice>
-					) }
-					<p className="bbai-age">
-						{ sprintf(
-							/* translators: %s: time since the data was read, such as "2 hours ago". */
-							__(
-								'Updated: %s',
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							),
-							timeAgo( ins.generated_gmt )
 						) }
-					</p>
+						<p className="bbai-age">
+							{ sprintf(
+								/* translators: %s: time since the data was read, such as "2 hours ago". */
+								__(
+									'Updated: %s',
+									'buddybot-ai-custom-ai-assistant-and-chat-agent'
+								),
+								timeAgo( ins.generated_gmt )
+							) }
+						</p>
+					</div>
 					<Kpis kpis={ ins.kpis } adminUrl={ boot.adminUrl } />
 					<div className="bbai-row bbai-row--main">
 						<Opportunities lists={ ins.lists } boot={ boot } />

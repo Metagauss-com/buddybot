@@ -339,3 +339,23 @@
 		margin-block-start: 8px;
 	}
 }
+
+// KPI head (WP-QA-d8, DQ-20): GA4 note and data age as one muted 12 px line
+// above the KPI cards instead of a boxed notice and an orphan paragraph.
+.bbai-kpis-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	align-items: baseline;
+	margin-block: 16px -8px;
+	color: #646970;
+	font-size: 12px;
+
+	p {
+		margin: 0;
+	}
+
+	.bbai-age {
+		margin-inline-start: auto;
+	}
+}
