@@ -12,7 +12,7 @@ use BuddyBot\Advisor\Http\Client;
 use BuddyBot\Advisor\Http\Http_Error;
 use BuddyBot\Advisor\Premium\Premium_Loader;
 use BuddyBot\Advisor\Support\Redactor;
-use BuddyBot\Advisor\Support\Settings;
+use BuddyBot\Advisor\Support\Secret_Store;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -88,7 +88,10 @@ final class Webhook_Notifier {
 	 * @return string
 	 */
 	public static function url(): string {
-		$url = trim( (string) Settings::get( self::SETTING, '' ) );
+		$c     = Bootstrap::container();
+		$store = null !== $c && $c->has( 'secrets' ) ? $c->get( 'secrets' ) : new Secret_Store();
+		$store->adopt_legacy( 'notify:webhook', self::SETTING );
+		$url = trim( (string) $store->get( 'notify:webhook' ) );
 		if ( '' === $url || 0 !== stripos( $url, 'https://' ) ) {
 			return '';
 		}

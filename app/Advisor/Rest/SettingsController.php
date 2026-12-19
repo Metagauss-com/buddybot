@@ -139,6 +139,10 @@ final class SettingsController {
 				return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 403 ) );
 			}
 		}
+		$refused = Settings_Schema::preflight_secrets( $clean );
+		if ( null !== $refused ) {
+			return $refused;
+		}
 		$before  = Settings_Schema::read( array_values( array_intersect( array_keys( $clean ), Settings_Schema::WIDENING ) ) );
 		$changed = Settings_Schema::write( $clean );
 		foreach ( array_intersect( $changed, Settings_Schema::WIDENING ) as $k ) {

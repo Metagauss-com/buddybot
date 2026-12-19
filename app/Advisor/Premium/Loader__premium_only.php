@@ -147,6 +147,7 @@ final class Premium_Loader {
 				'max_length' => 600,
 				'store'      => 'settings',
 				'secret'     => true, // Masked on read; changing it needs bbai_secrets.
+				'secret_id'  => 'notify:webhook', // Encrypted at rest in the Secret_Store (H-51).
 			);
 		}
 		if ( self::allowed( self::DIGEST ) ) {

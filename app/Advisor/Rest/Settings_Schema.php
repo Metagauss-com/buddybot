@@ -12,6 +12,7 @@ use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Http\ConsentGate;
 use BuddyBot\Advisor\Providers\Budget_Guard;
 use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Secret_Store;
 use BuddyBot\Advisor\Support\Settings;
 use BuddyBot\Advisor\Triggers\Dispatcher;
 
@@ -236,6 +237,7 @@ final class Settings_Schema {
 			$keys[ $k ]['label']    = 'settings.' . $k;
 			$keys[ $k ]['readonly'] = ! empty( $def['readonly'] );
 			$keys[ $k ]['secret']   = ! empty( $def['secret'] ); // Core settings are never secrets; an extra key may be (masked on read, bbai_secrets to change).
+			$keys[ $k ]['secret_id'] = isset( $def['secret_id'] ) && is_string( $def['secret_id'] ) && '' !== Secret_Store::option_for( $def['secret_id'] ) ? $def['secret_id'] : ''; // H-51: the value lives encrypted in the Secret_Store, never in bbai_settings.
 		}
 		return $keys;
 	}
@@ -248,7 +250,7 @@ final class Settings_Schema {
 	public static function public_list(): array {
 		$out = array();
 		foreach ( self::keys() as $k => $def ) {
-			unset( $def['store'] );
+			unset( $def['store'], $def['secret_id'] );
 			$out[] = array( 'key' => $k ) + $def;
 		}
 		return $out;
@@ -275,6 +277,10 @@ final class Settings_Schema {
 		$budget = Budget_Guard::settings();
 		$out    = array();
 		foreach ( $keys as $k => $def ) {
+			if ( '' !== $def['secret_id'] ) {
+				$out[ $k ] = self::secret_hint( $def, $k ); // Never the value: host and the last characters only.
+				continue;
+			}
 			switch ( $def['store'] ) {
 				case 'budget':
 					$v = $budget[ substr( $k, 7 ) ] ?? $def['default'];
@@ -350,6 +356,12 @@ final class Settings_Schema {
 		$budget  = is_array( $budget ) ? $budget : array();
 		$changed = array();
 		foreach ( $clean as $k => $v ) {
+			if ( '' !== $keys[ $k ]['secret_id'] ) {
+				if ( self::write_secret( $keys[ $k ], $k, (string) $v ) ) {
+					$changed[] = $k;
+				}
+				continue;
+			}
 			if ( is_array( $before ) && ( $before[ $k ] ?? null ) === $v ) {
 				continue;
 			}
@@ -374,6 +386,81 @@ final class Settings_Schema {
 			update_option( Options::BUDGET, $budget, false );
 		}
 		return $changed;
+	}
+
+	/**
+	 * Secret store from the container.
+	 *
+	 * @return Secret_Store
+	 */
+	private static function secrets(): Secret_Store {
+		$c = Bootstrap::container();
+		return null !== $c && $c->has( 'secrets' ) ? $c->get( 'secrets' ) : new Secret_Store();
+	}
+
+	/**
+	 * Masked hint of a stored secret setting (adopts a plaintext value from an earlier build first).
+	 *
+	 * @param array  $def Definition.
+	 * @param string $key Setting key.
+	 * @return string
+	 */
+	private static function secret_hint( array $def, string $key ): string {
+		$store = self::secrets();
+		$store->adopt_legacy( $def['secret_id'], $key );
+		return $store->masked( $def['secret_id'] );
+	}
+
+	/**
+	 * Stores or clears a secret setting.
+	 *
+	 * @param array  $def   Definition.
+	 * @param string $key   Setting key.
+	 * @param string $value New value ('' clears).
+	 * @return bool Whether the stored value changed.
+	 */
+	private static function write_secret( array $def, string $key, string $value ): bool {
+		$store = self::secrets();
+		$id    = $def['secret_id'];
+		$store->adopt_legacy( $id, $key );
+		$old = $store->get( $id );
+		if ( '' === $value ) {
+			if ( null === $old && 'missing' === $store->status( $id ) ) {
+				return false;
+			}
+			$store->delete( $id );
+			return true;
+		}
+		if ( $old === trim( $value ) ) {
+			return false;
+		}
+		return $store->set( $id, $value )->ok;
+	}
+
+	/**
+	 * Refuses a save of a secret setting that can't be stored (no encryption on this server), before anything is written.
+	 *
+	 * @param array $clean Clean values.
+	 * @return \WP_Error|null
+	 */
+	public static function preflight_secrets( array $clean ): ?\WP_Error {
+		foreach ( self::keys() as $k => $def ) {
+			if ( '' === $def['secret_id'] || ! isset( $clean[ $k ] ) || '' === $clean[ $k ] ) {
+				continue;
+			}
+			if ( '' === \BuddyBot\Advisor\Support\Encryption::available_method() ) {
+				return new \WP_Error(
+					'bbai_invalid_param',
+					__( 'This server can\'t encrypt secrets (no sodium or OpenSSL). Define the key in wp-config.php instead.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+					array(
+						'status' => 400,
+						'param'  => $k,
+						'reason' => 'cannot_encrypt',
+					)
+				);
+			}
+		}
+		return null;
 	}
 
 	/**

@@ -32,6 +32,7 @@ final class Options {
 	public const GOOGLE_SOURCES     = 'bbai_google_sources';
 	public const GOOGLE_SA          = 'bbai_google_sa';
 	public const GOOGLE_RELAY       = 'bbai_google_relay';
+	public const WEBHOOK_URL        = 'bbai_webhook_url'; // Encrypted envelope of the notification webhook address (H-51).
 	public const SITEKIT_OWNER      = 'bbai_sitekit_owner_user_id';
 	public const AUTHORSHIP         = 'bbai_authorship';
 	public const MODULE_ENABLED     = 'bbai_module_enabled'; // Autoload yes; same as Loader::OPTION_ENABLED.
@@ -124,8 +125,8 @@ final class Options {
 	public const CRON_HOOKS = array( 'bbai_daily', 'bbai_tick', 'bbai_process_dirty', 'bbai_notify_digest', 'bbai_digest' );
 
 	// Always purged on uninstall (ARC-172), whatever the delete-data flag says.
-	public const SECRET_OPTIONS        = array( self::PROVIDER_KEYS, self::GOOGLE_SA, self::GOOGLE_RELAY );
-	public const ALWAYS_PURGED_OPTIONS = array( self::PROVIDER_KEYS, self::GOOGLE_SA, self::GOOGLE_RELAY, self::CONSENT );
+	public const SECRET_OPTIONS        = array( self::PROVIDER_KEYS, self::GOOGLE_SA, self::GOOGLE_RELAY, self::WEBHOOK_URL );
+	public const ALWAYS_PURGED_OPTIONS = array( self::PROVIDER_KEYS, self::GOOGLE_SA, self::GOOGLE_RELAY, self::WEBHOOK_URL, self::CONSENT );
 
 	/*
 	 * Consent record (option CONSENT, autoload no; A-03-3):

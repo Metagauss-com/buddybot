@@ -15,6 +15,7 @@ use BuddyBot\Advisor\Storage\Options;
 use BuddyBot\Advisor\Storage\Repository\SnapshotRepository;
 use BuddyBot\Advisor\Storage\Repository\SuggestionRepository;
 use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Support\Secret_Store;
 use BuddyBot\Advisor\Tests\Doubles\NullLogger;
 
 /**
@@ -50,6 +51,7 @@ class PremiumNotifyTest extends NoticesTestCase {
 		$this->status = 200;
 		$this->mails  = array();
 		delete_option( 'bbai_settings' );
+		delete_option( 'bbai_webhook_url' );
 		delete_option( Client_Digest::STATE );
 		add_filter(
 			'pre_wp_mail',
@@ -67,6 +69,7 @@ class PremiumNotifyTest extends NoticesTestCase {
 		remove_all_filters( 'pre_wp_mail' );
 		Clock::freeze( null );
 		delete_option( 'bbai_settings' );
+		delete_option( 'bbai_webhook_url' );
 		delete_option( Client_Digest::STATE );
 		Bootstrap::container()->set( 'http', fn( $c ) => new Client( $c->get( 'redactor' ) ) );
 		$this->premium_tear_down();
@@ -102,7 +105,12 @@ class PremiumNotifyTest extends NoticesTestCase {
 	}
 
 	private function set_url( string $url = self::URL ): void {
-		update_option( 'bbai_settings', array( Webhook_Notifier::SETTING => $url ) );
+		$store = new Secret_Store();
+		if ( '' === $url ) {
+			$store->delete( 'notify:webhook' );
+			return;
+		}
+		$this->assertTrue( $store->set( 'notify:webhook', $url )->ok );
 	}
 
 	public function test_payload_is_closed_and_clean() {
@@ -169,7 +177,7 @@ class PremiumNotifyTest extends NoticesTestCase {
 		$this->assertArrayNotHasKey( Client_Digest::SETTING, $keys, 'client digest is agency' );
 		$this->assertTrue( $keys[ Webhook_Notifier::SETTING ]['secret'] );
 		$this->set_url();
-		$this->assertSame( '', Settings_Schema::read( array( Webhook_Notifier::SETTING ) )[ Webhook_Notifier::SETTING ], 'masked on read' );
+		$this->assertSame( '8.8.8.8/...XXXX', Settings_Schema::read( array( Webhook_Notifier::SETTING ) )[ Webhook_Notifier::SETTING ], 'masked hint on read: host and the last 4 of the path' );
 		$this->assertInstanceOf( \WP_Error::class, Settings_Schema::validate( array( Webhook_Notifier::SETTING => 'http://insecure.test/x' ) ), 'HTTPS only' );
 		$this->assertIsArray( Settings_Schema::validate( array( Webhook_Notifier::SETTING => 'https://ok.test/hook' ) ) );
 		$this->entitle( 'agency' );
@@ -192,11 +200,12 @@ class PremiumNotifyTest extends NoticesTestCase {
 		$res = $this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => 'https://ok.test/hook' ) );
 		$this->assertSame( 403, $res->get_status() );
 		$this->assertArrayNotHasKey( Webhook_Notifier::SETTING, (array) get_option( 'bbai_settings', array() ) );
+		$this->assertFalse( get_option( 'bbai_webhook_url', false ), 'nothing stored by the refused save' );
 		wp_set_current_user( $this->admin );
 		$res = $this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => 'https://ok.test/hook' ) );
 		$this->assertSame( 200, $res->get_status() );
-		$this->assertSame( '', $res->get_data()[ Webhook_Notifier::SETTING ] );
-		$this->assertSame( 'https://ok.test/hook', get_option( 'bbai_settings' )[ Webhook_Notifier::SETTING ] );
+		$this->assertSame( 'ok.test/...hook', $res->get_data()[ Webhook_Notifier::SETTING ] );
+		$this->assertSame( 'https://ok.test/hook', ( new Secret_Store() )->get( 'notify:webhook' ) );
 	}
 
 	public function test_new_notice_reaches_the_webhook_only_with_plan_and_code() {
@@ -234,13 +243,112 @@ class PremiumNotifyTest extends NoticesTestCase {
 		$this->load_premium( false );
 		$this->entitle( 'free' );
 		$this->assertArrayNotHasKey( Webhook_Notifier::SETTING, Settings_Schema::keys() );
-		$this->assertSame( self::URL, get_option( 'bbai_settings' )[ Webhook_Notifier::SETTING ], 'stored value kept (LIC-071)' );
+		$this->assertNotFalse( get_option( 'bbai_webhook_url', false ), 'stored value kept (LIC-071)' );
+		$this->assertSame( self::URL, ( new Secret_Store() )->get( 'notify:webhook' ), 'stored value kept (LIC-071)' );
 		$this->assertSame( self::URL, Webhook_Notifier::url() );
 		// And it comes back with the plan.
 		$this->unload_premium();
 		$this->load_premium( true );
 		$this->entitle( 'agency' );
 		$this->assertArrayHasKey( Webhook_Notifier::SETTING, Settings_Schema::keys() );
+	}
+
+	/* ---- H-51: the address is encrypted at rest ---- */
+
+	private function pro_admin(): void {
+		$this->load_premium( true );
+		$this->entitle( 'pro' );
+		wp_set_current_user( $this->admin );
+	}
+
+	public function test_h51_rest_never_returns_the_address_and_the_options_hold_no_plaintext() {
+		$this->pro_admin();
+		$res = $this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => self::URL ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( '8.8.8.8/...XXXX', $res->get_data()[ Webhook_Notifier::SETTING ] );
+		$get = $this->req( 'GET', '/settings' );
+		$this->assertSame( 200, $get->get_status() );
+		$this->assertStringNotContainsString( 'T000', wp_json_encode( $get->get_data() ) );
+		$this->assertStringNotContainsString( 'B000', wp_json_encode( $get->get_data() ) );
+		$schema = $this->req( 'GET', '/settings/schema' );
+		$this->assertStringNotContainsString( 'secret_id', wp_json_encode( $schema->get_data() ) );
+		global $wpdb;
+		$rows = $wpdb->get_results( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE 'bbai\\_%'", ARRAY_A );
+		$this->assertNotEmpty( $rows );
+		foreach ( $rows as $row ) {
+			$this->assertStringNotContainsString( 'T000', $row['option_value'], $row['option_name'] );
+			$this->assertStringNotContainsString( 'XXXXXXXX', $row['option_value'], $row['option_name'] );
+		}
+		$this->assertTrue( \BuddyBot\Advisor\Support\Encryption::is_envelope( (string) get_option( 'bbai_webhook_url' ) ) );
+		$this->assertContains( $wpdb->get_var( "SELECT autoload FROM {$wpdb->options} WHERE option_name = 'bbai_webhook_url'" ), array( 'no', 'off' ) );
+		$this->assertSame( self::URL, Webhook_Notifier::url(), 'the notifier reads the decrypted value' );
+	}
+
+	public function test_h51_clearing_removes_the_stored_address() {
+		$this->pro_admin();
+		$this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => self::URL ) );
+		$res = $this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => '' ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( '', $res->get_data()[ Webhook_Notifier::SETTING ] );
+		$this->assertFalse( get_option( 'bbai_webhook_url', false ) );
+		$this->assertSame( '', Webhook_Notifier::url() );
+	}
+
+	public function test_h51_plaintext_from_an_earlier_build_is_migrated_on_first_read() {
+		$this->pro_admin();
+		update_option( 'bbai_settings', array( Webhook_Notifier::SETTING => self::URL, 'bbai_max_candidates' => 9 ) );
+		$this->assertSame( '8.8.8.8/...XXXX', $this->req( 'GET', '/settings' )->get_data()[ Webhook_Notifier::SETTING ] );
+		$settings = get_option( 'bbai_settings' );
+		$this->assertArrayNotHasKey( Webhook_Notifier::SETTING, $settings, 'plaintext removed' );
+		$this->assertSame( 9, $settings['bbai_max_candidates'], 'other settings untouched' );
+		$this->assertSame( self::URL, ( new Secret_Store() )->get( 'notify:webhook' ) );
+		// The notifier alone also migrates.
+		delete_option( 'bbai_webhook_url' );
+		update_option( 'bbai_settings', array( Webhook_Notifier::SETTING => self::URL ) );
+		$this->assertSame( self::URL, Webhook_Notifier::url() );
+		$this->assertArrayNotHasKey( Webhook_Notifier::SETTING, (array) get_option( 'bbai_settings' ) );
+	}
+
+	public function test_h51_downgrade_keeps_the_encrypted_value_and_the_403_stays() {
+		$this->pro_admin();
+		$this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => self::URL ) );
+		$this->unload_premium();
+		$this->load_premium( false );
+		$this->entitle( 'free' );
+		$this->assertArrayNotHasKey( Webhook_Notifier::SETTING, Settings_Schema::keys() );
+		$this->assertSame( self::URL, ( new Secret_Store() )->get( 'notify:webhook' ) );
+		$this->assertSame( 400, $this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => 'https://ok.test/hook' ) )->get_status(), 'unknown key without the feature' );
+		$this->unload_premium();
+		$this->load_premium( true );
+		$this->entitle( 'pro' );
+		$this->assertSame( '8.8.8.8/...XXXX', $this->req( 'GET', '/settings' )->get_data()[ Webhook_Notifier::SETTING ], 'back with the plan' );
+	}
+
+	public function test_h51_http_address_is_refused_and_h04_audit_rows_log_set_and_changed() {
+		$this->pro_admin();
+		$this->assertSame( 400, $this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => 'http://ok.test/hook' ) )->get_status() );
+		$rows = function () {
+			Bootstrap::container()->get( 'logger' )->flush();
+			return $this->req( 'GET', '/logs', null, true, array( 'search' => 'widens access', 'per_page' => 100 ) )->get_data();
+		};
+		$base = count( $rows() );
+		$this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => self::URL ) );
+		$after_set = $rows();
+		$this->assertCount( $base + 1, $after_set );
+		$this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => self::URL ) );
+		$this->assertCount( $base + 1, $rows(), 'the same address again writes no row' );
+		$this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => 'https://ok.test/other/path' ) );
+		$after_change = $rows();
+		$this->assertCount( $base + 2, $after_change );
+		$this->req( 'POST', '/settings', array( Webhook_Notifier::SETTING => '' ) );
+		$this->assertCount( $base + 2, $rows(), 'clearing widens nothing' );
+		global $wpdb;
+		$raw = (string) wp_json_encode( $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}bbai_log", ARRAY_A ) );
+		$this->assertStringContainsString( 'notify.webhook_url', $raw );
+		$this->assertStringContainsString( '"change":"set"', str_replace( '\\', '', $raw ) );
+		$this->assertStringContainsString( '"change":"changed"', str_replace( '\\', '', $raw ) );
+		$this->assertStringNotContainsString( 'XXXXXXXX', $raw );
+		$this->assertStringNotContainsString( 'ok.test', $raw );
 	}
 
 	/* ---- client digest ---- */

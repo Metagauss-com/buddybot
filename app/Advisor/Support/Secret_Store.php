@@ -39,8 +39,9 @@ final class Secret_Store {
 
 	public const MAX_LENGTH      = 512;
 	public const MAX_JSON_LENGTH = 16384;
+	public const MAX_URL_LENGTH  = 600;
 	public const PROVIDERS       = array( 'anthropic', 'openai', 'gemini', 'compat' );
-	public const IDS             = array( 'provider:anthropic', 'provider:openai', 'provider:gemini', 'provider:compat', 'google:sa', 'google:relay' );
+	public const IDS             = array( 'provider:anthropic', 'provider:openai', 'provider:gemini', 'provider:compat', 'google:sa', 'google:relay', 'notify:webhook' );
 	public const KEY_PREFIXES    = array(
 		'anthropic' => 'sk-ant-',
 		'openai'    => 'sk-',
@@ -78,7 +79,7 @@ final class Secret_Store {
 		if ( '' === $value ) {
 			return new Secret_Result( false, 'empty', __( 'The value is empty.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
-		$max = 0 === strpos( $id, 'provider:' ) ? self::MAX_LENGTH : self::MAX_JSON_LENGTH;
+		$max = 0 === strpos( $id, 'provider:' ) ? self::MAX_LENGTH : ( 'notify:webhook' === $id ? self::MAX_URL_LENGTH : self::MAX_JSON_LENGTH );
 		if ( strlen( $value ) > $max ) {
 			return new Secret_Result( false, 'too_long', __( 'The value is too long.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) );
 		}
@@ -178,6 +179,12 @@ final class Secret_Store {
 		if ( null === $plain || '' === $plain ) {
 			return '';
 		}
+		if ( 'notify:webhook' === $id ) {
+			// Host plus the last 4 characters of the path: enough to recognise it, never the token.
+			$host = (string) wp_parse_url( $plain, PHP_URL_HOST );
+			$path = rtrim( (string) wp_parse_url( $plain, PHP_URL_PATH ), '/' );
+			return '' === $host ? '...' : $host . '/...' . substr( $path, -4 );
+		}
 		if ( 0 !== strpos( $id, 'provider:' ) ) {
 			return '***';
 		}
@@ -206,6 +213,30 @@ final class Secret_Store {
 		}
 		/* translators: %s: expected key prefix, e.g. sk-ant-. */
 		return sprintf( __( 'This doesn\'t look like a key for this provider. Keys usually start with %s. It wasn\'t checked further.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), self::KEY_PREFIXES[ $provider ] );
+	}
+
+	/**
+	 * Moves a plaintext value that an earlier build kept inside `bbai_settings` into the encrypted
+	 * store, then removes the plaintext (H-51). Runs on first read; keeps the plaintext when this
+	 * server can't encrypt, so nothing is lost.
+	 *
+	 * @param string $id           Secret id.
+	 * @param string $settings_key Key inside `bbai_settings`.
+	 * @return void
+	 */
+	public function adopt_legacy( string $id, string $settings_key ): void {
+		$set = get_option( Options::SETTINGS, array() );
+		if ( ! is_array( $set ) || ! array_key_exists( $settings_key, $set ) ) {
+			return;
+		}
+		$plain = is_string( $set[ $settings_key ] ) ? trim( $set[ $settings_key ] ) : '';
+		if ( '' !== $plain && '' === $this->read( $id ) ) {
+			if ( ! $this->set( $id, $plain )->ok ) {
+				return;
+			}
+		}
+		unset( $set[ $settings_key ] );
+		update_option( Options::SETTINGS, $set, false );
 	}
 
 	/**
@@ -251,6 +282,9 @@ final class Secret_Store {
 		}
 		if ( 'google:relay' === $id ) {
 			return Options::GOOGLE_RELAY;
+		}
+		if ( 'notify:webhook' === $id ) {
+			return Options::WEBHOOK_URL;
 		}
 		return '';
 	}
