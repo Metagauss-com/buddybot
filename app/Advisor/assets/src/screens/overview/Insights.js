@@ -99,6 +99,7 @@ function WeeklyTrend( { series, unit } ) {
 		<div className="bbai-kpi__trend">
 			<Sparkline
 				fluid
+				fit
 				height={ 32 }
 				values={ values }
 				summary={ sprintf(

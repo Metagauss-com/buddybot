@@ -314,6 +314,14 @@ describe( 'overview', () => {
 			container.querySelector( '.bbai-kpi__trend-label' ).textContent
 		).toBe( 'weekly' );
 		expect( imgs[ 0 ].getAttribute( 'width' ) ).toBe( '100%' );
+		// "Fit" scaling: the lowest value sits at the bottom, the highest at the top.
+		const ys = imgs[ 0 ]
+			.querySelector( 'polyline' )
+			.getAttribute( 'points' )
+			.split( ' ' )
+			.map( ( p ) => Number( p.split( ',' )[ 1 ] ) );
+		expect( Math.max( ...ys ) ).toBe( 30 );
+		expect( Math.min( ...ys ) ).toBe( 2 );
 		expect( await check( container ) ).toHaveNoViolations();
 	} );
 

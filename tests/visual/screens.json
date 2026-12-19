@@ -212,8 +212,7 @@
 			],
 			"widths": [
 				1440,
-				960,
-				782
+				960
 			]
 		},
 		{
@@ -250,6 +249,10 @@
 			"path": "admin.php?page=bbai-logs",
 			"click": [
 				"Delete old entries",
+				{
+					"select": "Keep logs for",
+					"value": "7"
+				},
 				"Delete older entries now"
 			],
 			"widths": [
