@@ -3,7 +3,6 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import Screen from '../Screen';
 import SECTIONS from '../sections';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
-import { allowedCadences } from '../sections/Triggers';
 import { meterTone } from '../sections/Budget';
 import { resetTourLoad } from '../../../shell/useTour';
 import { budgetTour, connectTour, settingsTour } from '../tour';
@@ -67,8 +66,6 @@ function routes( extra = {} ) {
 		'POST /settings': ( o ) => ( { ...SETTINGS, ...o.data } ),
 		'GET /notifications/prefs': {
 			digest: 'weekly',
-			effective_digest: 'weekly',
-			clamped: false,
 			critical: true,
 			hour: null,
 			recipient: true,
@@ -79,12 +76,6 @@ function routes( extra = {} ) {
 		'PUT /ui-state': ( o ) => ( { v: 1, ...o.data } ),
 		'GET /entitlements': {
 			plan: 'free',
-			limits: {
-				suggestions_per_month: 10,
-				scheduled_min_interval_hours: 168,
-				refine_turns_per_suggestion: 0,
-				providers_connected: 1,
-			},
 		},
 		'GET /budget': { spent_month: 1200000, caps: {} },
 		'GET /connections': CONNECTIONS,
@@ -378,19 +369,22 @@ describe( 'budget', () => {
 } );
 
 describe( 'triggers', () => {
-	it( 'lists only cadences the plan allows and shows the Free text', async () => {
+	it( 'lists every cadence on every plan and shows no plan text', async () => {
 		const calls = routes();
 		await mount( 'trig' );
 		const select = screen.getByLabelText( 'Scheduled run' );
 		const values = [ ...select.querySelectorAll( 'option' ) ].map(
 			( o ) => o.value
 		);
-		expect( values ).toEqual( [ 'off', 'weekly', 'biweekly', 'monthly' ] );
-		expect(
-			screen.getByText(
-				'Your plan can run BuddyBot once a week. Plus: every 3 days. Pro and Agency: daily.'
-			)
-		).toBeTruthy();
+		expect( values ).toEqual( [
+			'off',
+			'daily',
+			'every_3_days',
+			'weekly',
+			'biweekly',
+			'monthly',
+		] );
+		expect( screen.queryByText( /Your plan can run BuddyBot/ ) ).toBeNull();
 		expect( screen.getByText( /doesn't start a run/ ) ).toBeTruthy();
 		fireEvent.change( screen.getByLabelText( 'Day' ), {
 			target: { value: '3' },
@@ -399,19 +393,6 @@ describe( 'triggers', () => {
 		expect( posted( calls ) ).toEqual( [
 			{ schedule: { cadence: 'weekly', weekday: 3, hour: 6 } },
 		] );
-	} );
-
-	it( 'paid limits allow daily', () => {
-		expect(
-			allowedCadences(
-				{
-					entitlements: {
-						limits: { scheduled_min_interval_hours: 24 },
-					},
-				},
-				'off'
-			)
-		).toContain( 'daily' );
 	} );
 } );
 

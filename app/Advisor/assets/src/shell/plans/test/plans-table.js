@@ -10,11 +10,8 @@ const PLANS = [ 'free', 'pro' ].map( ( plan, i ) => ( {
 	current: false,
 	price_usd_year: null,
 	sites: 1,
-	suggestions_per_month: 10,
-	new_posts_per_month: 3,
-	scheduled_min_interval_hours: 24,
-	providers_connected: 1,
-	history_retention_days: 30,
+	impact_estimates: i ? 'full' : 'basic',
+	extras: { multi_provider: !! i, white_label: false },
 	detectors: {},
 } ) );
 
@@ -57,5 +54,17 @@ describe( 'PlansTable scroll wrapper (WP-21c)', () => {
 		sizes( 500, 500 );
 		const fits = render( <PlansTable plans={ PLANS } /> );
 		expect( fits.container.textContent ).not.toContain( 'Scroll sideways' );
+	} );
+
+	it( 'lists features only: no counts, days, hours or limit words (F-01)', () => {
+		const { container } = render( <PlansTable plans={ PLANS } /> );
+		const text = container.textContent;
+		expect( text ).toContain( 'Core checks' );
+		expect( text ).toContain( 'Several AI services' );
+		expect( text ).toContain( 'Basic' );
+		expect( text ).toContain( 'Full' );
+		expect( text ).not.toMatch(
+			/a month|\bdays?\b|\bhours?\b|Weekly|No fixed limit|History kept|Scheduled runs/
+		);
 	} );
 } );

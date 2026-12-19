@@ -16,25 +16,29 @@ const BOOT = {
 };
 
 const PLANS = [
-	[ 'free', 'BuddyBot Free', 10 ],
-	[ 'plus', 'BuddyBot Plus', 50 ],
-	[ 'pro', 'BuddyBot Pro', 200 ],
-	[ 'agency', 'BuddyBot Agency', 1000 ],
-].map( ( [ plan, label, s ], i ) => ( {
+	[ 'free', 'BuddyBot Free' ],
+	[ 'plus', 'BuddyBot Plus' ],
+	[ 'pro', 'BuddyBot Pro' ],
+	[ 'agency', 'BuddyBot Agency' ],
+].map( ( [ plan, label ], i ) => ( {
 	plan,
 	label,
 	current: i === 0,
 	price_usd_year: null,
 	sites: 1,
-	suggestions_per_month: s,
-	new_posts_per_month: 3,
-	scheduled_min_interval_hours: 168,
-	providers_connected: 1,
-	history_retention_days: 30,
+	impact_estimates: i === 0 ? 'basic' : 'full',
+	extras: {
+		multi_provider: i > 1,
+		webhook_notifications: i > 1,
+		refine_panel: i > 1,
+		image_generation: i > 1,
+		client_reports: i === 3,
+		white_label: i === 3,
+	},
 	detectors: { content_decay: false, cannibalisation: false, yoy: false },
 } ) );
 
-function routes( used, extra = {}, entitlements = {} ) {
+function routes( extra = {}, entitlements = {} ) {
 	return mockRoutes( {
 		'GET /onboarding': onboarding( {
 			consent: true,
@@ -51,13 +55,6 @@ function routes( used, extra = {}, entitlements = {} ) {
 			},
 			pending_review: 0,
 			plan: { plan: 'free', label: 'BuddyBot Free' },
-			usage: {
-				suggestions: {
-					used,
-					limit: 10,
-					window_end_gmt: '2027-01-01 00:00:00',
-				},
-			},
 			setup: { setup_complete: true, done: 7, total: 7 },
 		},
 		'GET /insights': {
@@ -86,7 +83,7 @@ function routes( used, extra = {}, entitlements = {} ) {
 
 async function mount( boot = BOOT ) {
 	const r = renderWith( Overview, boot );
-	await screen.findByText( 'Plan usage' );
+	await screen.findByText( 'Your plan' );
 	await act( async () => {} );
 	return r;
 }
@@ -95,23 +92,27 @@ afterEach( () => {
 	apiFetch.mockReset();
 } );
 
-describe( 'plan meter (WP-20c)', () => {
-	it( 'shows the plan label, the usage in text and a meter', async () => {
-		routes( 2 );
+describe( 'plan summary (WP-20c, F-01)', () => {
+	it( 'shows the plan label and no meter or limit text', async () => {
+		routes();
 		const r = await mount();
 		expect( screen.getByText( 'BuddyBot Free plan' ) ).toBeTruthy();
 		expect(
-			screen.getAllByText( '2 of 10 suggestions used this month' ).length
-		).toBeGreaterThan( 0 );
-		expect(
-			r.container.querySelector(
-				'[data-bbai-tour="plan-meter"] [role="meter"]'
+			screen.getByText(
+				'All plans run on your own AI key. Plans differ by features.'
 			)
 		).toBeTruthy();
+		const card = r.container.querySelector(
+			'[data-bbai-tour="plan-summary"]'
+		);
+		expect( card.querySelector( '[role="meter"]' ) ).toBeNull();
+		expect( card.textContent ).not.toMatch(
+			/used this month|monthly limit|allowance|Plan usage/
+		);
 	} );
 
 	it( 'Compare plans opens a dialog with the table, Esc closes it and focus returns to the link', async () => {
-		routes( 2 );
+		routes();
 		await mount();
 		const link = screen.getByRole( 'button', { name: 'Compare plans' } );
 		expect(
@@ -137,35 +138,22 @@ describe( 'plan meter (WP-20c)', () => {
 		expect( document.activeElement ).toBe( link );
 	} );
 
-	it( 'the higher-plan sentence shows only at 80% or more', async () => {
-		routes( 7 );
+	it( 'the popover shows the feature table and a link to the plan settings, no limit sentence', async () => {
+		routes();
 		await mount();
 		await act( async () =>
 			fireEvent.click(
 				screen.getByRole( 'button', { name: 'Compare plans' } )
 			)
 		);
-		expect(
-			await screen.findByRole( 'dialog', { name: 'Compare plans' } )
-		).toBeTruthy();
-		expect(
-			screen.queryByText( /A higher plan raises this limit/ )
-		).toBeNull();
-	} );
-
-	it( 'at 80% the popover says what a higher plan does', async () => {
-		routes( 8 );
-		await mount();
-		await act( async () =>
-			fireEvent.click(
-				screen.getByRole( 'button', { name: 'Compare plans' } )
-			)
+		const dialog = await screen.findByRole( 'dialog', {
+			name: 'Compare plans',
+		} );
+		expect( dialog.textContent ).not.toMatch(
+			/a month|raises this limit|suggestions used/
 		);
-		expect(
-			await screen.findByText(
-				'Your plan includes 10 suggestions a month. A higher plan raises this limit.'
-			)
-		).toBeTruthy();
+		expect( dialog.textContent ).toContain( 'Basic' );
+		expect( dialog.textContent ).toContain( 'Full' );
 		expect(
 			screen
 				.getByRole( 'link', { name: 'Plan settings' } )
@@ -173,8 +161,8 @@ describe( 'plan meter (WP-20c)', () => {
 		).toContain( 'page=bbai-settings&section=plan' );
 	} );
 
-	it( 'a reviewer without manage sees the meter but no Compare plans link', async () => {
-		routes( 2 );
+	it( 'a reviewer without manage sees the plan but no Compare plans link', async () => {
+		routes();
 		await mount( { ...BOOT, caps: { manage: false, review: true } } );
 		expect( screen.getByText( 'BuddyBot Free plan' ) ).toBeTruthy();
 		expect(
@@ -184,7 +172,6 @@ describe( 'plan meter (WP-20c)', () => {
 
 	it( 'shows the plan-change toast once', async () => {
 		routes(
-			2,
 			{},
 			{
 				plan: 'pro',
@@ -204,10 +191,10 @@ describe( 'plan meter (WP-20c)', () => {
 	} );
 
 	it( 'no disabled or greyed control on the Overview for a plan reason', async () => {
-		routes( 10 );
+		routes();
 		const r = await mount();
 		const meter = r.container.querySelector(
-			'[data-bbai-tour="plan-meter"]'
+			'[data-bbai-tour="plan-summary"]'
 		);
 		expect(
 			meter.querySelectorAll( '[disabled], [aria-disabled="true"]' )

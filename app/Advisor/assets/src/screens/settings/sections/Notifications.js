@@ -128,18 +128,6 @@ export function YourEmails( { prefs, manage } ) {
 					label: digestName( v ),
 				} ) ) }
 			/>
-			{ prefs.clamped && (
-				<p className="bbai-note">
-					{ sprintf(
-						/* translators: %s: frequency actually used, such as Weekly. */
-						__(
-							'Your plan sends this summary weekly at most: %s.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						digestName( prefs.effective_digest )
-					) }
-				</p>
-			) }
 			<Toggle
 				k="prefs.critical"
 				label={ __(
@@ -262,7 +250,7 @@ export default function Notifications( { ctx } ) {
 }
 
 export function notificationsStatus( ctx ) {
-	const digest = digestName( ctx.prefs.effective_digest || ctx.prefs.digest );
+	const digest = digestName( ctx.prefs.digest );
 	const n = Array.isArray( ctx.settings.email_recipients )
 		? ctx.settings.email_recipients.length
 		: 0;

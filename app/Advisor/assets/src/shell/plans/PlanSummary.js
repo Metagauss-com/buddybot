@@ -1,60 +1,25 @@
 /**
- * Overview plan meter (SRS 09 Overview status row, D-030; WP-20c). "<Plan> plan", the suggestions used
- * this month with a meter, and the quiet "Compare plans" link. The link opens a dialog popover with the
- * compact table; the "A higher plan raises this limit" sentence (09b u.plan_popover) shows only at 80%
- * or more. Plan labels come from the resolver; meaning is always in text, never colour alone.
+ * Overview plan summary (SRS 09 Overview status row, D-030; WP-20c, F-01). "<Plan> plan", one line saying
+ * every plan runs on the user's own AI key, and the quiet "Compare plans" link. The link opens a dialog
+ * popover with the compact feature table. No plan counts or limits anything, so there is no meter. Plan
+ * labels come from the resolver; meaning is always in text, never colour alone.
  */
 import { useRef, useState } from '@wordpress/element';
 import { Button, Popover } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
-import Meter from '../Meter';
 import PlansTable from './PlansTable';
-import { meterOf } from './util';
 import './plans.scss';
 
 /**
  * @param {Object}   props             Props.
  * @param {string}   props.label       Plan label from the resolver ("BuddyBot Free").
- * @param {Object}   props.usage       `usage.suggestions` ({ used, limit }).
  * @param {Object[]} props.plans       `plans[]` from /entitlements (managers only; none: no link).
  * @param {string}   props.settingsUrl Address of Settings > Plan.
- * @param {string}   props.windowText  Text for the reset date, already formatted.
- * @return {Element} Meter block.
+ * @return {Element} Plan block.
  */
-export default function PlanMeter( {
-	label,
-	usage,
-	plans,
-	settingsUrl,
-	windowText,
-} ) {
+export default function PlanSummary( { label, plans, settingsUrl } ) {
 	const [ open, setOpen ] = useState( false );
 	const trigger = useRef( null );
-	const m = meterOf( usage );
-	let text = __(
-		'Not available',
-		'buddybot-ai-custom-ai-assistant-and-chat-agent'
-	);
-	if ( m && m.unlimited ) {
-		text = sprintf(
-			/* translators: %d: suggestions used this month. */
-			__(
-				'%d suggestions used this month. Your plan has no monthly limit.',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-			m.used
-		);
-	} else if ( m ) {
-		text = sprintf(
-			/* translators: 1: suggestions used, 2: monthly limit. */
-			__(
-				'%1$d of %2$d suggestions used this month',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-			m.used,
-			m.limit
-		);
-	}
 	const close = () => {
 		setOpen( false );
 		if ( trigger.current ) {
@@ -62,9 +27,8 @@ export default function PlanMeter( {
 		}
 	};
 	const canCompare = Array.isArray( plans ) && plans.length > 0;
-	const high = !! m && ! m.unlimited && m.limit > 0 && m.pct >= 80;
 	return (
-		<div className="bbai-plan-meter" data-bbai-tour="plan-meter">
+		<div className="bbai-plan-meter" data-bbai-tour="plan-summary">
 			{ label && (
 				<p className="bbai-plan-meter__line">
 					{ sprintf(
@@ -77,12 +41,12 @@ export default function PlanMeter( {
 					) }
 				</p>
 			) }
-			{ m && ! m.unlimited ? (
-				<Meter value={ m.used } max={ m.limit } label={ text } />
-			) : (
-				<p>{ text }</p>
-			) }
-			{ windowText && <p className="bbai-card__muted">{ windowText }</p> }
+			<p className="bbai-card__muted">
+				{ __(
+					'All plans run on your own AI key. Plans differ by features.',
+					'buddybot-ai-custom-ai-assistant-and-chat-agent'
+				) }
+			</p>
 			{ canCompare && (
 				<>
 					<Button
@@ -125,18 +89,6 @@ export default function PlanMeter( {
 									}
 								} }
 							>
-								{ high && (
-									<p>
-										{ sprintf(
-											/* translators: %1$d: suggestions a month in the plan. */
-											__(
-												'Your plan includes %1$d suggestions a month. A higher plan raises this limit.',
-												'buddybot-ai-custom-ai-assistant-and-chat-agent'
-											),
-											m.limit
-										) }
-									</p>
-								) }
 								<PlansTable plans={ plans } compact />
 								{ settingsUrl && (
 									<p className="bbai-plan-popover__links">

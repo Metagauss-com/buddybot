@@ -17,21 +17,25 @@ const ADMIN = {
 };
 
 const PLANS = [
-	[ 'free', 'BuddyBot Free', 10, 3, 168, 30, 1 ],
-	[ 'plus', 'BuddyBot Plus', 50, 15, 72, 90, 1 ],
-	[ 'pro', 'BuddyBot Pro', 200, 50, 24, 365, 5 ],
-	[ 'agency', 'BuddyBot Agency', 1000, 250, 12, 730, 25 ],
-].map( ( [ plan, label, s, n, h, d, sites ], i ) => ( {
+	[ 'free', 'BuddyBot Free', 1 ],
+	[ 'plus', 'BuddyBot Plus', 1 ],
+	[ 'pro', 'BuddyBot Pro', 5 ],
+	[ 'agency', 'BuddyBot Agency', 25 ],
+].map( ( [ plan, label, sites ], i ) => ( {
 	plan,
 	label,
 	current: false,
 	price_usd_year: null,
 	sites,
-	suggestions_per_month: s,
-	new_posts_per_month: n,
-	scheduled_min_interval_hours: h,
-	providers_connected: i > 1 ? 4 : 1,
-	history_retention_days: d,
+	impact_estimates: i === 0 ? 'basic' : 'full',
+	extras: {
+		multi_provider: i > 1,
+		webhook_notifications: i > 1,
+		refine_panel: i > 1,
+		image_generation: i > 1,
+		client_reports: i === 3,
+		white_label: i === 3,
+	},
 	detectors: {
 		content_decay: i > 0,
 		cannibalisation: i > 1,
@@ -47,19 +51,6 @@ function ent( key, extra = {} ) {
 		is_trial: false,
 		trial_ends_gmt: null,
 		source: 'default',
-		limits: {},
-		usage: {
-			suggestions: {
-				used: 4,
-				limit: row.suggestions_per_month,
-				window_end_gmt: '2027-02-01 00:00:00',
-			},
-		},
-		week_pace: {
-			used: 1,
-			limit: 3,
-			window_end_gmt: '2027-01-18 00:00:00',
-		},
 		upgrade_url: '',
 		premium_missing: false,
 		plan_toast: null,
@@ -76,8 +67,6 @@ function routes( entitlements, extra = {} ) {
 		'GET /settings': {},
 		'GET /notifications/prefs': {
 			digest: 'weekly',
-			effective_digest: 'weekly',
-			clamped: false,
 			critical: true,
 			hour: null,
 			recipient: true,
@@ -132,7 +121,7 @@ describe( 'Plans section (WP-20c)', () => {
 		[ 'pro', 'BuddyBot Pro' ],
 		[ 'agency', 'BuddyBot Agency' ],
 	] )(
-		'%s: card, meters, table, FAQ, no axe violations',
+		'%s: card, table, FAQ, no meters, no axe violations',
 		async ( key, label ) => {
 			routes(
 				ent(
@@ -144,27 +133,21 @@ describe( 'Plans section (WP-20c)', () => {
 			);
 			const r = await mount();
 			expect( screen.getAllByText( label ).length ).toBeGreaterThan( 0 );
-			expect(
-				screen.getByText( 'Allowance used this month' )
-			).toBeTruthy();
-			expect(
-				screen.getByText( /^4 of \d+ suggestions used$/ )
-			).toBeTruthy();
-			expect(
-				screen.getByText( /^This week: 1 of 3 suggestions$/ )
-			).toBeTruthy();
-			expect(
-				screen.getByText( /^Next allowance opens on / )
-			).toBeTruthy();
+			// No meters, no allowance wording (F-01).
+			expect( r.container.querySelectorAll( 'progress' ).length ).toBe(
+				0
+			);
+			expect( r.container.textContent ).not.toMatch(
+				/Allowance|allowance|used this month|suggestions a month/
+			);
 			expect(
 				screen.getByText(
-					"Everything you've already created stays available."
+					'No. Every plan runs on your own AI key. Plans differ by features.'
 				)
 			).toBeTruthy();
-			// Native progress bars with text.
-			expect( r.container.querySelectorAll( 'progress' ).length ).toBe(
-				2
-			);
+			expect(
+				screen.getByLabelText( 'Keep history for (days)' )
+			).toBeTruthy();
 			// Table: caption, header cells, four plan rows, current plan marked in text.
 			const table = r.container.querySelector( 'table.bbai-plans-table' );
 			expect( table.querySelector( 'caption' ).textContent ).toBe(
@@ -172,7 +155,7 @@ describe( 'Plans section (WP-20c)', () => {
 			);
 			expect(
 				table.querySelectorAll( 'thead th' ).length
-			).toBeGreaterThan( 5 );
+			).toBeGreaterThan( 4 );
 			expect( table.querySelectorAll( 'tbody tr' ).length ).toBe( 4 );
 			expect(
 				table.querySelector( 'tr.is-current th' ).textContent
@@ -204,6 +187,29 @@ describe( 'Plans section (WP-20c)', () => {
 			expect( await check( r.container ) ).toHaveNoViolations();
 		}
 	);
+
+	it( 'history retention is a setting on every plan and saves through /settings', async () => {
+		const calls = routes( ent( 'free' ), {
+			'GET /settings': { history_retention_days: 90 },
+			'POST /settings': ( o ) => ( {
+				history_retention_days: 90,
+				...o.data,
+			} ),
+		} );
+		await mount();
+		const field = screen.getByLabelText( 'Keep history for (days)' );
+		expect( field.value ).toBe( '90' );
+		fireEvent.change( field, { target: { value: '45' } } );
+		await act( async () =>
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Save changes' } )
+			)
+		);
+		const posted = calls.filter(
+			( c ) => c.method === 'POST' && c.route === '/settings'
+		);
+		expect( posted[ 0 ].data ).toEqual( { history_retention_days: 45 } );
+	} );
 
 	it( 'tour targets are plain attributes on the card and the table', async () => {
 		routes( ent( 'free' ) );

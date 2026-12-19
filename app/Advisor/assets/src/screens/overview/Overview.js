@@ -9,7 +9,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import { EmptyState, Skeleton } from '../../shell';
 import { timeAgo } from '../notices/util';
-import { LastRunCard, NextRunCard, PendingCard, UsageCard } from './Cards';
+import { LastRunCard, NextRunCard, PendingCard, PlanCard } from './Cards';
 import { Competing, Kpis, NeedsYou, Opportunities } from './Insights';
 import RunLine, { FailureBanner } from './RunLine';
 import { adminPage } from './util';
@@ -218,9 +218,8 @@ export default function Overview() {
 					adminUrl={ boot.adminUrl }
 					canManage={ canManage }
 				/>
-				<UsageCard
+				<PlanCard
 					plan={ planLabel }
-					usage={ st.usage }
 					plans={ canManage ? plans : [] }
 					settingsUrl={
 						canManage

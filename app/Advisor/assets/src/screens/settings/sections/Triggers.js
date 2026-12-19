@@ -1,7 +1,6 @@
 /**
- * Triggers (section id `trig`). `schedule` {cadence, weekday, hour}: cadence options finer than
- * the plan allows are not listed (`/entitlements` limits.scheduled_min_interval_hours); Free
- * shows 09b u.sched as plain text. Publish/update only mark posts for the next run: text.
+ * Triggers (section id `trig`). `schedule` {cadence, weekday, hour}: every cadence is offered on every
+ * plan (no plan limits how often BuddyBot runs). Publish/update only mark posts for the next run: text.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { Select, hourOptions, useDraft } from '../fields';
@@ -63,24 +62,8 @@ export function dayNames() {
 	];
 }
 
-/**
- * Cadences allowed by the plan (always includes off and the current value).
- *
- * @param {Object} ctx     Data context.
- * @param {string} current Current cadence.
- * @return {string[]} Cadences.
- */
-export function allowedCadences( ctx, current ) {
-	const limits = ( ctx.entitlements && ctx.entitlements.limits ) || {};
-	const min = Number( limits.scheduled_min_interval_hours ) || 0;
-	return Object.keys( CADENCE_HOURS ).filter(
-		( c ) => c === 'off' || c === current || CADENCE_HOURS[ c ] >= min
-	);
-}
-
 export default function Triggers( { ctx } ) {
 	const { value, set } = useDraft();
-	const saved = ( ctx.settings && ctx.settings.schedule ) || {};
 	const schedule = {
 		cadence: 'off',
 		weekday: 1,
@@ -89,7 +72,6 @@ export default function Triggers( { ctx } ) {
 	};
 	const update = ( patch ) => set( 'schedule', { ...schedule, ...patch } );
 	const days = dayNames();
-	const free = ( ctx.entitlements.plan || ctx.boot.plan?.key ) === 'free';
 	return (
 		<>
 			<Card>
@@ -104,22 +86,12 @@ export default function Triggers( { ctx } ) {
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					value={ schedule.cadence }
-					options={ allowedCadences( ctx, saved.cadence ).map(
-						( c ) => ( {
-							value: c,
-							label: cadenceName( c ),
-						} )
-					) }
+					options={ Object.keys( CADENCE_HOURS ).map( ( c ) => ( {
+						value: c,
+						label: cadenceName( c ),
+					} ) ) }
 					onChange={ ( c ) => update( { cadence: c } ) }
 				/>
-				{ free && (
-					<p className="bbai-note">
-						{ __(
-							'Your plan can run BuddyBot once a week. Plus: every 3 days. Pro and Agency: daily.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</p>
-				) }
 				{ schedule.cadence !== 'off' &&
 					schedule.cadence !== 'daily' && (
 						<Select

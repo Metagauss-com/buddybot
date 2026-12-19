@@ -1,6 +1,7 @@
 /**
- * Plans (section id `plan`; UIX-005, UIX-062: manage_options too; SRS 11 10.1, WP-20c): your plan,
- * allowance meters, the comparison table, trial / account / "Check licence again" buttons and one FAQ.
+ * Plans (section id `plan`; UIX-005, UIX-062: manage_options too; SRS 11 10.1, WP-20c, F-01): your plan,
+ * the feature comparison table, trial / account / "Check licence again" buttons and one FAQ. No plan
+ * counts or limits anything, so there are no meters.
  * Every plan label, number and date comes from GET /entitlements (the resolver and plans.php); JS holds
  * no plan name, price or plan logic (LIC-004). The "Your data" card holds the delete-data-on-uninstall
  * checkbox (WP-21b, H-30); "Download my data" has no route yet and is not rendered (gap).
@@ -13,99 +14,13 @@ import { post } from '../../../api/client';
 import { STORE_NAME } from '../../../store';
 import { useToast } from '../../../shell/Toasts';
 import PlansTable from '../../../shell/plans/PlansTable';
-import { dateOnly, meterOf } from '../../../shell/plans/util';
+import { dateOnly } from '../../../shell/plans/util';
 import Card from '../Card';
-import { Checkbox } from '../fields';
+import { Checkbox, Text } from '../fields';
 
 function planLabel( ctx ) {
 	const ent = ctx.entitlements || {};
 	return ent.label || ( ctx.boot.plan && ctx.boot.plan.label ) || '';
-}
-
-function Allowance( { usage, weekPace } ) {
-	const month = meterOf( usage && usage.suggestions );
-	if ( ! month ) {
-		return null;
-	}
-	const week = meterOf( weekPace );
-	const monthText = month.unlimited
-		? sprintf(
-				/* translators: %d: suggestions used this month. */
-				__(
-					'%d suggestions used. Your plan has no monthly limit.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				),
-				month.used
-			)
-		: sprintf(
-				/* translators: 1: suggestions used, 2: monthly limit. */
-				__(
-					'%1$d of %2$d suggestions used',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				),
-				month.used,
-				month.limit
-			);
-	const weekText =
-		week && ! week.unlimited
-			? sprintf(
-					/* translators: 1: suggestions used this week, 2: weekly pace. */
-					__(
-						'This week: %1$d of %2$d suggestions',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					),
-					week.used,
-					week.limit
-				)
-			: '';
-	const next = dateOnly( month.end );
-	return (
-		<Card
-			title={ __(
-				'Allowance used this month',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			) }
-		>
-			<p className="bbai-plan-meter__line">{ monthText }</p>
-			{ ! month.unlimited && (
-				<progress
-					className="bbai-progress"
-					max={ month.limit }
-					value={ Math.min( month.used, month.limit ) }
-					aria-label={ monthText }
-				/>
-			) }
-			{ weekText && (
-				<>
-					<p className="bbai-plan-meter__line">{ weekText }</p>
-					<progress
-						className="bbai-progress"
-						max={ week.limit }
-						value={ Math.min( week.used, week.limit ) }
-						aria-label={ weekText }
-					/>
-				</>
-			) }
-			{ next && ! month.unlimited && (
-				<p className="description">
-					{ sprintf(
-						/* translators: %s: date. */
-						__(
-							'Next allowance opens on %s',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						next
-					) }
-				</p>
-			) }
-			<p className="description">
-				{ __(
-					"Everything you've already created stays available.",
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
-		</Card>
-	);
 }
 
 function CheckAgain() {
@@ -165,31 +80,17 @@ function CheckAgain() {
 	);
 }
 
-function Faq( { next } ) {
+function Faq() {
 	const items = [
 		[
 			__(
-				'What happens when I use my monthly allowance?',
+				'Does a plan limit how much BuddyBot works?',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
-			( next
-				? sprintf(
-						/* translators: %s: date. */
-						__(
-							'New suggestions wait in the queue and appear when your next allowance opens on %s.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-						next
-					)
-				: __(
-						'New suggestions wait in the queue and appear when your next allowance opens.',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) ) +
-				' ' +
-				__(
-					"Everything you've already created stays available.",
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				),
+			__(
+				'No. Every plan runs on your own AI key. Plans differ by features.',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
 		],
 		[
 			__(
@@ -217,7 +118,7 @@ function Faq( { next } ) {
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				"Everything you've already created stays available. New allowances follow your new plan.",
+				"Everything you've already created stays available. Features from the old plan stop.",
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		],
@@ -279,11 +180,6 @@ export default function Plan( { ctx } ) {
 				),
 				dateOnly( licence.renews_gmt )
 			);
-	const next = dateOnly(
-		ent.usage && ent.usage.suggestions
-			? ent.usage.suggestions.window_end_gmt
-			: ''
-	);
 	return (
 		<>
 			<Card
@@ -346,7 +242,6 @@ export default function Plan( { ctx } ) {
 					</p>
 				) }
 			</Card>
-			<Allowance usage={ ent.usage } weekPace={ ent.week_pace } />
 			<Card
 				title={ __(
 					'Compare plans',
@@ -356,7 +251,7 @@ export default function Plan( { ctx } ) {
 			>
 				<PlansTable plans={ ent.plans } />
 			</Card>
-			<Faq next={ next } />
+			<Faq />
 			<Card
 				title={ __(
 					'Your data',
@@ -373,6 +268,22 @@ export default function Plan( { ctx } ) {
 						"Removes BuddyBot's tables, settings and post meta. Data from BuddyBot 1.x chatbots is never touched.",
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
+				/>
+				<Text
+					k="history_retention_days"
+					type="number"
+					size="narrow"
+					min={ 7 }
+					max={ 730 }
+					label={ __(
+						'Keep history for (days)',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'From 7 to 730. Older decisions leave the History list.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					toValue={ ( v ) => ( /^\d+$/.test( v ) ? Number( v ) : v ) }
 				/>
 			</Card>
 		</>

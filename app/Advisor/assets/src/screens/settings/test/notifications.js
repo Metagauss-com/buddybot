@@ -24,8 +24,6 @@ const REVIEWER = { ...ADMIN, caps: { manage: false, review: true } };
 
 const PREFS = {
 	digest: 'daily',
-	effective_digest: 'weekly',
-	clamped: true,
 	critical: true,
 	hour: null,
 	recipient: true,
@@ -94,19 +92,20 @@ describe( 'notifications section', () => {
 		expect(
 			screen.getByRole( 'heading', { name: 'Site settings' } )
 		).toBeTruthy();
-		expect( screen.getByText( 'Weekly, 3 recipients' ) ).toBeTruthy();
+		expect( screen.getByText( 'Daily, 3 recipients' ) ).toBeTruthy();
 		expect( screen.getByText( '3 people get these emails.' ) ).toBeTruthy();
 		expect( await axe( r.container ) ).toHaveNoViolations();
 	} );
 
-	it( 'shows the clamped note on Free and saves only the digest', async () => {
+	it( 'daily stays daily on every plan, no plan note, and saves only the digest', async () => {
 		const calls = routes();
 		await mount();
 		expect(
-			screen.getByText(
-				'Your plan sends this summary weekly at most: Weekly.'
-			)
-		).toBeTruthy();
+			screen.queryByText( /Your plan sends this summary/ )
+		).toBeNull();
+		expect( screen.getByLabelText( 'Summary email' ).value ).toBe(
+			'daily'
+		);
 		fireEvent.change( screen.getByLabelText( 'Summary email' ), {
 			target: { value: 'weekly' },
 		} );

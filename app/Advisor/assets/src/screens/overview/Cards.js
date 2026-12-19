@@ -1,10 +1,10 @@
 /**
  * Row 1 status cards: pending review (the ONE primary button, UIX-040), last run, next run,
- * plan usage (the plan meter and its Compare plans popover, 09b S10; WP-20c).
+ * plan (the plan summary and its Compare plans popover, 09b S10; WP-20c, F-01).
  */
 import { Button } from '@wordpress/components';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import PlanMeter from '../../shell/plans/PlanMeter';
+import PlanSummary from '../../shell/plans/PlanSummary';
 import StatusBadge from '../../shell/StatusBadge';
 import { timeAgo } from '../notices/util';
 import RunNow from './RunNow';
@@ -158,33 +158,19 @@ export function NextRunCard( { next, adminUrl, canManage } ) {
 	);
 }
 
-export function UsageCard( { plan, usage, plans, settingsUrl } ) {
-	const u = usage && usage.suggestions ? usage.suggestions : null;
-	const reset =
-		u && Number( u.limit ) >= 0 && when( u.window_end_gmt )
-			? sprintf(
-					/* translators: %s: reset date. */
-					__(
-						'Resets %s',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					),
-					when( u.window_end_gmt )
-				)
-			: '';
+export function PlanCard( { plan, plans, settingsUrl } ) {
 	return (
 		<div className="bbai-card">
 			<h2 className="bbai-card__title">
 				{ __(
-					'Plan usage',
+					'Your plan',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</h2>
-			<PlanMeter
+			<PlanSummary
 				label={ plan }
-				usage={ u }
 				plans={ plans }
 				settingsUrl={ settingsUrl }
-				windowText={ reset }
 			/>
 		</div>
 	);

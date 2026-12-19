@@ -17,8 +17,6 @@ const ADMIN = {
 const MANAGER = { ...ADMIN, caps: { manage: true, review: true } };
 const PREFS = {
 	digest: 'daily',
-	effective_digest: 'daily',
-	clamped: false,
 	critical: true,
 	hour: null,
 	recipient: true,
@@ -39,7 +37,7 @@ function routes( settings, extra = {} ) {
 		'GET /notifications/prefs': PREFS,
 		'GET /ui-state': { v: 1, tours: {} },
 		'PUT /ui-state': ( o ) => ( { v: 1, ...o.data } ),
-		'GET /entitlements': { plan: 'pro', limits: {} },
+		'GET /entitlements': { plan: 'pro' },
 		'GET /connections': { ai: [], google: [] },
 		'POST /settings': ( o ) => ( {
 			email_recipients: [ 1 ],

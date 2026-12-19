@@ -251,6 +251,10 @@ const SECTIONS = [
 				'Delete all BuddyBot data when the plugin is deleted',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
+			__(
+				'Keep history for (days)',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			),
 		],
 		admin: true,
 		status: planStatus,

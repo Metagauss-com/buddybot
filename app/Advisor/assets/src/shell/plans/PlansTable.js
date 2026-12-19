@@ -6,11 +6,47 @@
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { cadenceText } from './util';
 import './plans.scss';
 
-const NO_LIMIT = () =>
-	__( 'No fixed limit', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+function extras( x ) {
+	const out = [];
+	const add = ( key, text ) => {
+		if ( x && x[ key ] ) {
+			out.push( text );
+		}
+	};
+	add(
+		'multi_provider',
+		__(
+			'Several AI services',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		)
+	);
+	add(
+		'webhook_notifications',
+		__( 'Webhook alerts', 'buddybot-ai-custom-ai-assistant-and-chat-agent' )
+	);
+	add(
+		'refine_panel',
+		__( 'Refine panel', 'buddybot-ai-custom-ai-assistant-and-chat-agent' )
+	);
+	add(
+		'image_generation',
+		__(
+			'Image suggestions',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		)
+	);
+	add(
+		'client_reports',
+		__( 'Client reports', 'buddybot-ai-custom-ai-assistant-and-chat-agent' )
+	);
+	add(
+		'white_label',
+		__( 'White label', 'buddybot-ai-custom-ai-assistant-and-chat-agent' )
+	);
+	return out;
+}
 
 function checks( d ) {
 	const extra = [];
@@ -91,64 +127,11 @@ export default function PlansTable( { plans, compact = false, tour } ) {
 	);
 	const cols = [
 		{
-			id: 'suggestions',
-			head: __(
-				'Suggestions a month',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-			cell: ( p ) => {
-				const n = Number( p.suggestions_per_month );
-				return n < 0
-					? NO_LIMIT()
-					: sprintf(
-							/* translators: %d: number of suggestions. */
-							_n(
-								'%d suggestion',
-								'%d suggestions',
-								n,
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							),
-							n
-						);
-			},
-		},
-		{
-			id: 'posts',
-			head: __(
-				'New posts a month',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-			cell: ( p ) => {
-				const n = Number( p.new_posts_per_month );
-				return n < 0
-					? NO_LIMIT()
-					: sprintf(
-							/* translators: %d: number of posts. */
-							_n(
-								'%d post',
-								'%d posts',
-								n,
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							),
-							n
-						);
-			},
-		},
-		{
-			id: 'schedule',
-			head: __(
-				'Scheduled runs',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			),
-			cell: ( p ) => cadenceText( p.scheduled_min_interval_hours ),
-		},
-		{
 			id: 'checks',
 			head: __(
 				'Checks',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
-			skipCompact: true,
 			cell: ( p ) => (
 				<ul className="bbai-plans-table__list">
 					{ checks( p.detectors ).map( ( t ) => (
@@ -158,49 +141,40 @@ export default function PlansTable( { plans, compact = false, tour } ) {
 			),
 		},
 		{
-			id: 'services',
+			id: 'estimates',
 			head: __(
-				'AI services',
+				'Impact estimates',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
-			skipCompact: true,
-			cell: ( p ) => {
-				const n = Number( p.providers_connected );
-				return n < 0
-					? NO_LIMIT()
-					: sprintf(
-							/* translators: %d: number of AI services. */
-							_n(
-								'%d service',
-								'%d services',
-								n,
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							),
-							n
-						);
-			},
+			cell: ( p ) =>
+				p.impact_estimates === 'full'
+					? __(
+							'Full',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						)
+					: __(
+							'Basic',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						),
 		},
 		{
-			id: 'history',
+			id: 'extras',
 			head: __(
-				'History kept',
+				'Extras',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			skipCompact: true,
 			cell: ( p ) => {
-				const n = Number( p.history_retention_days );
-				return n < 0
-					? NO_LIMIT()
-					: sprintf(
-							/* translators: %d: number of days. */
-							_n(
-								'%d day',
-								'%d days',
-								n,
-								'buddybot-ai-custom-ai-assistant-and-chat-agent'
-							),
-							n
-						);
+				const list = extras( p.extras );
+				return list.length === 0 ? (
+					'\u2014'
+				) : (
+					<ul className="bbai-plans-table__list">
+						{ list.map( ( t ) => (
+							<li key={ t }>{ t }</li>
+						) ) }
+					</ul>
+				);
 			},
 		},
 		{
