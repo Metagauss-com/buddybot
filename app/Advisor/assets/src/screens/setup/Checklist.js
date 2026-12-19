@@ -45,29 +45,56 @@ function attention( id, task, health ) {
 	);
 }
 
+/**
+ * Shown lock state: a done step is never shown as locked (DQ-12), so the chips agree
+ * with the "n of 7 steps done" count. Locking itself (panel gating) is unchanged.
+ *
+ * @param {Object} task Task.
+ * @return {boolean} Show as locked.
+ */
+export function showsLocked( task ) {
+	return !! task.locked && ! task.done;
+}
+
+export function chipState( task, needsAttention ) {
+	if ( task.done ) {
+		return needsAttention ? 'attention' : 'done';
+	}
+	return task.locked ? 'locked' : 'todo';
+}
+
 function chip( task, needsAttention ) {
-	if ( task.locked ) {
-		return __( 'Locked', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+	switch ( chipState( task, needsAttention ) ) {
+		case 'locked':
+			return __(
+				'Locked',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'attention':
+			return __(
+				'Needs attention',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'done':
+			return __(
+				'Done',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		default:
+			return __(
+				'To do',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
 	}
-	if ( needsAttention ) {
-		return __(
-			'Needs attention',
-			'buddybot-ai-custom-ai-assistant-and-chat-agent'
-		);
-	}
-	return task.done
-		? __( 'Done', 'buddybot-ai-custom-ai-assistant-and-chat-agent' )
-		: __( 'To do', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 }
 
 function chipIcon( task, needsAttention ) {
-	if ( task.locked ) {
-		return 'lock';
-	}
-	if ( needsAttention ) {
-		return 'warning';
-	}
-	return task.done ? 'yes-alt' : 'marker';
+	return {
+		locked: 'lock',
+		attention: 'warning',
+		done: 'yes-alt',
+		todo: 'marker',
+	}[ chipState( task, needsAttention ) ];
 }
 
 function LoadingRows() {
@@ -239,11 +266,12 @@ export default function Checklist() {
 						const warn = attention( id, task, health );
 						const n = taskNumber( id );
 						const Panel = PANELS[ id ];
+						const locked = showsLocked( task );
 						return (
 							<li
 								key={ id }
 								className={ `bbai-task${
-									task.locked ? ' is-locked' : ''
+									locked ? ' is-locked' : ''
 								}${ task.done ? ' is-done' : '' }` }
 							>
 								<h3 className="bbai-task__heading">
@@ -254,7 +282,7 @@ export default function Checklist() {
 										aria-expanded={ isOpen }
 										aria-controls={ `bbai-task-p-${ n }` }
 										aria-describedby={
-											task.locked
+											locked
 												? `bbai-task-r-${ n }`
 												: undefined
 										}
@@ -283,7 +311,7 @@ export default function Checklist() {
 										</span>
 									</button>
 								</h3>
-								{ task.locked && (
+								{ locked && (
 									<p
 										id={ `bbai-task-r-${ n }` }
 										className="bbai-task__reason"
@@ -301,6 +329,11 @@ export default function Checklist() {
 										( panels.current[ id ] = el )
 									}
 								>
+									{ isOpen && task.locked && task.done && (
+										<p className="bbai-task__note">
+											{ lockReason( task.reason ) }
+										</p>
+									) }
 									{ isOpen && ! task.locked && Panel && (
 										<Panel
 											task={ task }

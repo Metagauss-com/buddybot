@@ -60,6 +60,26 @@ describe( 'setup checklist frame', () => {
 		} );
 	} );
 
+	it( 'DQ-12: a done step is never shown as Locked; chips agree with the count', async () => {
+		// Google connected (e.g. through Site Kit) before consent: done and locked.
+		mockRoutes( { 'GET /onboarding': onboarding( { google: true } ) } );
+		const { container } = renderWith( Setup );
+		await screen.findAllByText( '1 of 7 steps done' );
+		const google = screen.getByRole( 'button', { name: /Connect Google/ } );
+		expect( google.textContent ).toMatch( /Done/ );
+		expect( google.textContent ).not.toMatch( /Locked/ );
+		expect( google.getAttribute( 'aria-describedby' ) ).toBeNull();
+		const doneChips = Array.from(
+			container.querySelectorAll( '.bbai-task__chip' )
+		).filter( ( el ) => /Done/.test( el.textContent ) );
+		expect( doneChips ).toHaveLength( 1 );
+		const consent = screen.getByRole( 'button', {
+			name: /Welcome and data use/,
+		} );
+		expect( consent.textContent ).toMatch( /To do/ );
+		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+
 	it( 'reload restores the open task from the hash; keyboard toggles headers', async () => {
 		window.history.replaceState(
 			null,
