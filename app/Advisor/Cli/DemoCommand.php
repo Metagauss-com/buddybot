@@ -800,12 +800,12 @@ final class DemoCommand {
 				'ops'     => array( array( 'replace_block', 0, 'Water a newly planted tree deeply once a week for its first summer.' ) ),
 				'set'     => array(
 					'status'      => 'applied',
-					'applied_gmt' => Clock::now_gmt( -40 * DAY_IN_SECONDS ),
+					'applied_gmt' => Clock::now_gmt( -28 * DAY_IN_SECONDS ),
 					'ops_applied' => 1,
 				),
-				'decided' => 40,
+				'decided' => 28,
 				'verdict' => 'improved',
-				'age'     => 42,
+				'age'     => 30,
 			),
 			'partial'     => array(
 				'kind'    => 'edit',
@@ -815,12 +815,12 @@ final class DemoCommand {
 				'ops'     => array( array( 'replace_block', 0, 'Bypass secateurs make clean cuts on living stems; anvil secateurs suit dead wood.' ), array( 'insert_after', 1, 'Oil the pivot once a month.' ) ),
 				'set'     => array(
 					'status'      => 'applied',
-					'applied_gmt' => Clock::now_gmt( -35 * DAY_IN_SECONDS ),
+					'applied_gmt' => Clock::now_gmt( -25 * DAY_IN_SECONDS ),
 					'ops_applied' => 1,
 				),
-				'decided' => 35,
+				'decided' => 25,
 				'verdict' => 'flat',
-				'age'     => 37,
+				'age'     => 27,
 			),
 			'task_done'   => array(
 				'kind'    => 'manual_task',
@@ -828,11 +828,11 @@ final class DemoCommand {
 				'title'   => 'Add a table of tool sizes to the raised bed guide',
 				'set'     => array(
 					'status'      => 'applied',
-					'applied_gmt' => Clock::now_gmt( -30 * DAY_IN_SECONDS ),
+					'applied_gmt' => Clock::now_gmt( -21 * DAY_IN_SECONDS ),
 				),
-				'decided' => 30,
+				'decided' => 21,
 				'verdict' => 'insufficient_data',
-				'age'     => 31,
+				'age'     => 22,
 			),
 			'undone'      => array(
 				'kind'    => 'edit',

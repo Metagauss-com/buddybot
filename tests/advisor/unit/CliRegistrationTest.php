@@ -61,13 +61,14 @@ final class CliRegistrationTest extends TestCase {
 		class_exists( \BuddyBot\Advisor\Cli\Runner_Commands::class );
 		class_exists( \BuddyBot\Advisor\Cli\Pipeline_Commands::class );
 		class_exists( \BuddyBot\Advisor\Cli\Suggestion_Commands::class );
+		class_exists( \BuddyBot\Advisor\Cli\DemoCommand::class );
 		\WP_CLI::add_command( 'bbai purge', array( \BuddyBot\Advisor\Loader::class, 'cli_purge' ) );
 		\BuddyBot\Advisor\Bootstrap::register_cli_commands();
 
 		$this->assertSame( array(), \WP_CLI::$errors );
 		$this->assertArrayNotHasKey( 'bbai plan', \WP_CLI::$commands );
 		$this->assertArrayHasKey( 'bbai plan status', \WP_CLI::$commands );
-		foreach ( array( 'bbai pipeline plan', 'bbai candidates run', 'bbai candidates instant', 'bbai fingerprint' ) as $name ) {
+		foreach ( array( 'bbai pipeline plan', 'bbai candidates run', 'bbai candidates instant', 'bbai fingerprint', 'bbai demo seed', 'bbai demo clear' ) as $name ) {
 			$this->assertArrayHasKey( $name, \WP_CLI::$commands );
 		}
 		foreach ( \WP_CLI::$commands as $name => $cb ) {

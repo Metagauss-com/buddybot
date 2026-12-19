@@ -431,7 +431,8 @@ class ModuleGrepTest extends TestCase {
 			if ( 0 !== strpos( $rel, 'app/Advisor/' ) ) {
 				continue;
 			}
-			if ( preg_match( '/\bwp_insert_post\s*\(/', $src ) ) {
+			// WP-QA-b: the guarded demo seed (local environment AND BBAI_DEMO only) creates its own demo posts.
+			if ( preg_match( '/\bwp_insert_post\s*\(/', $src ) && 'app/Advisor/Cli/DemoCommand.php' !== $rel ) {
 				$inserters[] = $rel;
 			}
 			$this->assertDoesNotMatchRegularExpression( '/\b(wp_insert_user|wp_create_user|register_new_user)\s*\(|\badd_role\s*\(|->set_role\s*\(|->add_cap\s*\(/', $src, $rel );
@@ -472,7 +473,9 @@ class ModuleGrepTest extends TestCase {
 				$this->assertDoesNotMatchRegularExpression( '/Seo\\\\|AltTextOp/', $src, $rel );
 			}
 			if ( 1 === preg_match( '#^app/Advisor/Cli/#', $rel ) ) {
-				$this->assertDoesNotMatchRegularExpression( '/->set\\(|OpExecutors|AltTextOp/', $src, $rel ); // Read-only status only.
+				// WP-QA-b: the guarded demo seed may store its fake key; it still never applies ops.
+				$rx = 'app/Advisor/Cli/DemoCommand.php' === $rel ? '/OpExecutors|AltTextOp/' : '/->set\\(|OpExecutors|AltTextOp/';
+				$this->assertDoesNotMatchRegularExpression( $rx, $src, $rel ); // Read-only status only.
 			}
 		}
 	}
@@ -901,6 +904,22 @@ class ModuleGrepTest extends TestCase {
 			}
 			$this->assertTrue( $found, 'tour target present in a screen: ' . $target );
 		}
+	}
+
+	/**
+	 * WP-QA-b: the demo seed is guarded (local/development AND BBAI_DEMO), writes no raw SQL and
+	 * the visual runner seeds only through the shots site's wp-cli helper.
+	 */
+	public function test_wpqab_demo_seed_guard() {
+		$root = dirname( __DIR__, 3 );
+		$src  = (string) file_get_contents( $root . '/app/Advisor/Cli/DemoCommand.php' );
+		$this->assertStringContainsString( "defined( 'BBAI_DEMO' )", $src );
+		$this->assertStringContainsString( "array( 'local', 'development' )", $src );
+		$this->assertDoesNotMatchRegularExpression( '/\$wpdb|wp_remote_|wp_mail\s*\(|ApplyService|OpExecutor/', $src );
+		$this->assertSame( 2, substr_count( $src, '$why = self::refusal();' ), 'seed and clear both refuse first' );
+		$runner = (string) file_get_contents( $root . '/tests/visual/shots.mjs' );
+		$this->assertStringContainsString( 'wpshots bbai demo seed', $runner );
+		$this->assertStringNotContainsString( 'wpbb', $runner );
 	}
 
 	/**
