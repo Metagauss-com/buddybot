@@ -9,7 +9,7 @@ import { __ } from '@wordpress/i18n';
 import { STORE_NAME } from '../../store';
 import { useUrlState } from '../../shell';
 import { FailureBanner } from '../overview/RunLine';
-import ControlStrip from './ControlStrip';
+import ControlStrip, { BundleControl } from './ControlStrip';
 import LogTable from './LogTable';
 import RunHistory from './RunHistory';
 import Ledger from './Ledger';
@@ -79,17 +79,17 @@ export default function Logs() {
 					! logs.error
 				}
 			/>
-			<p className="bbai-logs__intro">
-				{ __(
-					'See what BuddyBot did, what it cost and why something failed. Select any entry for a plain explanation.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			</p>
+			<div className="bbai-logs__head">
+				<p className="bbai-logs__intro">
+					{ __(
+						'See what BuddyBot did, what it cost and why something failed. Select any entry for a plain explanation.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				</p>
+				{ !! caps.secrets && <BundleControl /> }
+			</div>
 			<FailureBanner lastRun={ lastRun } canManage={ !! caps.manage } />
-			<ControlStrip
-				canSecrets={ !! caps.secrets }
-				onChange={ () => setReloadKey( reloadKey + 1 ) }
-			/>
+			<ControlStrip onChange={ () => setReloadKey( reloadKey + 1 ) } />
 			<nav
 				className="nav-tab-wrapper bbai-tabs"
 				aria-label={ __(

@@ -87,10 +87,14 @@ export function DebugControl( { onChange = () => {} } ) {
 					'Debug logging',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-				help={ __(
-					'Records extra detail to help find a problem. It switches itself off.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
+				help={
+					<span className="screen-reader-text">
+						{ __(
+							'Records extra detail to help find a problem. It switches itself off.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</span>
+				}
 				checked={ on }
 				disabled={ busy }
 				onChange={ ( v ) => send( v ? duration : 'off' ) }
@@ -98,6 +102,8 @@ export function DebugControl( { onChange = () => {} } ) {
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+				labelPosition="side"
+				className="bbai-strip__inline"
 				label={ __(
 					'Switch off after',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -183,7 +189,7 @@ export function BundleControl() {
 	return (
 		<div className="bbai-strip__bundle" data-bbai-tour="bundle-btn">
 			<Button
-				variant="secondary"
+				variant="primary"
 				isBusy={ busy }
 				disabled={ busy }
 				onClick={ fetchBundle }
@@ -262,6 +268,7 @@ export function RetentionControl( { onDeleted = () => {} } ) {
 	const [ days, setDays ] = useState( '30' );
 	const [ count, setCount ] = useState( null );
 	const [ busy, setBusy ] = useState( false );
+	const [ panel, setPanel ] = useState( false );
 
 	const ask = async () => {
 		setBusy( true );
@@ -312,55 +319,76 @@ export function RetentionControl( { onDeleted = () => {} } ) {
 		}
 		setBusy( false );
 		setCount( null );
+		setPanel( false );
 	};
 
 	return (
 		<div className="bbai-strip__retention">
-			<SelectControl
-				__nextHasNoMarginBottom
-				__next40pxDefaultSize
-				label={ __(
-					'Keep logs for',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				value={ days }
-				options={ [
-					{
-						value: '7',
-						label: __(
-							'7 days',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-					},
-					{
-						value: '30',
-						label: __(
-							'30 days',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-					},
-					{
-						value: '90',
-						label: __(
-							'90 days',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-					},
-				] }
-				onChange={ setDays }
-			/>
 			<Button
 				variant="secondary"
-				isDestructive
-				isBusy={ busy && count === null }
-				disabled={ busy }
-				onClick={ ask }
+				aria-expanded={ panel }
+				onClick={ () => setPanel( ! panel ) }
 			>
 				{ __(
-					'Delete older entries now',
+					'Delete old entries',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</Button>
+			{ panel && (
+				<Popover
+					placement="bottom-end"
+					onClose={ () => setPanel( false ) }
+					className="bbai-strip__popover"
+				>
+					<div className="bbai-strip__popover-body bbai-strip__prune">
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __(
+								'Keep logs for',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+							value={ days }
+							options={ [
+								{
+									value: '7',
+									label: __(
+										'7 days',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+								{
+									value: '30',
+									label: __(
+										'30 days',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+								{
+									value: '90',
+									label: __(
+										'90 days',
+										'buddybot-ai-custom-ai-assistant-and-chat-agent'
+									),
+								},
+							] }
+							onChange={ setDays }
+						/>
+						<Button
+							variant="secondary"
+							isDestructive
+							isBusy={ busy && count === null }
+							disabled={ busy }
+							onClick={ ask }
+						>
+							{ __(
+								'Delete older entries now',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</Button>
+					</div>
+				</Popover>
+			) }
 			{ count !== null && (
 				<ConfirmDialog
 					title={ __(
@@ -393,27 +421,28 @@ export function RetentionControl( { onDeleted = () => {} } ) {
 	);
 }
 
-export default function ControlStrip( { canSecrets, onChange } ) {
+export default function ControlStrip( { onChange } ) {
 	return (
 		<div className="bbai-strip">
-			{ canSecrets && <BundleControl /> }
 			<DebugControl onChange={ onChange } />
-			<span
-				className="bbai-strip__redact"
-				title={ __(
-					'Keys, tokens and email addresses are masked before anything is saved.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			>
-				<Icon icon="lock" size={ 16 } />
-				<span>
-					{ __(
-						'Secrets are hidden',
+			<div className="bbai-strip__end">
+				<span
+					className="bbai-strip__redact"
+					title={ __(
+						'Keys, tokens and email addresses are masked before anything is saved.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
+				>
+					<Icon icon="lock" size={ 16 } />
+					<span>
+						{ __(
+							'Secrets are hidden',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					</span>
 				</span>
-			</span>
-			<RetentionControl onDeleted={ onChange } />
+				<RetentionControl onDeleted={ onChange } />
+			</div>
 		</div>
 	);
 }

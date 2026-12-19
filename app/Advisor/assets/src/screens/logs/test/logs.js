@@ -226,6 +226,7 @@ describe( 'logs screen', () => {
 			'DELETE /logs': { deleted: 7 },
 		} );
 		const { container } = await mount();
+		fireEvent.click( screen.getByText( 'Delete old entries' ) );
 		fireEvent.click( screen.getByText( 'Delete older entries now' ) );
 		const dialog = await screen.findByRole( 'dialog' );
 		expect(
@@ -246,6 +247,22 @@ describe( 'logs screen', () => {
 			older_than_days: 30,
 			confirm: true,
 		} );
+	} );
+
+	it( 'bundle sits in the page head; the strip is one row (DQ-24)', async () => {
+		routes();
+		const { container } = await mount();
+		const head = container.querySelector( '.bbai-logs__head' );
+		expect(
+			within( head ).getByText( 'Download diagnostic bundle' )
+		).toBeTruthy();
+		const strip = container.querySelector( '.bbai-strip' );
+		expect(
+			within( strip ).queryByText( 'Download diagnostic bundle' )
+		).toBeNull();
+		expect(
+			within( strip ).getByText( 'Secrets are hidden' )
+		).toBeTruthy();
 	} );
 
 	it( 'bundle button needs bbai_secrets; the body never enters the store', async () => {
@@ -472,8 +489,7 @@ describe( 'log time (DQ-23)', () => {
 	const { shortTime } = require( '../util' );
 	it( 'is one short line: Today, Yesterday, then month and day', () => {
 		const now = new Date( 2026, 11, 19, 12, 0, 0 ).getTime();
-		const gmt = ( d ) =>
-			d.toISOString().slice( 0, 19 ).replace( 'T', ' ' );
+		const gmt = ( d ) => d.toISOString().slice( 0, 19 ).replace( 'T', ' ' );
 		expect(
 			shortTime( gmt( new Date( 2026, 11, 19, 9, 14, 20 ) ), now )
 		).toMatch( /^Today 09:14:20$/ );
