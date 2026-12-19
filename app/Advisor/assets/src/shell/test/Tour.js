@@ -84,10 +84,10 @@ describe( 'tour component', () => {
 		// Beacons sit right after their targets.
 		const a = container.querySelector( '[data-bbai-tour="a"]' );
 		expect( a.nextSibling.className ).toBe( 'bbai-beacon-host' );
-		expect(
-			screen.getByRole( 'button', { name: 'Show tip: Second' } )
-				.textContent
-		).toBe( 'Show tip' );
+		// DQ-37: a dot with no visible text; the name is the aria-label and tooltip.
+		const dot = screen.getByRole( 'button', { name: 'Show tip: Second' } );
+		expect( dot.textContent ).toBe( '' );
+		expect( dot.getAttribute( 'title' ) ).toBe( 'Show tip: Second' );
 		expect(
 			screen.queryByRole( 'button', { name: 'Show tip: Gone' } )
 		).toBeNull();

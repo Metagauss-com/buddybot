@@ -102,6 +102,13 @@ function reducedMotion() {
 }
 
 function Beacon( { title, onOpen, beaconRef } ) {
+	const label = sprintf(
+		/* translators: %s: tour step title. */
+		__( 'Show tip: %s', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ),
+		title
+	);
+	// WP-QA-d11 (DQ-37): a dot, not a text pill. The name is the aria-label and the tooltip;
+	// the button keeps a 24 px hit area around the 12 px dot.
 	return (
 		<button
 			type="button"
@@ -109,21 +116,11 @@ function Beacon( { title, onOpen, beaconRef } ) {
 			className={ `bbai-beacon${
 				reducedMotion() ? ' bbai-beacon--static' : ''
 			}` }
-			aria-label={ sprintf(
-				/* translators: %s: tour step title. */
-				__(
-					'Show tip: %s',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				),
-				title
-			) }
+			aria-label={ label }
+			title={ label }
 			onClick={ onOpen }
 		>
 			<span className="bbai-beacon__ring" aria-hidden="true" />
-			{ __(
-				'Show tip',
-				'buddybot-ai-custom-ai-assistant-and-chat-agent'
-			) }
 		</button>
 	);
 }
