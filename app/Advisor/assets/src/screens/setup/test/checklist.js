@@ -129,6 +129,11 @@ describe( 'setup checklist frame', () => {
 		expect(
 			container.querySelectorAll( '.bbai-task__chevron' )
 		).toHaveLength( 7 );
+		// DQ-14: no side column; the next-steps help is one line under the list.
+		expect( container.querySelector( 'aside' ) ).toBeNull();
+		expect(
+			container.querySelector( '.bbai-setup__after' ).textContent
+		).toMatch( /^What happens next:/ );
 		expect( await axe( container ) ).toHaveNoViolations();
 	} );
 

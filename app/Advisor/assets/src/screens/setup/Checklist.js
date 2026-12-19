@@ -144,9 +144,11 @@ export default function Checklist() {
 	);
 	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
 	const { fetchOnboarding, fetchHealth } = useDispatch( STORE_NAME );
-	const [ open, setOpen ] = useState( () =>
-		taskFromHash( window.location.hash )
+	// `null` = not chosen yet: the first open step is shown open (DQ-13).
+	const [ chosen, setOpen ] = useState(
+		() => taskFromHash( window.location.hash ) || null
 	);
+	const autoOpen = useRef( null );
 	const [ live, setLive ] = useState( '' );
 	const headers = useRef( {} );
 	const panels = useRef( {} );
@@ -166,6 +168,7 @@ export default function Checklist() {
 	}, [] );
 
 	useEffect( () => {
+		const open = chosen;
 		if ( ! focusPanel.current || ! open || ! panels.current[ open ] ) {
 			return;
 		}
@@ -176,28 +179,7 @@ export default function Checklist() {
 		if ( first ) {
 			first.focus();
 		}
-	}, [ open, onboarding.data ] );
-
-	// DQ-13: on first load without a #task-n, open the first step that is open to do.
-	// Focus is not moved (it stays on the page heading) and the URL is not changed.
-	const autoOpened = useRef( false );
-	useEffect( () => {
-		if ( autoOpened.current || ! onboarding.data ) {
-			return;
-		}
-		autoOpened.current = true;
-		if ( taskFromHash( window.location.hash ) ) {
-			return;
-		}
-		const byId = {};
-		( onboarding.data.tasks || [] ).forEach(
-			( t ) => ( byId[ t.id ] = t )
-		);
-		const first = nextTask( byId );
-		if ( first ) {
-			setOpen( first );
-		}
-	}, [ onboarding.data ] );
+	}, [ chosen, onboarding.data ] );
 
 	const openTask = useCallback( ( id, focus = true ) => {
 		const url = new URL( window.location.href );
@@ -258,6 +240,12 @@ export default function Checklist() {
 	const byId = {};
 	( data.tasks || [] ).forEach( ( t ) => ( byId[ t.id ] = t ) );
 	const next = nextTask( byId );
+	// DQ-13: on first load without a #task-n, the first open step starts open. Decided in
+	// the same render as the rows (no layout shift); focus and URL are not changed.
+	if ( autoOpen.current === null ) {
+		autoOpen.current = next;
+	}
+	const open = chosen === null ? autoOpen.current : chosen;
 
 	return (
 		<div className="bbai-setup">
@@ -417,35 +405,13 @@ export default function Checklist() {
 						);
 					} ) }
 				</ol>
-			</div>
-			<aside className="bbai-setup__next">
-				<h2>
+				<p className="bbai-setup__after">
 					{ __(
-						'What happens next',
+						'What happens next: connect Google and an AI service, check the estimate (it makes no AI calls), then review every suggestion before anything changes.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
-				</h2>
-				<ol>
-					<li>
-						{ __(
-							'Connect Google and an AI service.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</li>
-					<li>
-						{ __(
-							'Check the estimate. It makes no AI calls.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</li>
-					<li>
-						{ __(
-							'Review every suggestion before anything changes.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</li>
-				</ol>
-			</aside>
+				</p>
+			</div>
 			<div className="screen-reader-text" aria-live="polite">
 				{ live }
 			</div>
