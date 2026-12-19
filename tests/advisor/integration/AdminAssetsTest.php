@@ -18,6 +18,20 @@ class AdminAssetsTest extends AdminTestCase {
 		return array_values( array_filter( wp_scripts()->queue, fn( $h ) => 0 === strpos( $h, 'bbai-' ) ) );
 	}
 
+	/**
+	 * WP-21d, F-17: a value holding a closing script tag, quotes or ampersands cannot end the inline script.
+	 */
+	public function test_boot_script_hex_escapes_tags_quotes_and_ampersands() {
+		$evil   = '</script><script>alert(1)</script> & "q" \'s\'';
+		$script = Assets::boot_script( array( 'label' => $evil, 'n' => 3 ) );
+		$this->assertStringNotContainsString( '</script', strtolower( $script ) );
+		$this->assertStringNotContainsString( '<', $script );
+		$this->assertStringNotContainsString( '&', $script );
+		$this->assertStringStartsWith( 'window.bbaiBoot = ', $script );
+		$json = substr( $script, strlen( 'window.bbaiBoot = ' ), -1 );
+		$this->assertSame( array( 'label' => $evil, 'n' => 3 ), json_decode( $json, true ), 'the value survives the round trip' );
+	}
+
 	public function test_enqueued_only_on_stored_hooks() {
 		$hooks = $this->as_user( $this->admin );
 		foreach ( array( 'index.php', 'edit.php', 'toplevel_page_other', '' ) as $hook ) {

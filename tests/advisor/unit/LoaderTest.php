@@ -151,6 +151,38 @@ class LoaderTest extends TestCase {
 	}
 
 	/**
+	 * WP-21d, F-09: the notice names the requirement that really failed.
+	 */
+	public function test_gate_message_names_the_real_failure() {
+		$ok = array( 'php' => '8.4.0', 'wp' => '7.2', 'json' => true, 'crypto' => true, 'utf8mb4' => true, 'dup' => false );
+		$m  = static function ( $reason, array $over = array() ) use ( $ok ) {
+			return Loader::gate_message( $reason, array_merge( $ok, $over ) );
+		};
+		$php  = $m( 'php_version', array( 'php' => '7.3.0' ) );
+		$wp   = $m( 'wp_version', array( 'wp' => '6.5' ) );
+		$both = $m( 'php_version', array( 'php' => '7.3.0', 'wp' => '6.5' ) );
+		$this->assertStringContainsString( 'PHP 7.4', $php );
+		$this->assertStringNotContainsString( 'WordPress', $php );
+		$this->assertStringContainsString( 'WordPress 6.6', $wp );
+		$this->assertStringNotContainsString( 'PHP 7.4', $wp );
+		$this->assertStringContainsString( 'WordPress 6.6', $both );
+		$this->assertStringContainsString( 'PHP 7.4', $both );
+		$all = array(
+			$php,
+			$wp,
+			$m( 'ext_json' ),
+			$m( 'ext_openssl_or_sodium' ),
+			$m( 'utf8mb4_db' ),
+			$m( 'not_standalone_dup' ),
+			$m( 'something_new' ),
+		);
+		$this->assertCount( 7, array_unique( $all ), 'one distinct message per reason' );
+		foreach ( $all as $text ) {
+			$this->assertDoesNotMatchRegularExpression( '/\b[Pp]lease\b|!|\x{2014}/u', $text );
+		}
+	}
+
+	/**
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 */

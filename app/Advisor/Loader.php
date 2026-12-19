@@ -250,7 +250,39 @@ final class Loader {
 			return;
 		}
 
-		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'BuddyBot needs WordPress 6.6 or newer and PHP 7.4 or newer. It stays inactive until your site is updated.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) . '</p></div>';
+		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html( self::gate_message( self::gate_reason(), self::environment() ) ) . '</p></div>';
+	}
+
+	/**
+	 * Notice text for a failing gate code: names the requirement that really failed (WP-21d, F-09).
+	 *
+	 * @param string $reason Code from gate_reason().
+	 * @param array  $env    Environment values (see environment()).
+	 * @return string Translated, plain text.
+	 */
+	public static function gate_message( $reason, array $env ) {
+		switch ( $reason ) {
+			case 'php_version':
+			case 'wp_version':
+				$php_bad = version_compare( (string) $env['php'], self::MIN_PHP, '<' );
+				$wp_bad  = version_compare( (string) $env['wp'], self::MIN_WP, '<' );
+				if ( $php_bad && $wp_bad ) {
+					return __( 'BuddyBot needs WordPress 6.6 or newer and PHP 7.4 or newer. It stays inactive until your site is updated.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+				}
+				if ( $php_bad ) {
+					return __( 'BuddyBot needs PHP 7.4 or newer. It stays inactive until your site runs a newer PHP version.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+				}
+				return __( 'BuddyBot needs WordPress 6.6 or newer. It stays inactive until you update WordPress.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+			case 'ext_json':
+				return __( 'BuddyBot needs the PHP JSON extension. It stays inactive until your host turns it on.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+			case 'ext_openssl_or_sodium':
+				return __( 'BuddyBot needs the PHP OpenSSL or Sodium extension to store keys safely. It stays inactive until your host turns one on.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+			case 'utf8mb4_db':
+				return __( 'BuddyBot needs a database that supports utf8mb4. It stays inactive until your host upgrades the database.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+			case 'not_standalone_dup':
+				return __( 'Another copy of BuddyBot is already active. This copy stays inactive. Deactivate one of them.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+		}
+		return __( 'BuddyBot can\'t start on this site, so it stays inactive.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 	}
 
 	/**

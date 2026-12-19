@@ -66,7 +66,7 @@ final class Assets {
 		$url    = plugins_url( 'app/Advisor/assets/build/', BBAI_PLUGIN_FILE );
 
 		wp_register_script( $handle, $url . $screen . '.js', $deps, $ver, true );
-		wp_add_inline_script( $handle, 'window.bbaiBoot = ' . wp_json_encode( self::boot( $screen ) ) . ';', 'before' );
+		wp_add_inline_script( $handle, self::boot_script( self::boot( $screen ) ), 'before' );
 		wp_set_script_translations( $handle, 'buddybot-ai-custom-ai-assistant-and-chat-agent', plugin_dir_path( BBAI_PLUGIN_FILE ) . 'languages' );
 		wp_enqueue_script( $handle );
 
@@ -76,6 +76,17 @@ final class Assets {
 			wp_style_add_data( $handle, 'rtl', 'replace' );
 			wp_enqueue_style( $handle );
 		}
+	}
+
+	/**
+	 * The inline script that hands the boot object to the app. Tags, ampersands and quotes are hex
+	 * escaped so no value can end the script element or the string (WP-21d, F-17).
+	 *
+	 * @param array $boot Boot object.
+	 * @return string
+	 */
+	public static function boot_script( array $boot ): string {
+		return 'window.bbaiBoot = ' . wp_json_encode( $boot, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 	}
 
 	/**
