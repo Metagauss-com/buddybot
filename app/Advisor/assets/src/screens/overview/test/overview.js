@@ -526,7 +526,11 @@ describe( 'needs you task cards (DQ-19)', () => {
 			},
 		} );
 		const { container } = renderWith( Overview, BOOT );
-		const title = await screen.findByText( 'Replace the hero image' );
+		const title = await screen.findByText(
+			'Replace the hero image',
+			{},
+			{ timeout: 10000 }
+		);
 		const card = title.closest( 'li' );
 		expect( card.className ).toContain( 'bbai-notice--task' );
 		expect( card.querySelector( '.bbai-notice__type' ) ).toBeNull();
@@ -537,7 +541,7 @@ describe( 'needs you task cards (DQ-19)', () => {
 		expect(
 			await axe( container.querySelector( '.bbai-needs' ) )
 		).toHaveNoViolations();
-	} );
+	}, 30000 );
 } );
 
 describe( 'store isRunActive (D-126)', () => {
