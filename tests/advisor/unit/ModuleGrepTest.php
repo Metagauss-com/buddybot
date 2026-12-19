@@ -926,6 +926,27 @@ class ModuleGrepTest extends TestCase {
 	 * WP-QA-a: the visual QA runner (tests/visual) never ships, holds no credentials and
 	 * keeps the screenshot site's login outside the plugin.
 	 */
+	/**
+	 * WP-QA-d5: accent blues only as tokens in shell.scss (follow the admin colour scheme).
+	 */
+	public function test_wpqad5_no_hardcoded_accent() {
+		$src  = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src';
+		$hits = array();
+		$it   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $src, \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $f ) {
+			$path = $f->getPathname();
+			if ( ! preg_match( '/\.(js|scss)$/', $path ) || false !== strpos( $path, '/test/' ) ) {
+				continue;
+			}
+			foreach ( file( $path ) as $n => $line ) {
+				if ( preg_match( '/#(2271b1|135e96|0a4b78|3858e9|2145e6|f0f6fc|f0f6ff|c5d9ed)\b|rgba\(\s*34,\s*113,\s*177/i', $line ) && false === strpos( $line, '--bbai-accent' ) ) {
+					$hits[] = substr( $path, strlen( $src ) + 1 ) . ':' . ( $n + 1 );
+				}
+			}
+		}
+		$this->assertSame( array(), $hits, 'Hard-coded accent colour; use var(--bbai-accent*)' );
+	}
+
 	public function test_wpqaa_visual_runner_not_shipped() {
 		$root  = dirname( __DIR__, 3 );
 		$lines = array_map( 'trim', file( $root . '/.distignore' ) );
