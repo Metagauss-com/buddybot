@@ -118,10 +118,22 @@ class PlanStageTest extends PlanTestCase {
 		$this->assertSame( 'Not enough room in this run', $plan['skipped'][0]['reason'] );
 	}
 
-	public function test_edit_cap_and_discard_place_two_and_injection() {
+	public function test_edit_cap_is_the_suggestions_per_run_setting() {
+		$this->seed_posts( 3 );
+		$st  = $this->part2( array() );
+		$run = $this->new_run( $st );
+		$c   = $this->predict( $st, $run )['candidates'];
+		$this->assertCount( 3, $c );
+		update_option( \BuddyBot\Advisor\Storage\Options::SETTINGS, array( \BuddyBot\Advisor\Storage\Options::SET_MAX_CANDIDATES => 2 ) ); // The setting, not the plan (F-01).
+		$data = $this->plan_json( $c )['json'];
+		$plan = $st->plan->postprocess( (int) $run['id'], array(), array( 1 => array( 'data' => $data, 'skip' => array() ) ) );
+		$this->assertSame( array( 'edit', 'edit', 'ignore' ), array_column( $plan['items'], 'action' ) );
+		$this->assertSame( 'per-run edit limit', $plan['items'][2]['skip_reason'] );
+	}
+
+	public function test_discard_place_two_and_injection() {
 		$this->seed_posts( 3 );
 		$st                                              = $this->part2( array() );
-		update_option( \BuddyBot\Advisor\Storage\Options::SETTINGS, array( \BuddyBot\Advisor\Storage\Options::SET_MAX_CANDIDATES => 2 ) ); // Per-run edit cap is a user setting.
 		$run                                             = $this->new_run( $st );
 		$c                                               = $this->predict( $st, $run )['candidates'];
 		$item = $this->opp( $c[1], 2 );
@@ -136,7 +148,6 @@ class PlanStageTest extends PlanTestCase {
 		$plan = $done['stats_json']['plan'];
 		$this->assertSame( 1, $plan['blocked_by_memory'] );
 		$this->assertNotContains( $c[1]['candidate_id'], array_column( $plan['items'], 'candidate_id' ) );
-		$this->assertSame( 'per-run edit limit', $plan['items'][1]['skip_reason'] );
 		$this->assertTrue( $plan['injection_suspected'] );
 		$this->assertTrue( $plan['items'][0]['needs_review_injection'] );
 	}
