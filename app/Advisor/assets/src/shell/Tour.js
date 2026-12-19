@@ -1,8 +1,9 @@
 /**
  * Guided tour (WP-19e, UIX-100, SRS 09 section 8). Targets are elements with
- * `data-bbai-tour="<target id>"`; each screen passes its own definition. A "Show tip" beacon
- * sits right after each present target in DOM order (inside it, first, when the target is a
- * grid cell, so the beacon never takes a grid cell of its own: WP-QA-d1); it opens a Popover with a
+ * `data-bbai-tour="<target id>"`; each screen passes its own definition. A "Show tip" radar
+ * beacon is laid absolutely over the top end corner of each present target (WP-QA-d12: inside
+ * the target, or by coordinates in the parent for tabs and void elements) so it never takes
+ * layout space; it opens a Popover with a
  * `role="dialog"` step (title, text, Step n of m, Back / Next / Done, Skip tour,
  * Don't show again, X). Focus moves in on open, stays inside, and returns to the beacon.
  */
@@ -23,30 +24,94 @@ const FOCUSABLE =
 const VOID_TAGS = /^(INPUT|TEXTAREA|SELECT|IMG|BR|HR)$/;
 
 /**
- * Puts the beacon host next to its target. A sibling of a grid item would become a grid
- * item itself and push the real columns into the next cells (WP-QA-d1 root cause), and a
- * sibling of a flex item can wrap a toolbar onto a new row, so a target whose parent is a
- * grid or flex container gets the host as its own first child, laid over its corner.
+ * Whether the host must live next to the target instead of inside it: tabs of a WordPress
+ * tab strip (a button inside a link is invalid and the tabs are floated siblings) and void
+ * elements (no children).
+ *
+ * @param {Element} el Target.
+ * @return {boolean} True when the host is placed by coordinates in the parent.
+ */
+export function isTabTarget( el ) {
+	const parent = el.parentElement;
+	return !! (
+		parent &&
+		( el.classList.contains( 'nav-tab' ) ||
+			parent.classList.contains( 'nav-tab-wrapper' ) ||
+			VOID_TAGS.test( el.tagName ) )
+	);
+}
+
+/**
+ * Centres a parent-hosted beacon on the target's top end corner using rectangles (host and
+ * target share the parent as containing block), and flips it inside when it would leave the
+ * viewport.
+ *
+ * @param {Element} el   Target.
+ * @param {Element} span Host.
+ */
+export function positionTabHost( el, span ) {
+	const parent = span.parentElement;
+	if ( ! parent ) {
+		return;
+	}
+	const pr = parent.getBoundingClientRect();
+	const r = el.getBoundingClientRect();
+	const rtl = 'rtl' === document.documentElement.dir;
+	const edge = rtl ? r.left : r.right;
+	span.style.left = `${ edge - pr.left - 12 - parent.clientLeft }px`;
+	span.style.top = `${ r.top - pr.top - 12 - parent.clientTop }px`;
+	flipIfOutside( span, el );
+}
+
+/**
+ * Moves a beacon that would leave the viewport onto the target's inside corner.
+ *
+ * @param {Element} span Host.
+ * @param {Element} el   Target.
+ */
+export function flipIfOutside( span, el ) {
+	span.classList.remove( 'bbai-beacon-host--flip' );
+	const b = span.getBoundingClientRect();
+	if ( b.width && ( b.right > window.innerWidth - 2 || b.left < 2 ) ) {
+		span.classList.add( 'bbai-beacon-host--flip' );
+		if ( span.classList.contains( 'bbai-beacon-host--tab' ) ) {
+			const pr = span.parentElement.getBoundingClientRect();
+			const r = el.getBoundingClientRect();
+			span.style.left = `${ r.right - pr.left - 24 - 2 }px`;
+			span.style.top = `${ r.top - pr.top + 2 }px`;
+		}
+	}
+}
+
+/**
+ * Puts the beacon host on its target without taking layout space (WP-QA-d12). The host is
+ * always absolutely positioned over the target's top end corner: inside the target (first
+ * child, target made `position: relative` when static), or, for tabs and void elements, in
+ * the parent placed by coordinates. It is never a sibling in a row of floated, flex or grid
+ * children (WP-QA-d1, the tab strip bug), so a beacon cannot move or wrap its neighbours.
  *
  * @param {Element} el   Target.
  * @param {Element} span Host.
  */
 export function placeHost( el, span ) {
 	const parent = el.parentElement;
-	const display =
-		parent && window.getComputedStyle
-			? window.getComputedStyle( parent ).display
-			: '';
-	if ( /grid|flex/.test( display || '' ) && ! VOID_TAGS.test( el.tagName ) ) {
-		span.className += ' bbai-beacon-host--inside';
-		const pos = window.getComputedStyle( el ).position;
+	if ( isTabTarget( el ) ) {
+		span.className += ' bbai-beacon-host--tab';
+		const pos = window.getComputedStyle( parent ).position;
 		if ( ! pos || 'static' === pos ) {
-			el.style.position = 'relative';
+			parent.style.position = 'relative';
 		}
-		el.prepend( span );
+		parent.prepend( span );
+		positionTabHost( el, span );
 		return;
 	}
-	el.after( span );
+	span.className += ' bbai-beacon-host--inside';
+	const pos = window.getComputedStyle( el ).position;
+	if ( ! pos || 'static' === pos ) {
+		el.style.position = 'relative';
+	}
+	el.prepend( span );
+	flipIfOutside( span, el );
 }
 
 /** Below this width the open step is a bottom card instead of an anchored popover (WP-QA-d2). */
@@ -113,9 +178,7 @@ function Beacon( { title, onOpen, beaconRef } ) {
 		<button
 			type="button"
 			ref={ beaconRef }
-			className={ `bbai-beacon${
-				reducedMotion() ? ' bbai-beacon--static' : ''
-			}` }
+			className={ `bbai-beacon${ reducedMotion() ? ' bbai-beacon--static' : '' }` }
 			aria-label={ label }
 			title={ label }
 			onClick={ onOpen }
@@ -152,7 +215,33 @@ export default function Tour( { def, ready } ) {
 			return span;
 		} );
 		setHosts( made );
-		return () => made.forEach( ( span ) => span.remove() );
+		const again = () =>
+			made.forEach( ( span, i ) => {
+				const el = findTarget( steps[ i ].target );
+				if (
+					el &&
+					span.classList.contains( 'bbai-beacon-host--tab' )
+				) {
+					positionTabHost( el, span );
+				}
+			} );
+		window.addEventListener( 'resize', again );
+		const watch = window.ResizeObserver
+			? new window.ResizeObserver( again )
+			: null;
+		if ( watch ) {
+			made.forEach(
+				( span ) =>
+					span.parentElement && watch.observe( span.parentElement )
+			);
+		}
+		return () => {
+			window.removeEventListener( 'resize', again );
+			if ( watch ) {
+				watch.disconnect();
+			}
+			made.forEach( ( span ) => span.remove() );
+		};
 	}, [ steps ] );
 
 	const open = index >= 0 && steps[ index ];

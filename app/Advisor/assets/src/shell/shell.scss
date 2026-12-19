@@ -134,18 +134,28 @@ body {
 .bbai-beacon-host {
 	display: inline-block;
 	vertical-align: middle;
-	margin-inline-start: 4px;
 
-	// Inside a grid cell target (WP-QA-d1): never a cell of its own and,
-	// laid over the cell's top corner, never moves the cell's content
-	// when a tour becomes ready.
-	// The screen gives the cell `position: relative`.
-	&--inside {
+	// Radar blip (WP-QA-d12): always absolute, so it takes no layout
+	// space; the centre of the dot sits on the target's top end corner.
+	// Inside the target, or in the parent for tabs and void elements
+	// (`--tab`, coordinates set by Tour.js).
+	&--inside,
+	&--tab {
 		position: absolute;
-		inset-block-start: 0;
-		inset-inline-end: 0;
 		z-index: 2;
 		margin: 0;
+		line-height: 0;
+	}
+
+	&--inside {
+		inset-block-start: -12px;
+		inset-inline-end: -12px;
+	}
+
+	// Target at the viewport edge: onto its inside corner.
+	&--flip#{&}--inside {
+		inset-block-start: 2px;
+		inset-inline-end: 2px;
 	}
 }
 
@@ -161,6 +171,28 @@ body {
 	background: transparent;
 	cursor: pointer;
 
+	// Two soft rings that expand and fade (transform and opacity only), staggered.
+	&::before,
+	&::after {
+		content: "";
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		inline-size: 12px;
+		block-size: 12px;
+		margin: -6px 0 0 -6px;
+		border: 1px solid var(--bbai-accent);
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--bbai-accent) 25%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		animation: bbai-beacon-ping 2s ease-out infinite;
+	}
+
+	&::after {
+		animation-delay: 1s;
+	}
+
 	&:focus-visible {
 		outline: 2px solid var(--bbai-accent);
 		outline-offset: 0;
@@ -168,33 +200,50 @@ body {
 	}
 
 	&__ring {
+		position: relative;
+		z-index: 1;
 		inline-size: 12px;
 		block-size: 12px;
 		border: 2px solid #fff;
 		border-radius: 50%;
 		background: var(--bbai-accent);
-		box-shadow: 0 0 0 0 color-mix(in srgb, var(--bbai-accent) 60%, transparent);
-		animation: bbai-beacon-pulse 1.6s ease-out infinite;
+	}
+
+	// Reduced motion: the static dot with one slightly larger soft ring.
+	&--static::before,
+	&--static::after {
+		animation: none;
+		opacity: 0;
 	}
 
 	&--static &__ring {
-		animation: none;
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--bbai-accent) 35%, transparent);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--bbai-accent) 30%, transparent);
 	}
 }
 
-@keyframes bbai-beacon-pulse {
+@keyframes bbai-beacon-ping {
 
-	to {
-		box-shadow: 0 0 0 8px color-mix(in srgb, var(--bbai-accent) 0%, transparent);
+	0% {
+		transform: scale(1);
+		opacity: 0.7;
+	}
+
+	100% {
+		transform: scale(2.6);
+		opacity: 0;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-	.bbai-beacon__ring {
+	.bbai-beacon::before,
+	.bbai-beacon::after {
 		animation: none;
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--bbai-accent) 35%, transparent);
+		opacity: 0;
+	}
+
+	.bbai-beacon__ring {
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--bbai-accent) 30%, transparent);
 	}
 }
 

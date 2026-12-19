@@ -81,9 +81,9 @@ describe( 'tour component', () => {
 			res = await axe( container.ownerDocument.body );
 		} );
 		expect( res ).toHaveNoViolations();
-		// Beacons sit right after their targets.
+		// Beacons are the first child of their targets, absolute (WP-QA-d12).
 		const a = container.querySelector( '[data-bbai-tour="a"]' );
-		expect( a.nextSibling.className ).toBe( 'bbai-beacon-host' );
+		expect( a.firstChild.className ).toContain( 'bbai-beacon-host' );
 		// DQ-37: a dot with no visible text; the name is the aria-label and tooltip.
 		const dot = screen.getByRole( 'button', { name: 'Show tip: Second' } );
 		expect( dot.textContent ).toBe( '' );
@@ -279,14 +279,46 @@ describe( 'beacon placement (WP-QA-d1)', () => {
 		expect( cell.firstChild ).toBe( a );
 		expect( a.className ).toContain( 'bbai-beacon-host--inside' );
 		expect( grid.children ).toHaveLength( 2 );
+		// A void element cannot hold a child: the host is absolute in the parent.
 		const b = document.createElement( 'span' );
 		placeHost( input, b );
-		expect( input.nextSibling ).toBe( b );
+		expect( b.parentElement ).toBe( grid );
+		expect( b.className ).toContain( 'bbai-beacon-host--tab' );
+		// Any other target holds its host (never a sibling that could take a layout slot).
 		const c = document.createElement( 'span' );
 		placeHost( p, c );
-		expect( p.nextSibling ).toBe( c );
+		expect( p.firstChild ).toBe( c );
+		expect( block.children ).toHaveLength( 1 );
 		grid.remove();
 		block.remove();
+	} );
+
+	it( 'puts a tab beacon into the tab strip as an absolute host, never a row sibling (WP-QA-d12)', () => {
+		const nav = document.createElement( 'nav' );
+		nav.className = 'nav-tab-wrapper';
+		const t1 = document.createElement( 'a' );
+		t1.className = 'nav-tab';
+		const t2 = document.createElement( 'a' );
+		t2.className = 'nav-tab';
+		const t3 = document.createElement( 'a' );
+		t3.className = 'nav-tab';
+		nav.append( t1, t2, t3 );
+		document.body.append( nav );
+		const host = document.createElement( 'span' );
+		host.className = 'bbai-beacon-host';
+		placeHost( t2, host );
+		expect( host.className ).toContain( 'bbai-beacon-host--tab' );
+		expect( host.parentElement ).toBe( nav );
+		expect( nav.style.position ).toBe( 'relative' );
+		// Tabs keep their order and adjacency: the host is before them, not between.
+		expect( t1.nextElementSibling ).toBe( t2 );
+		expect( t2.nextElementSibling ).toBe( t3 );
+		const scss = fs.readFileSync(
+			path.join( __dirname, '..', 'shell.scss' ),
+			'utf8'
+		);
+		expect( scss ).toMatch( /&--tab \{[^}]*position: absolute/ );
+		nav.remove();
 	} );
 
 	it( 'puts the host inside a flex item target so a toolbar never wraps', () => {
@@ -302,6 +334,60 @@ describe( 'beacon placement (WP-QA-d1)', () => {
 		expect( item.style.position ).toBe( 'relative' );
 		expect( bar.children ).toHaveLength( 1 );
 		bar.remove();
+	} );
+} );
+
+describe( 'radar beacon (WP-QA-d12)', () => {
+	const scss = fs.readFileSync(
+		path.join( __dirname, '..', 'shell.scss' ),
+		'utf8'
+	);
+
+	it( 'renders a 24 px button named Show tip with a dot and no hard-coded colours', async () => {
+		setup();
+		const btn = await screen.findByRole(
+			'button',
+			{ name: 'Show tip: First' },
+			{ timeout: 10000 }
+		);
+		expect( btn.className ).toContain( 'bbai-beacon' );
+		expect( btn.title ).toBe( 'Show tip: First' );
+		expect( btn.querySelector( '.bbai-beacon__ring' ) ).not.toBeNull();
+		expect( scss ).toMatch( /min-inline-size: 24px/ );
+		const from = scss.indexOf( '.bbai-beacon-host {' );
+		const block = scss.slice(
+			from,
+			scss.indexOf( '@media (prefers-reduced-motion: reduce)', from )
+		);
+		expect( block ).toMatch( /var\(--bbai-accent\)/ );
+		expect( block.replace( /#fff/g, '' ) ).not.toMatch(
+			/#[0-9a-f]{3,6}\b/i
+		);
+	}, 30000 );
+
+	it( 'pings with two rings by transform and opacity, and is still under reduced motion', () => {
+		expect( scss ).toMatch( /@keyframes bbai-beacon-ping/ );
+		const frames = scss.slice(
+			scss.indexOf( '@keyframes bbai-beacon-ping' )
+		);
+		expect( frames.slice( 0, frames.indexOf( '}\n}' ) ) ).not.toMatch(
+			/box-shadow|width|height|inline-size|block-size/
+		);
+		expect( scss ).toMatch( /&::after \{\s*animation-delay: 1s/ );
+		const rm = scss.slice(
+			scss.indexOf(
+				'@media (prefers-reduced-motion: reduce)',
+				scss.indexOf( '@keyframes bbai-beacon-ping' )
+			)
+		);
+		expect( rm ).toMatch( /animation: none/ );
+		expect( rm ).toMatch( /box-shadow: 0 0 0 4px/ );
+	} );
+
+	it( 'inside hosts sit on the top end corner at -12 px (dot centre on the corner)', () => {
+		expect( scss ).toMatch(
+			/&--inside \{\s*inset-block-start: -12px;\s*inset-inline-end: -12px;/
+		);
 	} );
 } );
 
