@@ -110,11 +110,19 @@ class PostRefRoutesTest extends RestTestCase {
 			$rows = array_column( $out->get_data()['rows'], null, 'suggestion_id' );
 			$this->assertSame( $this->pub, $rows[ $a ]['post_id'] );
 			$this->check( $label . ' outcomes pub', $rows[ $a ], $this->pub, $u[1], $u[2] );
-			$this->check( $label . ' outcomes priv', $rows[ $b ], $this->priv, $u[1], $u[3] );
+			if ( $u[1] ) {
+				$this->check( $label . ' outcomes priv', $rows[ $b ], $this->priv, true, $u[3] );
+			} else {
+				$this->assertArrayNotHasKey( $b, $rows, $label . ' outcomes drops unreadable rows (F-12)' );
+			}
 			$his = array_column( $this->req( 'GET', '/history', null, false )->get_data(), null, 'id' );
 			$this->check( $label . ' history pub', $his[ $a ], $this->pub, $u[1], $u[2] );
-			$this->check( $label . ' history priv', $his[ $b ], $this->priv, $u[1], $u[3] );
-			foreach ( array( 'OutcomeRow' => $rows[ $a ], 'HistoryRow' => $his[ $b ] ) as $name => $r ) {
+			if ( $u[1] ) {
+				$this->check( $label . ' history priv', $his[ $b ], $this->priv, true, $u[3] );
+			} else {
+				$this->assertArrayNotHasKey( $b, $his, $label . ' history drops unreadable rows (F-12)' );
+			}
+			foreach ( array( 'OutcomeRow' => $rows[ $a ], 'HistoryRow' => $his[ $a ] ) as $name => $r ) {
 				$this->assertTrue( rest_validate_value_from_schema( $r, Schema::get( $name ) ), $label . ' ' . $name );
 				$this->assertSame( array(), array_diff( array_keys( $r ), array_keys( Schema::get( $name )['properties'] ) ), $name . ' keys' );
 			}

@@ -67,17 +67,13 @@ final class GoogleConnectionsController {
 	}
 
 	/**
-	 * `bbai_manage` plus the cookie/nonce rule of ConsentController::permission().
+	 * `bbai_manage` plus the cookie/nonce rule, through the shared guard (WP-21d, F-12: safe mode honoured).
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return bool|\WP_Error
+	 * @return true|\WP_Error
 	 */
 	public static function permission_manage( $request ) {
-		if ( ! Capabilities::can( Capabilities::MANAGE ) ) {
-			return false;
-		}
-		$cookie = Permissions::cookie( $request, true );
-		return null === $cookie ? true : $cookie;
+		return BaseController::guard( $request, Capabilities::MANAGE, true );
 	}
 
 	/**

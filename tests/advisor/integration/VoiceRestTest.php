@@ -110,14 +110,19 @@ class VoiceRestTest extends RealTablesTestCase {
 			}
 		);
 		$res = $this->req( 'POST', '/voice/redetect', array( 'lang' => 'default' ) );
+		$this->assertSame( 'bbai_estimate_required', $res->as_error()->get_error_code() );
+		$est = $this->req( 'POST', '/runs', array( 'mode' => 'dry_run' ) )->get_data()['estimate_id'];
+		$res = $this->req( 'POST', '/voice/redetect', array( 'lang' => 'default', 'estimate_id' => $est ) );
 		$this->assertSame( 'bbai_consent_required', $res->as_error()->get_error_code() );
 		ConsentGate::save( 1, array( 'anthropic' ), array( 'titles' ), 'excerpts' );
-		$res = $this->req( 'POST', '/voice/redetect', array( 'lang' => 'default' ) );
+		$est = $this->req( 'POST', '/runs', array( 'mode' => 'dry_run' ) )->get_data()['estimate_id'];
+		$res = $this->req( 'POST', '/voice/redetect', array( 'lang' => 'default', 'estimate_id' => $est ) );
 		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
 		$run = ( new RunRepository() )->find( (int) $res->get_data()['id'] );
 		$this->assertSame( array( 'profile' ), $run['scope_json']['stages'] );
 		$this->assertSame( 'analysis', $run['mode'] );
-		$res = $this->req( 'POST', '/voice/redetect', array( 'lang' => 'de' ) );
+		$est = $this->req( 'POST', '/runs', array( 'mode' => 'dry_run' ) )->get_data()['estimate_id'];
+		$res = $this->req( 'POST', '/voice/redetect', array( 'lang' => 'de', 'estimate_id' => $est ) );
 		$this->assertSame( 409, $res->get_status() );
 		$this->assertCount( 0, $fake->calls() );
 	}

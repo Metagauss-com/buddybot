@@ -280,12 +280,8 @@ final class RunsController {
 		if ( empty( $ready['ai'] ) ) {
 			return BaseController::error( 'no_provider' );
 		}
-		$over = self::budget_reached();
-		if ( '' !== $over ) {
-			return BaseController::error( 'budget_exceeded', array( 'scope' => $over ) );
-		}
 		$ticket_id = isset( $body['estimate_id'] ) && is_string( $body['estimate_id'] ) ? $body['estimate_id'] : '';
-		$refused   = self::estimate_guard( $ticket_id, is_string( $quality ) ? $quality : null, $cap );
+		$refused   = self::admission( $ticket_id, is_string( $quality ) ? $quality : null, $cap );
 		if ( null !== $refused ) {
 			return $refused;
 		}
@@ -308,6 +304,23 @@ final class RunsController {
 		$response = rest_ensure_response( self::public_run( $run ) );
 		$response->set_status( 201 );
 		return $response;
+	}
+
+	/**
+	 * Cost-control admission shared by every route that starts an AI run (H-01, WP-21d F-12): the day or month
+	 * cap is not already reached, then a valid estimate ticket whose maximum fits the remaining budget.
+	 *
+	 * @param string      $ticket_id Estimate id from the request ('' = none).
+	 * @param string|null $quality   Quality level the run was requested at.
+	 * @param int|null    $cap       Run cap override from the request.
+	 * @return \WP_Error|null Null when the run may start.
+	 */
+	public static function admission( string $ticket_id, ?string $quality, ?int $cap ): ?\WP_Error {
+		$over = self::budget_reached();
+		if ( '' !== $over ) {
+			return BaseController::error( 'budget_exceeded', array( 'scope' => $over ) );
+		}
+		return self::estimate_guard( $ticket_id, $quality, $cap );
 	}
 
 	/**

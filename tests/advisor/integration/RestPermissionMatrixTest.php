@@ -86,7 +86,7 @@ class RestPermissionMatrixTest extends RestTestCase {
 			$this->assertSame( 403, $res->get_status(), $key );
 			$this->assertSame( 'bbai_forbidden_post', $res->as_error()->get_error_code(), $key );
 		}
-		$this->assertSame( 5, $bound );
+		$this->assertSame( 8, $bound );
 		// Not post-bound: the same reviewer may list (and sees no row it cannot read).
 		$this->assertSame( 200, $this->send( 'GET', '/bbai/v1/suggestions' )->get_status() );
 		$this->assertSame( $id, (int) $this->repo->find( $id )['id'] );

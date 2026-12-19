@@ -72,6 +72,16 @@ final class HistoryQuery {
 	}
 
 	/**
+	 * Distinct target post ids of the rows list() would return (before any exclusion).
+	 *
+	 * @param array $filters Filters.
+	 * @return int[]
+	 */
+	public function post_ids( array $filters ): array {
+		return $this->repo->history_post_ids( self::clean( $filters ), $this->since() );
+	}
+
+	/**
 	 * CSV export (max 5,000 rows, fixed header, formula-injection guard).
 	 *
 	 * @param array $filters Filters.
@@ -156,6 +166,9 @@ final class HistoryQuery {
 		}
 		if ( ! empty( $f['type'] ) && in_array( (string) $f['type'], SuggestionRepository::TYPES, true ) ) {
 			$out['type'] = (string) $f['type'];
+		}
+		if ( ! empty( $f['exclude_post_ids'] ) && is_array( $f['exclude_post_ids'] ) ) {
+			$out['exclude_post_ids'] = array_map( 'absint', $f['exclude_post_ids'] ); // Set by the REST layer for posts the user cannot read (WP-21d, F-11).
 		}
 		if ( ! empty( $f['verdict'] ) && in_array( (string) $f['verdict'], array( 'improved', 'flat', 'declined', 'insufficient_data' ), true ) ) {
 			$out['verdict'] = (string) $f['verdict'];

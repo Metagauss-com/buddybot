@@ -62,6 +62,30 @@ final class Permissions {
 	}
 
 	/**
+	 * Which of the post ids the current user cannot read (JOB-403; WP-21d, F-11). A missing post counts as unreadable,
+	 * as `read_post` says. Ids are primed in one query.
+	 *
+	 * @param int[] $post_ids Post ids (> 0).
+	 * @return int[]
+	 */
+	public static function unreadable( array $post_ids ): array {
+		$post_ids = array_values( array_unique( array_filter( array_map( 'intval', $post_ids ), static fn( $v ) => $v > 0 ) ) );
+		if ( array() === $post_ids ) {
+			return array();
+		}
+		if ( function_exists( '_prime_post_caches' ) ) {
+			_prime_post_caches( $post_ids, false, false );
+		}
+		$out = array();
+		foreach ( $post_ids as $id ) {
+			if ( ! current_user_can( 'read_post', $id ) ) {
+				$out[] = $id;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Whether the current user may edit the stored target (input values, reviewer entry).
 	 *
 	 * @param array $row Stored row.

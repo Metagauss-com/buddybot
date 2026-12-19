@@ -91,6 +91,32 @@ describe( 'task 4: voice', () => {
 	} );
 } );
 
+describe( 'task 4: voice learn needs an estimate first (WP-21d, F-12)', () => {
+	it( 'asks for a dry-run estimate, then sends its id with POST /voice/redetect', async () => {
+		open( 4 );
+		const calls = mockRoutes( {
+			'GET /onboarding': onboarding( { consent: true, ai: true } ),
+			'GET /voice': { exists: false },
+			'POST /runs': { ...LEVELS, estimate_id: 'est_abc' },
+			'POST /voice/redetect': { id: 9, status: 'queued', stage: '' },
+		} );
+		renderWith( Setup );
+		const learn = await screen.findByRole( 'button', {
+			name: 'Learn from my posts',
+		} );
+		await act( async () => {
+			fireEvent.click( learn );
+		} );
+		const posts = calls
+			.filter( ( c ) => c.method === 'POST' )
+			.map( ( c ) => `${ c.route } ${ JSON.stringify( c.data ) }` );
+		expect( posts.slice( 0, 2 ) ).toEqual( [
+			'/runs {"mode":"dry_run"}',
+			'/voice/redetect {"estimate_id":"est_abc"}',
+		] );
+	} );
+} );
+
 describe( 'task 5: budget', () => {
 	it( 'suggests 1.4 x the estimate and saves month_cap_micros', async () => {
 		open( 5 );

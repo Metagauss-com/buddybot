@@ -162,7 +162,18 @@ final class ReportsController {
 		$to   = (string) $request['to'];
 		$want = (string) $request['verdict'];
 		$rows = array();
-		foreach ( $c->get( 'repo.suggestions' )->measured_outcomes( 5000 ) as $r ) {
+		$all  = $c->get( 'repo.suggestions' )->measured_outcomes( 5000 );
+		// Only outcomes of posts the user can read (WP-21d, F-11).
+		$pids   = array();
+		foreach ( $all as $r ) {
+			$pids[] = (int) $r['post_id'] > 0 ? (int) $r['post_id'] : (int) ( $r['created_post_id'] ?? 0 );
+		}
+		$hidden = array_flip( Permissions::unreadable( $pids ) );
+		foreach ( $all as $r ) {
+			$pid = (int) $r['post_id'] > 0 ? (int) $r['post_id'] : (int) ( $r['created_post_id'] ?? 0 );
+			if ( $pid > 0 && isset( $hidden[ $pid ] ) ) {
+				continue;
+			}
 			$row = self::outcome_row( (int) $r['id'], is_array( $r['outcome_json'] ) ? $r['outcome_json'] : array() );
 			$day = substr( $row['measured_gmt'], 0, 10 );
 			if ( ( '' !== $want && $want !== $row['verdict'] ) || ( '' !== $from && $day < $from ) || ( '' !== $to && $day > $to ) ) {
@@ -227,8 +238,15 @@ final class ReportsController {
 	 * @return \WP_REST_Response
 	 */
 	public static function history( $request ) {
-		$p   = BaseController::page( $request, array( 'decided_gmt' ) );
-		$res = Bootstrap::container()->get( 'history' )->list( self::history_filters( $request ), $p['page'], $p['per_page'] );
+		$p       = BaseController::page( $request, array( 'decided_gmt' ) );
+		$history = Bootstrap::container()->get( 'history' );
+		$filters = self::history_filters( $request );
+		// Rows on posts the user cannot read are left out of the page and the total (WP-21d, F-11).
+		$hidden = Permissions::unreadable( $history->post_ids( $filters ) );
+		if ( array() !== $hidden ) {
+			$filters['exclude_post_ids'] = $hidden;
+		}
+		$res = $history->list( $filters, $p['page'], $p['per_page'] );
 		$act = (string) $request['action'];
 		$out = array();
 		foreach ( $res['rows'] as $row ) {

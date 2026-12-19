@@ -81,7 +81,13 @@ final class VoiceController {
 					'methods'             => 'POST',
 					'callback'            => array( self::class, 'redetect' ),
 					'permission_callback' => array( self::class, 'permission_write' ),
-					'args'                => array( 'lang' => $lang ),
+					'args'                => array(
+						'lang'        => $lang,
+						'estimate_id' => array(
+							'type'     => 'string',
+							'required' => false,
+						),
+					),
 				),
 				'schema' => array( self::class, 'run_schema' ),
 			)
@@ -99,26 +105,23 @@ final class VoiceController {
 	}
 
 	/**
-	 * Read permission: bbai_manage.
+	 * Read permission: bbai_manage, through the shared guard (WP-21d, F-12).
 	 *
-	 * @return bool
+	 * @param \WP_REST_Request|null $request Request.
+	 * @return true|\WP_Error
 	 */
-	public static function permission_read(): bool {
-		return Capabilities::can( Capabilities::MANAGE );
+	public static function permission_read( $request = null ) {
+		return BaseController::guard( $request, Capabilities::MANAGE, false );
 	}
 
 	/**
-	 * Write permission: bbai_manage + cookie nonce (as ConsentController).
+	 * Write permission: bbai_manage + cookie nonce, through the shared guard (safe mode refuses writes).
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return bool|\WP_Error
+	 * @return true|\WP_Error
 	 */
 	public static function permission_write( $request ) {
-		if ( ! Capabilities::can( Capabilities::MANAGE ) ) {
-			return false;
-		}
-		$cookie = Permissions::cookie( $request, true );
-		return null === $cookie ? true : $cookie;
+		return BaseController::guard( $request, Capabilities::MANAGE, true );
 	}
 
 	/**
@@ -191,6 +194,12 @@ final class VoiceController {
 		if ( null === $c->get( 'router' )->for_tier( Tiers::ANALYSIS ) ) {
 			return new \WP_Error( 'bbai_no_provider', __( 'Connect an AI service first.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ), array( 'status' => 409 ) );
 		}
+		// Same cost control as POST /runs (H-01, WP-21d F-12): a valid estimate ticket and room in the budget.
+		$ticket_id = (string) $request->get_param( 'estimate_id' );
+		$refused   = RunsController::admission( $ticket_id, null, null );
+		if ( null !== $refused ) {
+			return $refused;
+		}
 		$lang = (string) $request->get_param( 'lang' );
 		$run  = $c->get( 'runs.factory' )->create(
 			'manual',
@@ -203,6 +212,7 @@ final class VoiceController {
 		if ( is_wp_error( $run ) ) {
 			return $run;
 		}
+		Estimate_Ticket::consume( $ticket_id );
 		$c->get( 'pipeline.voice' )->request_redetect( $lang );
 		return rest_ensure_response(
 			array(

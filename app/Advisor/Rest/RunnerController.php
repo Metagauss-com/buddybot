@@ -65,14 +65,16 @@ final class RunnerController {
 	}
 
 	/**
-	 * Capability bbai_manage, then cookie + nonce; Application Passwords refused.
+	 * Through the shared guard (WP-21d, F-12: module switch, login, `bbai_manage`, safe mode), then the
+	 * cookie + nonce rule; Application Passwords refused.
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return bool|\WP_Error
+	 * @return true|\WP_Error
 	 */
 	public static function permission( $request ) {
-		if ( ! Capabilities::can( Capabilities::MANAGE ) ) {
-			return false;
+		$guard = BaseController::guard( $request, Capabilities::MANAGE, false );
+		if ( true !== $guard ) {
+			return $guard;
 		}
 		$cookie = Permissions::cookie( $request, false ); // Unchanged: this route never honoured bbai_allow_external_clients.
 		return null === $cookie ? true : $cookie;

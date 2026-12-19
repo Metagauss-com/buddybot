@@ -51,8 +51,8 @@ class ConsentRouteTest extends RealTablesTestCase {
 	public function test_permission_matrix() {
 		wp_set_current_user( 0 );
 		$res = $this->post( $this->grant(), false );
-		$this->assertContains( $res->get_status(), array( 401, 403 ) );
-		$this->assertSame( 'rest_forbidden', $res->as_error()->get_error_code() );
+		$this->assertSame( 401, $res->get_status() );
+		$this->assertSame( 'rest_not_logged_in', $res->as_error()->get_error_code() );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$res = $this->post( $this->grant() );

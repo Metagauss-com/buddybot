@@ -454,12 +454,59 @@ final class SuggestionRepository extends BaseRepository {
 	 * Measured, not undone outcomes, newest first (WP-16c summary and calibration; additive).
 	 *
 	 * @param int $limit Max rows.
-	 * @return array[] {id, type, outcome_json, impact_estimate}
+	 * @return array[] {id, type, post_id, created_post_id, outcome_json, impact_estimate}
 	 */
 	public function measured_outcomes( int $limit = 1000 ): array {
 		$table = $this->table();
-		$sql   = "SELECT id, type, outcome_json, impact_estimate FROM {$table} WHERE outcome_json IS NOT NULL AND outcome_json <> '' AND undone_gmt IS NULL ORDER BY id DESC LIMIT %d";
+		$sql   = "SELECT id, type, post_id, created_post_id, outcome_json, impact_estimate FROM {$table} WHERE outcome_json IS NOT NULL AND outcome_json <> '' AND undone_gmt IS NULL ORDER BY id DESC LIMIT %d";
 		return $this->rows( $sql, array( max( 1, min( 5000, $limit ) ) ) );
+	}
+
+	/**
+	 * Distinct target post ids of the rows search() would match, ignoring any exclusion (WP-21d, F-11:
+	 * the REST layer asks which of them the current user cannot read, then excludes them from list and count).
+	 *
+	 * @param array $filters Same filters as search().
+	 * @param int   $limit   Max ids (1..5000).
+	 * @return int[]
+	 */
+	public function search_post_ids( array $filters, int $limit = 2000 ): array {
+		unset( $filters['exclude_post_ids'] );
+		$where = $this->search_where( $filters );
+		if ( null === $where ) {
+			return array();
+		}
+		$table  = $this->table();
+		$args   = $where[1];
+		$args[] = max( 1, min( 5000, $limit ) );
+		return array_map( 'intval', array_column( $this->rows( "SELECT DISTINCT post_id FROM {$table} WHERE {$where[0]} AND post_id > 0 LIMIT %d", $args ), 'post_id' ) );
+	}
+
+	/**
+	 * Distinct target post ids of the rows history() would return (the created post for a new post), ignoring any exclusion.
+	 *
+	 * @param array  $filters   Same filters as history().
+	 * @param string $since_gmt Retention start.
+	 * @param int    $limit     Max ids (1..5000).
+	 * @return int[]
+	 */
+	public function history_post_ids( array $filters, string $since_gmt, int $limit = 2000 ): array {
+		unset( $filters['exclude_post_ids'] );
+		list( $where, $args ) = $this->history_where( $filters, $since_gmt );
+		$table                = $this->table();
+		$args[]               = max( 1, min( 5000, $limit ) );
+		$rows                 = $this->rows( "SELECT DISTINCT COALESCE( NULLIF( post_id, 0 ), created_post_id, 0 ) AS pid FROM {$table} WHERE {$where} LIMIT %d", $args );
+		return array_values( array_filter( array_map( 'intval', array_column( $rows, 'pid' ) ) ) );
+	}
+
+	/**
+	 * Positive unique ints.
+	 *
+	 * @param mixed $values Values.
+	 * @return int[]
+	 */
+	private static function ids( $values ): array {
+		return is_array( $values ) ? array_values( array_unique( array_filter( array_map( 'intval', $values ), static fn( $v ) => $v > 0 ) ) ) : array();
 	}
 
 	/**
@@ -521,6 +568,11 @@ final class SuggestionRepository extends BaseRepository {
 				$where[] = "{$col} = %d";
 				$args[]  = (int) $filters[ $key ];
 			}
+		}
+		$exclude = self::ids( $filters['exclude_post_ids'] ?? array() );
+		if ( array() !== $exclude ) {
+			$where[] = 'COALESCE( NULLIF( post_id, 0 ), created_post_id, 0 ) NOT IN (' . $this->placeholders( $exclude, '%d' ) . ')'; // Posts the current user cannot read (WP-21d, F-11).
+			$args    = array_merge( $args, $exclude );
 		}
 		if ( ! empty( $filters['type'] ) ) {
 			$where[] = 'type = %s';
@@ -618,6 +670,11 @@ final class SuggestionRepository extends BaseRepository {
 				$where[] = "{$col} = %d";
 				$args[]  = (int) $filters[ $col ];
 			}
+		}
+		$exclude = self::ids( $filters['exclude_post_ids'] ?? array() );
+		if ( array() !== $exclude ) {
+			$where[] = 'post_id NOT IN (' . $this->placeholders( $exclude, '%d' ) . ')'; // Posts the current user cannot read (WP-21d, F-11).
+			$args    = array_merge( $args, $exclude );
 		}
 		if ( isset( $filters['search'] ) && '' !== (string) $filters['search'] ) {
 			$where[] = 'title LIKE %s';

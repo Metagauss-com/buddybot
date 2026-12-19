@@ -146,7 +146,9 @@ export default function TaskVoice( { onboarding, onSaved } ) {
 	const learn = async () => {
 		setError( null );
 		try {
-			await post( '/voice/redetect', {} );
+			// The server wants the estimate of a fresh dry run before it starts any AI run (H-01).
+			const est = await post( '/runs', { mode: 'dry_run' } );
+			await post( '/voice/redetect', { estimate_id: est.estimate_id } );
 			setLearning( true );
 		} catch ( e ) {
 			setError( e );

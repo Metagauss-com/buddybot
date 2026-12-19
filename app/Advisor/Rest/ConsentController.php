@@ -45,17 +45,14 @@ final class ConsentController {
 	}
 
 	/**
-	 * Capability, then cookie + nonce (Application Passwords refused unless allowed, JOB-410).
+	 * Through the shared guard (WP-21d, F-12): module switch, login, capability, cookie + nonce
+	 * (Application Passwords refused unless allowed, JOB-410) and safe mode for writes.
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return bool|\WP_Error
+	 * @return true|\WP_Error
 	 */
 	public static function permission( $request ) {
-		if ( ! Capabilities::can( Capabilities::SECRETS ) ) {
-			return false;
-		}
-		$cookie = Permissions::cookie( $request, true );
-		return null === $cookie ? true : $cookie;
+		return BaseController::guard( $request, Capabilities::SECRETS, true );
 	}
 
 	/**

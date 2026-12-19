@@ -43,11 +43,11 @@ final class SuggestionsController {
 		'patch'        => array( 'PATCH', self::ID, true, true, BaseController::BODY_DECISION, array( 120, 60 ), 'patch', 'Suggestion' ),
 		'preview'      => array( 'GET', self::ID . '/preview', false, true, BaseController::BODY_DEFAULT, array( 120, 60 ), 'preview', 'SuggestionPreview' ),
 		'apply'        => array( 'POST', self::ID . '/apply', true, true, BaseController::BODY_DECISION, array( 30, 60 ), 'apply', 'ApplyResult' ),
-		'discard'      => array( 'POST', self::ID . '/discard', true, false, BaseController::BODY_DECISION, array( 120, 60 ), 'discard', 'DiscardResult' ),
-		'undo_discard' => array( 'POST', self::ID . '/undo-discard', true, false, BaseController::BODY_DEFAULT, array( 60, 60 ), 'undo_discard', 'Suggestion' ),
+		'discard'      => array( 'POST', self::ID . '/discard', true, true, BaseController::BODY_DECISION, array( 120, 60 ), 'discard', 'DiscardResult' ),
+		'undo_discard' => array( 'POST', self::ID . '/undo-discard', true, true, BaseController::BODY_DEFAULT, array( 60, 60 ), 'undo_discard', 'Suggestion' ),
 		'undo'         => array( 'POST', self::ID . '/undo', true, true, BaseController::BODY_DEFAULT, array( 30, 60 ), 'undo', 'UndoResult' ),
 		'regenerate'   => array( 'POST', self::ID . '/regenerate', true, true, BaseController::BODY_DEFAULT, array( 12, 3600 ), 'regenerate', 'RegenerateResult' ),
-		'task_done'    => array( 'POST', self::ID . '/task-done', true, false, BaseController::BODY_DEFAULT, array( 60, 60 ), 'task_done', 'Suggestion' ),
+		'task_done'    => array( 'POST', self::ID . '/task-done', true, true, BaseController::BODY_DEFAULT, array( 60, 60 ), 'task_done', 'Suggestion' ),
 		'refine'       => array( 'POST', self::ID . '/refine', true, false, BaseController::BODY_DEFAULT, array( 12, 60 ), 'refine', 'Suggestion' ),
 	);
 
@@ -241,7 +241,12 @@ final class SuggestionsController {
 		if ( is_string( $request['search'] ) && '' !== $request['search'] ) {
 			$filters['search'] = $request['search'];
 		}
-		$repo  = self::repo();
+		$repo = self::repo();
+		// Rows on posts the user cannot read are left out of the page AND the total (WP-21d, F-11).
+		$hidden = Permissions::unreadable( $repo->search_post_ids( $filters ) );
+		if ( array() !== $hidden ) {
+			$filters['exclude_post_ids'] = $hidden;
+		}
 		$items = array();
 		foreach ( $repo->search( $filters, $p['orderby'], $p['order'], $p['per_page'], $p['offset'], true ) as $row ) {
 			if ( Permissions::read_post( $row ) ) {
@@ -469,7 +474,7 @@ final class SuggestionsController {
 					'id'   => $id,
 					'code' => 'bbai_not_found',
 				);
-			} elseif ( ! Permissions::read_post( $row ) ) {
+			} elseif ( ! Permissions::edit_target( $row ) ) { // Discarding is an edit-level decision (WP-21d, F-10).
 				$out['failed'][] = array(
 					'id'   => $id,
 					'code' => 'bbai_forbidden_post',
