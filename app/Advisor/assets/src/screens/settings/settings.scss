@@ -19,11 +19,15 @@
 		margin-block: 12px;
 	}
 
+	// One master-detail frame (WP-QA-d4, DQ-01): the list is the left
+	// column of the bordered box and runs its full height.
 	&__grid {
 		display: grid;
 		grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
-		gap: 24px;
-		align-items: start;
+		gap: 0;
+		align-items: stretch;
+		background: #fff;
+		border: 1px solid #c3c4c7;
 	}
 
 	// Explicit cells (WP-QA-d1): an extra child can never push the
@@ -35,7 +39,19 @@
 		grid-row: 1;
 	}
 
+	&__nav {
+		padding-block-end: 12px;
+		border-inline-end: 1px solid #dcdcde;
+	}
+
+	&__none {
+		margin: 0;
+		padding: 16px;
+	}
+
 	&__main {
+		display: flex;
+		flex-direction: column;
 		grid-column: 2;
 		grid-row: 1;
 		min-inline-size: 0;
@@ -48,8 +64,6 @@
 	&__tabs {
 		display: flex;
 		flex-direction: column;
-		background: #fff;
-		border: 1px solid #c3c4c7;
 	}
 
 	// Group label (DQ-02): not a tab, never focusable.
@@ -105,10 +119,9 @@
 	}
 
 	&__panel {
-		background: #fff;
-		border: 1px solid #c3c4c7;
-		padding-block: 16px;
-		padding-inline: 20px;
+		flex: 1 0 auto;
+		padding-block: 20px;
+		padding-inline: 24px;
 		min-inline-size: 0;
 		// Stable height while a section loads (WP-QA-d1 layout shift).
 		min-block-size: 560px;
@@ -165,11 +178,11 @@
 	gap: 12px;
 	align-items: center;
 	justify-content: space-between;
-	margin-block-start: 16px;
 	padding-block: 10px;
-	padding-inline: 16px;
+	padding-inline: 24px;
 	background: #fff;
-	border: 1px solid #c3c4c7;
+	// Inside the frame (DQ-01): a rule above, the frame is the border.
+	border-block-start: 1px solid #dcdcde;
 
 	&__text {
 		margin: 0;
@@ -214,12 +227,24 @@
 			grid-row: 2;
 		}
 
+		&__nav {
+			padding-block: 12px;
+			border-inline-end: 0;
+			border-block-end: 1px solid #dcdcde;
+		}
+
 		&__panel {
 			min-block-size: 0;
+			padding-inline: 16px;
 		}
 
 		&__disclosure {
 			display: inline-flex;
+			margin-inline: 16px;
+		}
+
+		&__nav.is-open .bbai-settings__tabs {
+			margin-block-start: 8px;
 		}
 
 		&__nav:not(.is-open) .bbai-settings__tabs {
