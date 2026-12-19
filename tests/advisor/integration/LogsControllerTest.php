@@ -63,6 +63,59 @@ class LogsControllerTest extends RestTestCase {
 		$this->assertSame( 404, $this->req( 'GET', '/logs/999999', null, false )->get_status() );
 	}
 
+	public function test_level_counts_ignore_the_level_filter_and_follow_other_filters() {
+		$this->seed( array( 'level' => LogRepository::LEVELS['critical'], 'run_id' => 7, 'message' => 'boom' ) );
+		$this->seed( array( 'level' => LogRepository::LEVELS['error'], 'run_id' => 7 ) );
+		$this->seed( array( 'level' => LogRepository::LEVELS['warning'], 'run_id' => 7 ) );
+		$this->seed( array( 'level' => LogRepository::LEVELS['info'], 'run_id' => 7 ) );
+		$this->seed( array( 'level' => LogRepository::LEVELS['info'], 'run_id' => 8 ) );
+		$this->seed( array( 'level' => LogRepository::LEVELS['debug'], 'run_id' => 8 ) );
+		$counts = static function ( $res ) {
+			return json_decode( $res->get_headers()['X-BBAI-Log-Counts'], true );
+		};
+		$all = array( 'error' => 2, 'warning' => 1, 'info' => 2, 'debug' => 1 );
+		$this->assertSame( $all, $counts( $this->req( 'GET', '/logs', null, false ) ) );
+		$res = $this->req( 'GET', '/logs', null, false, array( 'level' => 'error' ) );
+		$this->assertCount( 2, $res->get_data(), 'rows follow the level filter' );
+		$this->assertSame( $all, $counts( $res ), 'counts do not' );
+		$this->assertSame( array( 'error' => 2, 'warning' => 1, 'info' => 1, 'debug' => 0 ), $counts( $this->req( 'GET', '/logs', null, false, array( 'run_id' => 7, 'level' => 'warning' ) ) ) );
+		$this->assertSame( array( 'error' => 1, 'warning' => 0, 'info' => 0, 'debug' => 0 ), $counts( $this->req( 'GET', '/logs', null, false, array( 'search' => 'boom' ) ) ) );
+		$this->assertSame( array( 'error' => 0, 'warning' => 0, 'info' => 0, 'debug' => 0 ), $counts( $this->req( 'GET', '/logs', null, false, array( 'to' => '2000-01-01' ) ) ) );
+	}
+
+	public function test_level_counts_per_role_and_anonymous() {
+		$this->seed( array() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$res = $this->req( 'GET', '/logs', null, false );
+		$this->assertSame( 403, $res->get_status() );
+		$this->assertArrayNotHasKey( 'X-BBAI-Log-Counts', $res->get_headers() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$res = $this->req( 'GET', '/logs', null, false );
+		$this->assertSame( 403, $res->get_status() );
+		$this->assertArrayNotHasKey( 'X-BBAI-Log-Counts', $res->get_headers() );
+		wp_set_current_user( 0 );
+		$res = $this->req( 'GET', '/logs', null, false );
+		$this->assertSame( 401, $res->get_status() );
+		$this->assertArrayNotHasKey( 'X-BBAI-Log-Counts', $res->get_headers() );
+		wp_set_current_user( $this->admin );
+		$this->assertSame( 200, $this->req( 'GET', '/logs', null, false )->get_status() );
+	}
+
+	public function test_level_counts_cost_one_extra_query() {
+		$this->seed( array() );
+		$this->req( 'GET', '/logs', null, false ); // Warm caches.
+		$sql = array();
+		$cb  = static function ( $q ) use ( &$sql ) {
+			$sql[] = $q;
+			return $q;
+		};
+		add_filter( 'query', $cb );
+		$this->req( 'GET', '/logs', null, false );
+		remove_filter( 'query', $cb );
+		$grouped = array_filter( $sql, static fn( $q ) => false !== strpos( $q, 'GROUP BY level' ) );
+		$this->assertCount( 1, $grouped, 'one grouped query' );
+	}
+
 	public function test_purge_needs_confirm() {
 		$this->seed( array( 'created_gmt' => Clock::now_gmt( -40 * DAY_IN_SECONDS ) ) );
 		$this->seed( array() );

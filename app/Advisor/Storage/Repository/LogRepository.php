@@ -258,6 +258,38 @@ final class LogRepository extends BaseRepository {
 	}
 
 	/**
+	 * Rows per level for the filters, ignoring any level filter (WP-QA-d7b): one grouped query.
+	 * `critical` rows count as `error`, so the four chips add up to the unfiltered total.
+	 *
+	 * @param array $filters Filters as for search(); `level` is ignored.
+	 * @return array{error:int,warning:int,info:int,debug:int}
+	 */
+	public function count_by_level( array $filters ): array {
+		unset( $filters['level'] );
+		list( $where, $args ) = $this->search_where( $filters );
+		$table                = $this->table();
+		$out                  = array(
+			'error'   => 0,
+			'warning' => 0,
+			'info'    => 0,
+			'debug'   => 0,
+		);
+		foreach ( $this->rows( "SELECT level, COUNT(*) AS n FROM {$table} WHERE {$where} GROUP BY level", $args ) as $r ) {
+			$level = (int) $r['level'];
+			if ( $level >= self::LEVELS['error'] ) {
+				$out['error'] += (int) $r['n'];
+			} elseif ( $level >= self::LEVELS['warning'] ) {
+				$out['warning'] += (int) $r['n'];
+			} elseif ( $level >= self::LEVELS['info'] ) {
+				$out['info'] += (int) $r['n'];
+			} else {
+				$out['debug'] += (int) $r['n'];
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * WHERE clause for search().
 	 *
 	 * @param array $f Filters.

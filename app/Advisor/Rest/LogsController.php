@@ -29,9 +29,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class LogsController {
 
-	public const CLIENT_MAX = 300;
-	public const TEXT_KEYS  = TextKeys::PATTERN;
-	public const GROUPS     = array(
+	public const CLIENT_MAX    = 300;
+	public const COUNTS_HEADER = 'X-BBAI-Log-Counts';
+	public const TEXT_KEYS     = TextKeys::PATTERN;
+	public const GROUPS        = array(
 		'day'   => 'usage_date',
 		'model' => 'model',
 		'run'   => 'run',
@@ -181,7 +182,10 @@ final class LogsController {
 		foreach ( $repo->search( $filters, $p['per_page'], $p['offset'] ) as $row ) {
 			$items[] = self::row( $row );
 		}
-		return BaseController::paged( $items, $repo->search_count( $filters ), $p['per_page'] );
+		$response = BaseController::paged( $items, $repo->search_count( $filters ), $p['per_page'] );
+		// The body stays a list, so the per-level totals travel in a header (like /notices unread).
+		$response->header( self::COUNTS_HEADER, (string) wp_json_encode( $repo->count_by_level( $filters ) ) );
+		return $response;
 	}
 
 	/**
