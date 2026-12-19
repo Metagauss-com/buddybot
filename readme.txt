@@ -45,7 +45,7 @@ BuddyBot works with the AI provider you choose. You connect your own OpenAI, Ant
 
 = Plans =
 
-BuddyBot has a free plan. Paid plans (Plus, Pro and Agency) add more detectors, more than one AI provider, webhook notifications and client reports, and raise the limits. Your AI provider bill is separate and goes to your provider, not to BuddyBot.
+BuddyBot has a free plan. Paid plans (Plus, Pro and Agency) add more detectors, more than one AI provider, webhook notifications and client reports. All plans run on your own AI key; plans differ by features. Your AI provider bill is separate and goes to your provider, not to BuddyBot.
 <!-- [OWNER APPROVAL: Manvir] Prices and the Pro trial offer are not approved for public display. Do not add them until he approves. -->
 
 = BuddyBot 2.0 and the earlier chatbot =
@@ -91,7 +91,7 @@ BuddyBot is GPLv2 or later. It bundles GPL-compatible libraries: the Freemius SD
 == Screenshots ==
 
 1. The setup checklist.
-2. The overview with opportunities and the plan meter.
+2. The overview with opportunities and your plan.
 3. The review workspace with a suggestion and its changes.
 4. Results: how applied changes performed.
 5. Settings: connections, budget and plan.
