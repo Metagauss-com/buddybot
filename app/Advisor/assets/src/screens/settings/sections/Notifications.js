@@ -10,6 +10,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { post } from '../../../api/client';
 import { Select, Toggle, hourOptions, useDraft } from '../fields';
 import Card from '../Card';
+import WebhookField, { WEBHOOK_KEY } from './WebhookField';
 
 export function digestName( v ) {
 	switch ( v ) {
@@ -185,7 +186,7 @@ export function YourEmails( { prefs, manage } ) {
 	);
 }
 
-function SiteEmails( { settings } ) {
+function SiteEmails( { settings, secrets } ) {
 	const count = Array.isArray( settings.email_recipients )
 		? settings.email_recipients.length
 		: 0;
@@ -237,6 +238,7 @@ function SiteEmails( { settings } ) {
 				options={ hourOptions() }
 				toValue={ Number }
 			/>
+			{ secrets && WEBHOOK_KEY in settings && <WebhookField /> }
 		</Card>
 	);
 }
@@ -244,6 +246,7 @@ function SiteEmails( { settings } ) {
 export default function Notifications( { ctx } ) {
 	const { value } = useDraft();
 	const manage = !! ( ctx.boot.caps && ctx.boot.caps.manage );
+	const secrets = !! ( ctx.boot.caps && ctx.boot.caps.secrets );
 	const prefs = {
 		...ctx.prefs,
 		digest: value( 'prefs.digest' ),
@@ -251,7 +254,9 @@ export default function Notifications( { ctx } ) {
 	return (
 		<>
 			<YourEmails prefs={ prefs } manage={ manage } />
-			{ manage && <SiteEmails settings={ ctx.settings } /> }
+			{ manage && (
+				<SiteEmails settings={ ctx.settings } secrets={ secrets } />
+			) }
 		</>
 	);
 }

@@ -458,3 +458,28 @@ hr + * {
 .bbai-settings__types-loading {
 	min-block-size: 32px;
 }
+
+// Webhook address field (WP-21c): masked hint with Replace and Remove.
+.bbai-webhook {
+
+	&__hint,
+	&__note {
+		display: block;
+		padding-block: 6px;
+		overflow-wrap: anywhere;
+		font-family: Menlo, Consolas, monospace;
+		font-size: 13px;
+	}
+
+	&__note {
+		font-family: inherit;
+		color: #50575e;
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-block-start: 8px;
+	}
+}

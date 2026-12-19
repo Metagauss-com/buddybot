@@ -241,6 +241,28 @@ class PremiumNotifyTest extends NoticesTestCase {
 		$this->assertTrue( $one[ $key ] );
 	}
 
+	public function test_get_settings_and_schema_omit_the_webhook_without_the_premium_code_or_plan() {
+		$key = Webhook_Notifier::SETTING;
+		$this->set_url();
+		wp_set_current_user( $this->admin );
+		// Premium code absent (free zip), even on a paid plan: no key in settings or schema.
+		$this->load_premium( false );
+		$this->entitle( 'pro' );
+		$this->assertArrayNotHasKey( $key, $this->req( 'GET', '/settings' )->get_data() );
+		$this->assertNotContains( $key, array_column( $this->req( 'GET', '/settings/schema' )->get_data()['keys'], 'key' ) );
+		// Code present, free plan: still no key.
+		$this->unload_premium();
+		$this->load_premium( true );
+		$this->entitle( 'free' );
+		$this->assertArrayNotHasKey( $key, $this->req( 'GET', '/settings' )->get_data() );
+		// Code present, pro plan: the key is in both, and the schema never carries the address.
+		$this->entitle( 'pro' );
+		$this->assertArrayHasKey( $key, $this->req( 'GET', '/settings' )->get_data() );
+		$schema = $this->req( 'GET', '/settings/schema' )->get_data()['keys'];
+		$this->assertContains( $key, array_column( $schema, 'key' ) );
+		$this->assertStringNotContainsString( '8.8.8.8', (string) wp_json_encode( $schema ) );
+	}
+
 	public function test_new_notice_reaches_the_webhook_only_with_plan_and_code() {
 		$this->set_url();
 		Bootstrap::container()->set( 'http', fn() => new Client( null, $this->transport() ) );
