@@ -73,11 +73,11 @@ class NoPlanCapsTest extends PlanTestCase {
 			$this->as_plan( $plan );
 			delete_option( Options::SETTINGS );
 			$this->assertSame( array( 'new' => 5, 'edits' => 25 ), $st->plan->caps(), $plan . ' defaults' );
-			update_option( Options::SETTINGS, array( Options::SET_MAX_NEW_POSTS => 2, Options::SET_MAX_EDITS => 7 ) );
+			update_option( Options::SETTINGS, array( Options::SET_MAX_NEW_POSTS => 2, Options::SET_MAX_CANDIDATES => 7 ) );
 			$this->assertSame( array( 'new' => 2, 'edits' => 7 ), $st->plan->caps(), $plan . ' set' );
-			update_option( Options::SETTINGS, array( Options::SET_MAX_NEW_POSTS => 99, Options::SET_MAX_EDITS => 999 ) );
-			$this->assertSame( array( 'new' => 10, 'edits' => 50 ), $st->plan->caps(), $plan . ' upper clamp' );
-			update_option( Options::SETTINGS, array( Options::SET_MAX_NEW_POSTS => -3, Options::SET_MAX_EDITS => 0 ) );
+			update_option( Options::SETTINGS, array( Options::SET_MAX_NEW_POSTS => 99, Options::SET_MAX_CANDIDATES => 999 ) );
+			$this->assertSame( array( 'new' => 10, 'edits' => 30 ), $st->plan->caps(), $plan . ' upper clamp' );
+			update_option( Options::SETTINGS, array( Options::SET_MAX_NEW_POSTS => -3, Options::SET_MAX_CANDIDATES => 0 ) );
 			$this->assertSame( array( 'new' => 0, 'edits' => 1 ), $st->plan->caps(), $plan . ' lower clamp' );
 		}
 	}
@@ -96,8 +96,8 @@ class NoPlanCapsTest extends PlanTestCase {
 		}
 		$def = Settings_Schema::keys()[ Options::SET_HISTORY_RETENTION ];
 		$this->assertSame( array( 90, 7, 730, false ), array( $def['default'], $def['minimum'], $def['maximum'], ! empty( $def['readonly'] ) ) );
-		$def = Settings_Schema::keys()[ Options::SET_MAX_EDITS ];
-		$this->assertSame( array( 25, 1, 50 ), array( $def['default'], $def['minimum'], $def['maximum'] ) );
+		$def = Settings_Schema::keys()[ Options::SET_MAX_CANDIDATES ];
+		$this->assertSame( array( 25, 1, 30 ), array( $def['default'], $def['minimum'], $def['maximum'] ) );
 	}
 
 	public function test_candidate_caps_do_not_read_the_plan() {

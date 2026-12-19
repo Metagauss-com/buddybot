@@ -121,7 +121,7 @@ class PlanStageTest extends PlanTestCase {
 	public function test_edit_cap_and_discard_place_two_and_injection() {
 		$this->seed_posts( 3 );
 		$st                                              = $this->part2( array() );
-		update_option( \BuddyBot\Advisor\Storage\Options::SETTINGS, array( \BuddyBot\Advisor\Storage\Options::SET_MAX_EDITS => 2 ) ); // Per-run edit cap is a user setting.
+		update_option( \BuddyBot\Advisor\Storage\Options::SETTINGS, array( \BuddyBot\Advisor\Storage\Options::SET_MAX_CANDIDATES => 2 ) ); // Per-run edit cap is a user setting.
 		$run                                             = $this->new_run( $st );
 		$c                                               = $this->predict( $st, $run )['candidates'];
 		$item = $this->opp( $c[1], 2 );

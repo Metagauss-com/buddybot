@@ -57,7 +57,6 @@ final class Plan_Stage implements StepHandler {
 	public const SHARD_SIZE     = 10;
 	public const MAX_OUTPUT     = 7000;
 	public const DEFAULT_EDITS  = 25;
-	public const MAX_EDITS      = 50;
 	public const NO_ROOM        = 'Not enough room in this run';
 	public const TRUNCATION_ADD = 'Fewer candidates were sent because the previous answer was cut off. Keep every rationale short.';
 	public const MAX_FINDINGS   = 10;
@@ -572,7 +571,7 @@ final class Plan_Stage implements StepHandler {
 	}
 
 	/**
-	 * Per-run safety caps, both user settings on every plan: max_edits = `max_edits_per_run` (25, clamp 1..50),
+	 * Per-run safety caps, both user settings on every plan: max_edits = the "Suggestions per run" setting `bbai_max_candidates` (25, clamp 1..30),
 	 * max_new_posts = `max_new_posts_per_run` (5, clamp 0..10). No plan data is read (owner decision F-01).
 	 *
 	 * @param Step_Context|null $ctx     Context.
@@ -581,7 +580,7 @@ final class Plan_Stage implements StepHandler {
 	 */
 	public function caps( ?Step_Context $ctx = null, int $log_run = 0 ): array {
 		unset( $ctx );
-		$edits = max( 1, min( self::MAX_EDITS, (int) apply_filters( 'bbai_max_edits_per_run', (int) \BuddyBot\Advisor\Support\Settings::get( \BuddyBot\Advisor\Storage\Options::SET_MAX_EDITS, self::DEFAULT_EDITS ) ) ) );
+		$edits = max( 1, min( Candidate_Builder::HARD_MAX, (int) apply_filters( 'bbai_max_candidates', (int) \BuddyBot\Advisor\Support\Settings::get( \BuddyBot\Advisor\Storage\Options::SET_MAX_CANDIDATES, self::DEFAULT_EDITS ) ) ) );
 		$new   = max( 0, min( 10, (int) apply_filters( 'bbai_max_new_posts_per_run', (int) \BuddyBot\Advisor\Support\Settings::get( \BuddyBot\Advisor\Storage\Options::SET_MAX_NEW_POSTS, 5 ) ) ) );
 		$open  = $new > 0 ? \BuddyBot\Advisor\Authoring\DisclosureMeta::open_ai_drafts() : 0; // WP-16a SUG-061 open-draft guard.
 		if ( $new > 0 && $open >= max( 0, (int) apply_filters( 'bbai_max_open_ai_drafts', 15 ) ) ) {

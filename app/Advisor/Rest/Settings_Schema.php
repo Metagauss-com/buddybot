@@ -66,7 +66,6 @@ final class Settings_Schema {
 		$keys = array(
 			Options::SET_MAX_CANDIDATES            => $int( 25, 1, 30 ),
 			Options::SET_MAX_NEW_POSTS             => $int( 5, 0, 10 ),
-			Options::SET_MAX_EDITS                 => $int( 25, 1, 50 ),
 			Options::SET_HISTORY_RETENTION         => $int( 90, 7, 730 ),
 			Options::SET_MIN_DAYS_SINCE_EDIT       => $int( 14, 0, 365 ),
 			Options::SET_AUTHORSHIP                => array(
