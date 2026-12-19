@@ -99,7 +99,7 @@ final class FreemiusSdk {
 			return is_object( $bbai_fs ) ? $bbai_fs : null;
 		}
 		self::$tried = true;
-		require_once __DIR__ . '/Freemius.php'; // Global accessor bbai_fs (LIC-033).
+		require_once __DIR__ . '/Freemius.php'; // Global accessor, LIC-033.
 		if ( ! Loader::is_enabled() ) {
 			return null;
 		}

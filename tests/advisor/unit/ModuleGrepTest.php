@@ -824,6 +824,46 @@ class ModuleGrepTest extends TestCase {
 	 * WP-19e: tours use `data-bbai-tour` only, keep no browser storage, and every target id in
 	 * a tour definition exists in some screen file.
 	 */
+	/**
+	 * WP-20a: the SDK accessor only in the Licensing SDK files, no plan IDs, no secret, no paying/plan
+	 * checks outside FreemiusClient, SDK version pinned, no email from Licensing.
+	 *
+	 * @covers-req LIC-032
+	 * @covers-req LIC-033
+	 * @covers-req LIC-039
+	 * @covers-req NFR-038
+	 */
+	public function test_wp20a_freemius_rules() {
+		$root  = dirname( __DIR__, 3 );
+		$files = $this->files();
+		$this->assertArrayNotHasKey( 'app/Advisor/Licensing/freemius/start.php', $files, 'vendored SDK skipped by the grep walk' );
+		$this->assertFileExists( $root . '/app/Advisor/Licensing/freemius/start.php' );
+		$this->assertStringContainsString( "\$this_sdk_version = '2.13.5';", file_get_contents( $root . '/app/Advisor/Licensing/freemius/start.php' ) );
+		$this->assertFileDoesNotExist( $root . '/app/Advisor/Licensing/freemius/README.md' );
+		$callers = array( 'app/Advisor/Licensing/Freemius.php', 'app/Advisor/Licensing/FreemiusClient.php', 'app/Advisor/Licensing/Refresh.php' );
+		foreach ( $files as $rel => $src ) {
+			if ( ! in_array( $rel, $callers, true ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/\bbbai_fs\s*\(/', $src, $rel . ' calls the SDK accessor' );
+			}
+			if ( 'app/Advisor/Licensing/FreemiusClient.php' !== $rel ) {
+				$this->assertDoesNotMatchRegularExpression( '/is_plan\(|is_paying\(|can_use_premium_code__premium_only/', $src, $rel );
+			}
+			$this->assertDoesNotMatchRegularExpression( '/8634[2-9]|86351/', $src, $rel . ' plan id' );
+			$this->assertDoesNotMatchRegularExpression( '/sk_[A-Za-z0-9]{24,}|secret_key|api_token/', $src, $rel . ' secret' );
+			if ( 0 === strpos( $rel, 'app/Advisor/Licensing/' ) ) {
+				$this->assertStringNotContainsString( 'wp_mail', $src, $rel );
+				$this->assertDoesNotMatchRegularExpression( '/dpwap|AIAdvisor|AI Automator|The automator/i', $src, $rel );
+			}
+		}
+		$sdk = $files['app/Advisor/Licensing/FreemiusSdk.php'];
+		$this->assertStringContainsString( "PRODUCT_ID  = '48886'", $sdk );
+		$this->assertMatchesRegularExpression( "/PUBLIC_KEY  = 'pk_[A-Za-z0-9]+'/", $sdk );
+		$this->assertStringContainsString( "'premium_suffix'      => 'Premium'", $sdk );
+		$this->assertStringNotContainsString( "'Pro'", $sdk );
+		$this->assertStringContainsString( 'Your trial has ended. BuddyBot continues with the free plan allowances.', $files['app/Advisor/Support/ErrorCatalogue.php'] );
+		$this->assertSame( 1, substr_count( $files['app/Advisor/Bootstrap.php'], "\t\tLicensing\\FreemiusSdk::init();\n" ) );
+	}
+
 	public function test_wp19e_tour_rules() {
 		$src     = dirname( __DIR__, 3 ) . '/app/Advisor/assets/src/';
 		$sources = array();
