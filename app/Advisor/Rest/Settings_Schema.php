@@ -12,6 +12,7 @@ use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Http\ConsentGate;
 use BuddyBot\Advisor\Providers\Budget_Guard;
 use BuddyBot\Advisor\Storage\Options;
+use BuddyBot\Advisor\Support\Capabilities;
 use BuddyBot\Advisor\Support\Secret_Store;
 use BuddyBot\Advisor\Support\Settings;
 use BuddyBot\Advisor\Triggers\Dispatcher;
@@ -284,7 +285,10 @@ final class Settings_Schema {
 		$out    = array();
 		foreach ( $keys as $k => $def ) {
 			if ( '' !== $def['secret_id'] ) {
-				$out[ $k ] = self::secret_hint( $def, $k ); // Never the value: host and the last characters only.
+				// Never the value. Users with bbai_secrets get the hint (host and the last characters); everyone else
+				// only learns whether one is set (WP-21c).
+				$hint      = self::secret_hint( $def, $k );
+				$out[ $k ] = current_user_can( Capabilities::SECRETS ) ? $hint : '' !== $hint;
 				continue;
 			}
 			switch ( $def['store'] ) {

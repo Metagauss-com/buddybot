@@ -208,6 +208,39 @@ class PremiumNotifyTest extends NoticesTestCase {
 		$this->assertSame( 'https://ok.test/hook', ( new Secret_Store() )->get( 'notify:webhook' ) );
 	}
 
+	public function test_get_settings_gives_the_hint_only_to_users_with_the_secrets_capability() {
+		$this->load_premium( true );
+		$this->entitle( 'pro' );
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		add_filter(
+			'bbai_capability',
+			static function ( $cap, $ctx ) {
+				return 'manage' === $ctx ? 'edit_others_posts' : $cap;
+			},
+			10,
+			2
+		);
+		$key = Webhook_Notifier::SETTING;
+		// Nothing stored: the administrator sees an empty hint, the manager-only user false.
+		$this->set_url( '' );
+		wp_set_current_user( $this->admin );
+		$this->assertSame( '', $this->req( 'GET', '/settings' )->get_data()[ $key ] );
+		wp_set_current_user( $editor );
+		$res = $this->req( 'GET', '/settings' );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertFalse( $res->get_data()[ $key ] );
+		// Stored: the administrator gets host plus the last 4 characters, the other user only true.
+		$this->set_url();
+		wp_set_current_user( $this->admin );
+		$this->assertSame( '8.8.8.8/...XXXX', $this->req( 'GET', '/settings' )->get_data()[ $key ] );
+		wp_set_current_user( $editor );
+		$data = $this->req( 'GET', '/settings' )->get_data();
+		$this->assertTrue( $data[ $key ] );
+		$this->assertStringNotContainsString( '8.8.8.8', (string) wp_json_encode( $data ), 'no part of the address reaches a user without bbai_secrets' );
+		$one = $this->req( 'GET', '/settings', null, true, array( 'fields' => $key ) )->get_data();
+		$this->assertTrue( $one[ $key ] );
+	}
+
 	public function test_new_notice_reaches_the_webhook_only_with_plan_and_code() {
 		$this->set_url();
 		Bootstrap::container()->set( 'http', fn() => new Client( null, $this->transport() ) );
