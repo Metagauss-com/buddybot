@@ -10,21 +10,41 @@
 }
 
 .bbai-empty {
-	max-inline-size: 560px;
-	padding-block: 32px;
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	padding-block: 48px;
 	padding-inline: 24px;
 	background: #fff;
-	border: 1px solid #c3c4c7;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
 	text-align: center;
 	margin-inline: auto;
 
 	&__icon {
-		fill: #50575e;
+		box-sizing: content-box;
+		padding: 12px;
+		border-radius: 50%;
+		background: var(--bbai-accent-tint);
+		fill: var(--bbai-accent);
 	}
 
 	&__title {
 		font-size: 1.3em;
-		margin-block: 8px;
+		margin-block: 12px 4px;
+	}
+
+	&__text {
+		max-inline-size: 480px;
+		margin-inline: auto;
+		color: #50575e;
+
+		p {
+			margin-block: 4px 0;
+		}
+	}
+
+	&__action {
+		margin-block-start: 16px;
 	}
 }
 

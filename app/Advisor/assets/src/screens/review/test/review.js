@@ -516,6 +516,70 @@ describe( 'review screen', () => {
 		expect( await a11y( container ) ).toHaveNoViolations();
 	} );
 
+	it( 'empty state is one full-width card, with the Run action and no progress text when idle (WP-QA-d12)', async () => {
+		routes( {}, [] );
+		const { container } = await mount();
+		await screen.findByText( 'No suggestions yet' );
+		expect(
+			container.querySelector( '.bbai-review.is-empty' )
+		).toBeTruthy();
+		expect( container.querySelector( '.bbai-review__list' ) ).toBeNull();
+		expect( container.querySelector( '.bbai-review__sidebar' ) ).toBeNull();
+		expect(
+			screen.getByText( 'Run BuddyBot to get your first ideas.' )
+		).toBeTruthy();
+		expect( screen.queryByText( /is running/ ) ).toBeNull();
+	}, 30000 );
+
+	it( 'empty state while a run is active shows only the progress line (WP-QA-d12)', async () => {
+		routes(
+			{
+				'GET /status': {
+					active_run: {
+						id: 1,
+						status: 'running',
+						jobs_done: 0,
+						jobs_total: 2,
+					},
+				},
+			},
+			[]
+		);
+		await mount();
+		await screen.findByText( 'No suggestions yet' );
+		expect(
+			await screen.findByText(
+				/Analysis #1 is running/,
+				{},
+				{ timeout: 10000 }
+			)
+		).toBeTruthy();
+		expect(
+			screen.queryByText( 'Run BuddyBot to get your first ideas.' )
+		).toBeNull();
+		expect(
+			screen.queryByRole( 'button', { name: 'Run BuddyBot now' } )
+		).toBeNull();
+	}, 30000 );
+
+	it( 'grid fills the shell and the empty card is a soft card (WP-QA-d12)', () => {
+		const fs = require( 'fs' );
+		const path = require( 'path' );
+		const scss = fs.readFileSync(
+			path.join( __dirname, '..', 'review.scss' ),
+			'utf8'
+		);
+		expect( scss ).not.toMatch( /minmax\(0, 820px\)/ );
+		expect( scss ).toMatch( /280px minmax\(0, 1fr\) 320px/ );
+		const shell = fs.readFileSync(
+			path.join( __dirname, '../../../shell/shell.scss' ),
+			'utf8'
+		);
+		expect( shell.slice( shell.indexOf( '.bbai-empty {' ) ) ).toMatch(
+			/border-radius: 8px/
+		);
+	} );
+
 	it( 'empty queue for a reviewer has no run button; run active shows progress', async () => {
 		routes(
 			{

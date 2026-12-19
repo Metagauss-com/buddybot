@@ -11,12 +11,30 @@
 		flex: 1;
 		min-block-size: 0;
 		display: grid;
-		grid-template-columns: 280px minmax(0, 820px) 320px;
+		grid-template-columns: 280px minmax(0, 1fr) 320px;
 		gap: 16px;
 	}
 
 	&.is-list-closed &__grid {
-		grid-template-columns: minmax(0, 820px) 320px;
+		grid-template-columns: minmax(0, 1fr) 320px;
+	}
+
+	// Nothing to review: a single card fills the row (WP-QA-d12).
+	&.is-empty &__grid,
+	&.is-empty.is-list-closed &__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	&.is-empty &__canvas {
+		background: transparent;
+		border: 0;
+		padding: 0;
+	}
+
+	&__list-empty {
+		margin: 0;
+		padding: 16px;
+		color: #50575e;
 	}
 
 	&__list,
@@ -457,6 +475,20 @@
 	}
 }
 
+// Empty states of All suggestions, Results and History: the same soft card
+// as the shared empty state (WP-QA-d12).
+.bbai-list__empty,
+.bbai-report__empty {
+	margin: 0;
+	padding: 32px 24px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+	color: #50575e;
+	font-style: normal;
+	text-align: center;
+}
+
 .bbai-safe__img {
 	font-style: italic;
 }
@@ -721,16 +753,14 @@
 	}
 
 	&__run {
-		padding: 0 8px;
-		border: 1px solid #c3c4c7;
-		border-radius: 2px;
-		background: #fff;
+		padding: 2px 12px;
+		border-radius: 999px;
+		background: #f0f0f1;
 		color: #50575e;
 		font-size: 12px;
 		line-height: 20px;
 
 		&.is-active {
-			border-color: var(--bbai-accent-border);
 			background: var(--bbai-accent-tint);
 			color: var(--bbai-accent-dark);
 		}

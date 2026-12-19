@@ -194,7 +194,7 @@ export default function Workspace( {
 	let queue;
 	if ( list.isLoading && ! items.length ) {
 		queue = (
-			<div>
+			<div className="bbai-review__list-empty">
 				<p>
 					{ __(
 						'Loading suggestions…',
@@ -224,7 +224,7 @@ export default function Workspace( {
 		);
 	} else if ( loaded && ! items.length ) {
 		queue = (
-			<p>
+			<p className="bbai-review__list-empty">
 				{ __(
 					'Nothing is waiting for review.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
@@ -285,12 +285,7 @@ export default function Workspace( {
 				</EmptyState>
 			);
 		} else {
-			let action = null;
-			if ( running ) {
-				action = <RunProgress runId={ run ? run.id : 0 } />;
-			} else if ( caps.manage ) {
-				action = <RunNow primary />;
-			}
+			// One message: the progress line while a run is active, else the Run action.
 			canvas = (
 				<EmptyState
 					icon="lightbulb"
@@ -298,14 +293,20 @@ export default function Workspace( {
 						'No suggestions yet',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
-					action={ action }
+					action={
+						running ? null : caps.manage && <RunNow primary />
+					}
 				>
-					<p>
-						{ __(
-							'Run BuddyBot to get your first ideas.',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						) }
-					</p>
+					{ running ? (
+						<RunProgress runId={ run ? run.id : 0 } />
+					) : (
+						<p>
+							{ __(
+								'Run BuddyBot to get your first ideas.',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							) }
+						</p>
+					) }
 				</EmptyState>
 			);
 		}
@@ -346,10 +347,14 @@ export default function Workspace( {
 	// WP-QA-d1).
 	const actions = !! current && ( !! tourDetail.item || !! tourDetail.error );
 	const showList = narrow ? false : listOpen;
+	// Nothing to review: one full-width card instead of three empty columns (WP-QA-d12).
+	const solo = loaded && ! items.length && anyTotal !== null;
 
 	return (
 		<div
 			className={ `bbai-review${ showList ? '' : ' is-list-closed' }${
+				solo ? ' is-empty' : ''
+			}${
 				current ? ' has-current' : ''
 			}${ current && ! actions ? ' is-loading' : '' }` }
 		>
@@ -393,7 +398,7 @@ export default function Workspace( {
 				{ actions && ! narrow && decisionBar }
 			</Toolbar>
 			<div className="bbai-review__grid">
-				{ showList && (
+				{ showList && ! solo && (
 					<section
 						className="bbai-review__list"
 						data-bbai-tour="queue"
@@ -413,17 +418,19 @@ export default function Workspace( {
 				>
 					{ canvas }
 				</section>
-				<aside
-					id="bbai-review-sidebar"
-					data-bbai-tour="sidebar"
-					className="bbai-review__sidebar"
-					aria-label={ __(
-						'Details',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					) }
-				>
-					{ ! medium && <Sidebar id={ current } /> }
-				</aside>
+				{ ! solo && (
+					<aside
+						id="bbai-review-sidebar"
+						data-bbai-tour="sidebar"
+						className="bbai-review__sidebar"
+						aria-label={ __(
+							'Details',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					>
+						{ ! medium && <Sidebar id={ current } /> }
+					</aside>
+				) }
 			</div>
 			{ medium && sheet && (
 				// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Esc closes the sheet.
