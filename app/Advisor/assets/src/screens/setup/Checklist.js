@@ -20,8 +20,10 @@ import PANELS from './tasks';
 import {
 	TASK_IDS,
 	lockReason,
+	lockShort,
 	taskFromHash,
 	taskNumber,
+	taskSummary,
 	taskTitle,
 } from './util';
 
@@ -323,26 +325,49 @@ export default function Checklist() {
 										<span className="bbai-task__num">
 											{ n }
 										</span>
-										<span className="bbai-task__title">
-											{ taskTitle( id ) }
+										<span className="bbai-task__text">
+											<span className="bbai-task__title">
+												{ taskTitle( id ) }
+											</span>
+											<span
+												id={ `bbai-task-r-${ n }` }
+												className="bbai-task__sub"
+											>
+												{ locked
+													? lockShort( task.reason )
+													: taskSummary( id ) }
+											</span>
 										</span>
-										<span className="bbai-task__chip">
+										<span
+											className={ `bbai-task__chip is-${ chipState(
+												task,
+												warn
+											) }` }
+										>
 											<Icon
 												icon={ chipIcon( task, warn ) }
-												size={ 16 }
+												size={ 14 }
 											/>
 											{ chip( task, warn ) }
 										</span>
+										<svg
+											className="bbai-task__chevron"
+											aria-hidden="true"
+											focusable="false"
+											width="16"
+											height="16"
+											viewBox="0 0 24 24"
+										>
+											<path
+												d={
+													isOpen
+														? 'M17.5 11.6 12 16l-5.5-4.4.9-1.2L12 14l4.5-3.6 1 1.2z'
+														: 'M10.6 6 9.4 7l4.6 5-4.6 5 1.2 1 5.4-6z'
+												}
+											/>
+										</svg>
 									</button>
 								</h3>
-								{ locked && (
-									<p
-										id={ `bbai-task-r-${ n }` }
-										className="bbai-task__reason"
-									>
-										{ lockReason( task.reason ) }
-									</p>
-								) }
 								<div
 									id={ `bbai-task-p-${ n }` }
 									role="region"

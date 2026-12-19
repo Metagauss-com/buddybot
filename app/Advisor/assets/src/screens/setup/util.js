@@ -56,6 +56,71 @@ export function taskTitle( id ) {
 	}
 }
 
+/**
+ * One-line subtitle under a step title (DQ-11).
+ *
+ * @param {string} id Task id.
+ * @return {string} Summary.
+ */
+export function taskSummary( id ) {
+	switch ( id ) {
+		case 'consent':
+			return __(
+				'Review what data is used and shared',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'google':
+			return __(
+				'Site Kit, sign in, service account or CSV',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'ai':
+			return __(
+				'Service, key and model',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'voice':
+			return __(
+				'How suggestions should sound',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'budget':
+			return __(
+				'Spending cap and what happens when it is reached',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'estimate':
+			return __(
+				'What the first run is likely to cost',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		default:
+			return __(
+				'Check your choices and open BuddyBot',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+	}
+}
+
+/**
+ * Short lock reason for the step subtitle (DQ-11); the long text stays in lockReason().
+ *
+ * @param {string} reason Lock reason code.
+ * @return {string} Text.
+ */
+export function lockShort( reason ) {
+	if ( reason === 'locked_connect' ) {
+		return __(
+			'Locked: connect Google (step 2) and an AI service (step 3) first',
+			'buddybot-ai-custom-ai-assistant-and-chat-agent'
+		);
+	}
+	return __(
+		'Locked: finish step 1 first',
+		'buddybot-ai-custom-ai-assistant-and-chat-agent'
+	);
+}
+
 export function lockReason( reason ) {
 	if ( reason === 'locked_connect' ) {
 		return __(

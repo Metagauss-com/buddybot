@@ -37,7 +37,7 @@ describe( 'setup checklist frame', () => {
 		for ( let i = 1; i < 7; i++ ) {
 			const id = headers[ i ].getAttribute( 'aria-describedby' );
 			expect( document.getElementById( id ).textContent ).toMatch(
-				/Finish step 1 first/
+				/finish step 1 first/i
 			);
 			expect( headers[ i ].textContent ).toMatch( /Locked/ );
 		}
@@ -55,7 +55,7 @@ describe( 'setup checklist frame', () => {
 		[ 5, 6 ].forEach( ( i ) => {
 			const id = headers[ i ].getAttribute( 'aria-describedby' );
 			expect( document.getElementById( id ).textContent ).toMatch(
-				/Connect Google \(step 2\)/
+				/connect Google \(step 2\)/i
 			);
 		} );
 	} );
@@ -80,6 +80,32 @@ describe( 'setup checklist frame', () => {
 				.getByRole( 'button', { name: /^2/ } )
 				.getAttribute( 'aria-expanded' )
 		).toBe( 'true' );
+	} );
+
+	it( 'DQ-11: rows carry a subtitle, a pill chip and muted locked rows', async () => {
+		mockRoutes( { 'GET /onboarding': onboarding( { consent: true } ) } );
+		const { container } = renderWith( Setup );
+		await screen.findAllByText( '1 of 7 steps done' );
+		const rows = container.querySelectorAll( '.bbai-task' );
+		expect( rows[ 1 ].querySelector( '.bbai-task__sub' ).textContent ).toBe(
+			'Site Kit, sign in, service account or CSV'
+		);
+		expect( rows[ 0 ].querySelector( '.is-done' ) ).toBeTruthy();
+		expect(
+			rows[ 1 ].querySelector( '.bbai-task__chip.is-todo' )
+		).toBeTruthy();
+		expect( rows[ 5 ].classList.contains( 'is-locked' ) ).toBe( true );
+		expect(
+			rows[ 5 ].querySelector( '.bbai-task__sub' ).textContent
+		).toMatch( /^Locked:/ );
+		expect( rows[ 1 ].classList.contains( 'is-locked' ) ).toBe( false );
+		expect(
+			container.querySelectorAll( '.bbai-task__reason' )
+		).toHaveLength( 0 );
+		expect(
+			container.querySelectorAll( '.bbai-task__chevron' )
+		).toHaveLength( 7 );
+		expect( await axe( container ) ).toHaveNoViolations();
 	} );
 
 	it( 'DQ-12: a done step is never shown as Locked; chips agree with the count', async () => {
