@@ -213,6 +213,65 @@ final class FreemiusClient implements LicenseClient {
 	}
 
 	/**
+	 * Whether the SDK offers the free trial now: the product has a trial plan, the site has not used one
+	 * and has no paid licence (WP-20c, LIC-044). False without the SDK.
+	 *
+	 * @return bool
+	 */
+	public function trial_available(): bool {
+		return (bool) $this->call(
+			static function ( $fs ) {
+				return (bool) $fs->has_trial_plan() && ! $fs->is_trial() && ! $fs->is_trial_utilized() && ! $fs->is_paying();
+			},
+			false
+		);
+	}
+
+	/**
+	 * The SDK's start-trial address (empty without the SDK). Billing pages are Freemius's.
+	 *
+	 * @return string
+	 */
+	public function trial_url(): string {
+		return (string) $this->call(
+			static function ( $fs ) {
+				return (string) $fs->get_trial_url();
+			},
+			''
+		);
+	}
+
+	/**
+	 * The SDK's account page address (LIC-042; empty without the SDK).
+	 *
+	 * @return string
+	 */
+	public function account_url(): string {
+		return (string) $this->call(
+			static function ( $fs ) {
+				return (string) $fs->get_account_url();
+			},
+			''
+		);
+	}
+
+	/**
+	 * Licence renewal date (GMT, `Y-m-d H:i:s`), null for a lifetime licence or none.
+	 *
+	 * @return string|null
+	 */
+	public function renews_gmt(): ?string {
+		$v = $this->call(
+			function ( $fs ) {
+				$lic = $this->license( $fs );
+				return is_object( $lic ) && ! empty( $lic->expiration ) ? (string) $lic->expiration : null;
+			},
+			null
+		);
+		return is_string( $v ) && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}/', $v ) ? substr( $v, 0, 19 ) : null;
+	}
+
+	/**
 	 * Whether any call failed (SDK threw).
 	 *
 	 * @return bool

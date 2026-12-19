@@ -215,6 +215,46 @@ final class Refresh {
 	}
 
 	/**
+	 * The plan-change toast once per user (LIC-070: one toast on the next BuddyBot page load, no polling).
+	 * The users who were shown it are kept inside the toast option, so a new plan change starts afresh and
+	 * uninstall already removes it.
+	 *
+	 * @param string $label   Plan label of the new plan.
+	 * @param int    $user_id User id.
+	 * @return array|null
+	 */
+	public static function toast_once( string $label, int $user_id ): ?array {
+		$toast = self::toast( $label );
+		if ( null === $toast || $user_id <= 0 ) {
+			return null;
+		}
+		$t    = get_option( self::TOAST_OPTION, array() );
+		$seen = is_array( $t ) && isset( $t['seen'] ) && is_array( $t['seen'] ) ? array_map( 'intval', $t['seen'] ) : array();
+		if ( in_array( $user_id, $seen, true ) ) {
+			return null;
+		}
+		self::mark_toast_seen( $user_id );
+		return $toast;
+	}
+
+	/**
+	 * Records that a user has seen (or caused) the current plan-change toast.
+	 *
+	 * @param int $user_id User id.
+	 * @return void
+	 */
+	public static function mark_toast_seen( int $user_id ): void {
+		$t = get_option( self::TOAST_OPTION, array() );
+		if ( ! is_array( $t ) || empty( $t['to'] ) || $user_id <= 0 ) {
+			return;
+		}
+		$seen      = isset( $t['seen'] ) && is_array( $t['seen'] ) ? array_map( 'intval', $t['seen'] ) : array();
+		$seen[]    = $user_id;
+		$t['seen'] = array_values( array_unique( $seen ) );
+		update_option( self::TOAST_OPTION, $t, false );
+	}
+
+	/**
 	 * Whether a paid licence is registered without premium code (free zip buyers; LIC-039).
 	 *
 	 * @return bool

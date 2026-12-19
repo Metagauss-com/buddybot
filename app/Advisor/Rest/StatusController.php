@@ -11,6 +11,8 @@ namespace BuddyBot\Advisor\Rest;
 use BuddyBot\Advisor\Bootstrap;
 use BuddyBot\Advisor\Cli\Commands;
 use BuddyBot\Advisor\Http\ConsentGate;
+use BuddyBot\Advisor\Licensing\FreemiusClient;
+use BuddyBot\Advisor\Licensing\Plans_Payload;
 use BuddyBot\Advisor\Pipeline\Candidate_Builder;
 use BuddyBot\Advisor\Pipeline\Eligibility;
 use BuddyBot\Advisor\Providers\Budget_Guard;
@@ -53,6 +55,7 @@ final class StatusController {
 		'status'          => array( 'GET', '/status', Capabilities::REVIEW, false, array( 300, 60 ), 'status', 'Status' ),
 		'budget'          => array( 'GET', '/budget', Capabilities::MANAGE, false, array( 120, 60 ), 'budget', 'Budget' ),
 		'entitlements'    => array( 'GET', '/entitlements', Capabilities::MANAGE, false, array( 60, 60 ), 'entitlements', 'Entitlements' ),
+		'ent_refresh'     => array( 'POST', '/entitlements/refresh', Capabilities::MANAGE, true, array( 6, 3600 ), 'entitlements_refresh', 'EntRefresh' ),
 		'onboarding'      => array( 'GET', '/onboarding', Capabilities::MANAGE, false, array( 120, 60 ), 'onboarding', 'Onboarding' ),
 		'onboarding_task' => array( 'POST', '/onboarding/(?P<task>voice|budget|finish)', Capabilities::MANAGE, true, array( 30, 60 ), 'onboarding_task', 'Onboarding' ),
 		'consent_preview' => array( 'GET', '/consent/preview', Capabilities::MANAGE, false, array( 30, 60 ), 'consent_preview', 'ConsentPreview' ),
@@ -198,20 +201,80 @@ final class StatusController {
 	 * @return array
 	 */
 	public static function entitlements() {
-		$ent = self::service( 'entitlements' );
-		$s   = null === $ent ? array() : $ent->snapshot();
+		$ent    = self::service( 'entitlements' );
+		$s      = null === $ent ? array() : $ent->snapshot();
+		$client = self::license_client();
+		$plan   = (string) ( $s['plan'] ?? '' );
 		return array(
-			'plan'            => (string) ( $s['plan'] ?? '' ),
+			'plan'            => $plan,
 			'label'           => (string) ( $s['label'] ?? '' ),
 			'is_trial'        => (bool) ( $s['is_trial'] ?? false ),
 			'trial_ends_gmt'  => $s['trial_ends_gmt'] ?? null,
+			'source'          => (string) ( $s['source']['type'] ?? '' ),
 			'limits'          => $s['limits'] ?? array(),
 			'usage'           => $s['usage'] ?? array(),
+			'week_pace'       => null === $ent ? array() : $ent->usage( 'suggestions_week' )->to_array(), // WP-20c: the Plans screen pace meter.
 			'upgrade_url'     => esc_url_raw( (string) apply_filters( 'bbai_upgrade_url', '' ) ),
 			// WP-20a: paid licence without the premium code (free zip), and the plan-change toast source (LIC-070).
 			'premium_missing' => \BuddyBot\Advisor\Licensing\Refresh::premium_missing(),
-			'plan_toast'      => \BuddyBot\Advisor\Licensing\Refresh::toast( (string) ( $s['label'] ?? '' ) ),
+			'plan_toast'      => \BuddyBot\Advisor\Licensing\Refresh::toast_once( (string) ( $s['label'] ?? '' ), get_current_user_id() ),
+			// WP-20c: the Plans screen and the plan meter.
+			'plans'           => Plans_Payload::plans( $plan ),
+			'trial'           => self::trial( $client ),
+			'account_url'     => null === $client ? '' : esc_url_raw( $client->account_url() ),
+			'licence'         => array( 'renews_gmt' => null === $client ? null : $client->renews_gmt() ),
 		);
+	}
+
+	/**
+	 * POST /entitlements/refresh: "Check licence again" (LIC-043). Same path as the daily task and the CLI.
+	 * No payload is read; the answer says whether the plan changed.
+	 *
+	 * @return array{plan:string,label:string,changed:bool}
+	 */
+	public static function entitlements_refresh() {
+		$ent = self::service( 'entitlements' );
+		$old = null === $ent ? '' : $ent->plan_key();
+		\BuddyBot\Advisor\Licensing\Refresh::run();
+		$new     = null === $ent ? '' : $ent->plan_key();
+		$changed = $old !== $new;
+		if ( $changed ) {
+			// This user sees the change in the answer; no second toast on the next load.
+			\BuddyBot\Advisor\Licensing\Refresh::mark_toast_seen( get_current_user_id() );
+		}
+		return array(
+			'plan'    => $new,
+			'label'   => null === $ent ? '' : $ent->plan_label(),
+			'changed' => $changed,
+		);
+	}
+
+	/**
+	 * The trial block: available only when the SDK says so (LIC-044).
+	 *
+	 * @param FreemiusClient|null $client Client.
+	 * @return array
+	 */
+	private static function trial( $client ): array {
+		$avail = null !== $client && $client->trial_available();
+		return array(
+			'available' => $avail,
+			'url'       => $avail ? esc_url_raw( $client->trial_url() ) : '',
+			// OWNER APPROVAL NEEDED (Manvir Badwal, D-142): the trial wording below is a placeholder from SRS 11 10.1 and
+			// 09b S10 (u.trial). It is sent only when the SDK says the trial is available. Replace once approved.
+			'label'     => $avail ? __( 'Start the free 14-day Pro trial', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) : '',
+			'note'      => $avail ? __( 'Try Pro free for 14 days. No card needed.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' ) : '',
+		);
+	}
+
+	/**
+	 * The licence client, or null when the module has none (tests, no SDK).
+	 *
+	 * @return \BuddyBot\Advisor\Licensing\FreemiusClient|null
+	 */
+	private static function license_client() {
+		$c = self::service( 'license.client' );
+		return $c instanceof FreemiusClient ? $c : null;
 	}
 
 	/**

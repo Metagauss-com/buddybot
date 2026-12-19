@@ -1,0 +1,151 @@
+<?php
+namespace BuddyBot\Advisor\Tests\Integration;
+
+use BuddyBot\Advisor\Bootstrap;
+use BuddyBot\Advisor\Licensing\FreemiusClient;
+use BuddyBot\Advisor\Licensing\FreemiusSdk;
+use BuddyBot\Advisor\Licensing\Plans_Payload;
+use BuddyBot\Advisor\Licensing\Refresh;
+use BuddyBot\Advisor\Rest\StatusController;
+use BuddyBot\Advisor\Storage\Migrator;
+use BuddyBot\Advisor\Support\Clock;
+use BuddyBot\Advisor\Tests\Doubles\FakeFreemiusSdk;
+
+require_once dirname( __DIR__ ) . '/Doubles/FakeFreemiusSdk.php';
+require_once __DIR__ . '/RestTestCase.php';
+
+/**
+ * Plans payload and licence refresh route (WP-20c): `plans[]`, trial, account link, masked key,
+ * POST /entitlements/refresh guards, the once-per-user plan toast.
+ *
+ * @covers-req LIC-042
+ * @covers-req LIC-043
+ * @covers-req LIC-044
+ * @covers-req LIC-070
+ * @covers-req LIC-083
+ */
+class PlansRouteTest extends RestTestCase {
+
+	const T0 = 1798761600; // 2027-01-01 00:00:00 UTC.
+
+	/** @var FakeFreemiusSdk */
+	private $sdk;
+
+	public function set_up() {
+		parent::set_up();
+		wp_set_current_user( $this->admin );
+		$this->assertTrue( Migrator::ensure() );
+		Clock::freeze( self::T0 );
+		$this->sdk = new FakeFreemiusSdk( 'free' );
+		FreemiusClient::reset_for_tests();
+		FreemiusSdk::reset_for_tests();
+		FreemiusSdk::set_factory_for_tests( fn() => $this->sdk );
+		Bootstrap::reset_for_tests();
+		Bootstrap::run( 'admin' );
+	}
+
+	public function tear_down() {
+		FreemiusSdk::set_factory_for_tests( null );
+		FreemiusSdk::reset_for_tests();
+		Bootstrap::reset_for_tests();
+		Bootstrap::run( 'front' );
+		delete_option( 'bbai_plan_snapshot' );
+		delete_option( Refresh::TOAST_OPTION );
+		parent::tear_down();
+	}
+
+	public function test_plans_come_from_plans_php_without_ids_or_prices() {
+		$ent   = $this->req( 'GET', '/entitlements' )->get_data();
+		$plans = $ent['plans'];
+		$this->assertSame( array( 'free', 'plus', 'pro', 'agency' ), array_column( $plans, 'plan' ) );
+		$this->assertSame( array( 'BuddyBot Free', 'BuddyBot Plus', 'BuddyBot Pro', 'BuddyBot Agency' ), array_column( $plans, 'label' ) );
+		$this->assertSame( array( true, false, false, false ), array_column( $plans, 'current' ) );
+		$this->assertSame( 10, $plans[0]['suggestions_per_month'] );
+		$this->assertSame( 1000, $plans[3]['suggestions_per_month'] );
+		$this->assertSame( array( 'content_decay' => false, 'cannibalisation' => false, 'yoy' => false ), $plans[0]['detectors'] );
+		$this->assertTrue( $plans[2]['detectors']['yoy'] );
+		$this->assertSame( 3, $ent['week_pace']['limit'], 'week pace meter for the Plans screen' );
+		$this->assertSame( 0, $ent['week_pace']['used'] );
+		$json = wp_json_encode( $ent );
+		$this->assertSame( 0, preg_match( '/\b(?:86342|86347|86349|86351)\b/', $json ), 'no plan ids' );
+		$this->assertFalse( Plans_Payload::PRICES_APPROVED );
+		foreach ( $plans as $p ) {
+			$this->assertNull( $p['price_usd_year'], 'no price before the owner approves display prices' );
+		}
+	}
+
+	public function test_trial_account_url_and_licence_follow_the_sdk() {
+		$ent = $this->req( 'GET', '/entitlements' )->get_data();
+		$this->assertTrue( $ent['trial']['available'] );
+		$this->assertStringContainsString( 'trial=true', $ent['trial']['url'] );
+		$this->assertNotSame( '', $ent['trial']['label'] );
+		$this->assertStringContainsString( 'page=bbai-account', $ent['account_url'] );
+		$this->assertNull( $ent['licence']['renews_gmt'], 'no licence on free' );
+
+		$this->sdk->state = 'pro';
+		$ent              = $this->req( 'GET', '/entitlements' )->get_data();
+		$this->assertFalse( $ent['trial']['available'], 'paying site: no trial' );
+		$this->assertSame( '', $ent['trial']['label'] );
+		$this->assertArrayNotHasKey( 'key_masked', $ent['licence'], 'the key is never read' );
+		$this->assertSame( '2027-12-31 00:00:00', $ent['licence']['renews_gmt'] );
+
+		$this->sdk->state        = 'free';
+		$this->sdk->trial_unused = false;
+		$this->assertFalse( $this->req( 'GET', '/entitlements' )->get_data()['trial']['available'], 'trial already used' );
+	}
+
+	public function test_trial_and_sdk_absent() {
+		FreemiusSdk::set_factory_for_tests( null );
+		FreemiusSdk::reset_for_tests();
+		Bootstrap::reset_for_tests();
+		Bootstrap::run( 'admin' );
+		$ent = $this->req( 'GET', '/entitlements' )->get_data();
+		$this->assertFalse( $ent['trial']['available'] );
+		$this->assertSame( '', $ent['account_url'] );
+		$this->assertCount( 4, $ent['plans'], 'the table still renders without the SDK' );
+	}
+
+	public function test_refresh_guards() {
+		$res = $this->req( 'POST', '/entitlements/refresh', null, false );
+		$this->assertSame( 403, $res->get_status(), 'no nonce' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'author' ) ) );
+		$this->assertSame( 403, $this->req( 'POST', '/entitlements/refresh' )->get_status(), 'reviewer' );
+		wp_set_current_user( 0 );
+		$this->assertContains( $this->req( 'POST', '/entitlements/refresh', null, false )->get_status(), array( 401, 403 ) );
+	}
+
+	public function test_refresh_answers_plan_and_changed_and_limits_to_six_an_hour() {
+		$res = $this->req( 'POST', '/entitlements/refresh' );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( array( 'plan' => 'free', 'label' => 'BuddyBot Free', 'changed' => false ), $res->get_data() );
+
+		$this->sdk->state = 'pro';
+		$res              = $this->req( 'POST', '/entitlements/refresh' );
+		$this->assertSame( array( 'plan' => 'pro', 'label' => 'BuddyBot Pro', 'changed' => true ), $res->get_data() );
+		$this->assertNull( $this->req( 'GET', '/entitlements' )->get_data()['plan_toast'], 'the user who clicked does not get a second toast' );
+
+		for ( $i = 3; $i <= 6; $i++ ) {
+			$this->assertSame( 200, $this->req( 'POST', '/entitlements/refresh' )->get_status(), "call $i" );
+		}
+		$res = $this->req( 'POST', '/entitlements/refresh' );
+		$this->assertSame( 429, $res->get_status(), '7th call in an hour' );
+		$this->assertSame( 'bbai_rate_limited', $this->code( $res ) );
+		$this->assertSame( array( 6, 3600 ), StatusController::ROUTES['ent_refresh'][4] );
+		Clock::freeze( self::T0 + 3601 );
+		$this->assertSame( 200, $this->req( 'POST', '/entitlements/refresh' )->get_status() );
+	}
+
+	public function test_plan_toast_shows_once_per_user() {
+		$this->sdk->state = 'pro';
+		Refresh::run();
+		$first = $this->req( 'GET', '/entitlements' )->get_data()['plan_toast'];
+		$this->assertSame( 'Plan updated to BuddyBot Pro', $first['message'] );
+		$this->assertNull( $this->req( 'GET', '/entitlements' )->get_data()['plan_toast'], 'once for this user' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertNotNull( $this->req( 'GET', '/entitlements' )->get_data()['plan_toast'], 'another user still gets it' );
+		$this->sdk->state = 'agency';
+		Refresh::run();
+		wp_set_current_user( $this->admin );
+		$this->assertSame( 'Plan updated to BuddyBot Agency', $this->req( 'GET', '/entitlements' )->get_data()['plan_toast']['message'], 'a new change starts afresh' );
+	}
+}

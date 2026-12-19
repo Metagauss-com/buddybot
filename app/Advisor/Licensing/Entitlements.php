@@ -158,7 +158,18 @@ final class Entitlements implements Entitlement {
 	 * @return string
 	 */
 	public function plan_label(): string {
-		switch ( $this->plan_key() ) {
+		return self::label_for( $this->plan_key() );
+	}
+
+	/**
+	 * Translated label of any plan key (WP-20c: the plans table reads every label here, so no plan name is
+	 * written anywhere else).
+	 *
+	 * @param string $key Plan key (free|plus|pro|agency).
+	 * @return string
+	 */
+	public static function label_for( string $key ): string {
+		switch ( $key ) {
 			case 'plus':
 				/* translators: Name of the paid plan "Plus". */
 				return __( 'BuddyBot Plus', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
@@ -244,7 +255,7 @@ final class Entitlements implements Entitlement {
 	/**
 	 * Usage of a meter in its window (site timezone). Unknown meter: unlimited, warning.
 	 *
-	 * @param string $meter suggestions|new_posts|runs.
+	 * @param string $meter suggestions|new_posts|runs|suggestions_week.
 	 * @return Usage
 	 */
 	public function usage( string $meter ): Usage {
@@ -255,6 +266,10 @@ final class Entitlements implements Entitlement {
 				$used              = 'suggestions' === $meter ? $this->usage->suggestions_between( $from, self::FAR_FUTURE ) : $this->usage->new_posts_between( $from, self::FAR_FUTURE );
 				$limit             = (int) $this->limit( 'suggestions' === $meter ? 'suggestions_per_month' : 'new_posts_per_month' );
 				return Usage::make( $meter, $used, $limit, $from, $to );
+			}
+			if ( 'suggestions_week' === $meter ) { // WP-20c: pace meter shown on the Plans screen; not reserved here.
+				list( $from, $to ) = Windows::week( $now );
+				return Usage::make( $meter, $this->usage->suggestions_between( $from, self::FAR_FUTURE ), (int) $this->limit( 'suggestions_per_week_pace' ), $from, $to );
 			}
 			if ( 'runs' === $meter ) {
 				$hours = (int) $this->limit( 'runs_min_interval_hours' );

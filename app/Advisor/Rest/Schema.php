@@ -324,6 +324,17 @@ final class Schema {
 				'upgrade_url'     => $str,
 				'premium_missing' => $bool,
 				'plan_toast'      => $obj,
+				'source'          => $str,
+				'week_pace'       => $obj,
+				'plans'           => $arr,
+				'trial'           => $obj,
+				'account_url'     => $str,
+				'licence'         => $obj,
+			),
+			'EntRefresh'     => array(
+				'plan'    => $str,
+				'label'   => $str,
+				'changed' => $bool,
 			),
 			'Onboarding'     => array(
 				'tasks'          => $arr,

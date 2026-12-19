@@ -99,12 +99,44 @@ final class FakeFreemiusSdk {
 	public function _get_license() { // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore -- SDK method name.
 		$this->tick();
 		if ( in_array( $this->state, array( 'plus', 'pro', 'agency', 'paid_without_premium_code' ), true ) ) {
-			return (object) array(
-				'id'    => 990010,
-				'quota' => 'agency' === $this->state ? 25 : 1,
-			);
+			return new class( 'agency' === $this->state ? 25 : 1 ) {
+				public $id         = 990010;
+				public $quota;
+				public $expiration = '2027-12-31 00:00:00';
+				public function __construct( $quota ) {
+					$this->quota = $quota;
+				}
+			};
 		}
 		return false;
+	}
+
+	/** @var bool Set false to model a used trial. */
+	public $trial_unused = true;
+
+	public function has_trial_plan() {
+		$this->tick();
+		return true;
+	}
+
+	public function is_trial_utilized() {
+		$this->tick();
+		return ! $this->trial_unused || 'trial_ended' === $this->state;
+	}
+
+	public function is_paying() {
+		$this->tick();
+		return in_array( $this->state, array( 'plus', 'pro', 'agency', 'paid_without_premium_code' ), true );
+	}
+
+	public function get_trial_url() {
+		$this->tick();
+		return 'https://example.test/wp-admin/admin.php?page=bbai-pricing&trial=true';
+	}
+
+	public function get_account_url() {
+		$this->tick();
+		return 'https://example.test/wp-admin/admin.php?page=bbai-account';
 	}
 
 	public function get_upgrade_url() {
