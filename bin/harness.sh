@@ -98,8 +98,8 @@ fi
 
 # 6b free tree (WP-20b): strip the premium code, lint it, run the unit suite on it, scan it (LIC-038)
 FREE_ROOT="$TMP/free"; FREE_SLUG="buddybot-ai-custom-ai-assistant-and-chat-agent"; mkdir -p "$FREE_ROOT"
-if BBAI_FREE_OUT="$FREE_ROOT" BBAI_TOOLS="$TOOLS" PHP_BIN="$PHP_BIN" bin/check-free-build.sh > "$TMP/free-build.txt" 2>&1 && PHP_BIN="$PHP_BIN" bin/scan-free-zip.sh "$FREE_ROOT/$FREE_SLUG" > "$TMP/free-scan.txt" 2>&1; then
-	record free pass "$(grep -E '^check-free-build: advisor suite' "$TMP/free-build.txt" | tail -1 | sed 's/^check-free-build: //'); $(tail -1 "$TMP/free-scan.txt")"
+if BBAI_FREE_OUT="$FREE_ROOT" BBAI_TOOLS="$TOOLS" PHP_BIN="$PHP_BIN" bin/check-free-build.sh > "$TMP/free-build.txt" 2>&1 && PHP_BIN="$PHP_BIN" bin/scan-free-zip.sh "$FREE_ROOT/$FREE_SLUG" > "$TMP/free-scan.txt" 2>&1 && "$PHP_BIN" bin/readme-external-services.php --check >> "$TMP/free-scan.txt" 2>&1; then
+	record free pass "$(grep -E '^check-free-build: advisor suite' "$TMP/free-build.txt" | tail -1 | sed 's/^check-free-build: //'); $(grep -E '^scan-free:' "$TMP/free-scan.txt" | tail -1); $(grep -E '^readme-external-services:' "$TMP/free-scan.txt" | tail -1 | sed 's/^readme-external-services: //')"
 else
 	record free fail "free tree build or scan failed"; tail -30 "$TMP/free-build.txt"; tail -30 "$TMP/free-scan.txt" 2>/dev/null
 fi

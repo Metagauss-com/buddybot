@@ -96,22 +96,61 @@ Yes. Define `BBAI_DISABLE` as true in wp-config.php, or return false from the `b
 
 == External services ==
 
-BuddyBot connects to external services only after a site administrator has accepted the consent screen and connected a service. Nothing is sent on activation, on upgrade or on uninstall.
+BuddyBot is optional. It makes no external requests until a site administrator accepts the consent screen and connects a service. Nothing is sent on activation, on upgrade or on uninstall. You choose which of the services below to use.
 
-= OpenAI =
-Used to generate content suggestions when you connect an OpenAI API key. Sent: the text of the posts or pages you choose to analyse (titles, content excerpts, URLs and the metrics you allow), plus your instructions; sent each time a suggestion run starts. Terms: https://openai.com/policies/terms-of-use/ Privacy: https://openai.com/policies/privacy-policy/
+When BuddyBot sends post text to an AI service, it sends post titles, URLs, excerpts or selected post content (depending on the "what to send" setting), search performance numbers for those pages and the instructions BuddyBot writes. Your API key is sent in the request header. Comments, visitor data such as IP addresses, user accounts and emails, orders, and draft and private posts are not sent.
 
-= Anthropic (Claude) =
-Used to generate content suggestions when you connect an Anthropic API key. Sent: the same data as above, each time a suggestion run starts. Terms: https://www.anthropic.com/legal/commercial-terms Privacy: https://www.anthropic.com/legal/privacy
+= Anthropic (Claude API) =
+* What it is: an AI service that analyses your posts and drafts suggested edits, when you connect an Anthropic API key.
+* What is sent: the data described above, to api.anthropic.com.
+* When: only after you accept the consent screen and connect the key, when you click Test connection, Run or Regenerate, or when a scheduled run you turned on starts.
+* Service: https://www.anthropic.com
+* Terms: https://www.anthropic.com/legal/commercial-terms
+* Privacy: https://www.anthropic.com/legal/privacy
 
-= Google Gemini =
-Used to generate content suggestions when you connect a Google Gemini API key. Sent: the same data as above, each time a suggestion run starts. Terms: https://ai.google.dev/gemini-api/terms Privacy: https://policies.google.com/privacy
+= OpenAI API =
+* What it is: an AI service that analyses your posts and drafts suggested edits, when you connect an OpenAI API key.
+* What is sent: the data described above, to api.openai.com.
+* When: only after you accept the consent screen and connect the key, when you click Test connection, Run or Regenerate, or when a scheduled run you turned on starts.
+* Service: https://openai.com/api/
+* Terms: https://openai.com/policies/business-terms/
+* Privacy: https://openai.com/policies/privacy-policy/
 
-= OpenAI-compatible endpoints =
-Used when you enter the address of an OpenAI-compatible service yourself. Sent: the same data as above, to the address you enter, each time a suggestion run starts. The terms and privacy policy of the service you choose apply.
+= Google Gemini API =
+* What it is: an AI service that analyses your posts and drafts suggested edits, when you connect a Google Gemini API key. Use a key from an account with billing turned on: Google may use data sent with free-tier keys to improve its products.
+* What is sent: the data described above, to generativelanguage.googleapis.com.
+* When: only after you accept the consent screen and connect the key, when you click Test connection, Run or Regenerate, or when a scheduled run you turned on starts.
+* Service: https://ai.google.dev
+* Terms: https://ai.google.dev/gemini-api/terms
+* Privacy: https://policies.google.com/privacy
 
-= Google Search Console =
-Used to read search performance data (queries, clicks, impressions, positions per page) for your own site, through the Site Kit by Google plugin or a service account you provide. Sent: your site address and the date range requested, when data is refreshed. Terms: https://policies.google.com/terms Privacy: https://policies.google.com/privacy
+= An OpenAI-compatible service you configure (for example OpenRouter, Groq or a local Ollama server) =
+* What it is: any AI service that accepts OpenAI-style requests, at the address you enter yourself.
+* What is sent: the data described above, to the address you enter, together with your API key and any extra headers you add. BuddyBot can't list the terms of an address you choose, so check the terms and privacy policy of that service. A local server receives the data on your own network only.
+* When: only after you accept the consent screen and save the address, when you click Test connection, Run or Regenerate, or when a scheduled run you turned on starts.
+* Terms and privacy: the terms and privacy policy of the service you use apply.
+
+= WordPress AI Client and Connectors (WordPress 7.0 and later, optional) =
+* What it is: the AI connection built into WordPress, if you choose it instead of a key in BuddyBot.
+* What is sent: the data described above, to the provider you connected under Settings > Connectors. BuddyBot makes no request of its own to that provider.
+* When: only after you accept the consent screen and choose this connection, and only when a run or test starts.
+* Terms and privacy: the terms and privacy policy of the service you use apply.
+
+= Google Search Console API and Google Analytics Data API =
+* What it is: Google services that provide search and traffic numbers for your own site.
+* What is sent: your Google authorisation (through Site Kit by Google or a service account you provide) and a request for report data for your own site. When you use a service account, BuddyBot sends a signed token request to oauth2.googleapis.com and report requests to www.googleapis.com (Search Console), analyticsdata.googleapis.com and analyticsadmin.googleapis.com (Google Analytics). No post content is sent to Google by this feature. Site Kit calls run inside WordPress, and Site Kit talks to Google under its own disclosure. CSV upload makes no external request.
+* When: only after you accept the consent screen and connect Google, when you click Connect or Refresh data, or when a scheduled refresh you turned on runs.
+* Service: https://developers.google.com/webmaster-tools
+* Terms: https://developers.google.com/terms
+* Privacy: https://policies.google.com/privacy
+
+= Freemius (licensing and optional usage data) =
+* What it is: the licensing service BuddyBot uses for its plans. The Freemius SDK is included in the plugin.
+* What is sent: nothing, until you opt in on the Freemius screen or enter a licence key. After that: your site address, the WordPress, PHP and BuddyBot versions, and the licence key when you activate or check a licence. Your name and email address are sent only if you opt in. If you skip the opt-in, nothing is sent. If you submit the feedback form shown when you deactivate the plugin, your answer is sent.
+* When: when you opt in, activate or check a licence, change plan, or deactivate the plugin and submit the feedback form, and in the daily licence check after you have opted in or activated a licence.
+* Service: https://freemius.com
+* Terms: https://freemius.com/terms/
+* Privacy: https://freemius.com/privacy/
 
 == Source code ==
 
