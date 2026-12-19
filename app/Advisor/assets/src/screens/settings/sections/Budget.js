@@ -10,7 +10,9 @@ import { Button, RangeControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { post } from '../../../api/client';
 import { money } from '../../setup/util';
+import Meter from '../../../shell/Meter';
 import { Select, Text, Toggle, useDraft } from '../fields';
+import Card from '../Card';
 import {
 	QUALITY_STEPS,
 	fieldId,
@@ -127,12 +129,12 @@ function DryRun( { quality } ) {
 	const level = out && out.levels && out.levels[ quality ];
 	return (
 		<div className="bbai-field" data-bbai-tour="budget-estimate">
-			<h3>
+			<h4>
 				{ __(
 					'Dry-run estimate',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-			</h3>
+			</h4>
 			<p className="description">
 				{ __(
 					'See the money range for your next run without spending anything.',
@@ -172,177 +174,233 @@ function DryRun( { quality } ) {
 	);
 }
 
+/**
+ * Meter state (WP-QA-d5, DQ-07): over at or past the monthly limit, warn at or past the warn
+ * percent (80 when unset), else pass. No limit set: off.
+ *
+ * @param {number} spent   Spent this month (micros).
+ * @param {number} cap     Monthly limit (micros).
+ * @param {number} warnPct Warn percent.
+ * @return {string} pass | warn | fail | off.
+ */
+export function meterTone( spent, cap, warnPct ) {
+	if ( ! cap ) {
+		return 'off';
+	}
+	if ( spent >= cap ) {
+		return 'fail';
+	}
+	const pct = warnPct > 0 && warnPct <= 100 ? warnPct : 80;
+	return ( spent / cap ) * 100 >= pct ? 'warn' : 'pass';
+}
+
+function meterToneLabel( tone ) {
+	switch ( tone ) {
+		case 'fail':
+			return __(
+				'Limit reached',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'warn':
+			return __(
+				'Near the limit',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		case 'pass':
+			return __(
+				'Within budget',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+		default:
+			return __(
+				'No limit set',
+				'buddybot-ai-custom-ai-assistant-and-chat-agent'
+			);
+	}
+}
+
 export default function Budget( { ctx } ) {
 	const { value } = useDraft();
 	const spent = Number( ctx.budget.spent_month ) || 0;
 	const cap = Number( value( 'budget.month_cap_micros' ) ) || 0;
 	const runTokens = value( 'budget.run_cap_tokens' );
+	const tone = meterTone( spent, cap, Number( value( 'budget.warn_pct' ) ) );
+	const toneLabel = meterToneLabel( tone );
 	return (
 		<>
-			<h3>
-				{ __(
+			<Card
+				title={ __(
 					'This month',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-			</h3>
-			<p>
-				{ sprintf(
-					/* translators: 1: amount spent, 2: monthly limit. */
-					__(
-						'%1$s of %2$s used on your AI bill this month.',
-						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					),
-					money( spent ),
-					money( cap )
-				) }
-			</p>
-			<h3>
-				{ __(
+				status={ tone }
+				badge={ toneLabel }
+			>
+				<div className={ `bbai-budget-meter is-${ tone }` }>
+					<Meter
+						value={ spent }
+						max={ cap }
+						label={ sprintf(
+							/* translators: 1: amount spent, 2: monthly limit. */
+							__(
+								'%1$s of %2$s used on your AI bill this month.',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+							money( spent ),
+							money( cap )
+						) }
+					/>
+				</div>
+			</Card>
+			<Card
+				title={ __(
 					'Spending limits',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-			</h3>
-			<MoneyCap
-				k="budget.run_cap_micros"
-				label={ __(
-					'Per run (US dollars)',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'A run stops when it reaches this amount.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			/>
-			<MoneyCap
-				k="budget.day_cap_micros"
-				label={ __(
-					'Per day (US dollars)',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'Across all runs in one day.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			/>
-			<div data-bbai-tour="budget-cap">
+			>
 				<MoneyCap
-					k="budget.month_cap_micros"
+					k="budget.run_cap_micros"
 					label={ __(
-						'Per month (US dollars)',
+						'Per run (US dollars)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(
-						'A hard ceiling for the calendar month.',
+						'A run stops when it reaches this amount.',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 				/>
-			</div>
-			<Text
-				k="budget.run_cap_tokens"
-				size="narrow"
-				label={ __(
-					'Per run (tokens)',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ sprintf(
-					/* translators: %s: the same number written short, such as 1.5M. */
-					__(
-						'A token is a small chunk of text. You can type 1500000, 1,500,000 or 1.5M. Now: %s tokens.',
+				<MoneyCap
+					k="budget.day_cap_micros"
+					label={ __(
+						'Per day (US dollars)',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
-					),
-					typeof runTokens === 'number'
-						? formatTokens( runTokens )
-						: '-'
-				) }
-				fromValue={ ( v ) =>
-					typeof v === 'number' ? String( v ) : ( v ?? '' )
-				}
-				toValue={ ( v ) => {
-					const n = parseTokens( v );
-					return n === null ? v : n;
-				} }
-			/>
-			<Text
-				k="budget.warn_pct"
-				size="narrow"
-				type="number"
-				min={ 1 }
-				max={ 100 }
-				label={ __(
-					'Warn me at (percent of a limit)',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'A warning before a spending limit is reached.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				toValue={ ( v ) => ( /^\d+$/.test( v ) ? Number( v ) : v ) }
-			/>
-			<Text
-				k="budget.downgrade_pct"
-				size="narrow"
-				type="number"
-				min={ 1 }
-				max={ 100 }
-				label={ __(
-					'Switch to Economy quality at (percent of a limit)',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'Runs keep going with the cheapest quality level until the limit.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				toValue={ ( v ) => ( /^\d+$/.test( v ) ? Number( v ) : v ) }
-			/>
-			<Toggle
-				k="budget.auto_resume_scheduled"
-				label={ __(
-					'Resume scheduled runs when a new period starts',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			/>
-			<Toggle
-				k="budget.auto_resume_manual"
-				label={ __(
-					'Resume runs you started yourself when a new period starts',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-			/>
-			<Select
-				k="budget.unknown_price_mode"
-				label={ __(
-					'When a price is unknown',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				help={ __(
-					'Some services do not publish prices. BuddyBot can count tokens instead, or stop.',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }
-				options={ [
-					{
-						value: 'tokens',
-						label: __(
-							'Count tokens against the token limit',
+					) }
+					help={ __(
+						'Across all runs in one day.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				/>
+				<div data-bbai-tour="budget-cap">
+					<MoneyCap
+						k="budget.month_cap_micros"
+						label={ __(
+							'Per month (US dollars)',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+						help={ __(
+							'A hard ceiling for the calendar month.',
+							'buddybot-ai-custom-ai-assistant-and-chat-agent'
+						) }
+					/>
+				</div>
+				<Text
+					k="budget.run_cap_tokens"
+					size="narrow"
+					label={ __(
+						'Per run (tokens)',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ sprintf(
+						/* translators: %s: the same number written short, such as 1.5M. */
+						__(
+							'A token is a small chunk of text. You can type 1500000, 1,500,000 or 1.5M. Now: %s tokens.',
 							'buddybot-ai-custom-ai-assistant-and-chat-agent'
 						),
-					},
-					{
-						value: 'block',
-						label: __(
-							'Do not run',
-							'buddybot-ai-custom-ai-assistant-and-chat-agent'
-						),
-					},
-				] }
-			/>
-			<h3>
-				{ __(
+						typeof runTokens === 'number'
+							? formatTokens( runTokens )
+							: '-'
+					) }
+					fromValue={ ( v ) =>
+						typeof v === 'number' ? String( v ) : ( v ?? '' )
+					}
+					toValue={ ( v ) => {
+						const n = parseTokens( v );
+						return n === null ? v : n;
+					} }
+				/>
+				<Text
+					k="budget.warn_pct"
+					size="narrow"
+					type="number"
+					min={ 1 }
+					max={ 100 }
+					label={ __(
+						'Warn me at (percent of a limit)',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'A warning before a spending limit is reached.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					toValue={ ( v ) => ( /^\d+$/.test( v ) ? Number( v ) : v ) }
+				/>
+				<Text
+					k="budget.downgrade_pct"
+					size="narrow"
+					type="number"
+					min={ 1 }
+					max={ 100 }
+					label={ __(
+						'Switch to Economy quality at (percent of a limit)',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'Runs keep going with the cheapest quality level until the limit.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					toValue={ ( v ) => ( /^\d+$/.test( v ) ? Number( v ) : v ) }
+				/>
+				<Toggle
+					k="budget.auto_resume_scheduled"
+					label={ __(
+						'Resume scheduled runs when a new period starts',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				/>
+				<Toggle
+					k="budget.auto_resume_manual"
+					label={ __(
+						'Resume runs you started yourself when a new period starts',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+				/>
+				<Select
+					k="budget.unknown_price_mode"
+					label={ __(
+						'When a price is unknown',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					help={ __(
+						'Some services do not publish prices. BuddyBot can count tokens instead, or stop.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					) }
+					options={ [
+						{
+							value: 'tokens',
+							label: __(
+								'Count tokens against the token limit',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+						},
+						{
+							value: 'block',
+							label: __(
+								'Do not run',
+								'buddybot-ai-custom-ai-assistant-and-chat-agent'
+							),
+						},
+					] }
+				/>
+			</Card>
+			<Card
+				title={ __(
 					'Quality versus cost',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
-			</h3>
-			<Quality />
-			<DryRun quality={ value( 'ui.quality' ) } />
+			>
+				<Quality />
+				<DryRun quality={ value( 'ui.quality' ) } />
+			</Card>
 		</>
 	);
 }

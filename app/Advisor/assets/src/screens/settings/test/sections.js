@@ -4,6 +4,7 @@ import Screen from '../Screen';
 import SECTIONS from '../sections';
 import { mockRoutes, renderWith } from '../../setup/test/helpers';
 import { allowedCadences } from '../sections/Triggers';
+import { meterTone } from '../sections/Budget';
 import { resetTourLoad } from '../../../shell/useTour';
 import { budgetTour, connectTour, settingsTour } from '../tour';
 
@@ -508,5 +509,75 @@ describe( 'settings tours (WP-19e)', () => {
 			name: 'Google connection',
 		} );
 		expect( dialog.textContent ).toContain( 'Step 1 of 2' );
+	} );
+} );
+
+describe( 'form rows and cards (WP-QA-d5)', () => {
+	it( 'meterTone: off without a limit, warn at the warn percent, fail at the limit', () => {
+		expect( meterTone( 5, 0, 80 ) ).toBe( 'off' );
+		expect( meterTone( 10, 100, 80 ) ).toBe( 'pass' );
+		expect( meterTone( 80, 100, 80 ) ).toBe( 'warn' );
+		expect( meterTone( 79, 100, 0 ) ).toBe( 'pass' );
+		expect( meterTone( 80, 100, 0 ) ).toBe( 'warn' );
+		expect( meterTone( 100, 100, 80 ) ).toBe( 'fail' );
+	} );
+
+	it( 'DQ-07: budget shows a meter with the month values and a badge', async () => {
+		routes();
+		const r = await mount( 'budget' );
+		const meter = await screen.findByRole( 'meter' );
+		expect( meter.getAttribute( 'aria-valuenow' ) ).toBe( '1200000' );
+		expect( meter.getAttribute( 'aria-valuemax' ) ).toBe( '30000000' );
+		expect( screen.getByText( 'Within budget' ) ).toBeTruthy();
+		expect(
+			r.container.querySelector( '.bbai-budget-meter.is-pass' )
+		).not.toBeNull();
+		let res;
+		await act( async () => {
+			res = await axe( r.container );
+		} );
+		expect( res ).toHaveNoViolations();
+	} );
+
+	it( 'DQ-07: past the warn percent the meter and badge say so', async () => {
+		routes( { 'GET /budget': { spent_month: 27000000, caps: {} } } );
+		const r = await mount( 'budget' );
+		expect( await screen.findByText( 'Near the limit' ) ).toBeTruthy();
+		expect(
+			r.container.querySelector( '.bbai-budget-meter.is-warn' )
+		).not.toBeNull();
+	} );
+
+	it( 'DQ-05: rows link the label to the control and the help by id', async () => {
+		routes();
+		await mount( 'budget' );
+		const input = await screen.findByLabelText( 'Per month (US dollars)' );
+		const row = input.closest( '.bbai-field--row' );
+		expect( row.classList.contains( 'bbai-field--narrow' ) ).toBe( true );
+		const help = row.querySelector( '.bbai-field__help' );
+		expect( input.getAttribute( 'aria-describedby' ) ).toContain( help.id );
+		expect(
+			row.querySelector( '.components-base-control__label' )
+		).toBeNull();
+	} );
+
+	it( 'DQ-04/06: connections groups are cards with status badges', async () => {
+		routes();
+		await mount( 'conn' );
+		const google = await screen.findByRole( 'region', { name: 'Google' } );
+		expect( google.classList.contains( 'bbai-settings__card' ) ).toBe(
+			true
+		);
+		expect(
+			google.querySelector( '.bbai-badge--pass' ).textContent
+		).toContain( 'Connected' );
+		const ai = screen.getByRole( 'region', { name: 'AI service' } );
+		expect( ai.querySelector( '.bbai-badge--pass' ) ).not.toBeNull();
+		expect(
+			ai.querySelector( '.bbai-settings__actions button' ).textContent
+		).toContain( 'Remove the key ending in wxyz' );
+		expect(
+			screen.getByRole( 'region', { name: 'Access and logging' } )
+		).toBeTruthy();
 	} );
 } );
