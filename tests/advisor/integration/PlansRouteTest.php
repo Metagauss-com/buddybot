@@ -83,11 +83,34 @@ class PlansRouteTest extends RestTestCase {
 		}
 	}
 
-	public function test_trial_account_url_and_licence_follow_the_sdk() {
+	public function test_trial_wording_stays_off_while_the_guard_is_false() {
+		$this->assertFalse( Plans_Payload::TRIAL_APPROVED, 'trial wording needs Manvir approval' );
 		$ent = $this->req( 'GET', '/entitlements' )->get_data();
-		$this->assertTrue( $ent['trial']['available'] );
-		$this->assertStringContainsString( 'trial=true', $ent['trial']['url'] );
-		$this->assertNotSame( '', $ent['trial']['label'] );
+		$this->assertTrue( $this->sdk->has_trial_plan() && ! $this->sdk->is_trial_utilized(), 'the SDK would offer a trial' );
+		$this->assertFalse( $ent['trial']['available'] );
+		$this->assertSame( '', $ent['trial']['url'] );
+		$this->assertSame( '', $ent['trial']['label'] );
+		$this->assertSame( '', $ent['trial']['note'] );
+		$this->assertStringNotContainsString( 'trial', strtolower( $ent['trial']['label'] . $ent['trial']['note'] ) );
+	}
+
+	public function test_trial_wording_shows_when_the_guard_is_flipped_through_the_seam() {
+		$ctl    = new \ReflectionMethod( StatusController::class, 'trial' );
+		$client = new \ReflectionMethod( StatusController::class, 'license_client' );
+		$c      = $client->invoke( null );
+		$this->assertNotNull( $c );
+		$off = $ctl->invoke( null, $c, false );
+		$this->assertFalse( $off['available'] );
+		$this->assertSame( '', $off['label'] );
+		$on = $ctl->invoke( null, $c, true );
+		$this->assertTrue( $on['available'] );
+		$this->assertStringContainsString( 'trial=true', $on['url'] );
+		$this->assertNotSame( '', $on['label'] );
+		$this->assertNotSame( '', $on['note'] );
+	}
+
+	public function test_account_url_and_licence_follow_the_sdk() {
+		$ent = $this->req( 'GET', '/entitlements' )->get_data();
 		$this->assertStringContainsString( 'page=bbai-account', $ent['account_url'] );
 		$this->assertNull( $ent['licence']['renews_gmt'], 'no licence on free' );
 

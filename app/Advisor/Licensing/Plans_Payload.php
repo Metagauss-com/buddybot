@@ -29,6 +29,12 @@ final class Plans_Payload {
 	public const PRICES_APPROVED = false;
 
 	/**
+	 * [OWNER APPROVAL: Manvir] Trial wording stays out of the status payload until this is true (S-1). The
+	 * trial label and note in `StatusController::trial()` are placeholders; flip this only after approval.
+	 */
+	public const TRIAL_APPROVED = false;
+
+	/**
 	 * Rows for the comparison table, in plan order. Features only: no plan carries a numeric usage cap.
 	 *
 	 * @param string $current Current plan key.

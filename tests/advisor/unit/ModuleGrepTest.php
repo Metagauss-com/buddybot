@@ -895,6 +895,8 @@ class ModuleGrepTest extends TestCase {
 		$this->assertStringContainsString( 'OWNER APPROVAL NEEDED', $ctl );
 		$this->assertStringContainsString( "\$avail ? __( 'Start the free 14-day Pro trial'", $ctl );
 		$this->assertFalse( \BuddyBot\Advisor\Licensing\Plans_Payload::PRICES_APPROVED, 'display prices stay off until the owner approves them' );
+		$this->assertFalse( \BuddyBot\Advisor\Licensing\Plans_Payload::TRIAL_APPROVED, 'trial wording stays off until Manvir approves it' );
+		$this->assertStringContainsString( '$approved && null !== $client', $ctl );
 		$this->assertFileExists( $root . '/Licensing/Plans_Payload.php' );
 	}
 

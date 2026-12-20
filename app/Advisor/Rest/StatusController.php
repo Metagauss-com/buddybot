@@ -252,11 +252,15 @@ final class StatusController {
 	/**
 	 * The trial block: available only when the SDK says so (LIC-044).
 	 *
-	 * @param FreemiusClient|null $client Client.
+	 * Off until `Plans_Payload::TRIAL_APPROVED` is true [OWNER APPROVAL: Manvir]; `$approved` is a test seam.
+	 *
+	 * @param FreemiusClient|null $client   Client.
+	 * @param bool|null           $approved Override of the approval constant (tests only).
 	 * @return array
 	 */
-	private static function trial( $client ): array {
-		$avail = null !== $client && $client->trial_available();
+	private static function trial( $client, ?bool $approved = null ): array {
+		$approved = $approved ?? \BuddyBot\Advisor\Licensing\Plans_Payload::TRIAL_APPROVED;
+		$avail    = $approved && null !== $client && $client->trial_available();
 		return array(
 			'available' => $avail,
 			'url'       => $avail ? esc_url_raw( $client->trial_url() ) : '',
