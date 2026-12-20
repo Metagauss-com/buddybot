@@ -1,6 +1,6 @@
 /**
  * Triggers (section id `trig`). `schedule` {cadence, weekday, hour}: every cadence is offered on every
- * plan (no plan limits how often BuddyBot runs). Publish/update only mark posts for the next run: text.
+ * plan (the plan does not restrict how often BuddyBot runs). Publish/update only mark posts for the next run: text.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { Select, hourOptions, useDraft } from '../fields';

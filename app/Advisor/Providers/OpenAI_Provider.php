@@ -20,7 +20,7 @@ final class OpenAI_Provider extends Http_Adapter {
 	public const BASE_URL = 'https://api.openai.com';
 
 	/**
-	 * 429 error codes that mean credit, quota or spend limit (developers.openai.com error codes, 2026-12-17).
+	 * 429 error codes that mean credit, usage or spend limit (developers.openai.com error codes, 2026-12-17).
 	 */
 	public const SPEND_CODES = array( 'insufficient_quota', 'credit_balance_exhausted', 'organization_spend_limit_exceeded', 'project_spend_limit_exceeded', 'api_key_spend_limit_exceeded', 'organization_usage_limit_exceeded' );
 

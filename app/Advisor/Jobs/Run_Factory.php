@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Gates (consent + AI connection + data source; refresh runs need only a data source), one active
  * run (JOB-052), idempotency keys (JOB-021), settings copy (JOB-022), then
- * the first slice is scheduled. No plan limits how often or how many runs are created.
+ * the first slice is scheduled. Nothing about the plan restricts how often or how many runs are created.
  */
 final class Run_Factory {
 

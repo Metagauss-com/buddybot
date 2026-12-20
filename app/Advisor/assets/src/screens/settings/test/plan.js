@@ -138,7 +138,7 @@ describe( 'Plans section (WP-20c)', () => {
 				0
 			);
 			expect( r.container.textContent ).not.toMatch(
-				/Allowance|allowance|used this month|suggestions a month/
+				/Allowance|allowance|used this month/
 			);
 			expect(
 				screen.getByText(

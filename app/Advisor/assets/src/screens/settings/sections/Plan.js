@@ -84,7 +84,7 @@ function Faq() {
 	const items = [
 		[
 			__(
-				'Does a plan limit how much BuddyBot works?',
+				'Do plans restrict how much BuddyBot works?',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(

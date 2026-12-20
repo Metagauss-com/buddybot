@@ -184,7 +184,7 @@ final class FreemiusClient implements LicenseClient {
 	}
 
 	/**
-	 * Sites allowed by the licence (`quota`; null = unlimited or unknown).
+	 * Sites allowed by the licence (`sites` field; null = unlimited or unknown).
 	 *
 	 * @return int|null
 	 */
