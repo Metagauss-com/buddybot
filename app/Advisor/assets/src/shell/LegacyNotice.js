@@ -4,11 +4,46 @@
  * notice draws on first paint (no layout shift). Dismiss is stored per user in /ui-state
  * (`legacy_notice`). BuddyBot never touches the old data; the notice names what to remove.
  */
-import { useState } from '@wordpress/element';
+import { Fragment, useState } from '@wordpress/element';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { Button } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { STORE_NAME } from '../store';
+
+const MARK = '\u0000';
+
+/**
+ * One translated sentence with a `%s` for a list of names. The names are listed with the
+ * browser's list rules for the page language (no hard-coded joiner) and each name is a <code>.
+ *
+ * @param {string}   sentence Translated sentence holding one `%s`.
+ * @param {string[]} names    Names to list.
+ * @return {Array} Nodes.
+ */
+function sentenceWithList( sentence, names ) {
+	const [ before, after ] = sprintf( sentence, MARK ).split( MARK );
+	const lang = document.documentElement.lang || undefined;
+	let parts;
+	try {
+		parts = new Intl.ListFormat( lang, {
+			style: 'long',
+			type: 'conjunction',
+		} ).formatToParts( names );
+	} catch {
+		parts = names.map( ( value ) => ( { type: 'element', value } ) );
+	}
+	return [
+		before,
+		...parts.map( ( part, i ) =>
+			'element' === part.type ? (
+				<code key={ i }>{ part.value }</code>
+			) : (
+				<Fragment key={ i }>{ part.value }</Fragment>
+			)
+		),
+		after,
+	];
+}
 
 export default function LegacyNotice() {
 	const boot = useSelect( ( select ) => select( STORE_NAME ).getBoot(), [] );
@@ -49,25 +84,29 @@ export default function LegacyNotice() {
 			</p>
 			<p className="bbai-legacy__detail">
 				{ __(
-					'To remove them, drop these tables:',
+					'Back up your database first.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }{ ' ' }
-				{ tables.map( ( t, i ) => (
-					<span key={ t }>
-						<code>{ t }</code>
-						{ i < tables.length - 1 ? ', ' : '. ' }
-					</span>
-				) ) }
-				{ __(
-					'Then delete the options whose names start with',
-					'buddybot-ai-custom-ai-assistant-and-chat-agent'
-				) }{ ' ' }
-				{ options.map( ( o, i ) => (
-					<span key={ o }>
-						<code>{ o }</code>
-						{ i < options.length - 1 ? ' or ' : '.' }
-					</span>
-				) ) }
+				) }
+			</p>
+			<p className="bbai-legacy__detail">
+				{ sentenceWithList(
+					/* translators: %s: list of old BuddyBot database table names. */
+					__(
+						'To remove them, drop these tables: %s.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					),
+					tables
+				) }
+			</p>
+			<p className="bbai-legacy__detail">
+				{ sentenceWithList(
+					/* translators: %s: list of old BuddyBot option name prefixes. */
+					__(
+						'Then delete the options whose names start with %s.',
+						'buddybot-ai-custom-ai-assistant-and-chat-agent'
+					),
+					options
+				) }
 			</p>
 			<p>
 				<Button

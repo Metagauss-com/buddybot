@@ -55,7 +55,43 @@ describe( 'legacy 1.x notice', () => {
 		expect(
 			screen.getByText( /still in the database, untouched/ )
 		).toBeTruthy();
+		expect(
+			screen.getByText( 'Back up your database first.' )
+		).toBeTruthy();
 		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+
+	it( 'each removal instruction is one whole sentence with its list, backup warning first', () => {
+		const { container } = mount( {
+			caps: { manage: true },
+			legacy: LEGACY,
+		} );
+		const paras = Array.from(
+			container.querySelectorAll( '.bbai-legacy__detail' )
+		).map( ( p ) => p.textContent );
+		const backup = paras.findIndex( ( t ) =>
+			t.startsWith( 'Back up your database first.' )
+		);
+		const drop = paras.findIndex( ( t ) =>
+			t.startsWith( 'To remove them, drop these tables: ' )
+		);
+		const del = paras.findIndex( ( t ) =>
+			t.startsWith( 'Then delete the options whose names start with ' )
+		);
+		expect( backup ).toBeGreaterThan( -1 );
+		expect( backup ).toBeLessThan( drop );
+		expect( drop ).toBeLessThan( del );
+		expect( paras[ drop ].endsWith( '.' ) ).toBe( true );
+		expect( paras[ del ].endsWith( '.' ) ).toBe( true );
+		LEGACY.tables.forEach( ( t ) =>
+			expect( paras[ drop ] ).toContain( t )
+		);
+		LEGACY.options.forEach( ( o ) =>
+			expect( paras[ del ] ).toContain( o )
+		);
+		expect(
+			container.querySelectorAll( '.bbai-legacy code' )
+		).toHaveLength( LEGACY.tables.length + LEGACY.options.length );
 	} );
 
 	it( 'does not render without boot.legacy', () => {
