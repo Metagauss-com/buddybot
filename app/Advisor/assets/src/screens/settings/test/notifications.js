@@ -101,7 +101,9 @@ describe( 'notifications section', () => {
 		routes();
 		await mount();
 		expect(
-			screen.getByText( /at most 3 emails like this in any 7 days, so Daily can skip days/ )
+			screen.getByText(
+				/at most 3 emails like this in any 7 days, so Daily can skip days/
+			)
 		).toBeTruthy();
 	} );
 
