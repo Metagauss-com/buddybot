@@ -97,12 +97,12 @@ describe( 'notifications section', () => {
 		expect( await axe( r.container ) ).toHaveNoViolations();
 	} );
 
-	it( 'the summary email help says the 3-a-week rail honestly (WP-21f)', async () => {
+	it( 'the summary email help says weekly and the 3-a-week rail honestly (WP-21g)', async () => {
 		routes();
 		await mount();
 		expect(
 			screen.getByText(
-				/at most 3 emails like this in any 7 days, so Daily can skip days/
+				/Weekly sends one email every 7 days\. Daily sends at most 3 emails in any 7 days, so it can skip days/
 			)
 		).toBeTruthy();
 	} );

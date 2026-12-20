@@ -20,13 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Recipients = setting `email_recipients` (user ids), else the user who granted consent; never
  * the site admin address. Every id must hold `bbai_review` (also after the `bbai_email_recipients` filter).
  * Prefs in user meta `bbai_email_prefs` `{digest: off|daily|weekly, critical: bool, hour: 0..23}`;
- * site default daily. The digest frequency is the user's own choice on every plan (owner decision F-01).
+ * site default weekly. The digest frequency is the user's own choice on every plan (owner decision F-01).
  * Send history in user meta `bbai_email_state`.
  */
 final class Recipients {
 
 	public const FREQUENCIES  = array( 'off', 'daily', 'weekly' );
-	public const DEFAULT_FREQ = 'daily';
+	public const DEFAULT_FREQ = 'weekly';
 	public const DEFAULT_HOUR = 9;
 	public const HISTORY_DAYS = 7;
 

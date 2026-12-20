@@ -72,10 +72,11 @@ class MailSwitchTest extends EmailTestCase {
 
 	public function test_prefs_defaults_and_every_plan_can_choose_daily() {
 		$p = $this->recipients->prefs( $this->admin );
-		$this->assertSame( 'daily', $p['digest'], 'the default digest is daily on every plan' );
+		$this->assertSame( 'weekly', $p['digest'], 'the default digest is weekly on every plan' );
+		$this->assertSame( 'weekly', \BuddyBot\Advisor\Notifications\Email\Recipients::DEFAULT_FREQ );
 		$this->assertTrue( $p['critical'] );
 		$this->assertSame( 9, $p['hour'] );
-		$this->assertSame( 1, $this->recipients->period_days( $this->admin ) );
+		$this->assertSame( 7, $this->recipients->period_days( $this->admin ) );
 		$this->recipients->save_prefs( $this->admin, array( 'digest' => 'weekly', 'hour' => 7, 'bogus' => 1 ) );
 		$this->assertSame( 7, $this->recipients->period_days( $this->admin ) );
 		$this->recipients->save_prefs( $this->admin, array( 'digest' => 'daily' ) );
