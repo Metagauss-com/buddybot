@@ -177,6 +177,7 @@ Major change: 2.0 replaces the chatbot with an AI content advisor. Shortcodes an
 * New: budget limits per run, per day and per month, estimates before a run starts, and a token ledger.
 * New: results measured after you apply a change, history, guided setup, page tours, notifications, logs and a health check.
 * New: plans. The free plan covers the core workflow. Paid plans add detectors, more than one AI provider, webhook notifications and client reports.
+* Changed: BuddyBot 2.0 needs PHP 8.2 or newer and WordPress 6.6 or newer. Suggestions per run and Days to keep history are settings on every plan.
 * New: WP-CLI commands, a REST API and WordPress Abilities for developers.
 * Hardened: data handling, permissions and secret storage.
 * Removed: the old chat assistant, its shortcodes and its blocks. Old BuddyBot settings and tables are left untouched.
