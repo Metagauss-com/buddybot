@@ -866,7 +866,7 @@ class ModuleGrepTest extends TestCase {
 		}
 		$this->assertNotEmpty( $files );
 		// The only files that may carry plan and upgrade copy (the scan allow-list needs no entry: none holds a scanned word).
-		$allowed = array( 'shell/plans/PlanMeter.js', 'shell/plans/PlansTable.js', 'shell/plans/util.js', 'screens/settings/sections/Plan.js' );
+		$allowed = array( 'shell/plans/PlanSummary.js', 'shell/plans/PlansTable.js', 'shell/plans/util.js', 'screens/settings/sections/Plan.js' );
 		$copy    = '/Compare plans|higher plan raises|Check licence again|See plan options|free 14-day|Manage account/';
 		foreach ( $files as $rel => $code ) {
 			if ( ! in_array( $rel, $allowed, true ) ) {
@@ -880,7 +880,7 @@ class ModuleGrepTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/disabled\s*=\s*\{[^}]*(?:plan|trial|premium|upgrade|entitle|licen[cs]e)/i', $code, $rel . ' disables a control for a plan reason' );
 			$this->assertDoesNotMatchRegularExpression( '/localStorage|sessionStorage|dangerouslySetInnerHTML/', $code, $rel );
 		}
-		foreach ( array( 'shell/plans/PlanMeter.js', 'shell/plans/PlansTable.js', 'screens/settings/sections/Plan.js' ) as $rel ) {
+		foreach ( array( 'shell/plans/PlanSummary.js', 'shell/plans/PlansTable.js', 'screens/settings/sections/Plan.js' ) as $rel ) {
 			$this->assertDoesNotMatchRegularExpression( '/\bdisabled\b/', $files[ $rel ], $rel . ' has no disabled control' );
 		}
 		// Trial wording: one PHP place (owner approval pending), sent only when the SDK says the trial is available.
