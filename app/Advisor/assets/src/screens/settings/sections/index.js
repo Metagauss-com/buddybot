@@ -252,7 +252,7 @@ const SECTIONS = [
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
-				'Keep history for (days)',
+				'Days to keep history',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 		],

@@ -160,7 +160,7 @@ export default function PlansTable( { plans, compact = false, tour } ) {
 		{
 			id: 'extras',
 			head: __(
-				'Extras',
+				'Other features',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			skipCompact: true,

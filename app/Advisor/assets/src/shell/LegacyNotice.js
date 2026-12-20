@@ -37,7 +37,7 @@ export default function LegacyNotice() {
 					) }
 				</strong>{ ' ' }
 				{ __(
-					'The chatbot and its shortcodes are gone.',
+					'The chatbot, its shortcodes and its blocks are gone.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 			</p>

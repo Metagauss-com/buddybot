@@ -146,7 +146,7 @@ describe( 'Plans section (WP-20c)', () => {
 				)
 			).toBeTruthy();
 			expect(
-				screen.getByLabelText( 'Keep history for (days)' )
+				screen.getByLabelText( 'Days to keep history' )
 			).toBeTruthy();
 			// Table: caption, header cells, four plan rows, current plan marked in text.
 			const table = r.container.querySelector( 'table.bbai-plans-table' );
@@ -197,7 +197,7 @@ describe( 'Plans section (WP-20c)', () => {
 			} ),
 		} );
 		await mount();
-		const field = screen.getByLabelText( 'Keep history for (days)' );
+		const field = screen.getByLabelText( 'Days to keep history' );
 		expect( field.value ).toBe( '90' );
 		fireEvent.change( field, { target: { value: '45' } } );
 		await act( async () =>

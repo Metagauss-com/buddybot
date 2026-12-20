@@ -84,7 +84,7 @@ function Faq() {
 	const items = [
 		[
 			__(
-				'Do plans restrict how much BuddyBot works?',
+				'Do plans limit how much BuddyBot can do?',
 				'buddybot-ai-custom-ai-assistant-and-chat-agent'
 			),
 			__(
@@ -276,7 +276,7 @@ export default function Plan( { ctx } ) {
 					min={ 7 }
 					max={ 730 }
 					label={ __(
-						'Keep history for (days)',
+						'Days to keep history',
 						'buddybot-ai-custom-ai-assistant-and-chat-agent'
 					) }
 					help={ __(

@@ -120,7 +120,7 @@ export function YourEmails( { prefs, manage } ) {
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				help={ __(
-					'A short note on new suggestions and how your search traffic changed.',
+					'A short note on new suggestions and how your search traffic changed. BuddyBot sends at most 3 emails like this in any 7 days, so Daily can skip days. Skipped days are added to the next email.',
 					'buddybot-ai-custom-ai-assistant-and-chat-agent'
 				) }
 				options={ [ 'off', 'daily', 'weekly' ].map( ( v ) => ( {

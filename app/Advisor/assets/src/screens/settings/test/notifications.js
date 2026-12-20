@@ -97,6 +97,14 @@ describe( 'notifications section', () => {
 		expect( await axe( r.container ) ).toHaveNoViolations();
 	} );
 
+	it( 'the summary email help says the 3-a-week rail honestly (WP-21f)', async () => {
+		routes();
+		await mount();
+		expect(
+			screen.getByText( /at most 3 emails like this in any 7 days, so Daily can skip days/ )
+		).toBeTruthy();
+	} );
+
 	it( 'daily stays daily on every plan, no plan note, and saves only the digest', async () => {
 		const calls = routes();
 		await mount();
