@@ -133,13 +133,13 @@ class LoaderTest extends TestCase {
 		);
 		return array(
 			'all pass'      => array( $ok, '' ),
-			'php'           => array( array_merge( $ok, array( 'php' => '7.3.33', 'wp' => '6.5' ) ), 'php_version' ),
+			'php'           => array( array_merge( $ok, array( 'php' => '8.1.30', 'wp' => '6.5' ) ), 'php_version' ),
 			'wp'            => array( array_merge( $ok, array( 'wp' => '6.5.5', 'json' => false ) ), 'wp_version' ),
 			'json'          => array( array_merge( $ok, array( 'json' => false, 'crypto' => false ) ), 'ext_json' ),
 			'crypto'        => array( array_merge( $ok, array( 'crypto' => false, 'utf8mb4' => false ) ), 'ext_openssl_or_sodium' ),
 			'utf8mb4'       => array( array_merge( $ok, array( 'utf8mb4' => false, 'dup' => true ) ), 'utf8mb4_db' ),
 			'dup'           => array( array_merge( $ok, array( 'dup' => true ) ), 'not_standalone_dup' ),
-			'boundary pass' => array( array_merge( $ok, array( 'php' => '7.4.0', 'wp' => '6.6' ) ), '' ),
+			'boundary pass' => array( array_merge( $ok, array( 'php' => '8.2.0', 'wp' => '6.6' ) ), '' ),
 		);
 	}
 
@@ -158,15 +158,15 @@ class LoaderTest extends TestCase {
 		$m  = static function ( $reason, array $over = array() ) use ( $ok ) {
 			return Loader::gate_message( $reason, array_merge( $ok, $over ) );
 		};
-		$php  = $m( 'php_version', array( 'php' => '7.3.0' ) );
+		$php  = $m( 'php_version', array( 'php' => '8.1.0' ) );
 		$wp   = $m( 'wp_version', array( 'wp' => '6.5' ) );
-		$both = $m( 'php_version', array( 'php' => '7.3.0', 'wp' => '6.5' ) );
-		$this->assertStringContainsString( 'PHP 7.4', $php );
+		$both = $m( 'php_version', array( 'php' => '8.1.0', 'wp' => '6.5' ) );
+		$this->assertStringContainsString( 'PHP 8.2', $php );
 		$this->assertStringNotContainsString( 'WordPress', $php );
 		$this->assertStringContainsString( 'WordPress 6.6', $wp );
-		$this->assertStringNotContainsString( 'PHP 7.4', $wp );
+		$this->assertStringNotContainsString( 'PHP 8.2', $wp );
 		$this->assertStringContainsString( 'WordPress 6.6', $both );
-		$this->assertStringContainsString( 'PHP 7.4', $both );
+		$this->assertStringContainsString( 'PHP 8.2', $both );
 		$all = array(
 			$php,
 			$wp,

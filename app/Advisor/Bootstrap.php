@@ -1,6 +1,6 @@
 <?php
 /**
- * BuddyBot module bootstrap (PHP 7.4+, loaded only after the gate passes).
+ * BuddyBot module bootstrap (PHP 8.2+, loaded only after the gate passes).
  *
  * @package BuddyBot\Advisor
  */
@@ -436,7 +436,7 @@ final class Bootstrap {
 	 */
 	public static function cli_kill_switch(): void {
 		if ( ! Loader::is_enabled() ) {
-			\WP_CLI::error( 'BuddyBot is switched off (BBAI_DISABLE, the bbai_enabled filter or the module option), so this command does not run. wp bbai purge still works.' );
+			\WP_CLI::error( 'BuddyBot is switched off by BBAI_DISABLE, the bbai_enabled filter or the module option, so this command doesn\'t run. wp bbai purge still works.' );
 		}
 	}
 

@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Money is integers only. Result = sum( tokens x price per 1M ) / 1,000,000, rounded up.
  *
  * Overflow: tokens stay below 2^31 and prices below 2^31, so each product and the sum fit
- * in a 64-bit PHP int (the module requires 64-bit PHP 7.4+).
+ * in a 64-bit PHP int (the module requires 64-bit PHP 8.2+).
  *
  * Usage::$input is already uncached: adapters subtract provider-reported cached tokens before
  * building Usage (A-06-8); this class does not subtract again. The unit is the model's unit

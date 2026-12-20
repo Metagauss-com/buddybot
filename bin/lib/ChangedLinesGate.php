@@ -1,6 +1,6 @@
 <?php
 /**
- * Changed-lines gate helpers (dev only, not shipped; PHP 7.4+, no WordPress).
+ * Changed-lines gate helpers (dev only, not shipped; PHP 8.2+, no WordPress).
  */
 
 namespace BuddyBot\DevTools;

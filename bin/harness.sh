@@ -124,19 +124,20 @@ if [ -f app/Advisor/Loader.php ]; then
 	PHPCS_FILES="$PHPCS_FILES,$TMP/phpcs-b.json"; B_JSON="$(phpcs_totals "$TMP/phpcs-b.json")"
 fi
 if [ -d app/Advisor ]; then
-	"$PHPCS" --standard=PHPCompatibilityWP --runtime-set testVersion 7.4- --report=json --basepath=. -q --extensions=php '--ignore=*/Loader.php,*/Uninstaller.php,*/assets/*,*/Licensing/freemius/*' app/Advisor > "$TMP/phpcs-c.json" 2>/dev/null
+	"$PHPCS" --standard=PHPCompatibilityWP --runtime-set testVersion 8.2- --report=json --basepath=. -q --extensions=php '--ignore=*/Loader.php,*/Uninstaller.php,*/assets/*,*/Licensing/freemius/*' app/Advisor > "$TMP/phpcs-c.json" 2>/dev/null
 	PHPCS_FILES="$PHPCS_FILES,$TMP/phpcs-c.json"; C_JSON="$(phpcs_totals "$TMP/phpcs-c.json")"
 fi
-record phpcs pass "informational; gate decides" "{\"ruleset\":$A,\"loader_5_6\":$B_JSON,\"module_7_4\":$C_JSON}"
+record phpcs pass "informational; gate decides" "{\"ruleset\":$A,\"loader_5_6\":$B_JSON,\"module_8_2\":$C_JSON}"
 
-# 7b php74 (WP-21d, F-06): no PHP 7.4 binary exists on the build machine and PHPCompatibilityWP 9.3.5 only knows features up
-# to 7.4, so bin/check-php74.php reads the PHP 8 token stream for syntax and APIs newer than 7.4 (match, ?->, union types,
-# promotion, named arguments, str_* style PHP 8 functions, ...). Fails on any finding there or in PHPCompatibilityWP (7.4-; Loader 5.6-).
-if "$PHP_BIN" bin/check-php74.php > "$TMP/php74.txt" 2>&1; then
-	P74_COMPAT_BAD="$("$PHP_BIN" -r '$n=0; foreach (array($argv[1],$argv[2]) as $j) { $d=json_decode($j,true); $n += (int)($d["errors"] ?? 0) + (int)($d["warnings"] ?? 0); } echo $n;' "$B_JSON" "$C_JSON")"
-	if [ "${P74_COMPAT_BAD:-1}" = "0" ]; then record php74 pass "$(tail -1 "$TMP/php74.txt"); PHPCompatibilityWP 7.4- and 5.6- (Loader): 0 findings"; else record php74 fail "PHPCompatibilityWP reports $P74_COMPAT_BAD finding(s); see phpcs counts"; fi
+# 7b php82 (WP-21d F-06, floor raised to 8.2 in WP-21f): PHPCompatibilityWP 9.3.5 cannot judge anything newer than 7.4, so
+# bin/check-php82.php reads the token stream for syntax and APIs newer than 8.2 (typed class constants, property hooks,
+# asymmetric visibility, the pipe operator, PHP 8.3 to 8.5 functions and classes). Fails on any finding there or in
+# PHPCompatibilityWP (8.2-; Loader and the main file 5.6- so the gate notice shows on an old PHP).
+if "$PHP_BIN" bin/check-php82.php > "$TMP/php82.txt" 2>&1; then
+	P82_COMPAT_BAD="$("$PHP_BIN" -r '$n=0; foreach (array($argv[1],$argv[2]) as $j) { $d=json_decode($j,true); $n += (int)($d["errors"] ?? 0) + (int)($d["warnings"] ?? 0); } echo $n;' "$B_JSON" "$C_JSON")"
+	if [ "${P82_COMPAT_BAD:-1}" = "0" ]; then record php82 pass "$(tail -1 "$TMP/php82.txt"); PHPCompatibilityWP 8.2- and 5.6- (Loader): 0 findings"; else record php82 fail "PHPCompatibilityWP reports $P82_COMPAT_BAD finding(s); see phpcs counts"; fi
 else
-	record php74 fail "$(tail -1 "$TMP/php74.txt")"; head -30 "$TMP/php74.txt"
+	record php82 fail "$(tail -1 "$TMP/php82.txt")"; head -30 "$TMP/php82.txt"
 fi
 
 # 8 checks

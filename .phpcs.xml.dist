@@ -16,8 +16,8 @@
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
 
-	<!-- 7.4- globally; buddybot.php, uninstall.php, Loader.php and Uninstaller.php get a separate 5.6- run in bin/harness.sh (ARC-120). -->
-	<config name="testVersion" value="7.4-"/>
+	<!-- 8.2- globally; buddybot.php, uninstall.php, Loader.php and Uninstaller.php get a separate 5.6- run in bin/harness.sh (ARC-120). -->
+	<config name="testVersion" value="8.2-"/>
 	<config name="minimum_wp_version" value="6.6"/>
 
 	<rule ref="WordPress"/>

@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Loader {
 
-	const MIN_PHP        = '7.4';
+	const MIN_PHP        = '8.2';
 	const MIN_WP         = '6.6';
 	const GATE_TRANSIENT = 'bbai_gate_reason';
 	const OPTION_ENABLED = 'bbai_module_enabled';
@@ -267,10 +267,10 @@ final class Loader {
 				$php_bad = version_compare( (string) $env['php'], self::MIN_PHP, '<' );
 				$wp_bad  = version_compare( (string) $env['wp'], self::MIN_WP, '<' );
 				if ( $php_bad && $wp_bad ) {
-					return __( 'BuddyBot needs WordPress 6.6 or newer and PHP 7.4 or newer. It stays inactive until your site is updated.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+					return __( 'BuddyBot needs WordPress 6.6 or newer and PHP 8.2 or newer. It stays inactive until your host updates them.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 				}
 				if ( $php_bad ) {
-					return __( 'BuddyBot needs PHP 7.4 or newer. It stays inactive until your site runs a newer PHP version.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
+					return __( 'BuddyBot needs PHP 8.2 or newer. It stays inactive until your host updates PHP.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 				}
 				return __( 'BuddyBot needs WordPress 6.6 or newer. It stays inactive until you update WordPress.', 'buddybot-ai-custom-ai-assistant-and-chat-agent' );
 			case 'ext_json':

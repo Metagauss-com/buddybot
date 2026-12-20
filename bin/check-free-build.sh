@@ -4,7 +4,7 @@
 #   1. rsync with .distignore into <out>/<slug>   (out = $BBAI_FREE_OUT or a fresh temp folder)
 #   2. strip the premium files, blocks and functions (bin/lib/strip-premium.php)
 #   2b. strip the plugin updater of the Freemius SDK (bin/lib/strip-updater.php): wordpress.org forbids updaters
-#   3. php -l every PHP file of the tree, then bin/check-php74.php (syntax and APIs newer than PHP 7.4)
+#   3. php -l every PHP file of the tree, then bin/check-php82.php (syntax and APIs newer than PHP 8.2)
 #   4. run the advisor unit suite against the stripped tree (BBAI_TEST_PLUGIN_FILE)
 # The last line printed is `FREE_TREE=<path>` for the caller. Exit 0 only when every step passes.
 set -uo pipefail
@@ -26,8 +26,8 @@ while IFS= read -r f; do
 done < <(find "$TREE" -name '*.php' -not -path '*/node_modules/*' | sort)
 echo "check-free-build: php -l $n file(s), $bad failed"
 [ "$bad" -eq 0 ] || exit 1
-# 3b. PHP 7.4 syntax and API compatibility of the stripped tree (no 7.4 binary is available; see bin/check-php74.php, WP-21d F-06).
-"$PHP_BIN" bin/check-php74.php "$TREE" || { echo "check-free-build: PHP 7.4 compatibility check failed" >&2; exit 1; }
+# 3b. PHP 8.2 syntax and API compatibility of the stripped tree (see bin/check-php82.php, WP-21d F-06, WP-21f).
+"$PHP_BIN" bin/check-php82.php "$TREE" || { echo "check-free-build: PHP 8.2 compatibility check failed" >&2; exit 1; }
 if [ -x "$TOOLS/vendor/bin/phpunit" ]; then
 	BBAI_TEST_PLUGIN_FILE="$TREE/buddybot.php" "$TOOLS/vendor/bin/phpunit" --testsuite advisor > "$OUT/unit.txt" 2>&1
 	rc=$?
