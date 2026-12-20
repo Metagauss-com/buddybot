@@ -16,7 +16,7 @@ class NotificationPrefsControllerTest extends EmailTestCase {
 	public function test_get_and_put_own_prefs() {
 		$res = $this->req( 'GET', '/notifications/prefs', null, false );
 		$this->assertSame( 200, $res->get_status() );
-		$this->assertSame( 'daily', $res->get_data()['digest'] );
+		$this->assertSame( 'weekly', $res->get_data()['digest'] );
 		$this->assertTrue( $res->get_data()['recipient'] );
 		$put = $this->req( 'PUT', '/notifications/prefs', array( 'digest' => 'daily', 'critical' => false, 'hour' => 6 ) );
 		$this->assertSame( 200, $put->get_status() );
