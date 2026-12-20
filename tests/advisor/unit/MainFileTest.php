@@ -36,10 +36,10 @@ class MainFileTest extends TestCase {
 	public function test_header_values() {
 		$src = file_get_contents( self::root() . '/buddybot.php' );
 		$expected = array(
-			'Plugin Name'       => 'BuddyBot AI - Custom AI Assistant and Chat Agent',
+			'Plugin Name'       => 'BuddyBot AI - SEO Content Automation',
 			'Version'           => '2.0.0',
 			'Requires at least' => '6.6',
-			'Requires PHP'      => '7.4',
+			'Requires PHP'      => '8.2',
 			'Author URI'        => 'https://profiles.wordpress.org/buddybot/',
 			'License'           => 'GPL v2 or later',
 			'Text Domain'       => self::SLUG,

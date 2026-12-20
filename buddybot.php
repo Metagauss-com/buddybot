@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name:       BuddyBot AI - Custom AI Assistant and Chat Agent
+ * Plugin Name:       BuddyBot AI - SEO Content Automation
  * Plugin URI:        https://getbuddybot.com
- * Description:       AI content suggestions for your WordPress site, using the AI provider you choose.
+ * Description:       AI content suggestions for your WordPress site, using your own AI key. Nothing is applied without an admin's approval.
  * Version:           2.0.0
  * Requires at least: 6.6
- * Requires PHP:      7.4
+ * Requires PHP:      8.2
  * Author:            BuddyBot
  * Author URI:        https://profiles.wordpress.org/buddybot/
  * License:           GPL v2 or later

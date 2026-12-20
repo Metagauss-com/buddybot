@@ -75,17 +75,51 @@ class ReadmeVersionTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/\bwe\b|\bour\b/i', $this->section( 'Description' ) . $this->section( 'Frequently Asked Questions' ) );
 	}
 
-	public function test_old_readme_keyphrases_are_kept() {
-		$readme = strtolower( $this->readme() );
-		foreach ( array( 'openai assistants', 'ai chatbot', 'ai assistant', 'chat agent', 'openai', 'support', 'faqs', 'shortcode', 'wordpress', 'buddybot' ) as $phrase ) {
-			$this->assertStringContainsString( $phrase, $readme, $phrase );
-		}
+	/**
+	 * WP-21f (owner D-180): the public name has no "Chat Agent", there is no `chatbot` tag, nothing describes a chatbot as a
+	 * current feature, and the name sits beside the approval and drafts promise.
+	 */
+	public function test_public_name_and_tags_follow_the_rule() {
+		$this->assertSame( 'BuddyBot AI - SEO Content Automation', $this->header( 'Plugin Name' ) );
+		$this->assertStringNotContainsStringIgnoringCase( 'chat agent', $this->header( 'Plugin Name' ) );
+		$this->assertSame( 1, preg_match( '/^=== (.+) ===/m', $this->readme(), $t ) );
+		$this->assertStringNotContainsStringIgnoringCase( 'chat agent', $t[1] );
 		$this->assertSame( 1, preg_match( '/^Tags:\s*(.+)$/mi', $this->readme(), $m ) );
-		$tags = array_map( 'trim', explode( ',', $m[1] ) );
+		$tags = array_map( 'strtolower', array_map( 'trim', explode( ',', $m[1] ) ) );
 		$this->assertLessThanOrEqual( 5, count( $tags ) );
-		foreach ( array( 'AI', 'chatbot', 'OpenAI', 'AI assistant' ) as $tag ) {
-			$this->assertContains( $tag, $tags );
-		}
+		$this->assertNotContains( 'chatbot', $tags );
+		$this->assertContains( 'openai', $tags );
+	}
+
+	public function test_short_description_and_first_paragraph_promise_approval_and_drafts() {
+		$this->assertSame( 1, preg_match( '/^License URI:.*\R\R(.+)$/mi', $this->readme(), $s ) );
+		$short = trim( $s[1] );
+		$this->assertLessThanOrEqual( 150, strlen( $short ), 'wordpress.org truncates the short description at 150 characters' );
+		$this->assertMatchesRegularExpression( '/without admin approval/i', $short );
+		$this->assertMatchesRegularExpression( '/drafts/i', $short );
+		$first = $this->section( 'Description' );
+		$this->assertMatchesRegularExpression( '/without an administrator\'s approval/i', $first );
+		$this->assertMatchesRegularExpression( '/always saved as drafts/i', $first );
+		$this->assertStringNotContainsStringIgnoringCase( 'chatbot', $short );
+	}
+
+	public function test_chatbot_is_only_described_as_gone() {
+		$desc = $this->section( 'Description' );
+		$this->assertSame( 1, preg_match( '/^= BuddyBot 2\.0 and the earlier chatbot =\R(.+)\z/ms', $desc, $m ) );
+		$this->assertStringContainsString( 'The chatbot is gone.', $m[1] );
+		$current = str_replace( $m[0], '', $desc );
+		$current = preg_replace( '/^\*\*Major change in 2\.0:\*\*.*$/m', '', $current );
+		$this->assertDoesNotMatchRegularExpression( '/chat ?bot|chat agent|chat assistant/i', $current, 'the Description lists no chatbot as a feature' );
+	}
+
+	public function test_description_opens_with_the_major_change_line() {
+		$first = $this->section( 'Description' );
+		$this->assertStringContainsString( 'BuddyBot 2.0 replaces the chatbot with an AI content advisor. Shortcodes and the chat block stop working. Back up your site and read the announcement before updating.', $first );
+		$this->assertSame( 0, strpos( $first, '**Major change in 2.0:**' ) );
+	}
+
+	public function test_upgrade_notice_names_the_major_change() {
+		$this->assertStringContainsString( 'Major change: 2.0 replaces the chatbot with an AI content advisor. Shortcodes and the chat block stop working. Back up and read the announcement before updating.', $this->section( 'Upgrade Notice' ) );
 	}
 
 	public function test_no_old_version_and_no_force_plan_in_release_files() {

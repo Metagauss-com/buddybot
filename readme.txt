@@ -1,18 +1,20 @@
-=== BuddyBot AI - Custom AI Assistant and Chat Agent ===
+=== BuddyBot AI - SEO Content Automation ===
 Contributors: buddybot
-Tags: AI, chatbot, OpenAI, AI assistant, SEO
+Tags: AI, SEO, OpenAI, Anthropic, content
 Requires at least: 6.6
 Tested up to: 7.2
-Requires PHP: 7.4
+Requires PHP: 8.2
 Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-BuddyBot, your AI assistant for content: suggestions from Search Console data, with your own AI key. You review every change.
+Content suggestions from your Search Console data, with your own AI key. Nothing is applied without admin approval. New posts are always drafts.
 
 == Description ==
 
-[BuddyBot](https://getbuddybot.com) is an AI assistant for your WordPress content. It reads your Google Search Console data, compares it with your posts and pages, and suggests what to improve. Each suggestion comes with the reason behind it and the Google numbers that triggered it. You review every suggestion and decide what to apply. Nothing is published or changed without your approval.
+**Major change in 2.0:** BuddyBot 2.0 replaces the chatbot with an AI content advisor. Shortcodes and the chat block stop working. Back up your site and read the announcement before updating.
+
+[BuddyBot](https://getbuddybot.com) is an AI content advisor for your WordPress site. It reads your Google Search Console data, compares it with your posts and pages, and suggests what to improve. Each suggestion comes with the reason behind it and the Google numbers that triggered it. Nothing is applied or published without an administrator's approval: you review every suggestion and decide what to apply. New posts are always saved as drafts.
 
 BuddyBot works with the AI provider you choose. You connect your own OpenAI, Anthropic (Claude) or Google Gemini key, or an OpenAI-compatible service, and you pay your provider directly. BuddyBot sends nothing to any service until a site administrator accepts the consent screen.
 
@@ -50,7 +52,7 @@ BuddyBot has a free plan. Paid plans (Plus, Pro and Agency) add more detectors, 
 
 = BuddyBot 2.0 and the earlier chatbot =
 
-Earlier versions of BuddyBot (1.x) were an AI chatbot for WordPress built on OpenAI Assistants, with AI chat agents for support, FAQs and visitor questions. BuddyBot 2.0 is a complete rebuild with a different purpose: an AI assistant that helps you improve the content you already have. The old chat assistant, its shortcodes and its blocks are removed. Your old BuddyBot settings stay in the database and are left untouched.
+Earlier versions of BuddyBot (1.x) were an AI chatbot for WordPress built on OpenAI Assistants, with AI chat agents for support, FAQs and visitor questions. BuddyBot 2.0 is a complete rebuild with a different purpose: an AI content advisor that helps you improve the content you already have. The chatbot is gone. The old chat assistant, its shortcodes and its blocks are removed. Your old BuddyBot settings stay in the database and are left untouched.
 
 == Installation ==
 
@@ -164,12 +166,12 @@ The admin screens are built from the readable source shipped in `app/Advisor/ass
 == Upgrade Notice ==
 
 = 2.0.0 =
-BuddyBot 2.0 is a complete rebuild. The old chatbot, its shortcodes and its blocks are removed. Your old BuddyBot settings stay in the database, untouched. Read the changelog before you update.
+Major change: 2.0 replaces the chatbot with an AI content advisor. Shortcodes and the chat block stop working. Back up and read the announcement before updating.
 
 == Changelog ==
 
 = 2.0.0 =
-* New: BuddyBot is rebuilt from scratch as an AI assistant for your content. It reads your Search Console data and suggests improvements to your posts and pages.
+* New: BuddyBot is rebuilt from scratch as an AI content advisor. It reads your Search Console data and suggests improvements to your posts and pages.
 * New: a review workspace where you accept or reject each change, with the reason and the evidence for every suggestion. Nothing changes on your site without your approval.
 * New: connect OpenAI, Anthropic (Claude), Google Gemini or an OpenAI-compatible service with your own key.
 * New: budget limits per run, per day and per month, estimates before a run starts, and a token ledger.
